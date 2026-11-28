@@ -121,15 +121,17 @@ const ADDR = {
   Entry_PlaySelScroll: 0x800E2808,
   Entry_PlaySelConfirm:0x800E2810,
   Entry_RunPlaySel:    0x800E2818,
-  VoiceTblBase:        0x800E3000, // Sector 1 of VOICES.DAT (0x800E3000..0x800E33EF = VOICETBL up to 62 clips!)
+  VoiceTblBase:        0x800E3000, // Sector 1 of VOICES.DAT (0x800E3000..0x800E33DF = VOICETBL up to 61 clips!)
+  CrashMenuCountAddr:  0x800E33E8, // uint32 crashMenuCount (Slot 20: Crash B.)
+  g_CrashMenuClipIdx:  0x800E33EC, // uint32 runtime round-robin clip index for Crash B. (Slot 20)
   SilvioCountAddr:     0x800E33F0, // uint32 silvioCount (Slot 1)
   g_SilvioClipIdx:     0x800E33F4, // uint32 runtime round-robin clip index for Silvio Santos (Slot 1)
   g_LulaoClipIdx:      0x800E33F8, // uint32 runtime round-robin clip index for Lulao (Slot 2)
   g_BolsoClipIdx:      0x800E33FC, // uint32 runtime round-robin clip index for Bolsonaro (Slot 3)
   Hook_BailSfx:        0x800E3400, // Sector 1 +0x400..+0x53F (320 B: 9 rotating bail screams)
-  Entry_BurstXaResume: 0x800E3540, // Sector 1 +0x540..+0x5FF (192 B: deferred single-resume XA after TURBO_BURST / FastMap!)
-  VoiceSelect_Lookup:  0x800E3600, // Sector 1 +0x600..+0x67F (128 B: multi-skater voice dispatcher: Slots 1, 2, 3)
-  VoiceSelect_SeedAll: 0x800E3680, // Sector 1 +0x680..+0x6FF (128 B: PRNG seeder for Slots 1, 2, 3)
+  Entry_BurstXaResume: 0x800E3540, // Sector 1 +0x540..+0x5D7 (152 B: deferred single-resume XA after TURBO_BURST / FastMap!)
+  VoiceSelect_Lookup:  0x800E35D8, // Sector 1 +0x5D8..+0x65F (136 B: multi-skater voice dispatcher: Slots 1, 2, 3, 20!)
+  VoiceSelect_SeedAll: 0x800E3660, // Sector 1 +0x660..+0x6FF (160 B: PRNG seeder for Slots 1, 2, 3, 20!)
   TurboClusterTable:   0x800E3700, // Sector 1 +0x700..+0x7FF (256 B: 34-entry universal menu/skater/level CD-ROM burst table!)
   // Sectors 2..4 of VOICES.DAT (6144 B): Lulao Career Swapper + Cash/EndRun/CarHit/PsxUpload Hooks + 2 KB SPU Ping-Pong Streamer
   LulaoCodeBase:       0x800E3800,
@@ -666,15 +668,15 @@ function assembleBailHookCode() {
   a.jr(R.ra);
   a.nop();
   const bxrUsed = a.pc() - ADDR.Entry_BurstXaResume;
-  if (bxrUsed > 192) throw new Error(`Entry_BurstXaResume excede 192 B (${bxrUsed} B)!`);
-  console.log(`  [ASM] BurstXaRes:   0x${ADDR.Entry_BurstXaResume.toString(16)}..0x${a.pc().toString(16)} (${bxrUsed} B / 192 B, livre: ${192 - bxrUsed} B)`);
+  if (bxrUsed > 152) throw new Error(`Entry_BurstXaResume excede 152 B (${bxrUsed} B)!`);
+  console.log(`  [ASM] BurstXaRes:   0x${ADDR.Entry_BurstXaResume.toString(16)}..0x${a.pc().toString(16)} (${bxrUsed} B / 152 B, livre: ${152 - bxrUsed} B)`);
 
   // --------------------------------------------------------------------------
-  // VoiceSelect_Lookup(int skaterIdx in $a0) @ 0x800E3600 (leaf function)
+  // VoiceSelect_Lookup(int skaterIdx in $a0) @ 0x800E35D8 (leaf function)
   //   Returns: $v0 = clipCount (0 if skater has no voices)
   //            $v1 = baseEntryIdx in VOICETBL
   //            $a1 = &g_SkaterClipIdx
-  //   Supports Slot 1 (Silvio Santos), Slot 2 (Lulao), Slot 3 (Bolsonaro)!
+  //   Supports Slot 1 (Silvio Santos), Slot 2 (Lulao), Slot 3 (Bolsonaro) & Slot 20 (Crash B.)!
   // --------------------------------------------------------------------------
   a.padTo(ADDR.VoiceSelect_Lookup);
   a.label('VoiceSelect_Lookup');
@@ -687,6 +689,8 @@ function assembleBailHookCode() {
   a.beq(R.a0, R.v0, 'vs_bolso');
   a.addiu(R.v0, R.zero, 1);
   a.beq(R.a0, R.v0, 'vs_silvio');
+  a.addiu(R.v0, R.zero, 20);
+  a.beq(R.a0, R.v0, 'vs_crash');
   a.move(R.v0, R.zero);                               // delay slot: default 0 (no voice)
   a.jr(R.ra);
   a.nop();
@@ -709,9 +713,17 @@ function assembleBailHookCode() {
   a.jr(R.ra);
   a.addiu(R.a1, R.t0, ADDR.g_SilvioClipIdx & 0xffff);
 
+  a.label('vs_crash');
+  a.lw(R.v0, ADDR.CrashMenuCountAddr & 0xffff, R.t0); // count = crashMenuCount
+  a.lw(R.t3, ADDR.SilvioCountAddr & 0xffff, R.t0);    // t3 = silvioCount
+  a.addu(R.v1, R.t1, R.t2);                           // fills lw t3 delay slot! lulao + bolso
+  a.addu(R.v1, R.v1, R.t3);                           // baseEntry = lulao + bolso + silvio
+  a.jr(R.ra);
+  a.addiu(R.a1, R.t0, ADDR.g_CrashMenuClipIdx & 0xffff);
+
   // --------------------------------------------------------------------------
-  // VoiceSelect_SeedAll(uint32 seed in $a0) @ 0x800E3680 (leaf function)
-  //   Initializes g_LulaoClipIdx, g_BolsoClipIdx & g_SilvioClipIdx from boot PRNG!
+  // VoiceSelect_SeedAll(uint32 seed in $a0) @ 0x800E3660 (leaf function)
+  //   Initializes g_LulaoClipIdx, g_BolsoClipIdx, g_SilvioClipIdx & g_CrashMenuClipIdx from boot PRNG!
   // --------------------------------------------------------------------------
   a.padTo(ADDR.VoiceSelect_SeedAll);
   a.label('VoiceSelect_SeedAll');
@@ -740,19 +752,30 @@ function assembleBailHookCode() {
   a.label('seed_silvio');
   a.lw(R.t1, ADDR.SilvioCountAddr & 0xffff, R.t0);
   a.srl(R.t3, R.a0, 16);
-  a.beq(R.t1, R.zero, 'seed_done');
+  a.beq(R.t1, R.zero, 'seed_crash');
   a.nop();
   a.divu(R.t3, R.t1);
   a.mfhi(R.t2);
   a.sw(R.t2, ADDR.g_SilvioClipIdx & 0xffff, R.t0);
 
+  // Crash B. (Slot 20)
+  a.label('seed_crash');
+  a.lw(R.t1, ADDR.CrashMenuCountAddr & 0xffff, R.t0);
+  a.srl(R.t3, R.a0, 24);
+  a.beq(R.t1, R.zero, 'seed_done');
+  a.nop();
+  a.divu(R.t3, R.t1);
+  a.mfhi(R.t2);
+  a.sw(R.t2, ADDR.g_CrashMenuClipIdx & 0xffff, R.t0);
+
   a.label('seed_done');
   a.jr(R.ra);
   a.nop();
 
+  const vsBudget = ADDR.TurboClusterTable - ADDR.VoiceSelect_Lookup;
   const vsUsed = a.pc() - ADDR.VoiceSelect_Lookup;
-  if (vsUsed > 256) throw new Error(`VoiceSelect excede 256 B (${vsUsed} B)!`);
-  console.log(`  [ASM] VoiceSelect:  0x${ADDR.VoiceSelect_Lookup.toString(16)}..0x${a.pc().toString(16)} (${vsUsed} B / 256 B, livre: ${256 - vsUsed} B)`);
+  if (vsUsed > vsBudget) throw new Error(`VoiceSelect excede ${vsBudget} B (${vsUsed} B)!`);
+  console.log(`  [ASM] VoiceSelect:  0x${ADDR.VoiceSelect_Lookup.toString(16)}..0x${a.pc().toString(16)} (${vsUsed} B / ${vsBudget} B, livre: ${vsBudget - vsUsed} B)`);
 
   // --------------------------------------------------------------------------
   // TurboClusterTable @ 0x800E3700 (256 B: up to 63 x { u16 triggerSec, i8 startDelta, u8 nSec } + 0xFFFF)
@@ -1150,7 +1173,10 @@ function assembleModCode() {
   a.addiu(R.sp, R.sp, 24);
 
   // --------------------------------------------------------------------------
-  // 3. SkaterVoice_Play(int skaterIdx)  [skaterIdx = 2 (Lulao) or 3 (Bolsonaro)]
+  // 3. SkaterVoice_Play(int skaterIdx)  [Slots 1 Silvio, 2 Lulao, 3 Bolsonaro, 20 Crash B.]
+  //    Streams CD-ROM -> SPU RAM (0x58000) in fixed 16 KB (8-sector) chunks:
+  //      - Peak Main RAM = 16 KB (9.4x lower than 150 KB -> ZERO PlaySel OOM even after
+  //        caching multiple 3D skaters + Silvio's 148 KB / Bolsonaro's 128 KB / Lulao's 108 KB clips!)
   // --------------------------------------------------------------------------
   a.label('SkaterVoice_Play');
   a.addiu(R.sp, R.sp, -64);
@@ -1159,24 +1185,22 @@ function assembleModCode() {
   a.sw(R.s1, 48, R.sp);
   a.sw(R.s2, 44, R.sp);
   a.sw(R.s3, 40, R.sp);
-  a.sw(R.s4, 36, R.sp);
-  a.sw(R.s5, 32, R.sp);
-  a.sw(R.s6, 28, R.sp);
+  a.sw(R.s5, 36, R.sp);
+  a.sw(R.s6, 32, R.sp);
+  a.sw(R.s7, 28, R.sp);
+  a.sw(R.fp, 24, R.sp);
 
   a.jal('SkaterVoice_Stop');
   a.move(R.s0, R.a0);
 
-  // Resolve (count -> $v0, baseEntry -> $v1, &clipIdx -> $a1) for Silvio (1), Lulao (2), Bolsonaro (3)!
+  // Resolve (count -> $v0, baseEntry -> $v1, &clipIdx -> $a1) for Silvio (1), Lulao (2), Bolsonaro (3), Crash B. (20)!
   a.jal(ADDR.VoiceSelect_Lookup);
   a.move(R.a0, R.s0);
   a.beq(R.v0, R.zero, 'vp_done');
-  a.move(R.t3, R.v0);                   // count
+  a.move(R.t3, R.v0);                   // count (> 0)
   a.move(R.t4, R.v1);                   // baseEntry
   a.move(R.t5, R.a1);                   // &g_SkaterClipIdx
 
-  a.label('vp_adv');
-  a.beq(R.t3, R.zero, 'vp_done');
-  a.nop();
   a.lw(R.t1, 0, R.t5);
   a.nop();
   a.sltu(R.t2, R.t1, R.t3);
@@ -1192,40 +1216,53 @@ function assembleModCode() {
   a.label('vp_idx_st');
   a.sw(R.t1, 0, R.t5);
 
-  a.label('vp_fetch');
   a.sll(R.t0, R.s3, 4);
   a.la(R.t1, ADDR.VoiceTblBase + 0x10);
   a.addu(R.s1, R.t1, R.t0);
-  a.lw(R.s2, 0, R.s1);
-  a.lw(R.s3, 4, R.s1);
-  a.lw(R.s4, 8, R.s1);
+  a.lw(R.s2, 0, R.s1);                  // s2 = curSec
+  a.lw(R.s3, 4, R.s1);                  // s3 = remSec
+  a.lw(R.fp, 8, R.s1);                  // fp = remBytes (totalBytes)
   a.nop();
   a.beq(R.s3, R.zero, 'vp_done');
-  a.sll(R.a0, R.s3, 11);
+  a.nop();
 
-  a.move(R.a1, R.zero);
+  // Reclaim any lingering TurboBurst buffer (64..166 KB in Heap[1]) and allocate ONLY a tiny 16 KB chunk buffer!
+  a.jal(ADDR.Entry_BurstFree);
+  a.nop();
+
+  a.ori(R.a0, R.zero, 16384);           // 8 sectors = 16 KB max Main RAM (ZERO PlaySel OOM!)
+  a.addiu(R.a1, R.zero, 1);             // top-down in Heap[1]
   a.addiu(R.a2, R.zero, 1);
   a.jal(SYM.Mem_Alloc);
   a.move(R.a3, R.zero);
   a.beq(R.v0, R.zero, 'vp_done');
-  a.move(R.s6, R.v0);
+  a.move(R.s6, R.v0);                   // s6 = buf16k
 
   a.jal(SYM.CDWAD_WaitIdle);
-  a.nop();
+  a.sw(R.zero, 20, R.sp);               // delay slot: xaPausedFlag = 0
 
-  a.move(R.s5, R.zero);
+  // Pause background XA music once around the contiguous chunk loop (save flag at 20(sp))
   a.lw(R.t0, 14704, R.gp);
   a.lw(R.t1, 14712, R.gp);
+  a.addiu(R.t2, R.zero, 1);             // fills lw delay slot!
+  a.beq(R.t0, R.zero, 'vp_chunks_init');
   a.nop();
-  a.beq(R.t0, R.zero, 'vp_cd_read');
+  a.bne(R.t1, R.zero, 'vp_chunks_init');
   a.nop();
-  a.bne(R.t1, R.zero, 'vp_cd_read');
-  a.nop();
-  a.addiu(R.s5, R.zero, 1);
+  a.sw(R.t2, 20, R.sp);
   a.jal(SYM.XA_Pause);
   a.addiu(R.a0, R.zero, 1);
 
-  a.label('vp_cd_read');
+  a.label('vp_chunks_init');
+  a.li(R.s7, ADDR.SpuVoiceBuf);         // s7 = curSpuAddr (0x58000 -> ends at 0x58000 + totalBytes!)
+
+  a.label('vp_chunk_lp');
+  a.sltiu(R.t0, R.s3, 9);               // s5 = min(remSec, 8)
+  a.bne(R.t0, R.zero, 'vp_csec_ok');
+  a.move(R.s5, R.s3);                   // delay slot: remSec <= 8
+  a.addiu(R.s5, R.zero, 8);
+  a.label('vp_csec_ok');
+
   a.lwSym(R.t0, ADDR.g_VoicesBaseLba);
   a.nop();
   a.addu(R.a0, R.t0, R.s2);
@@ -1237,45 +1274,51 @@ function assembleModCode() {
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
 
-  a.move(R.a0, R.s3);
+  a.move(R.a0, R.s5);
   a.move(R.a1, R.s6);
   a.jal(SYM.CdRead);
   a.addiu(R.a2, R.zero, 0x80);
 
-  a.label('vp_cd_wait');
-  a.addiu(R.a0, R.zero, 1);
+  a.move(R.a0, R.zero);                 // blocking CdReadSync(0, 0)
   a.jal(SYM.CdReadSync);
   a.move(R.a1, R.zero);
-  a.blez(R.v0, 'vp_cd_done');
-  a.move(R.a0, R.zero);
-  a.jal(SYM.VSync);
-  a.nop();
-  a.j('vp_cd_wait');
+
+  a.jal(SYM.SpuSetTransferStartAddr);
+  a.move(R.a0, R.s7);
+
+  // a1 = chunkBytes = min(remBytes, s5 * 2048); advance curSpuAddr & remBytes
+  a.sll(R.t0, R.s5, 11);
+  a.sltu(R.t1, R.fp, R.t0);
+  a.bne(R.t1, R.zero, 'vp_cb_ok');
+  a.move(R.a1, R.fp);                   // delay slot: remBytes < s5*2048
+  a.move(R.a1, R.t0);
+  a.label('vp_cb_ok');
+  a.subu(R.fp, R.fp, R.a1);
+  a.move(R.a0, R.s6);
+  a.jal(SYM.SpuWrite);
+  a.addu(R.s7, R.s7, R.a1);             // delay slot: curSpuAddr += chunkBytes (preserves a1!)
+
+  a.jal(SYM.SpuIsTransferCompleted);
+  a.addiu(R.a0, R.zero, 1);
+
+  a.addu(R.s2, R.s2, R.s5);
+  a.subu(R.s3, R.s3, R.s5);
+  a.bgtz(R.s3, 'vp_chunk_lp');
   a.nop();
 
-  a.label('vp_cd_done');
-  a.beq(R.s5, R.zero, 'vp_spu_dma');
+  // Resume background XA music if it was playing (kept ducked -12 dB via Hook_CdMix!)
+  a.lw(R.t0, 20, R.sp);
+  a.nop();
+  a.beq(R.t0, R.zero, 'vp_free_buf');
   a.nop();
   a.jal(SYM.XA_SetMode);
   a.nop();
   a.jal(SYM.XA_Pause);
   a.move(R.a0, R.zero);
-  // Keep CD-XA mix volume lowered via Hook_CdMix!
   a.jal(SYM.XA_UpdateVolume);
   a.nop();
 
-  a.label('vp_spu_dma');
-  a.li(R.a0, ADDR.SpuVoiceBuf);
-  a.jal(SYM.SpuSetTransferStartAddr);
-  a.nop();
-
-  a.move(R.a0, R.s6);
-  a.jal(SYM.SpuWrite);
-  a.move(R.a1, R.s4);
-
-  a.jal(SYM.SpuIsTransferCompleted);
-  a.addiu(R.a0, R.zero, 1);
-
+  a.label('vp_free_buf');
   a.jal(SYM.Mem_Free);
   a.move(R.a0, R.s6);
 
@@ -1305,9 +1348,8 @@ function assembleModCode() {
   a.addiu(R.t1, R.zero, 0x1FC0);
   a.sh(R.t1, 0x1D7A, R.t0);
 
-  a.li(R.t2, ADDR.SpuVoiceBuf);
-  a.addu(R.t2, R.t2, R.s4);
-  a.addiu(R.t2, R.t2, -16);
+  // s7 == ADDR.SpuVoiceBuf + totalBytes at end of chunk loop -> repeatAddr = (s7 - 16) >> 3!
+  a.addiu(R.t2, R.s7, -16);
   a.srl(R.t2, R.t2, 3);
   a.sh(R.t2, 0x1D7E, R.t0);
 
@@ -1316,9 +1358,10 @@ function assembleModCode() {
   a.lui(R.a1, 0x0080);
 
   a.label('vp_done');
-  a.lw(R.s6, 28, R.sp);
-  a.lw(R.s5, 32, R.sp);
-  a.lw(R.s4, 36, R.sp);
+  a.lw(R.fp, 24, R.sp);
+  a.lw(R.s7, 28, R.sp);
+  a.lw(R.s6, 32, R.sp);
+  a.lw(R.s5, 36, R.sp);
   a.lw(R.s3, 40, R.sp);
   a.lw(R.s2, 44, R.sp);
   a.lw(R.s1, 48, R.sp);

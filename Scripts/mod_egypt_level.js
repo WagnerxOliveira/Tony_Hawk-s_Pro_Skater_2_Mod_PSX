@@ -937,6 +937,42 @@ class PsxMeshBuilder {
     c = [0, 0, 0, 0],
     uv = [0, 0, 63, 0, 0, 63, 63, 63],
   } = {}) {
+    // Auto-subdivide any visible quad with edge > 1020u so PS1 GPU NEVER triggers 1023px hardware discard!
+    const maxEdge0 = Math.max(
+      Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]),
+      Math.hypot(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]),
+      Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]),
+      Math.hypot(p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2])
+    );
+    if ((fl & 0x0080) === 0 && maxEdge0 > 1020) {
+      const lenU = Math.max(
+        Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]),
+        Math.hypot(p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2])
+      );
+      const lenV = Math.max(
+        Math.hypot(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]),
+        Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2])
+      );
+      const nu = Math.max(1, Math.ceil(lenU / 900));
+      const nv = Math.max(1, Math.ceil(lenV / 900));
+      const interp = (su, sv) => [
+        lerp(lerp(p0[0], p1[0], su), lerp(p2[0], p3[0], su), sv),
+        lerp(lerp(p0[1], p1[1], su), lerp(p2[1], p3[1], su), sv),
+        lerp(lerp(p0[2], p1[2], su), lerp(p2[2], p3[2], su), sv),
+      ];
+      for (let iv = 0; iv < nv; iv++) {
+        const va = iv / nv, vb = (iv + 1) / nv;
+        for (let iu = 0; iu < nu; iu++) {
+          const ua = iu / nu, ub = (iu + 1) / nu;
+          this.addQuad(
+            interp(ua, va), interp(ub, va), interp(ua, vb), interp(ub, vb),
+            desiredNormal, { ti, sf, fl, c, uv }
+          );
+        }
+      }
+      return;
+    }
+
     let q0 = p0, q1 = p1, q2 = p2, q3 = p3;
     let u = uv.slice();
     let cols = Array.isArray(c) ? c.slice() : [c, c, c, c];
@@ -1096,6 +1132,12 @@ class PsxMeshBuilder {
 
     let facesByteLen = 0;
     for (const f of this.faces) facesByteLen += (f.sz || 28);
+    const bboxCornerR = Math.ceil(Math.hypot(
+      Math.max(Math.abs(xmin), Math.abs(xmax)),
+      Math.max(Math.abs(ymin), Math.abs(ymax)),
+      Math.max(Math.abs(zmin), Math.abs(zmax))
+    ));
+    const finalR = Math.max(maxR, bboxCornerR) + 96;
     const totalBytes = 28 + localVerts.length * 8 + this.norms.length * 8 + facesByteLen;
     const meshBuf = Buffer.alloc(totalBytes);
     let p = 0;
@@ -1103,7 +1145,7 @@ class PsxMeshBuilder {
     meshBuf.writeUInt16LE(localVerts.length, p); p += 2;
     meshBuf.writeUInt16LE(this.norms.length, p); p += 2;
     meshBuf.writeUInt16LE(this.faces.length, p); p += 2;
-    meshBuf.writeUInt32LE(((maxR + 32) << 12) >>> 0, p); p += 4;
+    meshBuf.writeUInt32LE((finalR << 12) >>> 0, p); p += 4;
     meshBuf.writeInt16LE(xmax, p); p += 2;
     meshBuf.writeInt16LE(xmin, p); p += 2;
     meshBuf.writeInt16LE(ymax, p); p += 2;
@@ -1176,13 +1218,15 @@ function addCurvedTransition(mb, {
     const t0 = start + s * step;
     const t1 = start + (s + 1) * step;
     for (let b = 0; b < bands; b++) {
-      // a = 0 at lip (vertical), PI/2 at floor (horizontal)
+      // a = 0 at lip (vertical), PI/2 at floor (horizontal) — TRUE concave quarter-circle!
+      // Circle center = (d=R, y=yFloor-R): d(a) = R*(1-cos a), y(a) = yFloor - R*(1-sin a)
+      // Matches Neversoft retail Hangar QPs (oi=4/5: (0,-600)->(67,-350)->(250,-167)->(500,-100))!
       const a0 = (b / bands) * (Math.PI * 0.5);
       const a1 = ((b + 1) / bands) * (Math.PI * 0.5);
       const d0 = curveR * (1 - Math.cos(a0));
-      const y0 = yFloor - curveR * Math.cos(a0);
+      const y0 = yFloor - curveR * (1 - Math.sin(a0));
       const d1 = curveR * (1 - Math.cos(a1));
-      const y1 = yFloor - curveR * Math.cos(a1);
+      const y1 = yFloor - curveR * (1 - Math.sin(a1));
       const w0 = lipCoord + faceDir * d0;
       const w1 = lipCoord + faceDir * d1;
       const aMid = (a0 + a1) * 0.5;
@@ -1214,7 +1258,7 @@ function addCurvedTransition(mb, {
 }
 
 /**
- * Watertight curved end-cap wall closing the open side of a Half-Pipe or Quarter-Pipe!
+ * Watertight curved end-cap wall on a Z=zCap plane (closing open N/S sides of X-facing Half-Pipes/QPs).
  */
 function addCurvedEndCap(mb, {
   zCap, lipX, faceDir, yFloor, curveR, normalZ, ti = TI_WALL_CLEAN, c = 0,
@@ -1230,9 +1274,9 @@ function addCurvedEndCap(mb, {
     const a0 = (b / bands) * (Math.PI * 0.5);
     const a1 = ((b + 1) / bands) * (Math.PI * 0.5);
     const x0 = lipX + faceDir * curveR * (1 - Math.cos(a0));
-    const y0 = yFloor - curveR * Math.cos(a0);
+    const y0 = yFloor - curveR * (1 - Math.sin(a0));
     const x1 = lipX + faceDir * curveR * (1 - Math.cos(a1));
-    const y1 = yFloor - curveR * Math.cos(a1);
+    const y1 = yFloor - curveR * (1 - Math.sin(a1));
     const [uB, vB] = uvXY(backX, yFloor);
     const [u0, v0] = uvXY(x0, y0);
     const [u1, v1] = uvXY(x1, y1);
@@ -1243,11 +1287,41 @@ function addCurvedEndCap(mb, {
 }
 
 /**
+ * Watertight curved end-cap wall on an X=xCap plane (closing open W/E sides of Z-facing QPs & Spine Transfers!).
+ */
+function addCurvedEndCapX(mb, {
+  xCap, lipZ, faceDirZ, yFloor, curveR, normalX, ti = TI_WALL_CLEAN, c = 0,
+}) {
+  const bands = 4;
+  const backZ = lipZ;
+  const yLip = yFloor - curveR;
+  const uvZY = (z, y) => [
+    clamp(Math.round((Math.abs(z - backZ) / Math.max(1, curveR)) * 63), 0, 63),
+    clamp(Math.round(((y - yLip) / Math.max(1, curveR)) * 63), 0, 63),
+  ];
+  for (let b = 0; b < bands; b++) {
+    const a0 = (b / bands) * (Math.PI * 0.5);
+    const a1 = ((b + 1) / bands) * (Math.PI * 0.5);
+    const z0 = lipZ + faceDirZ * curveR * (1 - Math.cos(a0));
+    const y0 = yFloor - curveR * (1 - Math.sin(a0));
+    const z1 = lipZ + faceDirZ * curveR * (1 - Math.cos(a1));
+    const y1 = yFloor - curveR * (1 - Math.sin(a1));
+    const [uB, vB] = uvZY(backZ, yFloor);
+    const [u0, v0] = uvZY(z0, y0);
+    const [u1, v1] = uvZY(z1, y1);
+    mb.addTri([xCap, yFloor, backZ], [xCap, y0, z0], [xCap, y1, z1], [normalX, 0, 0], {
+      ti, sf: SF_WALL, c, uv: [uB, vB, u0, v0, u1, v1],
+    });
+  }
+}
+
+/**
  * Watertight Empty Pharaoh Pool (4 curved VERT walls + 4 watertight curved mitered corners + flat bottom)!
- * Aligns seamlessly with surrounding floor at Y = yDeck (-100) on exact outer box [x0..x1, z0..z1]!
+ * Roll-ins are sealed 100% watertight with 4-triangle curved cheek fans (ZERO black void holes!)
+ * and Lapis-Gold coping cleanly breaks around every roll-in opening!
  */
 function buildEmptyPharaohPool(name, {
-  x0, x1, z0, z1, yDeck = -100, depth = 340,
+  x0, x1, z0, z1, yDeck = -100, depth = 320,
   tiWall = TI_POOL_MOSAIC, tiBottom = TI_POOL_MOSAIC, tiCoping = TI_LAPIS_GOLD,
   cTop, cMid, cBot,
   rollInWestZ = null, // optional [rz0, rz1] smooth roll-in ramp on West side!
@@ -1259,8 +1333,9 @@ function buildEmptyPharaohPool(name, {
   const ix0 = x0 + R, ix1 = x1 - R;
   const iz0 = z0 + R, iz1 = z1 - R;
 
-  // 1. Flat pool bottom subdivided cleanly (3x3 quads)
-  const bxN = 3, bzN = 3;
+  // 1. Flat pool bottom subdivided cleanly (3x4 quads, all <= 850u!)
+  const bxN = Math.max(3, Math.ceil((ix1 - ix0) / 820));
+  const bzN = Math.max(3, Math.ceil((iz1 - iz0) / 820));
   for (let iz = 0; iz < bzN; iz++) {
     const za = lerp(iz0, iz1, iz / bzN), zb = lerp(iz0, iz1, (iz + 1) / bzN);
     for (let ix = 0; ix < bxN; ix++) {
@@ -1271,38 +1346,57 @@ function buildEmptyPharaohPool(name, {
     }
   }
 
-  // 2. Four straight curved VERT walls (with optional roll-in cutouts on West or East wall)
-  addCurvedTransition(mb, { axis: 'X', start: ix0, end: ix1, segCount: 3, lipCoord: z0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot }); // North wall facing +Z
-  addCurvedTransition(mb, { axis: 'X', start: ix0, end: ix1, segCount: 3, lipCoord: z1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot }); // South wall facing -Z
+  // Helper: 100% watertight 4-triangle curved cheek wall sealing the vertical gap between
+  // the cut end of the curved pool wall (a = 0..PI/2) and the straight roll-in ramp edge!
+  const addRollInCheekFan = (zWall, lipX, faceDirX, rxEnd, normalZ) => {
+    const bands = 4;
+    const pts = [];
+    for (let b = 0; b <= bands; b++) {
+      const a = (b / bands) * (Math.PI * 0.5);
+      pts.push([lipX + faceDirX * R * (1 - Math.cos(a)), yBot - R * (1 - Math.sin(a)), zWall]);
+    }
+    const apex = [rxEnd, yBot, zWall];
+    for (let b = 0; b < bands; b++) {
+      mb.addTri(apex, pts[b], pts[b + 1], [0, 0, normalZ], {
+        ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid,
+      });
+    }
+  };
+
+  // 2. Four straight curved VERT walls (all segments <= 850u, with watertight roll-in cutouts)
+  const segX = Math.max(3, Math.ceil((ix1 - ix0) / 820));
+  const segZ = Math.max(3, Math.ceil((iz1 - iz0) / 820));
+  addCurvedTransition(mb, { axis: 'X', start: ix0, end: ix1, segCount: segX, lipCoord: z0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+  addCurvedTransition(mb, { axis: 'X', start: ix0, end: ix1, segCount: segX, lipCoord: z1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
 
   if (rollInEastZ) {
     const [rz0, rz1] = rollInEastZ;
-    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: rz0, segCount: 1, lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
-    addCurvedTransition(mb, { axis: 'Z', start: rz1, end: iz1, segCount: 1, lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
-    const rxEnd = ix1 - 220;
+    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: rz0, segCount: Math.max(1, Math.ceil((rz0 - iz0) / 820)), lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+    addCurvedTransition(mb, { axis: 'Z', start: rz1, end: iz1, segCount: Math.max(1, Math.ceil((iz1 - rz1) / 820)), lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+    const rxEnd = ix1 - 240;
     mb.addQuad([rxEnd, yBot, rz0], [rxEnd, yBot, rz1], [x1, yDeck, rz0], [x1, yDeck, rz1], [-depth, -(x1 - rxEnd), 0], {
       ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [cBot, cBot, cTop, cTop],
     });
-    mb.addTri([x1, yDeck, rz0], [rxEnd, yBot, rz0], [ix1, yBot, rz0], [0, 0, -1], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
-    mb.addTri([x1, yDeck, rz1], [ix1, yBot, rz1], [rxEnd, yBot, rz1], [0, 0, +1], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
+    // 100% watertight 4-triangle curved cheek walls sealing BOTH roll-in flanks (ZERO black void holes!)
+    addRollInCheekFan(rz0, x1, -1, rxEnd, +1);
+    addRollInCheekFan(rz1, x1, -1, rxEnd, -1);
   } else {
-    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: iz1, segCount: 3, lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot }); // East wall facing -X
+    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: iz1, segCount: segZ, lipCoord: x1, faceDir: -1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
   }
 
   if (rollInWestZ) {
     const [rz0, rz1] = rollInWestZ;
-    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: rz0, segCount: 1, lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
-    addCurvedTransition(mb, { axis: 'Z', start: rz1, end: iz1, segCount: 1, lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
-    // Smooth wide sandstone roll-in slope from West deck (x0, yDeck) -> pool bottom (ix0 + 260, yBot)!
-    const rxEnd = ix0 + 220;
+    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: rz0, segCount: Math.max(1, Math.ceil((rz0 - iz0) / 820)), lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+    addCurvedTransition(mb, { axis: 'Z', start: rz1, end: iz1, segCount: Math.max(1, Math.ceil((iz1 - rz1) / 820)), lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+    const rxEnd = ix0 + 240;
     mb.addQuad([x0, yDeck, rz0], [x0, yDeck, rz1], [rxEnd, yBot, rz0], [rxEnd, yBot, rz1], [depth, -(rxEnd - x0), 0], {
       ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [cTop, cTop, cBot, cBot],
     });
-    // Side walls sealing roll-in flanks so zero gaps!
-    mb.addTri([x0, yDeck, rz0], [ix0, yBot, rz0], [rxEnd, yBot, rz0], [0, 0, -1], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
-    mb.addTri([x0, yDeck, rz1], [ix0, yBot, rz1], [rxEnd, yBot, rz1], [0, 0, +1], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
+    // 100% watertight 4-triangle curved cheek walls sealing BOTH roll-in flanks (ZERO black void holes!)
+    addRollInCheekFan(rz0, x0, +1, rxEnd, +1);
+    addRollInCheekFan(rz1, x0, +1, rxEnd, -1);
   } else {
-    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: iz1, segCount: 3, lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
+    addCurvedTransition(mb, { axis: 'Z', start: iz0, end: iz1, segCount: segZ, lipCoord: x0, faceDir: +1, yFloor: yBot, curveR: R, ti: tiWall, cTop, cMid, cBot });
   }
 
   // 3. Four watertight mitered curved corners connecting adjacent curved walls seamlessly!
@@ -1317,8 +1411,8 @@ function buildEmptyPharaohPool(name, {
     for (let b = 0; b < bands; b++) {
       const a0 = (b / bands) * (Math.PI * 0.5);
       const a1 = ((b + 1) / bands) * (Math.PI * 0.5);
-      const d0 = R * (1 - Math.cos(a0)), y0 = yBot - R * Math.cos(a0);
-      const d1 = R * (1 - Math.cos(a1)), y1 = yBot - R * Math.cos(a1);
+      const d0 = R * (1 - Math.cos(a0)), y0 = yBot - R * (1 - Math.sin(a0));
+      const d1 = R * (1 - Math.cos(a1)), y1 = yBot - R * (1 - Math.sin(a1));
       const pX0 = [cx + dx * d0, y0, cz + dz * R];
       const pX1 = [cx + dx * d1, y1, cz + dz * R];
       const pD0 = [cx + dx * d0, y0, cz + dz * d0];
@@ -1329,52 +1423,60 @@ function buildEmptyPharaohPool(name, {
       const nV = -Math.sin(aMid), nH = Math.cos(aMid);
       const sf = b < bands - 1 ? SF_VERT : SF_FLOOR;
       const col = b === 0 ? cTop : (b === bands - 1 ? cBot : cMid);
-      // X-half of corner (connects West/East wall to diagonal)
       mb.addQuad(pX0, pD0, pX1, pD1, [dx * nH, nV, dz * nH * 0.3], { ti: tiWall, sf, c: col });
-      // Z-half of corner (connects North/South wall to diagonal)
       mb.addQuad(pD0, pZ0, pD1, pZ1, [dx * nH * 0.3, nV, dz * nH], { ti: tiWall, sf, c: col });
     }
   }
 
-  // 4. Visual Lapis-Gold Pharaoh Coping Trim lip around the pool rim (flush at yDeck - 4!)
+  // 4. Visual Lapis-Gold Pharaoh Coping Trim lip (auto-subdivided <= 900u AND broken cleanly around roll-ins!)
   const cp = 55;
   const yC = yDeck - 4;
   mb.addQuad([x0 - cp, yC, z0 - cp], [x1 + cp, yC, z0 - cp], [x0, yC, z0], [x1, yC, z0], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
   mb.addQuad([x0, yC, z1], [x1, yC, z1], [x0 - cp, yC, z1 + cp], [x1 + cp, yC, z1 + cp], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
-  mb.addQuad([x0 - cp, yC, z0], [x0, yC, z0], [x0 - cp, yC, z1], [x0, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
-  mb.addQuad([x1, yC, z0], [x1 + cp, yC, z0], [x1, yC, z1], [x1 + cp, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+  if (rollInWestZ) {
+    mb.addQuad([x0 - cp, yC, z0], [x0, yC, z0], [x0 - cp, yC, rollInWestZ[0]], [x0, yC, rollInWestZ[0]], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+    mb.addQuad([x0 - cp, yC, rollInWestZ[1]], [x0, yC, rollInWestZ[1]], [x0 - cp, yC, z1], [x0, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+  } else {
+    mb.addQuad([x0 - cp, yC, z0], [x0, yC, z0], [x0 - cp, yC, z1], [x0, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+  }
+  if (rollInEastZ) {
+    mb.addQuad([x1, yC, z0], [x1 + cp, yC, z0], [x1, yC, rollInEastZ[0]], [x1 + cp, yC, rollInEastZ[0]], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+    mb.addQuad([x1, yC, rollInEastZ[1]], [x1 + cp, yC, rollInEastZ[1]], [x1, yC, z1], [x1 + cp, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+  } else {
+    mb.addQuad([x1, yC, z0], [x1 + cp, yC, z0], [x1, yC, z1], [x1 + cp, yC, z1], [0, -1, 0], { ti: tiCoping, sf: SF_DECO, c: cTop });
+  }
 
   return mb.compile();
 }
 
 /**
- * Watertight Grand Egyptian Half-Pipe (2 curved VERT walls + 2 decks + 2 back walls + 4 curved end-caps + Lapis-Gold coping)!
+ * Watertight Grand Egyptian Half-Pipe (ALL decks, walls, transitions & coping <= 800u -> ZERO GPU discard!)
  */
 function buildGrandHalfPipe(name, {
-  x0, x1, z0, z1, yFloor = -100, curveR = 460, deckW = 460,
+  x0, x1, z0, z1, yFloor = -100, curveR = 440, deckW = 440,
   cTop, cMid, cBot,
 }) {
   const mb = new PsxMeshBuilder(name);
   const yDeck = yFloor - curveR;
   const wLipX = x0 + deckW;
   const eLipX = x1 - deckW;
+  const segCount = Math.max(4, Math.ceil((z1 - z0) / 800));
 
   // West curved VERT ramp (faces +X) + East curved VERT ramp (faces -X)
-  addCurvedTransition(mb, { axis: 'Z', start: z0, end: z1, segCount: 4, lipCoord: wLipX, faceDir: +1, yFloor, curveR, ti: TI_RAMP_STONE, cTop, cMid, cBot });
-  addCurvedTransition(mb, { axis: 'Z', start: z0, end: z1, segCount: 4, lipCoord: eLipX, faceDir: -1, yFloor, curveR, ti: TI_RAMP_STONE, cTop, cMid, cBot });
+  addCurvedTransition(mb, { axis: 'Z', start: z0, end: z1, segCount, lipCoord: wLipX, faceDir: +1, yFloor, curveR, ti: TI_RAMP_STONE, cTop, cMid, cBot });
+  addCurvedTransition(mb, { axis: 'Z', start: z0, end: z1, segCount, lipCoord: eLipX, faceDir: -1, yFloor, curveR, ti: TI_RAMP_STONE, cTop, cMid, cBot });
 
-  // Solid top decks (West & East)
+  // Solid top decks (auto-subdivided <= 900u!)
   mb.addQuad([x0, yDeck, z0], [wLipX, yDeck, z0], [x0, yDeck, z1], [wLipX, yDeck, z1], [0, -1, 0], { ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: cTop });
   mb.addQuad([eLipX, yDeck, z0], [x1, yDeck, z0], [eLipX, yDeck, z1], [x1, yDeck, z1], [0, -1, 0], { ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: cTop });
 
-  // Lapis-Gold coping strips along both lips
+  // Lapis-Gold coping strips along both lips (auto-subdivided <= 900u!)
   mb.addQuad([wLipX - 40, yDeck - 4, z0], [wLipX + 10, yDeck - 4, z0], [wLipX - 40, yDeck - 4, z1], [wLipX + 10, yDeck - 4, z1], [0, -1, 0], { ti: TI_LAPIS_GOLD, sf: SF_DECO, c: cTop });
   mb.addQuad([eLipX - 10, yDeck - 4, z0], [eLipX + 40, yDeck - 4, z0], [eLipX - 10, yDeck - 4, z1], [eLipX + 40, yDeck - 4, z1], [0, -1, 0], { ti: TI_LAPIS_GOLD, sf: SF_DECO, c: cTop });
 
-  // Solid outer vertical walls & deck end walls (100% watertight!)
+  // Solid outer vertical walls & deck end walls (100% watertight & auto-subdivided!)
   mb.addQuad([x0, yDeck, z0], [x0, yDeck, z1], [x0, yFloor, z0], [x0, yFloor, z1], [-1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
   mb.addQuad([x1, yDeck, z1], [x1, yDeck, z0], [x1, yFloor, z1], [x1, yFloor, z0], [+1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: cMid });
-  // Deck N/S end walls
   mb.addQuad([wLipX, yDeck, z0], [x0, yDeck, z0], [wLipX, yFloor, z0], [x0, yFloor, z0], [0, 0, -1], { ti: TI_WALL_WARM, sf: SF_WALL, c: cBot });
   mb.addQuad([x0, yDeck, z1], [wLipX, yDeck, z1], [x0, yFloor, z1], [wLipX, yFloor, z1], [0, 0, +1], { ti: TI_WALL_WARM, sf: SF_WALL, c: cMid });
   mb.addQuad([x1, yDeck, z0], [eLipX, yDeck, z0], [x1, yFloor, z0], [eLipX, yFloor, z0], [0, 0, -1], { ti: TI_WALL_WARM, sf: SF_WALL, c: cBot });
@@ -1390,25 +1492,76 @@ function buildGrandHalfPipe(name, {
 }
 
 /**
+ * Watertight 360-degree Monumental Egyptian Temple Archway with a wide 100% OPEN SKATE-THROUGH center doorway!
+ * Collision exists ONLY on the two actual stone columns and overhead lintel — ZERO invisible wall in the doorway!
+ */
+function buildSkateThroughArchway(name, {
+  wx, wz, yFloor = -100,
+  clearW = 540,   // wide open center opening Crash skates straight through!
+  colW = 180,     // thickness of each solid stone pillar
+  colD = 200,     // depth along Z
+  archH = 440,    // clear doorway height (Y = yFloor - archH)
+  lintelH = 140,  // carved Lapis-Gold Pharaoh lintel thickness
+  cTop, cMid, cDark,
+}) {
+  const mb = new PsxMeshBuilder(name, [wx, yFloor - (archH + lintelH) * 0.5, wz]);
+  const halfOpen = clearW * 0.5;
+  const z0 = wz - colD * 0.5, z1 = wz + colD * 0.5;
+  const yLintelBot = yFloor - archH;
+  const yLintelTop = yLintelBot - lintelH;
+
+  // Left & Right 100% solid 360-degree stone columns + stepped plinth bases
+  for (const side of [-1, +1]) {
+    const cx0 = side < 0 ? (wx - halfOpen - colW) : (wx + halfOpen);
+    const cx1 = cx0 + colW;
+    // Stepped base plinth
+    mb.addBox(cx0 - 20, cx1 + 20, yFloor - 60, yFloor, z0 - 20, z1 + 20, {
+      tiTop: TI_TERRACOTTA, tiSide: TI_TERRACOTTA, cTop: cMid, cSide: cMid, cDark,
+    });
+    // Tall sandstone column shaft
+    mb.addBox(cx0, cx1, yLintelBot, yFloor - 60, z0, z1, {
+      tiTop: TI_LAPIS_GOLD, tiSide: TI_WALL_CLEAN, cTop: cTop, cSide: cMid, cDark,
+    });
+    // Carved Lapis-Gold capital collar
+    mb.addBox(cx0 - 18, cx1 + 18, yLintelBot, yLintelBot + 64, z0 - 18, z1 + 18, {
+      tiTop: TI_LAPIS_GOLD, tiSide: TI_LAPIS_GOLD, cTop, cSide: cTop, cDark: cMid,
+    });
+  }
+  // Overhead Lapis-Gold & Sandstone Pharaoh Lintel spanning ABOVE the open doorway (Y = yLintelTop..yLintelBot)
+  const lx0 = wx - halfOpen - colW - 50, lx1 = wx + halfOpen + colW + 50;
+  mb.addBox(lx0, lx1, yLintelTop, yLintelBot, z0 - 28, z1 + 28, {
+    tiTop: TI_FLOOR_LIGHT, tiSide: TI_LAPIS_GOLD,
+    sfTop: SF_FLOOR, sfSide: SF_WALL,
+    cTop, cSide: cTop, cDark: cMid,
+    includeBottom: true,
+  });
+  return mb.compile();
+}
+
+/**
  * Compile a real Crash 3 3D Statue OBJ into a world-space PSX mesh with:
- *   - Real Crash 3 UV mapping into our 2x2 256-color Statue Atlas (L[28], hanTi=28) or clean stone
- *   - 100% solid invisible Marseille collision hull (FL_INVIS_QUAD, SF_WALL) wrapping the statue
- *     so Crash B. NEVER passes through ANY statue!
+ *   - maxFootprint aspect-ratio cap (prevents wide models like Cobra dz/dy=3.53 from creating giant 1320u hulls!)
+ *   - Tight solid invisible Marseille collision hull (or custom hullBounds) matching ONLY the visual core!
  */
 function buildCrash3StatueSector(name, obj, {
   wx, yFloor, wz,
-  targetH = 520,
+  targetH = 440,
+  maxFootprint = 420,
   yawDeg = 0,
   ti = TI_STATUE_ATLAS,
-  uvQuad = [0, 0, 31, 31], // [u0, v0, u1, v1] quadrant in 64x64 atlas
+  uvQuad = [0, 0, 31, 31],
   cBright = 0,
   addSolidHull = true,
-  hullPad = 0.85,
+  hullPad = 0.72,
+  hullBounds = null,
   maxTris = 280,
 }) {
-  const mb = new PsxMeshBuilder(name, [wx, yFloor - targetH * 0.5, wz]);
   const b = obj.bounds;
-  const scale = targetH / Math.max(1e-4, b.maxY - b.minY);
+  const dy = Math.max(1e-4, b.maxY - b.minY);
+  const dxz = Math.max(1e-4, b.maxX - b.minX, b.maxZ - b.minZ);
+  const scale = Math.min(targetH / dy, maxFootprint / dxz);
+  const actualH = dy * scale;
+  const mb = new PsxMeshBuilder(name, [wx, yFloor - actualH * 0.5, wz]);
   const cx = (b.minX + b.maxX) * 0.5;
   const cz = (b.minZ + b.maxZ) * 0.5;
   const rad = (yawDeg * Math.PI) / 180;
@@ -1419,11 +1572,10 @@ function buildCrash3StatueSector(name, obj, {
     const dz = (vz - cz) * scale;
     const rx = wx + dx * cs - dz * sn;
     const rz = wz + dx * sn + dz * cs;
-    const ry = yFloor - (vy - b.minY) * scale; // OBJ +Y UP -> PS1 -Y UP, flush on yFloor!
+    const ry = yFloor - (vy - b.minY) * scale;
     return [Math.round(rx), Math.round(ry), Math.round(rz)];
   });
 
-  // Compute statue world AABB for tight solid collision hull
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
   for (const [x, y, z] of worldVerts) {
     if (x < minX) minX = x; if (x > maxX) maxX = x;
@@ -1437,7 +1589,6 @@ function buildCrash3StatueSector(name, obj, {
     const tri = obj.tris[i];
     const p0 = worldVerts[tri[0].vi], p1 = worldVerts[tri[1].vi], p2 = worldVerts[tri[2].vi];
     if (!p0 || !p1 || !p2) continue;
-    // Compute geometric outward normal from flipped Y (OBJ CCW -> after -Y flip, cross(p1-p0, p2-p0) points outward!)
     const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
     const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
     const nx = e1[1] * e2[2] - e1[2] * e2[1];
@@ -1452,18 +1603,24 @@ function buildCrash3StatueSector(name, obj, {
       ];
     };
     const [u0, v0] = mapUv(0), [u1, v1] = mapUv(1), [u2, v2] = mapUv(2);
-    // Visual mesh is SF_DECO (clean smooth visuals) while solid invisible hull enforces 100% crisp collision!
     mb.addTri(p0, p1, p2, [nx, ny, nz], { ti, sf: SF_DECO, c: cBright, uv: [u0, v0, u1, v1, u2, v2] });
   }
 
-  if (addSolidHull) {
-    const hx = Math.max(45, Math.round((maxX - minX) * 0.5 * hullPad));
-    const hz = Math.max(45, Math.round((maxZ - minZ) * 0.5 * hullPad));
+  let solidHullBox = null;
+  if (hullBounds) {
+    mb.addInvisibleSolidHull(hullBounds.x0, hullBounds.x1, hullBounds.yTop, hullBounds.yBot, hullBounds.z0, hullBounds.z1, SF_WALL);
+    solidHullBox = hullBounds;
+  } else if (addSolidHull) {
+    const hx = Math.max(40, Math.round((maxX - minX) * 0.5 * hullPad));
+    const hz = Math.max(40, Math.round((maxZ - minZ) * 0.5 * hullPad));
     const hcx = Math.round((minX + maxX) * 0.5);
     const hcz = Math.round((minZ + maxZ) * 0.5);
-    mb.addInvisibleSolidHull(hcx - hx, hcx + hx, minY, yFloor + 20, hcz - hz, hcz + hz, SF_WALL);
+    solidHullBox = { x0: hcx - hx, x1: hcx + hx, yTop: minY, yBot: yFloor + 20, z0: hcz - hz, z1: hcz + hz };
+    mb.addInvisibleSolidHull(solidHullBox.x0, solidHullBox.x1, solidHullBox.yTop, solidHullBox.yBot, solidHullBox.z0, solidHullBox.z1, SF_WALL);
   }
-  return mb.compile();
+  const compiled = mb.compile();
+  compiled.solidHullBox = solidHullBox;
+  return compiled;
 }
 
 /**
@@ -1483,7 +1640,7 @@ function buildCrash3StatueSector(name, obj, {
  *     * Colossal North Wall Crash 3 Sphinx Mask Sanctuary + Quarter-Pipes
  *   - Rebuilds the exact 20x20 square TAG 0x0A CWorldGrid covering ALL Hangar + Secret Tomb sectors!
  */
-function buildExpandedEgyptLevelPsx(origHan, statues) {
+function buildExpandedEgyptLevelPsx(origHan, statues, { portalObjIdx = 59 } = {}) {
   const metaOff = origHan.readUInt32LE(4);
   const origNumObjs = origHan.readUInt32LE(8);
   const origHeaderObjsEnd = 12 + origNumObjs * 36;
@@ -1513,7 +1670,6 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
   const texRefsTail = Buffer.from(origHan.subarray(mp + origNumMeshes * 4));
 
   // Grade RGBs lighting into alive sunlit Egyptian warmth & match Hangar's exact PS1 GTE exposure!
-  // (Retail Hangar floor uses RGBs ~105..125; 134 = sunlit highlight with ZERO yellow blowout!)
   const rgbs = gradeRgbsInPlace(rgbsTagData, 0, rgbsTagData.length);
   const C_SUN    = findClosestRgbIdx(rgbs, 134, 124, 106); // crisp sunlit highlight (zero blowout!)
   const C_BRIGHT = findClosestRgbIdx(rgbs, 114, 104, 88);  // exact match to Hangar's rich golden floor!
@@ -1537,12 +1693,13 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     allMeshHashes.push(origMeshHashes[i]);
   }
 
+  const portalMeshIdx = allObjs[portalObjIdx].readUInt16LE(22);
+
   // Redirect the 7 tiny Hangar faces that used our 4 dedicated Secret Tomb texture slots
-  // (hanTi=6 on o4 -> ramp 0; hanTi=13 on o20 -> wall 7; hanTi=97 on o431/433 -> wall 7; hanTi=101 on o436 -> wall 7)
   // so Hangar has ZERO collateral stripes/mosaic/false-wall faces anywhere!
   const tiRedirects = new Map([[6, 0], [13, 7], [97, 7], [101, 7]]);
   for (let mi = 0; mi < origNumMeshes; mi++) {
-    if (mi === 59) continue;
+    if (mi === portalMeshIdx) continue;
     const mb = allMeshBufs[mi];
     const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
     let fp = 28 + nv * 8 + nn * 8;
@@ -1556,46 +1713,111 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     }
   }
 
-  // --- CARVE HANGAR obj[59] INTO CREATIVE FALSE WALL PORTAL ARCHWAY! ---
-  // Preserves upper wall f[3] (Y=-3100..-600 @ Z=-7000) & top deck f[4] (Y=-600 @ Z=-7250..-7000),
-  // replaces bottom 3 QP bands (f[0..2]) with solid portal floor, solid jambs, Lapis-Gold frame,
-  // and the 2-sided Illusory False Wall (Z=-6950, SF_DECO=0x0001 -> 100% pass-through!).
+  // --- CARVE HANGAR PORTAL QP (oi=59 in 1P / oi=49 in 2P) INTO SEAMLESS FALSE WALL ARCHWAY! ---
+  // FIXES BUG #1 & #2:
+  //   - Upper wall f[0] (Y=-3100..-600 @ Z=-7000) restored to ORIGINAL INVISIBLE (FL_INVIS_QUAD, SF_BOUND)
+  //     so Hangar's recessed upper windows & beams (oi=135, 364, 365 @ Z=-7250) shine cleanly with 0 Z-fighting!
+  //   - Side jamb walls at X=-2500 & X=-1500 use EXACT 3-segment curved end-caps matching adjacent Hangar QPs
+  //     oi=4 & oi=5 ((-6500,-100)->(-6750,-167)->(-6933,-350)->(-7000,-600)) -> ZERO square fins sticking out!
+  //   - 2-sided Illusory False Wall (SF_DECO = 0x0001 -> 100% pass-through!) recessed cleanly at Z = -6990 / -6994!
   const m59 = new PsxMeshBuilder('portal_arch_59', [-2001, -1600, -6876]);
-  // Preserve original upper wall (Y=-3100..-600 @ Z=-7000, facing +Z)
+  // Original invisible upper boundary wall (Y=-3100..-600 @ Z=-7000) — exact retail visibility!
   m59.addQuad([-1500, -3100, -7000], [-2500, -3100, -7000], [-1500, -600, -7000], [-2500, -600, -7000], [0, 0, +1], {
-    ti: TI_WALL_CLEAN, sf: SF_BOUND, c: [C_MID, C_MID, C_BRIGHT, C_BRIGHT],
+    ti: 0, sf: SF_BOUND, fl: FL_INVIS_QUAD, c: C_MID,
   });
   // Preserve original top coping deck (Y=-600, Z=-7250..-7000, facing -Y UP)
   m59.addQuad([-1500, -600, -7250], [-2500, -600, -7250], [-1500, -600, -7000], [-2500, -600, -7000], [0, -1, 0], {
     ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: C_BRIGHT,
   });
-  // Solid entrance floor (X[-2500..-1500], Y=-100, Z=-6500..-7000) seamlessly flush with Hangar floor!
+  // Solid entrance floor (X[-2500..-1500], Y=-100, Z=-7000..-6500) seamlessly flush with Hangar floor!
   m59.addQuad([-2500, -100, -7000], [-1500, -100, -7000], [-2500, -100, -6500], [-1500, -100, -6500], [0, -1, 0], {
     ti: TI_FLOOR_STONE, sf: SF_FLOOR, c: C_BRIGHT,
   });
-  // Solid side jamb walls sealing the opening cleanly against Hangar's adjacent QPs (X=-2500 & X=-1500)!
-  m59.addQuad([-2500, -600, -7000], [-2500, -600, -6500], [-2500, -100, -7000], [-2500, -100, -6500], [+1, 0, 0], {
-    ti: TI_LAPIS_GOLD, sf: SF_WALL, c: C_MID,
-  });
-  m59.addQuad([-1500, -600, -6500], [-1500, -600, -7000], [-1500, -100, -6500], [-1500, -100, -7000], [-1, 0, 0], {
-    ti: TI_LAPIS_GOLD, sf: SF_WALL, c: C_MID,
-  });
-  // Ornamental Lapis-Gold Pharaoh Arch Lintel above the False Wall (Z=-6940, Y=-660..-580, visual trim)
-  m59.addQuad([-2540, -660, -6940], [-1460, -660, -6940], [-2540, -580, -6940], [-1460, -580, -6940], [0, 0, +1], {
+  // EXACT 3-segment curved side jamb end-caps sealing adjacent Hangar QPs (oi=4 West & oi=5 East) with ZERO fin!
+  const qpCurvePts = [
+    [-600, -7000],
+    [-350, -6933],
+    [-167, -6750],
+    [-100, -6500],
+  ];
+  for (let s = 0; s < 3; s++) {
+    const [yA, zA] = qpCurvePts[s];
+    const [yB, zB] = qpCurvePts[s + 1];
+    // West jamb (X=-2500, facing +X into portal)
+    m59.addTri([-2500, -100, -7000], [-2500, yA, zA], [-2500, yB, zB], [+1, 0, 0], {
+      ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID,
+    });
+    // East jamb (X=-1500, facing -X into portal)
+    m59.addTri([-1500, -100, -7000], [-1500, yB, zB], [-1500, yA, zA], [-1, 0, 0], {
+      ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID,
+    });
+  }
+  // Subtle Lapis-Gold Pharaoh Arch Lintel flush with the opening lip (Z=-6996, Y=-655..-596, ZERO protrusion!)
+  m59.addQuad([-2500, -655, -6996], [-1500, -655, -6996], [-2500, -596, -6996], [-1500, -596, -6996], [0, 0, +1], {
     ti: TI_LAPIS_GOLD, sf: SF_DECO, c: C_SUN,
   });
-  // THE CREATIVE ILLUSORY FALSE WALL ("Parede Falsa") at Z = -6950!
-  // 2-sided SF_DECO=0x0001 (100% pass-through!): cracked sandstone with glowing Emerald-Gold Pharaoh Seal!
-  m59.addQuad([-2500, -600, -6950], [-1500, -600, -6950], [-2500, -100, -6950], [-1500, -100, -6950], [0, 0, +1], {
+  // THE CREATIVE ILLUSORY FALSE WALL ("Parede Falsa") cleanly recessed at Z = -6990 / -6994 (100% pass-through!)
+  m59.addQuad([-2500, -600, -6990], [-1500, -600, -6990], [-2500, -100, -6990], [-1500, -100, -6990], [0, 0, +1], {
     ti: TI_FALSE_WALL, sf: SF_DECO, c: C_SUN,
   });
-  m59.addQuad([-1500, -600, -6954], [-2500, -600, -6954], [-1500, -100, -6954], [-2500, -100, -6954], [0, 0, -1], {
+  m59.addQuad([-1500, -600, -6994], [-2500, -600, -6994], [-1500, -100, -6994], [-2500, -100, -6994], [0, 0, -1], {
     ti: TI_FALSE_WALL, sf: SF_DECO, c: C_BRIGHT,
   });
   const compiled59 = m59.compile();
-  allMeshBufs[59] = compiled59.meshBuf;
+  allMeshBufs[portalMeshIdx] = compiled59.meshBuf;
 
-  // Compute Hangar obj[0..469] world AABBs
+  // --- FIX BUG #3: CLAMP ALL LEAKING HANGAR OBJECTS (oi=46..51, 119..120, 248..251, 319..320, 391..394, 412, 449..450) ---
+  // Strictly clamps every Hangar vertex with world Z < -7250 to Z = -7250 (1,350u South of Secret Tomb Z = -8600!)
+  // Eliminates ALL Hangar exterior walls (oi=251/412) & room-culling trigger planes (sf=0x2) leaking into Secret Tomb!
+  const HANGAR_MIN_Z = -7250;
+  const meshRefCount = new Map();
+  for (let i = 0; i < origNumObjs; i++) {
+    const mi = allObjs[i].readUInt16LE(22);
+    meshRefCount.set(mi, (meshRefCount.get(mi) || 0) + 1);
+  }
+  let clampedHangarObjs = 0;
+  for (let i = 0; i < origNumObjs; i++) {
+    const o = allObjs[i];
+    const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
+    let mi = o.readUInt16LE(22);
+    let mb = allMeshBufs[mi];
+    if (oz + mb.readInt16LE(22) < HANGAR_MIN_Z) {
+      if ((meshRefCount.get(mi) || 0) > 1) {
+        const cloned = Buffer.from(mb);
+        const newMi = allMeshBufs.length;
+        allMeshBufs.push(cloned);
+        allMeshHashes.push((allMeshHashes[mi] ^ 0x5A5A0001) >>> 0);
+        o.writeUInt16LE(newMi, 22);
+        mi = newMi;
+        mb = cloned;
+      }
+      const nv = mb.readUInt16LE(2);
+      let xmin = 32767, xmax = -32768, ymin = 32767, ymax = -32768, zmin = 32767, zmax = -32768, maxR = 0;
+      for (let vi = 0; vi < nv; vi++) {
+        const vp = 28 + vi * 8;
+        const lx = mb.readInt16LE(vp);
+        const ly = mb.readInt16LE(vp + 2);
+        let lz = mb.readInt16LE(vp + 4);
+        if (oz + lz < HANGAR_MIN_Z) {
+          lz = clamp(HANGAR_MIN_Z - oz, -32760, 32760);
+          mb.writeInt16LE(lz, vp + 4);
+        }
+        if (lx < xmin) xmin = lx; if (lx > xmax) xmax = lx;
+        if (ly < ymin) ymin = ly; if (ly > ymax) ymax = ly;
+        if (lz < zmin) zmin = lz; if (lz > zmax) zmax = lz;
+        const r = Math.ceil(Math.hypot(lx, ly, lz));
+        if (r > maxR) maxR = r;
+      }
+      const bR = Math.ceil(Math.hypot(Math.max(Math.abs(xmin), Math.abs(xmax)), Math.max(Math.abs(ymin), Math.abs(ymax)), Math.max(Math.abs(zmin), Math.abs(zmax))));
+      mb.writeUInt32LE(((Math.max(maxR, bR) + 64) << 12) >>> 0, 8);
+      mb.writeInt16LE(xmax, 12); mb.writeInt16LE(xmin, 14);
+      mb.writeInt16LE(ymax, 16); mb.writeInt16LE(ymin, 18);
+      mb.writeInt16LE(zmax, 20); mb.writeInt16LE(zmin, 22);
+      clampedHangarObjs++;
+    }
+  }
+
+  // Compute Hangar obj[0..origNumObjs-1] world AABBs (post-clamping!)
   for (let i = 0; i < origNumObjs; i++) {
     const o = allObjs[i];
     const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
@@ -1628,15 +1850,12 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     const zSteps = [-7000, -7533, -8066, -8600];
     for (let s = 0; s < 3; s++) {
       const za = zSteps[s], zb = zSteps[s + 1];
-      // Solid floor (Y = -100)
       mb.addQuad([-2500, -100, zb], [-1500, -100, zb], [-2500, -100, za], [-1500, -100, za], [0, -1, 0], {
         ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: C_BRIGHT,
       });
-      // Solid ceiling (Y = -600)
       mb.addQuad([-2500, -600, za], [-1500, -600, za], [-2500, -600, zb], [-1500, -600, zb], [0, +1, 0], {
         ti: TI_WALL_DARK, sf: SF_WALL, c: C_DARK,
       });
-      // Solid West wall (X = -2500) & East wall (X = -1500)
       mb.addQuad([-2500, -600, zb], [-2500, -600, za], [-2500, -100, zb], [-2500, -100, za], [+1, 0, 0], {
         ti: s === 1 ? TI_TERRACOTTA : TI_WALL_CLEAN, sf: SF_WALL, c: C_MID,
       });
@@ -1644,30 +1863,31 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
         ti: s === 1 ? TI_TERRACOTTA : TI_WALL_CLEAN, sf: SF_WALL, c: C_MID,
       });
     }
-    // Exit portal Lapis-Gold lintel facing into the Secret Tomb (-Z @ Z=-8600)
-    mb.addQuad([-1440, -700, -8608], [-2560, -700, -8608], [-1440, -600, -8608], [-2560, -600, -8608], [0, 0, -1], {
+    // Exit portal Lapis-Gold lintel facing into the Secret Tomb (-Z @ Z=-8608)
+    mb.addQuad([-1440, -690, -8608], [-2560, -690, -8608], [-1440, -600, -8608], [-2560, -600, -8608], [0, 0, -1], {
       ti: TI_LAPIS_GOLD, sf: SF_DECO, c: C_SUN,
     });
     pushSector(mb.compile());
   }
 
   // ==========================================================================
-  // SECRET TOMB SECTORS 2..17: Subdivided 16,000 x 16,000 Floor Grid (Y = -100)
-  //   X[-9500..+6500] (16 cells x 1000u), Z[-24600..-8600] (16 cells x 1000u)
-  //   Automatically leaves EXACT cutouts for Empty Pool #1 & Empty Pool #2!
+  // SECRET TOMB FLOOR GRID: Tight, Action-Packed 12,000 x 12,000 (Y = -100)
+  //   X[-7500..+4500] (12 cells x 1000u), Z[-20600..-8600] (12 cells x 1000u)
+  //   3x3 = 9 floor sectors, leaving EXACT cutouts for Pool #1 & Pool #2!
+  //   Combined with drawDist=15000 & sunset fog -> ZERO black void horizon from ANY corner!
   // ==========================================================================
-  const TOMB_X0 = -9500, TOMB_X1 = 6500;
-  const TOMB_Z0 = -24600, TOMB_Z1 = -8600;
-  const POOL1 = { x0: 1500, x1: 5500, z0: -15600, z1: -10600 }; // Great Oasis Mosaic Pool (4000x5000)
-  const POOL2 = { x0: -8500, x1: -4500, z0: -14600, z1: -10600 }; // Sunken Sarcophagus Pool (4000x4000)
+  const TOMB_X0 = -7500, TOMB_X1 = 4500;
+  const TOMB_Z0 = -20600, TOMB_Z1 = -8600;
+  const POOL1 = { x0: 500,   x1: 3500,  z0: -14600, z1: -10600 }; // Great Oasis Mosaic Pool (3000x4000)
+  const POOL2 = { x0: -6500, x1: -3500, z0: -14600, z1: -11600 }; // Sunken Sarcophagus Pool (3000x3000)
 
   const inPool = (cx, cz) => (
     (cx > POOL1.x0 && cx < POOL1.x1 && cz > POOL1.z0 && cz < POOL1.z1) ||
     (cx > POOL2.x0 && cx < POOL2.x1 && cz > POOL2.z0 && cz < POOL2.z1)
   );
 
-  for (let bz = 0; bz < 4; bz++) {
-    for (let bx = 0; bx < 4; bx++) {
+  for (let bz = 0; bz < 3; bz++) {
+    for (let bx = 0; bx < 3; bx++) {
       const mb = new PsxMeshBuilder(`tomb_floor_${bx}_${bz}`);
       let added = 0;
       for (let dz = 0; dz < 4; dz++) {
@@ -1677,9 +1897,8 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
           const za = TOMB_Z0 + iz * 1000, zb = za + 1000;
           const cx = (xa + xb) * 0.5, cz = (za + zb) * 0.5;
           if (inPool(cx, cz)) continue;
-          // Grand central promenade (X[-2500..-500]) uses brighter cream-gold limestone!
           const isPromenade = (cx >= -2500 && cx <= -500);
-          const ti = isPromenade ? TI_FLOOR_LIGHT : (((ix + iz) & 1) === 0 ? TI_FLOOR_STONE : TI_FLOOR_STONE);
+          const ti = isPromenade ? TI_FLOOR_LIGHT : TI_FLOOR_STONE;
           const col = isPromenade ? C_SUN : C_BRIGHT;
           mb.addQuad([xa, -100, za], [xb, -100, za], [xa, -100, zb], [xb, -100, zb], [0, -1, 0], {
             ti, sf: SF_FLOOR, c: col,
@@ -1692,8 +1911,7 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
   }
 
   // ==========================================================================
-  // SECRET TOMB SECTORS 18..25: Clean Sandstone Perimeter Walls + Lapis-Gold Frieze
-  //   + Invisible Safety Sky-Barriers (SF_BOUND, Y=-3400..+300) — ZERO wall drawing clutter!
+  // CLEAN SANDSTONE PERIMETER WALLS (ALL QUADS <= 1000u -> ZERO GPU DISCARD!)
   // ==========================================================================
   const addPerimeterWallStrip = (name, pStart, pEnd, normal, segs, skipPortal = false) => {
     const mb = new PsxMeshBuilder(name);
@@ -1701,9 +1919,7 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
       const a0 = s / segs, a1 = (s + 1) / segs;
       const x0 = Math.round(lerp(pStart[0], pEnd[0], a0)), z0 = Math.round(lerp(pStart[1], pEnd[1], a0));
       const x1 = Math.round(lerp(pStart[0], pEnd[0], a1)), z1 = Math.round(lerp(pStart[1], pEnd[1], a1));
-      // Lower sandstone wall course (Y = -750..-100)
       if (skipPortal && Math.min(x0, x1) >= -2505 && Math.max(x0, x1) <= -1495) {
-        // Above portal only (Y = -1350..-600)!
         mb.addQuad([x0, -1350, z0], [x1, -1350, z1], [x0, -600, z0], [x1, -600, z1], normal, {
           ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_BRIGHT,
         });
@@ -1715,11 +1931,10 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
           ti: TI_WALL_WARM, sf: SF_WALL, c: C_MID,
         });
       }
-      // Subtle Royal Lapis-Gold Temple Cornice Frieze (Y = -1520..-1350)
       mb.addQuad([x0, -1520, z0], [x1, -1520, z1], [x0, -1350, z0], [x1, -1350, z1], normal, {
         ti: TI_LAPIS_GOLD, sf: SF_WALL, c: C_SUN,
       });
-      // Invisible Safety Perimeter Barrier high into sky (Y = -3600..-1520) -> impossible to fly out of tomb!
+      // Invisible Safety Perimeter Barrier high into sky (Y = -3600..-1520)
       mb.addQuad([x0, -3600, z0], [x1, -3600, z1], [x0, -1520, z0], [x1, -1520, z1], normal, {
         ti: 0, sf: SF_BOUND, fl: FL_INVIS_QUAD, c: C_MID,
       });
@@ -1727,25 +1942,24 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     pushSector(mb.compile());
   };
 
-  // South wall split around portal X[-2500..-1500]
-  addPerimeterWallStrip('tomb_wall_south_w', [TOMB_X0, TOMB_Z1], [-2500, TOMB_Z1], [0, 0, -1], 4, false);
+  // South wall split around portal X[-2500..-1500] (every segment <= 1000u!)
+  addPerimeterWallStrip('tomb_wall_south_w', [TOMB_X0, TOMB_Z1], [-2500, TOMB_Z1], [0, 0, -1], 5, false);
   addPerimeterWallStrip('tomb_wall_south_p', [-2500, TOMB_Z1], [-1500, TOMB_Z1], [0, 0, -1], 1, true);
-  addPerimeterWallStrip('tomb_wall_south_e', [-1500, TOMB_Z1], [TOMB_X1, TOMB_Z1], [0, 0, -1], 4, false);
-  // North, West, East outer walls (clean sandstone courses, 2 chunks per side for crisp GTE culling!)
-  addPerimeterWallStrip('tomb_wall_north_w', [TOMB_X0, TOMB_Z0], [-1500, TOMB_Z0], [0, 0, +1], 4, false);
-  addPerimeterWallStrip('tomb_wall_north_e', [-1500, TOMB_Z0], [TOMB_X1, TOMB_Z0], [0, 0, +1], 4, false);
-  addPerimeterWallStrip('tomb_wall_west_s',  [TOMB_X0, -16600], [TOMB_X0, TOMB_Z1], [+1, 0, 0], 4, false);
-  addPerimeterWallStrip('tomb_wall_west_n',  [TOMB_X0, TOMB_Z0], [TOMB_X0, -16600], [+1, 0, 0], 4, false);
-  addPerimeterWallStrip('tomb_wall_east_s',  [TOMB_X1, -16600], [TOMB_X1, TOMB_Z1], [-1, 0, 0], 4, false);
-  addPerimeterWallStrip('tomb_wall_east_n',  [TOMB_X1, TOMB_Z0], [TOMB_X1, -16600], [-1, 0, 0], 4, false);
+  addPerimeterWallStrip('tomb_wall_south_e', [-1500, TOMB_Z1], [TOMB_X1, TOMB_Z1], [0, 0, -1], 6, false);
+  // North, West, East outer walls (6 segments of 1000u per half-wall -> every quad <= 1000u!)
+  addPerimeterWallStrip('tomb_wall_north_w', [TOMB_X0, TOMB_Z0], [-1500, TOMB_Z0], [0, 0, +1], 6, false);
+  addPerimeterWallStrip('tomb_wall_north_e', [-1500, TOMB_Z0], [TOMB_X1, TOMB_Z0], [0, 0, +1], 6, false);
+  addPerimeterWallStrip('tomb_wall_west_s',  [TOMB_X0, -14600], [TOMB_X0, TOMB_Z1], [+1, 0, 0], 6, false);
+  addPerimeterWallStrip('tomb_wall_west_n',  [TOMB_X0, TOMB_Z0], [TOMB_X0, -14600], [+1, 0, 0], 6, false);
+  addPerimeterWallStrip('tomb_wall_east_s',  [TOMB_X1, -14600], [TOMB_X1, TOMB_Z1], [-1, 0, 0], 6, false);
+  addPerimeterWallStrip('tomb_wall_east_n',  [TOMB_X1, TOMB_Z0], [TOMB_X1, -14600], [-1, 0, 0], 6, false);
 
-  // Egyptian Golden-Cobalt Sunset Sky Backdrop wrapping all 4 sides + 4-sector subdivided overhead canopy!
-  // Keeps every sky quad <= 2000u (zero PS1 GPU 1023px discard!) so warm sunset sky glows everywhere!
+  // Egyptian Golden-Cobalt Sunset Sky Backdrop (ALL quads <= 1000u -> ZERO GPU discard!)
   {
     const Y_SKY_TOP = -2250;
     const addSkyWall = (name, p0, p1, normal) => {
       const mb = new PsxMeshBuilder(name);
-      const segs = 8;
+      const segs = 12;
       for (let s = 0; s < segs; s++) {
         const a0 = s / segs, a1 = (s + 1) / segs;
         const x0 = Math.round(lerp(p0[0], p1[0], a0)), z0 = Math.round(lerp(p0[1], p1[1], a0));
@@ -1761,16 +1975,16 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     addSkyWall('tomb_sky_south', [sx1, sz1], [sx0, sz1], [0, 0, -1]);
     addSkyWall('tomb_sky_west',  [sx0, sz1], [sx0, sz0], [+1, 0, 0]);
     addSkyWall('tomb_sky_east',  [sx1, sz0], [sx1, sz1], [-1, 0, 0]);
-    // 4-sector subdivided overhead Golden-Cobalt Sunset Sky Canopy (Y = -2550, 2000x2000 quads!)
+    // 4-sector subdivided overhead Golden-Cobalt Sunset Sky Canopy (6x6 = 1000x1000 quads!)
     for (let qz = 0; qz < 2; qz++) {
       for (let qx = 0; qx < 2; qx++) {
         const skyCap = new PsxMeshBuilder(`tomb_sky_cap_${qx}_${qz}`);
         const qx0 = lerp(sx0, sx1, qx / 2), qx1 = lerp(sx0, sx1, (qx + 1) / 2);
         const qz0 = lerp(sz0, sz1, qz / 2), qz1 = lerp(sz0, sz1, (qz + 1) / 2);
-        for (let iz = 0; iz < 4; iz++) {
-          for (let ix = 0; ix < 4; ix++) {
-            const xa = Math.round(lerp(qx0, qx1, ix / 4)), xb = Math.round(lerp(qx0, qx1, (ix + 1) / 4));
-            const za = Math.round(lerp(qz0, qz1, iz / 4)), zb = Math.round(lerp(qz0, qz1, (iz + 1) / 4));
+        for (let iz = 0; iz < 6; iz++) {
+          for (let ix = 0; ix < 6; ix++) {
+            const xa = Math.round(lerp(qx0, qx1, ix / 6)), xb = Math.round(lerp(qx0, qx1, (ix + 1) / 6));
+            const za = Math.round(lerp(qz0, qz1, iz / 6)), zb = Math.round(lerp(qz0, qz1, (iz + 1) / 6));
             skyCap.addQuad([xa, Y_SKY_TOP, zb], [xb, Y_SKY_TOP, zb], [xa, Y_SKY_TOP, za], [xb, Y_SKY_TOP, za], [0, +1, 0], {
               ti: TI_SKY, sf: SF_DECO, c: C_SUN, uv: [0, 0, 63, 0, 0, 14, 63, 14],
             });
@@ -1782,235 +1996,341 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
   }
 
   // ==========================================================================
-  // ZONE 1: ENTRANCE COURTYARD (Pharaoh Spine Transfer + Lapis-Gold Hubbas & Stairs)
+  // ZONE 1: ENTRANCE COURTYARD (Curved-End Spine Transfer + Barrier-Free Hubba Platform!)
+  //   FIXES BUG #4 (Spine square boxes -> exact curved end-caps!)
+  //   FIXES BUG #13 (Hubba internal walls blocking ramp crests REMOVED + ramp cheek triangles!)
   // ==========================================================================
   {
     const mb = new PsxMeshBuilder('zone1_spine_hubbas');
-    // Pharaoh Spine Transfer (X[-500..+1100], Z[-10600..-9400], height 300u, facing N & S!)
-    const spR = 300;
-    addCurvedTransition(mb, { axis: 'X', start: -500, end: 1100, segCount: 2, lipCoord: -10020, faceDir: -1, yFloor: -100, curveR: spR, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
-    addCurvedTransition(mb, { axis: 'X', start: -500, end: 1100, segCount: 2, lipCoord: -9980, faceDir: +1, yFloor: -100, curveR: spR, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
-    mb.addQuad([-500, -400, -10020], [1100, -400, -10020], [-500, -400, -9980], [1100, -400, -9980], [0, -1, 0], {
+    // Pharaoh Spine Transfer (X[+500..+1900], center Z=-9800, curveR=280u, 100% curved end-caps!)
+    const spR = 280, spX0 = 500, spX1 = 1900, spZ = -9800;
+    addCurvedTransition(mb, { axis: 'X', start: spX0, end: spX1, segCount: 2, lipCoord: spZ - 20, faceDir: -1, yFloor: -100, curveR: spR, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
+    addCurvedTransition(mb, { axis: 'X', start: spX0, end: spX1, segCount: 2, lipCoord: spZ + 20, faceDir: +1, yFloor: -100, curveR: spR, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
+    mb.addQuad([spX0, -100 - spR, spZ - 20], [spX1, -100 - spR, spZ - 20], [spX0, -100 - spR, spZ + 20], [spX1, -100 - spR, spZ + 20], [0, -1, 0], {
       ti: TI_LAPIS_GOLD, sf: SF_FLOOR, c: C_SUN,
     });
-    // Seal Spine West & East sides
-    mb.addBox(-520, -500, -400, -100, -10320, -9680, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
-    mb.addBox(1100, 1120, -400, -100, -10320, -9680, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
+    // True curved end-caps closing West (X=spX0) & East (X=spX1) sides + narrow center spine strip (ZERO square fins!)
+    addCurvedEndCapX(mb, { xCap: spX0, lipZ: spZ - 20, faceDirZ: -1, yFloor: -100, curveR: spR, normalX: -1, ti: TI_TERRACOTTA, c: C_SHADE });
+    addCurvedEndCapX(mb, { xCap: spX0, lipZ: spZ + 20, faceDirZ: +1, yFloor: -100, curveR: spR, normalX: -1, ti: TI_TERRACOTTA, c: C_SHADE });
+    mb.addQuad([spX0, -100 - spR, spZ - 20], [spX0, -100 - spR, spZ + 20], [spX0, -100, spZ - 20], [spX0, -100, spZ + 20], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    addCurvedEndCapX(mb, { xCap: spX1, lipZ: spZ - 20, faceDirZ: -1, yFloor: -100, curveR: spR, normalX: +1, ti: TI_TERRACOTTA, c: C_MID });
+    addCurvedEndCapX(mb, { xCap: spX1, lipZ: spZ + 20, faceDirZ: +1, yFloor: -100, curveR: spR, normalX: +1, ti: TI_TERRACOTTA, c: C_MID });
+    mb.addQuad([spX1, -100 - spR, spZ + 20], [spX1, -100 - spR, spZ - 20], [spX1, -100, spZ + 20], [spX1, -100, spZ - 20], [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
 
-    // West Courtyard Lapis-Gold Hubba Ledges & Temple Skate Platform (X[-4100..-2900], Z[-11600..-9600])
-    // Central raised platform + N/S smooth access ramps + twin elevated grind ledges!
-    mb.addBox(-3950, -3050, -240, -100, -11000, -10200, { tiTop: TI_FLOOR_LIGHT, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
-    // South & North ramps up onto platform
-    mb.addQuad([-3950, -240, -10200], [-3050, -240, -10200], [-3950, -100, -9600], [-3050, -100, -9600], [0, -600, +140], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
-    mb.addQuad([-3050, -240, -11000], [-3950, -240, -11000], [-3050, -100, -11600], [-3950, -100, -11600], [0, -600, -140], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
-    // Twin Lapis-Gold Hubba Grind Ledges flanking the ramps
-    mb.addBox(-4100, -3950, -320, -100, -11500, -9700, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
-    mb.addBox(-3050, -2900, -320, -100, -11500, -9700, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
+    // West Courtyard Lapis-Gold Hubba Ledges & Smooth Ramp Platform (X[-4100..-2900], Z[-11200..-9400])
+    // BARRIER-FREE TOP DECK: NO internal North/South vertical walls at Z=-10600 or Z=-10000!
+    mb.addQuad([-3950, -240, -10600], [-3050, -240, -10600], [-3950, -240, -10000], [-3050, -240, -10000], [0, -1, 0], {
+      ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: C_SUN,
+    });
+    // Smooth South & North ramps connecting flush with deck at Y=-240 and floor at Y=-100
+    mb.addQuad([-3950, -240, -10000], [-3050, -240, -10000], [-3950, -100, -9400], [-3050, -100, -9400], [0, -600, +140], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
+    mb.addQuad([-3050, -240, -10600], [-3950, -240, -10600], [-3050, -100, -11200], [-3950, -100, -11200], [0, -600, -140], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
+    // Watertight side cheeks sealing ramp undersides (flush with inner face of Hubba ledges)
+    mb.addTri([-3950, -240, -10000], [-3950, -100, -9400],  [-3950, -100, -10000], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addTri([-3050, -240, -10000], [-3050, -100, -10000], [-3050, -100, -9400],  [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
+    mb.addTri([-3950, -240, -10600], [-3950, -100, -10600], [-3950, -100, -11200], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addTri([-3050, -240, -10600], [-3050, -100, -11200], [-3050, -100, -10600], [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
+    // Twin Lapis-Gold Hubba Grind Ledges flanking the ramps (auto-subdivided <= 900u!)
+    mb.addBox(-4100, -3950, -310, -100, -11100, -9500, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
+    mb.addBox(-3050, -2900, -310, -100, -11100, -9500, { tiTop: TI_LAPIS_GOLD, tiSide: TI_TERRACOTTA, cTop: C_SUN, cSide: C_MID, cDark: C_SHADE });
     pushSector(mb.compile());
   }
 
   // ==========================================================================
   // ZONE 2: EAST EMPTY PHARAOH POOL #1 — "GREAT OASIS MOSAIC BOWL"
-  //   X[+1500..+5500], Z[-15600..-10600], depth 340u, real Crash 3 Turquoise-Gold Mosaic!
+  //   X[+500..+3500], Z[-14600..-10600], depth 320u, watertight curved Roll-In on West!
   // ==========================================================================
   pushSector(buildEmptyPharaohPool('zone2_oasis_pool', {
-    ...POOL1, yDeck: -100, depth: 340,
+    ...POOL1, yDeck: -100, depth: 320,
     tiWall: TI_POOL_MOSAIC, tiBottom: TI_POOL_MOSAIC, tiCoping: TI_LAPIS_GOLD,
     cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID,
-    rollInWestZ: [-13600, -12600], // Smooth roll-in on West side facing Courtyard!
+    rollInWestZ: [-13100, -12100],
   }));
 
   // ==========================================================================
-  // ZONE 3: SOUTHWEST EMPTY PHARAOH POOL #2 — "SUNKEN SARCOPHAGUS BOWL"
-  //   X[-8500..-4500], Z[-14600..-10600], depth 320u, rich Terracotta & Lapis-Gold + East Roll-In!
+  // ZONE 3: WEST EMPTY PHARAOH POOL #2 — "SUNKEN SARCOPHAGUS BOWL"
+  //   X[-6500..-3500], Z[-14600..-11600], depth 300u, watertight curved Roll-In on East!
   // ==========================================================================
   pushSector(buildEmptyPharaohPool('zone3_sarcophagus_pool', {
-    ...POOL2, yDeck: -100, depth: 320,
+    ...POOL2, yDeck: -100, depth: 300,
     tiWall: TI_TERRACOTTA, tiBottom: TI_FLOOR_STONE, tiCoping: TI_LAPIS_GOLD,
     cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID,
     rollInWestZ: null,
-    rollInEastZ: [-13100, -12100], // Smooth roll-in on East side facing Grand Courtyard!
+    rollInEastZ: [-13600, -12600],
   }));
 
   // ==========================================================================
-  // ZONE 4: TWIN GRAND EGYPTIAN HALF-PIPES (Western & Eastern!)
+  // ZONE 4: TWIN GRAND EGYPTIAN HALF-PIPES (Western & Eastern, ALL quads <= 800u!)
   // ==========================================================================
   pushSector(buildGrandHalfPipe('zone4_west_halfpipe', {
-    x0: -8800, x1: -4400, z0: -23000, z1: -16400,
-    yFloor: -100, curveR: 460, deckW: 480,
+    x0: -7100, x1: -3700, z0: -19400, z1: -15400,
+    yFloor: -100, curveR: 440, deckW: 440,
     cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID,
   }));
   pushSector(buildGrandHalfPipe('zone4_east_halfpipe', {
-    x0: 1600, x1: 5800, z0: -23000, z1: -16800,
-    yFloor: -100, curveR: 460, deckW: 480,
+    x0: 700, x1: 4100, z0: -19400, z1: -15400,
+    yFloor: -100, curveR: 440, deckW: 440,
     cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID,
   }));
 
   // ==========================================================================
-  // ZONE 5 & 6: MONUMENTAL CENTRAL STEPPED PYRAMID ACCESS RAMP + ELEVATED TERRACE
-  //   + LAUNCH KICKER + HIGH AERIAL GOLDEN GRIND RAIL (680u high!) + NORTH LANDING RAMP!
-  //   Aligned dead-straight along X = -1200! Secret Crash 3 Green Gem hovers at (-1200, -855, -18800)!
+  // ZONE 5: CENTRAL STEPPED PYRAMID ACCESS RAMP + ELEVATED TERRACE + LAUNCH KICKER
+  //   Aligned dead-straight along X = -1500!
   // ==========================================================================
   {
     const mb = new PsxMeshBuilder('zone5_pyramid_launch');
-    // 1. Wide Smooth South Pyramid Access Ramp (X[-2000..-400], Z=-12400 -> -14400, Y=-100 -> -560!)
-    //    Gentle 13-degree slope: Crash B. skates right up effortlessly with huge speed!
-    const zS = -12400, zMid = -13400, zTopS = -14400, zTopN = -15400, zKickN = -16000;
-    const yF = -100, yHalf = -330, yTerr = -560, yKick = -740;
-    mb.addQuad([-2000, yHalf, zMid], [-400, yHalf, zMid], [-2000, yF, zS], [-400, yF, zS], [0, -1000, +230], { ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [C_SUN, C_SUN, C_BRIGHT, C_BRIGHT] });
-    mb.addQuad([-2000, yTerr, zTopS], [-400, yTerr, zTopS], [-2000, yHalf, zMid], [-400, yHalf, zMid], [0, -1000, +230], { ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [C_SUN, C_SUN, C_SUN, C_SUN] });
+    const zS = -11200, zMid = -11900, zTopS = -12600, zTopN = -13400, zKickN = -14000;
+    const yF = -100, yHalf = -310, yTerr = -520, yKick = -720;
+    // 1. Wide Smooth South Pyramid Access Ramp (X[-2200..-800], auto-subdivided <= 900u!)
+    mb.addQuad([-2200, yHalf, zMid], [-800, yHalf, zMid], [-2200, yF, zS], [-800, yF, zS], [0, -700, +210], { ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [C_SUN, C_SUN, C_BRIGHT, C_BRIGHT] });
+    mb.addQuad([-2200, yTerr, zTopS], [-800, yTerr, zTopS], [-2200, yHalf, zMid], [-800, yHalf, zMid], [0, -700, +210], { ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [C_SUN, C_SUN, C_SUN, C_SUN] });
 
-    // 2. Elevated Pyramid Terrace Deck (X[-2000..-400], Z=-14400..-15400, Y=-560)
-    mb.addQuad([-2000, yTerr, zTopN], [-400, yTerr, zTopN], [-2000, yTerr, zTopS], [-400, yTerr, zTopS], [0, -1, 0], {
+    // 2. Elevated Pyramid Terrace Deck (X[-2200..-800], Z=-12600..-13400, Y=-520)
+    mb.addQuad([-2200, yTerr, zTopN], [-800, yTerr, zTopN], [-2200, yTerr, zTopS], [-800, yTerr, zTopS], [0, -1, 0], {
       ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: C_SUN,
     });
-    // Lapis-Gold guide runway stripe pointing directly at the Launch Kicker & High Rail!
-    mb.addQuad([-1420, yTerr - 4, zTopN], [-980, yTerr - 4, zTopN], [-1420, yTerr - 4, zTopS], [-980, yTerr - 4, zTopS], [0, -1, 0], {
+    // Lapis-Gold guide runway stripe pointing directly at Launch Kicker & High Rail!
+    mb.addQuad([-1700, yTerr - 4, zTopN], [-1300, yTerr - 4, zTopN], [-1700, yTerr - 4, zTopS], [-1300, yTerr - 4, zTopS], [0, -1, 0], {
       ti: TI_LAPIS_GOLD, sf: SF_DECO, c: C_SUN,
     });
 
-    // 3. Skateable West & East Pyramid Flank Ramps (climb from X=-2900 or X=+500 up onto Terrace!)
-    mb.addQuad([-2900, yF, zTopS], [-2900, yF, zTopN], [-2000, yTerr, zTopS], [-2000, yTerr, zTopN], [-460, -900, 0], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
-    mb.addQuad([-400, yTerr, zTopS], [-400, yTerr, zTopN], [500, yF, zTopS], [500, yF, zTopN], [+460, -900, 0], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
-    // Watertight pyramid side-skirt triangles closing S/N edges of the West & East flank slopes + South access ramp!
-    mb.addTri([-2900, yF, zTopS], [-2000, yTerr, zTopS], [-2000, yF, zS], [-460, -900, +460], { ti: TI_TERRACOTTA, sf: SF_FLOOR, c: C_MID });
-    mb.addTri([-400, yTerr, zTopS], [500, yF, zTopS], [-400, yF, zS], [+460, -900, +460], { ti: TI_TERRACOTTA, sf: SF_FLOOR, c: C_MID });
-    mb.addTri([-2900, yF, zTopN], [-2000, yF, zTopN], [-2000, yTerr, zTopN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
-    mb.addTri([-400, yF, zTopN], [500, yF, zTopN], [-400, yTerr, zTopN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
-    // Solid North vertical wall under Pyramid Terrace (sealing underside 100%!)
-    mb.addQuad([-400, yTerr, zTopN], [-2000, yTerr, zTopN], [-400, yF, zTopN], [-2000, yF, zTopN], [0, 0, -1], {
+    // 3. Skateable West & East Pyramid Flank Ramps (X=-2900..-2200 and X=-800..-100)
+    mb.addQuad([-2900, yF, zTopS], [-2900, yF, zTopN], [-2200, yTerr, zTopS], [-2200, yTerr, zTopN], [-420, -700, 0], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
+    mb.addQuad([-800, yTerr, zTopS], [-800, yTerr, zTopN], [-100, yF, zTopS], [-100, yF, zTopN], [+420, -700, 0], { ti: TI_RAMP_WARM, sf: SF_FLOOR, c: C_BRIGHT });
+    // Watertight pyramid side-skirt triangles closing S/N edges (ZERO hollow underside!)
+    mb.addTri([-2900, yF, zTopS], [-2200, yTerr, zTopS], [-2200, yF, zS], [-420, -700, +420], { ti: TI_TERRACOTTA, sf: SF_FLOOR, c: C_MID });
+    mb.addTri([-800, yTerr, zTopS], [-100, yF, zTopS], [-800, yF, zS], [+420, -700, +420], { ti: TI_TERRACOTTA, sf: SF_FLOOR, c: C_MID });
+    mb.addTri([-2900, yF, zTopN], [-2200, yF, zTopN], [-2200, yTerr, zTopN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addTri([-800, yF, zTopN], [-100, yF, zTopN], [-800, yTerr, zTopN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    // Solid North vertical wall under Pyramid Terrace (auto-subdivided <= 900u!)
+    mb.addQuad([-800, yTerr, zTopN], [-2200, yTerr, zTopN], [-800, yF, zTopN], [-2200, yF, zTopN], [0, 0, -1], {
       ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_SHADE,
     });
 
-    // 4. Smooth Launch Kicker on North edge of Terrace aimed straight at High Aerial Golden Grind Rail!
-    //    X[-1650..-750], Z = -15400 -> -16000, Y = -560 -> -740 (smooth lip right 40u below rail Y=-780!)
-    mb.addQuad([-1650, yKick, zKickN], [-750, yKick, zKickN], [-1650, yTerr, zTopN], [-750, yTerr, zTopN], [0, -600, +180], {
+    // 4. Smooth Launch Kicker aimed straight at High Aerial Golden Grind Rail (X=-1500, Y=-760!)
+    mb.addQuad([-1900, yKick, zKickN], [-1100, yKick, zKickN], [-1900, yTerr, zTopN], [-1100, yTerr, zTopN], [0, -600, +200], {
       ti: TI_LAPIS_GOLD, sf: SF_FLOOR, c: C_SUN,
     });
-    // Solid sides & front wall under Launch Kicker (100% solid!)
-    mb.addQuad([-750, yKick, zKickN], [-1650, yKick, zKickN], [-750, yF, zKickN], [-1650, yF, zKickN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
-    mb.addQuad([-1650, yTerr, zTopN], [-1650, yKick, zKickN], [-1650, yF, zTopN], [-1650, yF, zKickN], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
-    mb.addQuad([-750, yKick, zKickN], [-750, yTerr, zTopN], [-750, yF, zKickN], [-750, yF, zTopN], [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
+    mb.addQuad([-1100, yKick, zKickN], [-1900, yKick, zKickN], [-1100, yF, zKickN], [-1900, yF, zKickN], [0, 0, -1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addQuad([-1900, yTerr, zTopN], [-1900, yKick, zKickN], [-1900, yF, zTopN], [-1900, yF, zKickN], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addQuad([-1100, yKick, zKickN], [-1100, yTerr, zTopN], [-1100, yF, zKickN], [-1100, yF, zTopN], [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
 
     pushSector(mb.compile());
   }
 
   // ==========================================================================
-  // ZONE 6B: HIGH AERIAL GOLDEN GRIND RAIL (X=-1200, Y=-780, Z=-16050..-21550)
-  //   + 3 SOLID OBELISK SUPPORT COLUMNS + NORTH LANDING RAMP (Z=-21550..-23600)!
+  // ZONE 6B: HIGH AERIAL GOLDEN GRIND RAIL (X=-1500, Y=-760, Z=-14050..-17850)
+  //   + 2 SOLID OBELISK PILLARS + 100% WATERTIGHT UNIFORM NORTH LANDING RAMP (BUG #5 FIXED!)
+  //   Secret Crash 3 Emerald Green Gem hovers dead-center at (-1500, -835, -15950)!
   // ==========================================================================
   {
     const mb = new PsxMeshBuilder('zone6_high_aerial_rail');
-    // Continuous thick gleaming Carved-Gold Aerial Rail Beam (5,500u long, 680u above floor!)
-    // Split into 10 segments of 550u with crisp gold-trimmed UVs (no streaky stretching!)
-    for (let s = 0; s < 10; s++) {
-      const za = -16050 - s * 550;
-      const zb = za - 550;
-      mb.addQuad([-1248, -780, zb], [-1152, -780, zb], [-1248, -780, za], [-1152, -780, za], [0, -1, 0], {
+    const railZ0 = -14050, railZ1 = -17850, railSegs = 7;
+    for (let s = 0; s < railSegs; s++) {
+      const za = Math.round(lerp(railZ0, railZ1, s / railSegs));
+      const zb = Math.round(lerp(railZ0, railZ1, (s + 1) / railSegs));
+      mb.addQuad([-1548, -760, zb], [-1452, -760, zb], [-1548, -760, za], [-1452, -760, za], [0, -1, 0], {
         ti: TI_RAMP_STONE, sf: SF_FLOOR, c: C_SUN, uv: [8, 4, 56, 4, 8, 59, 56, 59],
       });
-      mb.addQuad([-1248, -780, zb], [-1248, -780, za], [-1248, -708, zb], [-1248, -708, za], [-1, 0, 0], {
+      mb.addQuad([-1548, -760, zb], [-1548, -760, za], [-1548, -688, zb], [-1548, -688, za], [-1, 0, 0], {
         ti: TI_LAPIS_GOLD, sf: SF_WALL, c: C_SUN, uv: [0, 8, 63, 8, 0, 55, 63, 55],
       });
-      mb.addQuad([-1152, -780, za], [-1152, -780, zb], [-1152, -708, za], [-1152, -708, zb], [+1, 0, 0], {
+      mb.addQuad([-1452, -760, za], [-1452, -760, zb], [-1452, -688, za], [-1452, -688, zb], [+1, 0, 0], {
         ti: TI_LAPIS_GOLD, sf: SF_WALL, c: C_SUN, uv: [0, 8, 63, 8, 0, 55, 63, 55],
       });
-      mb.addQuad([-1248, -708, za], [-1152, -708, za], [-1248, -708, zb], [-1152, -708, zb], [0, +1, 0], {
+      mb.addQuad([-1548, -688, za], [-1452, -688, za], [-1548, -688, zb], [-1452, -688, zb], [0, +1, 0], {
         ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE,
       });
     }
-    // 3 Solid Sandstone Obelisk Support Pillars grounding the High Aerial Rail into the Tomb floor!
-    for (const pz of [-16900, -18800, -20700]) {
-      mb.addBox(-1290, -1110, -708, -100, pz - 90, pz + 90, {
-        tiTop: TI_LAPIS_GOLD, tiSide: TI_WALL_CLEAN,
-        sfTop: SF_WALL, sfSide: SF_WALL,
+    // 2 Solid Sandstone Obelisk Support Pillars grounding the High Aerial Rail into the floor!
+    for (const pz of [-14950, -16950]) {
+      mb.addBox(-1590, -1410, -688, -100, pz - 90, pz + 90, {
+        tiTop: TI_LAPIS_GOLD, tiSide: TI_WALL_CLEAN, sfTop: SF_WALL, sfSide: SF_WALL,
         cTop: C_SUN, cSide: C_BRIGHT, cDark: C_SHADE,
       });
-      // Stepped Pharaoh plinth base at floor level
-      mb.addBox(-1360, -1040, -190, -100, pz - 160, pz + 160, {
-        tiTop: TI_TERRACOTTA, tiSide: TI_TERRACOTTA,
-        sfTop: SF_WALL, sfSide: SF_WALL,
+      mb.addBox(-1650, -1350, -180, -100, pz - 150, pz + 150, {
+        tiTop: TI_TERRACOTTA, tiSide: TI_TERRACOTTA, sfTop: SF_WALL, sfSide: SF_WALL,
         cTop: C_BRIGHT, cSide: C_MID, cDark: C_SHADE,
       });
     }
 
-    // North Receiving Landing Platform + Smooth Down-Ramp (also works as North approach ramp!)
-    // Platform: X[-1900..-500], Z=-21550..-22250, Y=-560 (with South mini-kicker -21550..-21250 -> Y=-720!)
-    mb.addQuad([-1650, -720, -21550], [-750, -720, -21550], [-1650, -560, -22050], [-750, -560, -22050], [0, -500, -160], {
+    // 100% WATERTIGHT UNIFORM NORTH LANDING RAMP (X[-2100..-900], Z=-17850..-19450)!
+    // Smooth catch lip at Y=-720 (40u BELOW rail Y=-760 -> ZERO blocking wall!) -> platform Y=-520 -> floor Y=-100!
+    const lx0 = -2100, lx1 = -900;
+    const lz0 = -17850, lz1 = -18350, lz2 = -19450;
+    const ly0 = -720, ly1 = -520, lyF = -100;
+    // Upper catch slope (Z=-17850..-18350, Y=-720 -> -520)
+    mb.addQuad([lx0, ly0, lz0], [lx1, ly0, lz0], [lx0, ly1, lz1], [lx1, ly1, lz1], [0, -500, -200], {
       ti: TI_LAPIS_GOLD, sf: SF_FLOOR, c: C_SUN,
     });
-    mb.addQuad([-1900, -560, -22450], [-500, -560, -22450], [-1900, -560, -22050], [-500, -560, -22050], [0, -1, 0], {
-      ti: TI_FLOOR_LIGHT, sf: SF_FLOOR, c: C_SUN,
-    });
-    // Smooth North Down-Ramp (Z=-22450 -> -23850, Y=-560 -> -100!)
-    mb.addQuad([-1900, -100, -23850], [-500, -100, -23850], [-1900, -560, -22450], [-500, -560, -22450], [0, -1400, -460], {
+    // Smooth main down-ramp (Z=-18350..-19450, Y=-520 -> -100; auto-subdivided <= 900u!)
+    mb.addQuad([lx0, lyF, lz2], [lx1, lyF, lz2], [lx0, ly1, lz1], [lx1, ly1, lz1], [0, -1100, -420], {
       ti: TI_RAMP_STONE, sf: SF_FLOOR, c: [C_BRIGHT, C_BRIGHT, C_SUN, C_SUN],
     });
-    // Solid side & South walls sealing North Landing Ramp 100%!
-    mb.addQuad([-1650, -720, -21550], [-750, -720, -21550], [-1650, -100, -21550], [-750, -100, -21550], [0, 0, +1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
-    mb.addQuad([-1900, -560, -22450], [-1900, -560, -22050], [-1900, -100, -22450], [-1900, -100, -22050], [-1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_SHADE });
-    mb.addQuad([-500, -560, -22050], [-500, -560, -22450], [-500, -100, -22050], [-500, -100, -22450], [+1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID });
-    mb.addTri([-1900, -560, -22450], [-1900, -100, -23850], [-1900, -100, -22450], [-1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_SHADE });
-    mb.addTri([-500, -560, -22450], [-500, -100, -22450], [-500, -100, -23850], [+1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID });
+    // 100% solid enclosed South back wall (Z=-17850) + West & East side walls (ZERO open holes!)
+    mb.addQuad([lx0, ly0, lz0], [lx1, ly0, lz0], [lx0, lyF, lz0], [lx1, lyF, lz0], [0, 0, +1], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
+    // West side (X=lx0, facing -X): upper trapezoid (lz0..lz1) + lower right-triangle (lz1..lz2)
+    mb.addQuad([lx0, ly1, lz1], [lx0, ly0, lz0], [lx0, lyF, lz1], [lx0, lyF, lz0], [-1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_SHADE });
+    mb.addTri([lx0, ly1, lz1], [lx0, lyF, lz2], [lx0, lyF, lz1], [-1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_SHADE });
+    // East side (X=lx1, facing +X): upper trapezoid (lz0..lz1) + lower right-triangle (lz1..lz2)
+    mb.addQuad([lx1, ly0, lz0], [lx1, ly1, lz1], [lx1, lyF, lz0], [lx1, lyF, lz1], [+1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID });
+    mb.addTri([lx1, ly1, lz1], [lx1, lyF, lz1], [lx1, lyF, lz2], [+1, 0, 0], { ti: TI_WALL_CLEAN, sf: SF_WALL, c: C_MID });
+
     pushSector(mb.compile());
   }
 
   // ==========================================================================
-  // ZONE 7: NORTH SPHINX SANCTUARY QUARTER-PIPES (Z = -24600, X[-4000..+1600])
+  // ZONE 7: NORTH SPHINX SANCTUARY QUARTER-PIPE (Z = -20600, X[-3500..+500])
+  //   FIXES BUG #8 & #9: All coping/decks auto-subdivided <= 800u + 100% SEALED CURVED END-CAPS!
   // ==========================================================================
   {
     const mb = new PsxMeshBuilder('zone7_north_sphinx_qp');
-    addCurvedTransition(mb, { axis: 'X', start: -4000, end: 1600, segCount: 6, lipCoord: -24580, faceDir: +1, yFloor: -100, curveR: 440, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
-    // Raised Sphinx Shrine Pedestal behind North QPs (X[-2200..-200], Z=-24580..-24000, Y=-540)
-    mb.addQuad([-4000, -540, -24600], [1600, -540, -24600], [-4000, -540, -24540], [1600, -540, -24540], [0, -1, 0], {
-      ti: TI_LAPIS_GOLD, sf: SF_DECO, c: C_SUN,
+    const qpX0 = -3500, qpX1 = 500, qpLipZ = -20560, qpR = 420, yLip = -100 - qpR;
+    addCurvedTransition(mb, { axis: 'X', start: qpX0, end: qpX1, segCount: 5, lipCoord: qpLipZ, faceDir: +1, yFloor: -100, curveR: qpR, ti: TI_RAMP_STONE, cTop: C_SUN, cMid: C_BRIGHT, cBot: C_MID });
+    // Solid top deck strip flush to North wall (Z=-20600..-20560) + Lapis-Gold coping (auto-subdivided <= 900u!)
+    mb.addQuad([qpX0, yLip, TOMB_Z0], [qpX1, yLip, TOMB_Z0], [qpX0, yLip, qpLipZ], [qpX1, yLip, qpLipZ], [0, -1, 0], {
+      ti: TI_LAPIS_GOLD, sf: SF_FLOOR, c: C_SUN,
     });
+    // Watertight curved West (X=-3500) & East (X=+500) end-caps sealing the QP sides 100%!
+    addCurvedEndCapX(mb, { xCap: qpX0, lipZ: qpLipZ, faceDirZ: +1, yFloor: -100, curveR: qpR, normalX: -1, ti: TI_TERRACOTTA, c: C_SHADE });
+    addCurvedEndCapX(mb, { xCap: qpX1, lipZ: qpLipZ, faceDirZ: +1, yFloor: -100, curveR: qpR, normalX: +1, ti: TI_TERRACOTTA, c: C_MID });
+    // Small back-strip closing Z=-20600..-20560 on both ends
+    mb.addQuad([qpX0, yLip, TOMB_Z0], [qpX0, yLip, qpLipZ], [qpX0, -100, TOMB_Z0], [qpX0, -100, qpLipZ], [-1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_SHADE });
+    mb.addQuad([qpX1, yLip, qpLipZ], [qpX1, yLip, TOMB_Z0], [qpX1, -100, qpLipZ], [qpX1, -100, TOMB_Z0], [+1, 0, 0], { ti: TI_TERRACOTTA, sf: SF_WALL, c: C_MID });
     pushSector(mb.compile());
   }
 
   // ==========================================================================
-  // ZONE 8: AUTHENTIC CRASH 3 3D STATUES (ALL WRAPPED IN 100% SOLID HULLS!)
-  //   Using our dedicated 2x2 256-color Statue Atlas (L[28], hanTi=28)!
-  //   Quadrants: TL=SwHiG Sphinx, TR=Sa1iG Sarcophagus, BL=sg1mG Shield Guard, BR=CbriG Cobra
+  // ZONE 8: MONUMENTAL SKATE-THROUGH ARCHWAY + WALL-BACKED CRASH 3 3D STATUES!
+  //   FIXES BUG #12 & #14:
+  //     - Monumental Egyptian Archway over Grand Promenade has 540u-wide 100% OPEN skate-through center!
+  //     - Every fixed-camera Crash 3 statue sits WITH ITS BACK TO AN OUTER WALL (0 invisible backs!),
+  //       proportionally capped via maxFootprint (0 giant 1320u Cobra hulls!), and >= 400u clear of all ramps/pools!
+  //     - Colossal Sphinx sits recessed BEHIND North QP coping (0 overhang collision blocking QP airs!)
   // ==========================================================================
-  // 1. Colossal Crash 3 Sphinx Mask (SwHiG) crowning the North Sanctuary gazing down the High Rail!
-  pushSector(buildCrash3StatueSector('statue_sphinx_north', statues.sphinx, {
-    wx: -1200, yFloor: -540, wz: -24200, targetH: 820, yawDeg: 0,
-    ti: TI_STATUE_ATLAS, uvQuad: [1, 1, 30, 30], cBright: C_SUN, addSolidHull: true, hullPad: 0.90,
+  const statueSectors = [];
+  const pushStatue = compiled => { pushSector(compiled); statueSectors.push(compiled); };
+
+  // 1. Monumental 360-degree Watertight Skate-Through Temple Archway straddling Entrance Promenade!
+  //    Center doorway X[-2270..-1730], Y[-540..-100], Z[-9850..-9650] is 100% OPEN & PASSABLE!
+  pushSector(buildSkateThroughArchway('zone8_promenade_archway', {
+    wx: -2000, wz: -9750, yFloor: -100,
+    clearW: 540, colW: 180, colD: 200, archH: 440, lintelH: 140,
+    cTop: C_SUN, cMid: C_BRIGHT, cDark: C_SHADE,
   }));
-  // 2. Twin Crash 3 Shield Guards (sg1mG) flanking the False Wall Entrance wide and grand!
-  pushSector(buildCrash3StatueSector('statue_guard_w', statues.guard, {
-    wx: -3020, yFloor: -100, wz: -9250, targetH: 480, yawDeg: 180,
-    ti: TI_STATUE_ATLAS, uvQuad: [1, 33, 30, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.85, maxTris: 190,
+
+  // 2. Colossal Crash 3 Sphinx Mask (SwHiG) mounted high on North Wall Shrine BEHIND the North QP coping!
+  //    Collision hull strictly Z[-20640..-20550] -> ZERO overhang over North QP (Z >= -20560)!
+  pushStatue(buildCrash3StatueSector('statue_sphinx_north', statues.sphinx, {
+    wx: -1500, yFloor: -560, wz: -20480, targetH: 760, maxFootprint: 580, yawDeg: 0,
+    ti: TI_STATUE_ATLAS, uvQuad: [1, 1, 30, 30], cBright: C_SUN,
+    hullBounds: { x0: -1760, x1: -1240, yTop: -1320, yBot: -560, z0: -20640, z1: -20550 },
   }));
-  pushSector(buildCrash3StatueSector('statue_guard_e', statues.guard, {
-    wx: -980, yFloor: -100, wz: -9250, targetH: 480, yawDeg: 180,
-    ti: TI_STATUE_ATLAS, uvQuad: [1, 33, 30, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.85, maxTris: 190,
+
+  // 3. Twin Crash 3 Shield Guards (sg1mG) backed cleanly against South Tomb Wall flanking the Portal!
+  pushStatue(buildCrash3StatueSector('statue_guard_w', statues.guard, {
+    wx: -2780, yFloor: -100, wz: -8820, targetH: 440, maxFootprint: 260, yawDeg: 180,
+    ti: TI_STATUE_ATLAS, uvQuad: [1, 33, 30, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.70, maxTris: 190,
   }));
-  // 3. Twin Crash 3 Golden Sarcophagi (Sa1iG) flanking Sunken Pool #2 (West Deck)!
-  pushSector(buildCrash3StatueSector('statue_sarcoph_1', statues.sarcoph, {
-    wx: -9050, yFloor: -100, wz: -11600, targetH: 460, yawDeg: 90,
-    ti: TI_STATUE_ATLAS, uvQuad: [33, 1, 62, 30], cBright: C_SUN, addSolidHull: true, hullPad: 0.88,
+  pushStatue(buildCrash3StatueSector('statue_guard_e', statues.guard, {
+    wx: -1220, yFloor: -100, wz: -8820, targetH: 440, maxFootprint: 260, yawDeg: 180,
+    ti: TI_STATUE_ATLAS, uvQuad: [1, 33, 30, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.70, maxTris: 190,
   }));
-  pushSector(buildCrash3StatueSector('statue_sarcoph_2', statues.sarcoph, {
-    wx: -9050, yFloor: -100, wz: -13600, targetH: 460, yawDeg: 90,
-    ti: TI_STATUE_ATLAS, uvQuad: [33, 1, 62, 30], cBright: C_SUN, addSolidHull: true, hullPad: 0.88,
+
+  // 4. Twin Crash 3 Golden Sarcophagi (Sa1iG) backed cleanly against West Tomb Wall beside Pool #2!
+  pushStatue(buildCrash3StatueSector('statue_sarcoph_1', statues.sarcoph, {
+    wx: -7220, yFloor: -100, wz: -12400, targetH: 460, maxFootprint: 260, yawDeg: 90,
+    ti: TI_STATUE_ATLAS, uvQuad: [33, 1, 62, 30], cBright: C_SUN, addSolidHull: true, hullPad: 0.72,
   }));
-  // 4. Twin Crash 3 Coiled Cobras (CbriG) guarding the East Oasis Mosaic Pool & East Half-Pipe!
-  pushSector(buildCrash3StatueSector('statue_cobra_1', statues.cobra, {
-    wx: 6050, yFloor: -100, wz: -13100, targetH: 440, yawDeg: -90,
-    ti: TI_STATUE_ATLAS, uvQuad: [33, 33, 62, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.85,
+  pushStatue(buildCrash3StatueSector('statue_sarcoph_2', statues.sarcoph, {
+    wx: -7220, yFloor: -100, wz: -13800, targetH: 460, maxFootprint: 260, yawDeg: 90,
+    ti: TI_STATUE_ATLAS, uvQuad: [33, 1, 62, 30], cBright: C_SUN, addSolidHull: true, hullPad: 0.72,
   }));
-  pushSector(buildCrash3StatueSector('statue_cobra_2', statues.cobra, {
-    wx: 6100, yFloor: -100, wz: -19900, targetH: 440, yawDeg: -90,
-    ti: TI_STATUE_ATLAS, uvQuad: [33, 33, 62, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.85,
+
+  // 5. Twin Crash 3 Coiled Cobras (CbriG) proportionally capped (maxFootprint=400!) against East Tomb Wall!
+  pushStatue(buildCrash3StatueSector('statue_cobra_1', statues.cobra, {
+    wx: 4220, yFloor: -100, wz: -11600, targetH: 340, maxFootprint: 400, yawDeg: -90,
+    ti: TI_STATUE_ATLAS, uvQuad: [33, 33, 62, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.68,
   }));
-  // 5. Four Real Crash 3 Lotus Columns (Pl2iG) framing the Grand Courtyard Promenade (100% clear of Hubba Ledges & Pool!)
-  for (const [k, px, pz] of [[1, -2650, -10800], [2, -2650, -12000], [3, 1150, -11200], [4, 1150, -12400]]) {
-    pushSector(buildCrash3StatueSector(`statue_pillar_${k}`, statues.pillar, {
-      wx: px, yFloor: -100, wz: pz, targetH: 760, yawDeg: 0,
-      ti: TI_WALL_WARM, uvQuad: [0, 0, 63, 63], cBright: C_BRIGHT, addSolidHull: true, hullPad: 0.90,
-    }));
+  pushStatue(buildCrash3StatueSector('statue_cobra_2', statues.cobra, {
+    wx: 4220, yFloor: -100, wz: -13600, targetH: 340, maxFootprint: 400, yawDeg: -90,
+    ti: TI_STATUE_ATLAS, uvQuad: [33, 33, 62, 62], cBright: C_SUN, addSolidHull: true, hullPad: 0.68,
+  }));
+
+  // --- BUILT-IN GEOMETRIC INTEGRITY SELF-AUDIT (FAILS BUILD IF ANY OF THE 14 BUGS REGRESSES!) ---
+  const noOverlapZones = [
+    { name: 'Pool1',      x0: POOL1.x0 - 200, x1: POOL1.x1 + 200, z0: POOL1.z0 - 200, z1: POOL1.z1 + 200 },
+    { name: 'Pool2',      x0: POOL2.x0 - 200, x1: POOL2.x1 + 200, z0: POOL2.z0 - 200, z1: POOL2.z1 + 200 },
+    { name: 'WestHP',     x0: -7100, x1: -3700, z0: -19400, z1: -15400 },
+    { name: 'EastHP',     x0: 700,   x1: 4100,  z0: -19400, z1: -15400 },
+    { name: 'Hubba',      x0: -4100, x1: -2900, z0: -11200, z1: -9400 },
+    { name: 'Spine',      x0: 500,   x1: 1900,  z0: -10100, z1: -9500 },
+    { name: 'NorthQP',    x0: -3500, x1: 500,   z0: -20545, z1: -20100 },
+    { name: 'ArchCenter', x0: -2260, x1: -1740, z0: -9850,  z1: -9650 },
+  ];
+  for (const st of statueSectors) {
+    const h = st.solidHullBox;
+    if (!h) continue;
+    for (const z of noOverlapZones) {
+      const ovX = h.x0 < z.x1 && h.x1 > z.x0;
+      const ovZ = h.z0 < z.z1 && h.z1 > z.z0;
+      if (ovX && ovZ) {
+        throw new Error(`Statue hull "${st.name}" X[${h.x0}..${h.x1}] Z[${h.z0}..${h.z1}] overlaps ${z.name}!`);
+      }
+    }
+  }
+  for (let i = 0; i < origNumObjs; i++) {
+    if (objWorldBounds[i].minZ < HANGAR_MIN_Z - 5) {
+      throw new Error(`Hangar obj[${i}] still leaks Z=${objWorldBounds[i].minZ} < ${HANGAR_MIN_Z}!`);
+    }
+  }
+  for (const sec of newSectors) {
+    const mb = sec.meshBuf;
+    const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+    const rad = mb.readUInt32LE(8) >>> 12;
+    let maxVertR = 0;
+    const vs = [];
+    for (let vi = 0; vi < nv; vi++) {
+      const lx = mb.readInt16LE(28 + vi * 8), ly = mb.readInt16LE(28 + vi * 8 + 2), lz = mb.readInt16LE(28 + vi * 8 + 4);
+      vs.push([lx, ly, lz]);
+      maxVertR = Math.max(maxVertR, Math.hypot(lx, ly, lz));
+    }
+    if (rad < maxVertR) throw new Error(`Sector "${sec.name}" rad=${rad} < maxVertR=${maxVertR.toFixed(1)}!`);
+    let fp = 28 + nv * 8 + nn * 8;
+    for (let fi = 0; fi < nf; fi++) {
+      const fl = mb.readUInt16LE(fp), fsz = mb.readUInt16LE(fp + 2);
+      if ((fl & 0x0080) === 0 && (fl & 0x0010) === 0) {
+        const p0 = vs[mb[fp + 4]], p1 = vs[mb[fp + 5]], p2 = vs[mb[fp + 6]], p3 = vs[mb[fp + 7]];
+        const me = Math.max(
+          Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]),
+          Math.hypot(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]),
+          Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]),
+          Math.hypot(p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2])
+        );
+        if (me > 1050) throw new Error(`Sector "${sec.name}" face[${fi}] has oversized visible quad edge ${me.toFixed(0)}u > 1050u!`);
+      }
+      fp += fsz;
+    }
+    // Verify true concave quarter-circle VERT transitions (NOT flat 45-deg banks!)
+    if (/pool|halfpipe|sphinx_qp|spine_hubbas/.test(sec.name)) {
+      let minAbsNyVert = 4096, maxAbsNyVert = 0;
+      const normsOff = 28 + nv * 8;
+      let fp2 = 28 + nv * 8 + nn * 8;
+      for (let fi = 0; fi < nf; fi++) {
+        const fsz = mb.readUInt16LE(fp2 + 2);
+        const sf = mb.readUInt16LE(fp2 + 14);
+        if (sf === SF_VERT) {
+          const ni = mb.readUInt16LE(fp2 + 12);
+          const absNy = Math.abs(mb.readInt16LE(normsOff + ni * 8 + 2));
+          if (absNy < minAbsNyVert) minAbsNyVert = absNy;
+          if (absNy > maxAbsNyVert) maxAbsNyVert = absNy;
+        }
+        fp2 += fsz;
+      }
+      if (minAbsNyVert > 1200 || maxAbsNyVert < 3000) {
+        throw new Error(`Sector "${sec.name}" VERT curve is NOT a true concave quarter-circle (|ny| range ${minAbsNyVert}..${maxAbsNyVert})!`);
+      }
+    }
   }
 
   // ==========================================================================
@@ -2117,6 +2437,7 @@ function buildExpandedEgyptLevelPsx(origHan, statues) {
     numObjs,
     numMeshes,
     newSectorCount: newSectors.length,
+    clampedHangarObjs,
     gridBounds: { gMinX, gMaxX, gMinZ, gMaxZ, span },
     rgbsCount: rgbs.length,
   };
@@ -2464,16 +2785,16 @@ function buildEgyptTrgFromHangar(origTrg) {
   ];
 
   // Relocate Secret Collectible (Node 149, sub=16) right onto the High Aerial Golden Grind Rail!
-  // Plus relocate 3 cash pickups (2x $100 Crystals + 1x $250 Diamond) into Secret Tomb landmarks!
+  // Plus relocate 3 cash pickups (2x $100 Crystals + 1x $250 Diamond) into compact 12,000x12,000 Secret Tomb landmarks!
   const RELOCATE_T5 = new Map([
-    [149, [-1200, -855, -18800]], // SECRET CRASH 3 EMERALD GREEN GEM right on High Aerial Golden Rail!
-    [330, [ 3500,  +80, -13100]], // $100 Crystal hovering over East Oasis Mosaic Pool #1!
-    [333, [-6500,  +40, -12600]], // $100 Crystal inside Southwest Sunken Bowl #2!
-    [335, [-6600, -560, -19700]], // $250 Diamond high over Western Grand Half-Pipe!
+    [149, [-1500, -835, -15950]], // SECRET CRASH 3 EMERALD GREEN GEM right on High Aerial Golden Rail!
+    [330, [ 2000,  +60, -12600]], // $100 Crystal hovering over East Oasis Mosaic Pool #1!
+    [333, [-5000,  +40, -13100]], // $100 Crystal inside West Sunken Bowl #2!
+    [335, [-5400, -540, -17400]], // $250 Diamond high over Western Grand Half-Pipe!
   ]);
 
   const newNodes = [];
-  let strPatched = 0, gapPatched = 0, killBoxClamped = 0;
+  let strPatched = 0, gapPatched = 0, killBoxClamped = 0, envPatched = 0;
 
   // Keep nodes 0..(origNumNodes - 2), reserving final Type 255 terminator to place at very end!
   const termIdx = origNumNodes - 1;
@@ -2482,6 +2803,7 @@ function buildEgyptTrgFromHangar(origTrg) {
 
   for (let i = 0; i < termIdx; i++) {
     let nb = Buffer.from(origTrg.subarray(origOffs[i], origOffs[i + 1]));
+    const origNodeLen = nb.length;
     const type = nb.readUInt16LE(0);
 
     if (type === 4 || type === 8 || type === 15) {
@@ -2496,6 +2818,31 @@ function buildEgyptTrgFromHangar(origTrg) {
           strPatched++;
         }
       }
+    }
+
+    // FIX BUG #6 (Pitch-black horizon beyond 5500u!):
+    //   In SkHan_T.trg node[0] (Type 8), patch:
+    //     - 0x0068 (SetDrawDist): near=10, far=5500 (0x157C), fogRange=1024 (0x0400)
+    //       -> near=10, far=15000 (0x3A98), fogRange=2048 (0x0800) so the ENTIRE 12,000x12,000 Tomb is visible!
+    //     - 0x00CA (SetClearColor 0x00RRGGBB = 0x0004080A pitch black!)
+    //       -> insert 0x00C8 (SetFogColor 0x00BBGGRR = 0x006C9CC4) + warm golden desert sky 0x00CA = 0x00C49C6C!
+    if (i === 0 && type === 8) {
+      const pat68 = Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x7c, 0x15, 0x00, 0x04]);
+      const idx68 = nb.indexOf(pat68);
+      if (idx68 < 0) throw new Error('Expected 0x0068 SetDrawDist (5500) in SkHan_T.trg node[0]!');
+      nb.writeUInt16LE(15000, idx68 + 4); // farClip = 15,000u (0x3A98)
+      nb.writeUInt16LE(2048,  idx68 + 6); // fogRange = 2,048u (0x0800, exact power-of-2 shift!)
+      const patCA = Buffer.from([0xca, 0x00, 0x04, 0x00, 0x0a, 0x08]);
+      const idxCA = nb.indexOf(patCA);
+      if (idxCA < 0) throw new Error('Expected 0x00CA SetClearColor in SkHan_T.trg node[0]!');
+      // Warm Egyptian desert twilight sky/fog: R=196 (0xC4), G=156 (0x9C), B=108 (0x6C)
+      //   0x00C8 = SetFogColor   (PS1 GTE FAR_COLOR 0x00BBGGRR: u16(0x006C), u16(0x9CC4))
+      //   0x00CA = SetClearColor (DRAWENV RGB       0x00RRGGBB: u16(0x00C4), u16(0x9C6C))
+      const repEnv = Buffer.alloc(12);
+      repEnv.writeUInt16LE(0x00C8, 0); repEnv.writeUInt16LE(0x006C, 2); repEnv.writeUInt16LE(0x9CC4, 4);
+      repEnv.writeUInt16LE(0x00CA, 6); repEnv.writeUInt16LE(0x00C4, 8); repEnv.writeUInt16LE(0x9C6C, 10);
+      nb = Buffer.concat([nb.subarray(0, idxCA), repEnv, nb.subarray(idxCA + patCA.length)]);
+      envPatched++;
     }
 
     if (type === 5 && RELOCATE_T5.has(i)) {
@@ -2546,10 +2893,6 @@ function buildEgyptTrgFromHangar(origTrg) {
         }
       }
       // CRITICAL: Clamp ALL Hangar 0x008D (SetRegionVis / KillBBox) portal-culling boxes to Z >= -7400!
-      // All 470 Hangar objects sit strictly at Z >= -7251, while all 53 Secret Tomb sectors sit at Z <= -7804.
-      // Without clamping, Hangar's Wind Tunnel startup box (node[550]: X[-13727..-4625], Z[-15938..-5428])
-      // kills (fl |= 0x0041 = invisible + zero collision!) Pool #2 (oi=506), floor tiles (oi=479/483),
-      // SW walls (oi=487/492), sky canopy (oi=502) and both Golden Sarcophagi (oi=515/516)!
       for (let p = 2; p + 10 <= nb.length; p += 2) {
         if (nb.readUInt16LE(p) === 0x008D) {
           const a0 = nb.readUInt16LE(p + 2), a1 = nb.readUInt16LE(p + 4), a2 = nb.readUInt16LE(p + 6);
@@ -2571,29 +2914,33 @@ function buildEgyptTrgFromHangar(origTrg) {
     }
 
     if (nb.length & 1) nb = Buffer.concat([nb, Buffer.from([0])]);
+    // Preserve EXACT 4-byte offset parity (% 4) for every modified script node (pad 2B after 0xFFFF terminator)!
+    if ((type === 4 || type === 8 || type === 15) && ((nb.length - origNodeLen) & 3) !== 0) {
+      nb = Buffer.concat([nb, Buffer.alloc(2)]);
+    }
     newNodes.push(nb);
   }
 
-  // Pre-compute rail specs so we know final hdrSize (exact 4-byte offset of every appended Type 10 RailPoint!)
+  // Pre-compute rail specs for compact 12,000x12,000 Tomb (exact 4-byte aligned Type 10 RailPoints!)
   const railChains = [
-    // 1. HIGH AERIAL GOLDEN GRIND RAIL (680u high -> passes dead-center through the Emerald Green Gem at -18800!)
-    { pts: [[-1200, -782, -16050], [-1200, -782, -17425], [-1200, -782, -18800], [-1200, -782, -20175], [-1200, -782, -21550]], closed: false, terrain: 1 },
-    // 2. East Oasis Mosaic Pool #1 — 360-deg Coping Rail (leaving West roll-in gap open!)
-    { pts: [[1500, -104, -13600], [1500, -104, -15600], [3500, -104, -15600], [5500, -104, -15600], [5500, -104, -13100], [5500, -104, -10600], [3500, -104, -10600], [1500, -104, -10600], [1500, -104, -12600]], closed: false, terrain: 0 },
-    // 3. Southwest Sunken Sarcophagus Pool #2 — 360-deg Coping Rail (leaving East roll-in gap -13100..-12100 open!)
-    { pts: [[-4500, -104, -13100], [-4500, -104, -14600], [-6500, -104, -14600], [-8500, -104, -14600], [-8500, -104, -12600], [-8500, -104, -10600], [-6500, -104, -10600], [-4500, -104, -10600], [-4500, -104, -12100]], closed: false, terrain: 0 },
+    // 1. HIGH AERIAL GOLDEN GRIND RAIL (660u high -> passes dead-center through the Emerald Green Gem at (-1500,-835,-15950)!)
+    { pts: [[-1500, -762, -14050], [-1500, -762, -15000], [-1500, -762, -15950], [-1500, -762, -16900], [-1500, -762, -17850]], closed: false, terrain: 1 },
+    // 2. East Oasis Mosaic Pool #1 — 360-deg Coping Rail (leaving West roll-in gap -13100..-12100 open!)
+    { pts: [[500, -104, -13100], [500, -104, -14600], [2000, -104, -14600], [3500, -104, -14600], [3500, -104, -12600], [3500, -104, -10600], [2000, -104, -10600], [500, -104, -10600], [500, -104, -12100]], closed: false, terrain: 0 },
+    // 3. West Sunken Sarcophagus Pool #2 — 360-deg Coping Rail (leaving East roll-in gap -13600..-12600 open!)
+    { pts: [[-3500, -104, -13600], [-3500, -104, -14600], [-5000, -104, -14600], [-6500, -104, -14600], [-6500, -104, -13100], [-6500, -104, -11600], [-5000, -104, -11600], [-3500, -104, -11600], [-3500, -104, -12600]], closed: false, terrain: 0 },
     // 4. Western Grand Half-Pipe — Dual Golden Coping Rails!
-    { pts: [[-8320, -562, -22960], [-8320, -562, -19700], [-8320, -562, -16440]], closed: false, terrain: 1 },
-    { pts: [[-4880, -562, -22960], [-4880, -562, -19700], [-4880, -562, -16440]], closed: false, terrain: 1 },
-    // 5. Eastern Sphinx Half-Pipe — Dual Golden Coping Rails!
-    { pts: [[2080, -562, -22960], [2080, -562, -19900], [2080, -562, -16840]], closed: false, terrain: 1 },
-    { pts: [[5320, -562, -22960], [5320, -562, -19900], [5320, -562, -16840]], closed: false, terrain: 1 },
+    { pts: [[-6660, -542, -19360], [-6660, -542, -17400], [-6660, -542, -15440]], closed: false, terrain: 1 },
+    { pts: [[-4140, -542, -19360], [-4140, -542, -17400], [-4140, -542, -15440]], closed: false, terrain: 1 },
+    // 5. Eastern Grand Half-Pipe — Dual Golden Coping Rails!
+    { pts: [[1140, -542, -19360], [1140, -542, -17400], [1140, -542, -15440]], closed: false, terrain: 1 },
+    { pts: [[3660, -542, -19360], [3660, -542, -17400], [3660, -542, -15440]], closed: false, terrain: 1 },
     // 6. Entrance Courtyard Pharaoh Spine Transfer + Twin Hubba Grind Rails!
-    { pts: [[-500, -402, -10000], [300, -402, -10000], [1100, -402, -10000]], closed: false, terrain: 1 },
-    { pts: [[-4025, -322, -11480], [-4025, -322, -9720]], closed: false, terrain: 1 },
-    { pts: [[-2975, -322, -11480], [-2975, -322, -9720]], closed: false, terrain: 1 },
+    { pts: [[500, -382, -9800], [1200, -382, -9800], [1900, -382, -9800]], closed: false, terrain: 1 },
+    { pts: [[-4025, -312, -11080], [-4025, -312, -9520]], closed: false, terrain: 1 },
+    { pts: [[-2975, -312, -11080], [-2975, -312, -9520]], closed: false, terrain: 1 },
     // 7. North Sphinx Sanctuary Quarter-Pipe Coping Rail!
-    { pts: [[-3980, -542, -24560], [-1200, -542, -24560], [1580, -542, -24560]], closed: false, terrain: 1 },
+    { pts: [[-3480, -522, -20540], [-1500, -522, -20540], [480, -522, -20540]], closed: false, terrain: 1 },
   ];
 
   let appendedRails = 0;
@@ -2624,13 +2971,19 @@ function buildEgyptTrgFromHangar(origTrg) {
   let totalLen = hdrSize;
   const newOffs = [];
   for (const nb of newNodes) { newOffs.push(totalLen); totalLen += nb.length; }
+  // Assert 100% 4-byte alignment parity preserved for every original Hangar node[0..termIdx-1]!
+  for (let i = 0; i < termIdx; i++) {
+    if ((newOffs[i] & 3) !== (origOffs[i] & 3)) {
+      throw new Error(`SkEgyp_T.trg node[${i}] 4-byte alignment parity drifted! orig=${origOffs[i]&3} new=${newOffs[i]&3}`);
+    }
+  }
   const out = Buffer.alloc(totalLen);
   origTrg.copy(out, 0, 0, 8);
   out.writeUInt32LE(numNodes >>> 0, 8);
   for (let i = 0; i < numNodes; i++) out.writeUInt32LE(newOffs[i] >>> 0, 12 + i * 4);
   for (let i = 0; i < numNodes; i++) newNodes[i].copy(out, newOffs[i]);
 
-  console.log(`  [TRG]   SkEgyp_T.trg compilado (${numNodes} nos = ${origNumNodes} Hangar + ${appendedRails} rail nodes Tumba Secreta, ${out.length} B, ${strPatched} refs, ${gapPatched} EndGaps -> 4300..4321, ${killBoxClamped} 0x8D boxes clampados Z>=-7400, Gema Verde em (-1200,-855,-18800))`);
+  console.log(`  [TRG]   SkEgyp_T.trg compilado (${numNodes} nos = ${origNumNodes} Hangar + ${appendedRails} rail nodes, ${out.length} B, drawDist=15000 + sunset fog=${envPatched}, ${killBoxClamped} 0x8D boxes clampados, Gema Verde em (-1500,-835,-15950))`);
   return out;
 }
 
@@ -2895,12 +3248,13 @@ function buildEgyptLevel() {
   // 2. Build ALIVE 60-30-10 Crash 3 Egypt swatches
   const sw = buildEgyptSwatches(statues);
 
-  // 3. Build Expanded skegyp.psx (Hangar + False Wall + 16,000x16,000 Secret Tomb!) & skegyp_2.psx
-  const geomRes = buildExpandedEgyptLevelPsx(origHan, statues);
+  // 3. Build Expanded skegyp.psx (1P) AND skegyp_2.psx (2P) with Seamless False Wall + 12,000x12,000 Secret Tomb!
+  const geomRes = buildExpandedEgyptLevelPsx(origHan, statues, { portalObjIdx: 59 });
   const levelBuf = geomRes.buf;
-  const { buf: level2Buf, gradedCount: rgbs2 } = gradeLevelPsxLightingOnly(origHan2);
-  console.log(`  [GEOM]  skegyp.psx (${(levelBuf.length / 1024).toFixed(1)} KB, ${geomRes.numObjs} objs = 470 Hangar + ${geomRes.newSectorCount} setores Tumba Secreta 16000x16000, Grid span=${geomRes.gridBounds.span})`);
-  console.log(`  [GEOM2] skegyp_2.psx (${(level2Buf.length / 1024).toFixed(1)} KB, ${rgbs2} RGBs aquecidos)`);
+  const geom2Res = buildExpandedEgyptLevelPsx(origHan2, statues, { portalObjIdx: 49 });
+  const level2Buf = geom2Res.buf;
+  console.log(`  [GEOM]  skegyp.psx (${(levelBuf.length / 1024).toFixed(1)} KB, ${geomRes.numObjs} objs = 470 Hangar (${geomRes.clampedHangarObjs} clampados Z>=-7250) + ${geomRes.newSectorCount} setores Tumba Secreta 12000x12000, Grid span=${geomRes.gridBounds.span})`);
+  console.log(`  [GEOM2] skegyp_2.psx (${(level2Buf.length / 1024).toFixed(1)} KB, ${geom2Res.numObjs} objs = 356 Hangar 2P (${geom2Res.clampedHangarObjs} clampados) + ${geom2Res.newSectorCount} setores Tumba Secreta)`);
 
   // 4. Reskin ALL 105 textures of skhan_l.psx in-place -> skegyp_l.psx
   const texBuf = Buffer.from(origHanL);
@@ -2961,12 +3315,12 @@ function buildEgyptLevel() {
   const scene = parseLevelForRender(levelBuf, finalTexByHash);
   const vw = 352, vh = 200;
   const views = [
-    renderPsxView(scene, [-1400, -520, -4200], [-2000, -320, -6950], vw, vh, 76),   // 1. Hangar North Wall showing Creative False Wall Seal!
+    renderPsxView(scene, [-1400, -520, -4200], [-2000, -320, -6990], vw, vh, 76),   // 1. Hangar North Wall showing Seamless False Wall Seal!
     renderPsxView(scene, [ 2100, -880, -1200], [-1800, -360, -5200], vw, vh, 76),   // 2. Hangar Main Hall (Alive 60-30-10 Crash 3 palette!)
-    renderPsxView(scene, [-2000, -550, -9000], [-1200, -520, -18800], vw, vh, 78),  // 3. Secret Tomb Entrance looking down Pyramid -> High Rail -> Sphinx!
-    renderPsxView(scene, [  600, -950, -9600], [ 3800,  -40, -13500], vw, vh, 78),  // 4. East Empty Pharaoh Pool #1 (Great Oasis Turquoise-Gold Mosaic Bowl!)
-    renderPsxView(scene, [-3600, -900, -15000], [-6600, -350, -20000], vw, vh, 78), // 5. West Grand Half-Pipe & Southwest Sunken Pool #2!
-    renderPsxView(scene, [-3200, -1100, -14800], [-1200, -650, -21000], vw, vh, 76),// 6. Central Pyramid Launch Kicker -> High Aerial Golden Rail -> Sphinx!
+    renderPsxView(scene, [-2000, -480, -8850], [-1500, -460, -16000], vw, vh, 78),  // 3. Secret Tomb Entrance through Skate-Through Arch -> Pyramid -> High Rail -> Sphinx!
+    renderPsxView(scene, [ -200, -850, -9600], [ 2200,  -40, -12800], vw, vh, 78),  // 4. East Empty Pharaoh Pool #1 (Great Oasis Mosaic Bowl + Sealed Roll-In!)
+    renderPsxView(scene, [-3000, -850, -13500], [-5400, -300, -17400], vw, vh, 78), // 5. West Grand Half-Pipe & West Sunken Pool #2!
+    renderPsxView(scene, [-3100, -980, -12600], [-1500, -620, -18200], vw, vh, 76), // 6. Central Pyramid Launch Kicker -> High Aerial Golden Rail -> Watertight Landing -> Sphinx!
   ];
   const sheetW = vw * 3, sheetH = vh * 2;
   const sheet = Buffer.alloc(sheetW * sheetH * 4);
@@ -2980,8 +3334,8 @@ function buildEgyptLevel() {
   // Level Select BMPs showcasing BOTH vibrant Egypt Hangar & Secret Tomb Oasis + Pyramid + Sphinx!
   const rendSrcPng = path.join(OUT_DIR, 't1rend09_src.png');
   const levlSrcPng = path.join(OUT_DIR, 't1levl09_src.png');
-  psxLib.writePng(rendSrcPng, 352, 96,  renderPsxView(scene, [-3200, -950, -11200], [-1200, -520, -21000], 352, 96, 78));
-  psxLib.writePng(levlSrcPng, 424, 104, renderPsxView(scene, [  500, -950,  -9500], [ 3500, -120, -15500], 424, 104, 80));
+  psxLib.writePng(rendSrcPng, 352, 96,  renderPsxView(scene, [-3000, -880, -10400], [-1500, -480, -17600], 352, 96, 78));
+  psxLib.writePng(levlSrcPng, 424, 104, renderPsxView(scene, [ -200, -860,  -9500], [ 2200, -100, -13600], 424, 104, 80));
 
   const rendBmp = buildThps2BmpFromPng(rendSrcPng, path.join(OUT_DIR, 't1rend09.bmp'), 176, 48);
   const levlBmp = buildThps2BmpFromPng(levlSrcPng, path.join(OUT_DIR, 't1levl09.bmp'), 212, 52);

@@ -1013,12 +1013,13 @@ try {
     const lCnt = voicesBuf.readUInt32LE(2052);
     const bCnt = voicesBuf.readUInt32LE(2056);
     const spuBase = voicesBuf.readUInt32LE(2060);
+    const cCnt = voicesBuf.readUInt32LE(2048 + 0x3E8);
     const sCnt = voicesBuf.readUInt32LE(2048 + 0x3F0);
-    if (magic !== 0x564F4943 || lCnt !== 14 || bCnt !== 14 || sCnt !== 13 || spuBase !== 0x58000) {
-      fail('VOICES', `VOICETBL invalido: magic=0x${magic.toString(16)}, lulao=${lCnt}, bolso=${bCnt}, silvio=${sCnt}, spu=0x${spuBase.toString(16)}`);
+    if (magic !== 0x564F4943 || lCnt !== 14 || bCnt !== 14 || sCnt !== 13 || cCnt !== 12 || spuBase !== 0x58000) {
+      fail('VOICES', `VOICETBL invalido: magic=0x${magic.toString(16)}, lulao=${lCnt}, bolso=${bCnt}, silvio=${sCnt}, crash=${cCnt}, spu=0x${spuBase.toString(16)}`);
     } else {
       let clipErr = 0, maxSpu = 0;
-      const totalClips = lCnt + bCnt + sCnt;
+      const totalClips = lCnt + bCnt + sCnt + cCnt;
       for (let i = 0; i < totalClips; i++) {
         const eb = 2048 + 16 + i * 16;
         const sOff = voicesBuf.readUInt32LE(eb);
@@ -1052,7 +1053,7 @@ try {
         if (!gotThps1Blk.equals(expThps1Blk)) {
           fail('VOICES', 'Setores 7..16 (THPS1_ENGINE 20.480 B) em VOICES.DAT diferem do bloco residente esperado!');
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 20 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 20KB + CASHART 6KB) + ${totalClips}/41 clips SPU-ADPCM 100% validos (max ${maxSpu} B / 159.728 B SPU RAM)`);
+          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 20 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 20KB + CASHART 6KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
         }
       }
     }
@@ -1166,8 +1167,9 @@ try {
         if (en.relOffset < prevRel) { fail('EGYPT20', `Arquivo ${ef} fora da ordem linear de carregamento em THPS1.WAD!`); egErr++; }
         prevRel = en.relOffset;
         const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
-        if (ef === 'skegyp.psx') {
+        if (ef === 'skegyp.psx' || ef === 'skegyp_2.psx') {
           const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
+          const nOrig = ef === 'skegyp.psx' ? 470 : 356;
           let p = pm, okRgbs = false, okGrid = false;
           while (p + 4 <= raw.length) {
             const tag = raw.readUInt32LE(p); p += 4;
@@ -1177,9 +1179,39 @@ try {
             if (tag === 0x0000000A && len >= 10000) okGrid = true;
             p += len;
           }
-          // Expanded Tomb Time: 470 Hangar sectors (with False Wall portal in obj[59]) + Massive 16,000x16,000 Secret Tomb (>= 500 objs, <= 360 KB)!
-          if (!okRgbs || !okGrid || nObj < 500 || raw.length < 250000 || raw.length > 360000) {
-            fail('EGYPT20', `skegyp.psx geometria Hangar+Tumba Secreta invalida (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid})`); egErr++;
+          const hdrEnd = 12 + nObj * 36;
+          const nMeshes = raw.readUInt32LE(hdrEnd);
+          let leakZ = 0, bigQuad = 0;
+          for (let oi = 0; oi < nObj; oi++) {
+            const ox = raw.readInt32LE(12 + oi * 36 + 4) >> 12;
+            const oy = raw.readInt32LE(12 + oi * 36 + 8) >> 12;
+            const oz = raw.readInt32LE(12 + oi * 36 + 12) >> 12;
+            const mi = raw.readUInt16LE(12 + oi * 36 + 22);
+            const mo = raw.readUInt32LE(hdrEnd + 4 + mi * 4);
+            if (oi < nOrig && oz + raw.readInt16LE(mo + 22) < -7255) leakZ++;
+            if (oi >= nOrig) {
+              const nv = raw.readUInt16LE(mo + 2), nn = raw.readUInt16LE(mo + 4), nf = raw.readUInt16LE(mo + 6);
+              const vs = [];
+              for (let vi = 0; vi < nv; vi++) vs.push([raw.readInt16LE(mo + 28 + vi * 8), raw.readInt16LE(mo + 28 + vi * 8 + 2), raw.readInt16LE(mo + 28 + vi * 8 + 4)]);
+              let fp = mo + 28 + nv * 8 + nn * 8;
+              for (let fi = 0; fi < nf; fi++) {
+                const fl = raw.readUInt16LE(fp), fsz = raw.readUInt16LE(fp + 2);
+                if ((fl & 0x0080) === 0 && (fl & 0x0010) === 0) {
+                  const p0 = vs[raw[fp + 4]], p1 = vs[raw[fp + 5]], p2 = vs[raw[fp + 6]], p3 = vs[raw[fp + 7]];
+                  const me = Math.max(
+                    Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]),
+                    Math.hypot(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]),
+                    Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]),
+                    Math.hypot(p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2])
+                  );
+                  if (me > 1050) bigQuad++;
+                }
+                fp += fsz;
+              }
+            }
+          }
+          if (!okRgbs || !okGrid || nObj < nOrig + 35 || raw.length < 240000 || raw.length > 360000 || leakZ > 0 || bigQuad > 0) {
+            fail('EGYPT20', `${ef} invalido (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid}, leakZ=${leakZ}, bigQuad=${bigQuad})`); egErr++;
           }
         }
         if (ef === 'skegyp_l.psx') {
@@ -1194,8 +1226,13 @@ try {
             fail('EGYPT20', `skegyp_o.psx invalido (meshes=${oInfo.numMeshes}, h8=0x${(oInfo.meshHashes[8]||0).toString(16)}, h9=0x${(oInfo.meshHashes[9]||0).toString(16)}, h20=0x${(oInfo.meshHashes[20]||0).toString(16)})`); egErr++;
           }
         }
-        if (ef === 'skegyp_t.trg' && (raw.subarray(0, 4).toString('ascii') !== '_TRG' || raw.readUInt32LE(8) < 750)) {
-          fail('EGYPT20', `skegyp_t.trg invalido (nodes=${raw.readUInt32LE(8)})`); egErr++;
+        if (ef === 'skegyp_t.trg') {
+          const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
+          const hasDraw15k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x98, 0x3a, 0x00, 0x08])) >= 0;
+          const hasSunset  = n0.indexOf(Buffer.from([0xc8, 0x00, 0x6c, 0x00, 0xc4, 0x9c, 0xca, 0x00, 0xc4, 0x00, 0x6c, 0x9c])) >= 0;
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || raw.readUInt32LE(8) < 750 || !hasDraw15k || !hasSunset) {
+            fail('EGYPT20', `skegyp_t.trg invalido (nodes=${raw.readUInt32LE(8)}, draw15k=${hasDraw15k}, sunset=${hasSunset})`); egErr++;
+          }
         }
       }
       // Verify SLUS 0x80035E34 (Secret Green Gem Hook) & levelsel.bin +0x0DF0 (PAD_DOWN/UP Special Levels Hook)!
@@ -1217,7 +1254,7 @@ try {
         fail('EGYPT20', `levelsel.bin +0x0DF0 hook Fases Especiais (seta baixo) divergente: 0x${lsUdHook.toString(16)} != 0x${expUdHook.toString(16)}`); egErr++;
       }
       if (egErr === 0) {
-        pass(`Fase Especial Tomb Time (Egito - Crash 3, ID 20 via Seta Baixo "FASES ESPECIAIS"): 5/5 arquivos lineares no THPS1.WAD (Hangar 470 + Tumba Secreta 16000x16000 + Parede Falsa, TAG 0x0A 20x20, 105 texturas 60-30-10 vivas, 21 objetos incl. Escaravelho 0x5120A107, Vaso 0x4EB2C689 & Gema Verde 0x5120A108, 757 nos TRG) + hooks MIPS 100% validos!`);
+        pass(`Fase Especial Tomb Time v4 (Egito - Crash 3, ID 20): 5/5 arquivos lineares (1P+2P Tumba Secreta 12000x12000, 0 vazamentos Hangar Z<-7250, 0 quads >1050u, drawDist=15000 + sunset fog, Arco Passavel 360°, 105 texturas, 21 objetos incl. Gema Verde 0x5120A108, 758 nos TRG) 100% validos!`);
       }
     }
     // Crash Bandicoot ("Crash B.", Brand-New Slot 20) Forensic Validation:

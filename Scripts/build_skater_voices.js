@@ -76,6 +76,27 @@ const cashArtPath = path.join(rootDir, 'build', 'lulao_cash_art.bin');
 //   Core Slots 0..7 fit strictly inside 16 sectors (32 KB) for adaptive tight-level fallback; full Slots 0..11
 //   fit inside 24 sectors (48 KB)!
 const CRASH_SFX_DIR = path.join(rootDir, 'crash_3_psx', 'crash3_thps2_master', '02_extracted_crash3_complete', '06_audio_sfx_music_speech', 'sfx_adio');
+const CRASH_SPEECH_DIR = path.join(rootDir, 'crash_3_psx', 'crash3_thps2_master', '02_extracted_crash3_complete', '06_audio_sfx_music_speech', 'speech_sdio');
+
+// Authentic Crash Bandicoot 3: Warped (SCUS_942.44) PlaySel Skater Select Voices (Slot 20: Crash B.)
+// Every clip was directly auditioned for iconic personality & exact Naughty Dog hardware pitch:
+//   - speech_sdio clips are native 22,050 Hz (trimmed cleanly past Warp Room hologram chirp -> instant vocal attack!)
+//   - sfx_adio vocal clips use their exact verified Crash 3 GOOL playback rate (asetrate -> resampled to 11,025 Hz, ZERO chipmunk!)
+//   - All 12 clips normalized to -13 LUFS (matching Silvio Santos, Lulao & Bolsonaro!) & packed at VOICETBL[41..52].
+const CRASH_MENU_CLIPS = [
+  { key: 'crash_00_warped_title',   label: 'Crash Bandicoot... WARPED!',         parts: [{ dir: CRASH_SPEECH_DIR, file: 'T30YO_6e181e65.wav', ss: 0.00, to: 2.45 }] },
+  { key: 'crash_01_whoa',           label: 'Crash: WHOA!',                       parts: [{ dir: CRASH_SFX_DIR,    file: 'arg0A_14da0049.wav', nativeHz: 8958 }] },
+  { key: 'crash_02_hoodabaga',      label: 'Aku Aku: HOODABAGA!',                parts: [{ dir: CRASH_SFX_DIR,    file: 'WD10A_75382049.wav', nativeHz: 9991 }] },
+  { key: 'crash_03_cortex_muck',    label: 'Cortex: Crash, Crash, Crash!',       parts: [{ dir: CRASH_SPEECH_DIR, file: 'C00WO_4c001d65.wav', ss: 0.50, to: 5.10 }, { dir: CRASH_SPEECH_DIR, file: 'C01WO_4c003d65.wav', ss: 0.00, to: 0.55 }] },
+  { key: 'crash_04_ukauka_learn',   label: 'Uka Uka: Miserable Bandicoots!',     parts: [{ dir: CRASH_SPEECH_DIR, file: 'U30YO_70181e65.wav', ss: 0.36, to: 4.75 }] },
+  { key: 'crash_05_akuaku_crystal', label: 'Aku Aku: Forgot the crystal!',       parts: [{ dir: CRASH_SPEECH_DIR, file: 'A20WO_48101d65.wav', ss: 0.50, to: 5.05 }] },
+  { key: 'crash_06_ukauka_crystals',label: 'Uka Uka: Give the crystals to me!',  parts: [{ dir: CRASH_SPEECH_DIR, file: 'S007O_6c0003e5.wav' }, { dir: CRASH_SPEECH_DIR, file: 'S017O_6c0023e5.wav' }, { dir: CRASH_SPEECH_DIR, file: 'S027O_6c0043e5.wav' }] },
+  { key: 'crash_07_ngin_meet',      label: 'N. Gin: Crash Bandicoot, we meet!',  parts: [{ dir: CRASH_SPEECH_DIR, file: 'G00WO_54001d65.wav', ss: 0.50, to: 5.10 }] },
+  { key: 'crash_08_dingodile',      label: 'Dingodile: Gday mates!',             parts: [{ dir: CRASH_SPEECH_DIR, file: 'D00WO_4e001d65.wav', ss: 0.50, to: 3.70 }] },
+  { key: 'crash_09_tiny_crystal',   label: 'Tiny Tiger: Stole pretty crystal!',  parts: [{ dir: CRASH_SPEECH_DIR, file: 'T10WO_6e081d65.wav', ss: 0.50, to: 5.10 }] },
+  { key: 'crash_10_ukauka_gameover',label: 'Uka Uka: GAME OVER!',                parts: [{ dir: CRASH_SPEECH_DIR, file: 'U10YO_70081e65.wav', ss: 0.50, to: 3.20 }] },
+  { key: 'crash_11_crash_aaargh',   label: 'Crash: AAAAARGH!',                   parts: [{ dir: CRASH_SFX_DIR,    file: 'De3cA_4e706649.wav', nativeHz: 11014 }] },
+];
 const CRASH_SFX_LIST = [
   { slot: 0,  role: 'wumpa_50',    file: 'frt0A_1edba049.vag', spuPitch: 0x03A0, goolSrc: 'FruiC@0x15ec' }, //  9,991 Hz — Wumpa Fruit bloop/pop
   { slot: 1,  role: 'crystal_100', file: 'Pb10A_66582049.vag', spuPitch: 0x0343, goolSrc: 'PartC@0x1684' }, //  8,990 Hz — Power Crystal chime
@@ -178,6 +199,90 @@ function encodeClipToSpu(mp3Path, cacheKey, force = false) {
   fs.writeFileSync(spuPath, spu);
   // Cleanup intermediate wav / raw
   try { fs.unlinkSync(wavPath); } catch (_) {}
+  try { fs.unlinkSync(rawSpuPath); } catch (_) {}
+  return spu;
+}
+
+function encodeCrashMenuClipToSpu(spec, force = false) {
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const wavPath = path.join(cacheDir, `${spec.key}.wav`);
+  const rawSpuPath = path.join(cacheDir, `${spec.key}.raw.spu`);
+  const spuPath = path.join(cacheDir, `${spec.key}.spu`);
+
+  let newestMtime = 0;
+  for (const part of spec.parts) {
+    const p = path.join(part.dir, part.file);
+    const st = fs.statSync(p);
+    if (st.mtimeMs > newestMtime) newestMtime = st.mtimeMs;
+  }
+  if (!force && fs.existsSync(spuPath)) {
+    const dstStat = fs.statSync(spuPath);
+    if (dstStat.size >= 64 && dstStat.mtimeMs >= newestMtime) {
+      return fs.readFileSync(spuPath);
+    }
+  }
+
+  const ffArgs = ['-y', '-v', 'error'];
+  for (const part of spec.parts) {
+    ffArgs.push('-i', path.join(part.dir, part.file));
+  }
+  const chains = [];
+  for (let i = 0; i < spec.parts.length; i++) {
+    const part = spec.parts[i];
+    const ops = [];
+    if (part.nativeHz) ops.push(`asetrate=${part.nativeHz}`);
+    if (part.ss !== undefined || part.to !== undefined) {
+      const start = part.ss !== undefined ? part.ss : 0;
+      const endPart = part.to !== undefined ? `:end=${part.to}` : '';
+      ops.push(`atrim=start=${start}${endPart},asetpts=PTS-STARTPTS`);
+    }
+    ops.push('aresample=22050');
+    chains.push(`[${i}:a]${ops.join(',')}[p${i}]`);
+  }
+  const concatIn = spec.parts.map((_, i) => `[p${i}]`).join('');
+  const tailAf = 'highpass=f=80,loudnorm=I=-13:TP=-1.0:LRA=9,afade=t=out:st=99:d=0.05,aresample=11025';
+  const filterGraph = spec.parts.length > 1
+    ? `${chains.join(';')};${concatIn}concat=n=${spec.parts.length}:v=0:a=1[cat];[cat]${tailAf}[out]`
+    : `${chains[0]};[p0]${tailAf}[out]`;
+
+  ffArgs.push(
+    '-filter_complex', filterGraph,
+    '-map', '[out]',
+    '-ac', '1',
+    '-ar', String(SPU_SAMPLE_RATE),
+    '-c:a', 'pcm_s16le',
+    wavPath
+  );
+  const ff = spawnSync(ffmpegExe, ffArgs, { encoding: 'utf8' });
+  if (ff.status !== 0) {
+    throw new Error(`ffmpeg falhou em ${spec.key}: ${ff.stderr || ff.stdout}`);
+  }
+
+  const enc = spawnSync(psxavencExe, [
+    '-q', '-t', 'spu', '-f', String(SPU_SAMPLE_RATE), '-a', '64', '-L', wavPath, rawSpuPath,
+  ], { encoding: 'utf8' });
+  if (enc.status !== 0) {
+    throw new Error(`psxavenc falhou em ${spec.key}: ${enc.stderr || enc.stdout}`);
+  }
+
+  let spu = fs.readFileSync(rawSpuPath);
+  for (let off = 0; off + 16 <= spu.length; off += 16) {
+    spu[off + 1] = spu[off + 1] & 0x01;
+  }
+  const lastOff = spu.length - 16;
+  const lastIsSilentStop =
+    spu[lastOff] === 0x00 &&
+    spu[lastOff + 1] === 0x01 &&
+    spu.subarray(lastOff + 2, lastOff + 16).every(b => b === 0);
+  if (!lastIsSilentStop) {
+    const padTail = Buffer.alloc(64, 0);
+    padTail[1] = 0x01; padTail[17] = 0x01; padTail[33] = 0x01; padTail[49] = 0x01;
+    spu = Buffer.concat([spu, padTail]);
+  }
+  if (spu.length > SPU_MAX_CLIP_BYTES) {
+    throw new Error(`Crash menu clip ${spec.key} excede SPU RAM: ${spu.length} B > ${SPU_MAX_CLIP_BYTES} B`);
+  }
+  fs.writeFileSync(spuPath, spu);
   try { fs.unlinkSync(rawSpuPath); } catch (_) {}
   return spu;
 }
@@ -561,15 +666,16 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
   if (lulaoFiles.length === 0 || bolsoFiles.length === 0 || silvioFiles.length === 0) {
     throw new Error(`Clips insuficientes: lulao=${lulaoFiles.length}, bolsonaro=${bolsoFiles.length}, silvio=${silvioFiles.length}`);
   }
-  const totalClipCount = lulaoFiles.length + bolsoFiles.length + silvioFiles.length;
-  if (totalClipCount > 62) {
-    throw new Error(`Total de vozes (${totalClipCount}) excede limite de 62 entradas (0x010..0x3EF) para preservar Hook_BailSfx @ +0x400.`);
+  const totalClipCount = lulaoFiles.length + bolsoFiles.length + silvioFiles.length + CRASH_MENU_CLIPS.length;
+  if (totalClipCount > 61) {
+    throw new Error(`Total de vozes (${totalClipCount}) excede limite de 61 entradas (0x010..0x3DF) para preservar crashMenuCount @ +0x3E8.`);
   }
 
   console.log(`=== Codificando Banco de Vozes PS1 SPU-ADPCM (${SPU_SAMPLE_RATE} Hz Mono) ===`);
   console.log(`  Lulao (Slot 2):         ${lulaoFiles.length} clips`);
   console.log(`  Bolsonaro (Slot 3):     ${bolsoFiles.length} clips`);
   console.log(`  Silvio Santos (Slot 1): ${silvioFiles.length} clips`);
+  console.log(`  Crash B. (Slot 20):     ${CRASH_MENU_CLIPS.length} clips (Crash 3 Warped autenticos!)`);
 
   // Preserve existing Sector 0 (MODCODE) if caller didn't pass one and VOICES.DAT already exists
   let sec0 = Buffer.alloc(2048, 0);
@@ -626,6 +732,35 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
         `${durSec.toFixed(2).padStart(5)}s | ${String(spu.length).padStart(6)} B (${String(secCount).padStart(2)} sec) @ +${allEntries[allEntries.length - 1].sectorOffset}`
       );
     }
+  }
+
+  // Pack Crash B. (Slot 20) PlaySel Selection Voices right after Silvio Santos (VOICETBL[41..52]!)
+  for (let i = 0; i < CRASH_MENU_CLIPS.length; i++) {
+    const spec = CRASH_MENU_CLIPS[i];
+    const spu = encodeCrashMenuClipToSpu(spec, force);
+    const secCount = Math.ceil(spu.length / 2048);
+    const padded = Buffer.alloc(secCount * 2048, 0);
+    spu.copy(padded, 0);
+    const durSec = (spu.length / 16) * 28 / SPU_SAMPLE_RATE;
+    if (spu.length > maxClipBytes) maxClipBytes = spu.length;
+    allEntries.push({
+      skater: 'Crash B.',
+      skaterIdx: 20,
+      clipIdx: i,
+      file: spec.key,
+      label: spec.label,
+      sectorOffset: curSector,
+      sectorCount: secCount,
+      byteSize: spu.length,
+      spuPitch: SPU_PITCH,
+      durationSec: Number(durSec.toFixed(2)),
+    });
+    payloads.push(padded);
+    curSector += secCount;
+    console.log(
+      `  [${'Crash B.'.padEnd(13)} #${String(i).padStart(2, '0')}] ${spec.label.padEnd(38)} ` +
+      `${durSec.toFixed(2).padStart(5)}s | ${String(spu.length).padStart(6)} B (${String(secCount).padStart(2)} sec) @ +${allEntries[allEntries.length - 1].sectorOffset}`
+    );
   }
 
   // Append ring-doubled LULAO_GPBANK (6890.625 Hz / pitch 0x0280) right after the 41 menu clips
@@ -743,6 +878,8 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
   sec1.writeUInt32LE(lulaoFiles.length, 0x004);
   sec1.writeUInt32LE(bolsoFiles.length, 0x008);
   sec1.writeUInt32LE(0x00058000, 0x00C);
+  sec1.writeUInt32LE(CRASH_MENU_CLIPS.length, 0x3E8); // crashMenuCount (Slot 20: Crash B.)
+  sec1.writeUInt32LE(0, 0x3EC);                       // g_CrashMenuClipIdx (runtime state)
   sec1.writeUInt32LE(silvioFiles.length, 0x3F0);
 
   for (let i = 0; i < allEntries.length; i++) {
@@ -784,6 +921,7 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     lulaoCount: lulaoFiles.length,
     bolsoCount: bolsoFiles.length,
     silvioCount: silvioFiles.length,
+    crashMenuCount: CRASH_MENU_CLIPS.length,
     totalClips: allEntries.length,
     entries: allEntries,
     gameplayBank: {
