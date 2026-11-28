@@ -97,11 +97,11 @@ const SYM = {
   g_Career:               0x800C2958,
 };
 
-// Fixed Mod RAM Addresses (reserved below heap 0x800EC800 = 20 resident sectors from VOICES.DAT!)
+// Fixed Mod RAM Addresses (reserved below heap 0x800ED000 = 21 resident sectors from VOICES.DAT!)
 const ADDR = {
   HeapStartPtr:        0x800E2674,
-  NewHeapStart:        0x800EC800,
-  CashArtBase:         0x800EB000, // Sectors 17..19 of VOICES.DAT (6,144 B boot-resident Lulao cash bills!)
+  NewHeapStart:        0x800ED000,
+  CashArtBase:         0x800EB800, // Sectors 18..20 of VOICES.DAT (6,144 B boot-resident Lulao cash bills!)
   Mod_BootInit:        0x800E2680,
   Tramp_BootMovie:     0x800E2734,
   Tramp_PlaySelScroll: 0x800E2744,
@@ -395,8 +395,8 @@ function assembleSlusTailCompact() {
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
 
-  // CdRead(20 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..16), CASHART (Sec17..19)
-  a.addiu(R.a0, R.zero, 20);
+  // CdRead(21 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART (Sec18..20)
+  a.addiu(R.a0, R.zero, 21);
   a.addiu(R.a1, R.s0, ADDR.ModCodeBase & 0xffff);
   a.jal(SYM.CdRead);
   a.addiu(R.a2, R.zero, 0x80);
@@ -3554,15 +3554,15 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.addiu(R.t1, R.zero, 16);             // Secret Emerald Green Gem (Tomb Time) / Crystal -> Gem Fanfare mode 6!
   a.beq(R.t0, R.t1, 'cgp_fire');
   a.addiu(R.v1, R.zero, 6);
-  a.addiu(R.t1, R.zero, 33);             // G5 Collectible -> Hangar (0), School Miami (12) & Tomb Time Egito (20) -> Aku Aku mode 7!
+  a.addiu(R.t1, R.zero, 33);             // G5 Collectible -> Hangar (0), School Miami (12) & Special Levels (20 Tomb Time, 21 Flaming Passion) -> Aku Aku mode 7!
   a.bne(R.t0, R.t1, 'cgp_not_crash');
   a.lw(R.t0, 14980, R.gp);               // delay slot: g_CurrentLevel
-  a.addiu(R.v1, R.zero, 7);              // fills load delay & sets mode 7 for all 3 branches!
+  a.addiu(R.v1, R.zero, 7);              // fills load delay & sets mode 7 for all branches!
   a.beq(R.t0, R.zero, 'cgp_fire');       // Level 0 = Hangar (5 Aku Aku!)
   a.addiu(R.t1, R.zero, 12);             // delay slot: 12 = School Miami
   a.beq(R.t0, R.t1, 'cgp_fire');
-  a.addiu(R.t1, R.zero, 20);             // delay slot: 20 = Tomb Time Egito
-  a.beq(R.t0, R.t1, 'cgp_fire');
+  a.sltiu(R.t1, R.t0, 20);               // delay slot: 0 if level >= 20 (Tomb Time 20 / Flaming Passion 21)!
+  a.beq(R.t1, R.zero, 'cgp_fire');
   a.nop();
 
   a.label('cgp_not_crash');
@@ -3809,9 +3809,9 @@ function applyAll() {
   patchWord(slus, ramToOff(0x800D50F8), 0x74756843, 0x6B63694B,                   'Fix School II G6 "Kick" @ 0x800D50F8');
   patchWord(slus, ramToOff(0x800D50FC), 0x6F686E69, 0x70696C66,                   'Fix School II G6 "flip" @ 0x800D50FC');
 
-  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000]);
+  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800]);
   patchWord(slus, ramToOff(0x800A294C), 0x3C04800E, 0x3C04800F,                   'InitHeap lui @ 0x800A294C');
-  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484C800,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000]);
+  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484D000,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800]);
   patchWord(slus, ramToOff(0x80053690), 0x28620018, 0x28620017,                   'Reserve SPU Voice 23 @ 0x80053690');
   patchWord(slus, ramToOff(0x800527B8), jalWord(SYM.SFX_FindGlobal),      jalWord(ADDR.Tramp_BailSfx),        'Hook SFX_Play Bail Round-Robin @ 0x800527B8');
   patchWord(slus, ramToOff(0x8006CAD4), jalWord(SYM.Movies_Init),         jalWord(ADDR.Mod_BootInit),         'Hook Movies_Init @ 0x8006CAD4');

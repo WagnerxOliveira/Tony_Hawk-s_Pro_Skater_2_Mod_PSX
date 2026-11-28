@@ -32,6 +32,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { buildAllThps1CustomObjects } = require('./mod_thps1_custom_objects');
 const { buildEgyptLevel } = require('./mod_egypt_level');
+const { buildFlamingPassionLevel } = require('./mod_flaming_passion_level');
 
 const ROOT = path.resolve(__dirname, '..');
 const THPS1_DIR = path.join(ROOT, 'EXTRAIDOS_ARQUIVOS_THPS1');
@@ -721,6 +722,20 @@ function main() {
   addFile('skegyp_2.psx', egyptRes.level2Buf || egyptRes.levelBuf);
   console.log(`  [EGYPT-20]   +7 ativos ineditos de Tomb Time (Egito - Crash 3) integrados (2 BMPs in-place + 5 em ordem linear no THPS1.WAD)!`);
 
+  // 4C. Build & include Second Special Crash 3 Level ("Flaming Passion", Arabia - Crash 3, Level ID 21!)
+  //     Preserves 100% of School II skeleton + 2 secret garden portals -> Colossal Arabian Rooftop Kingdom!
+  //     Pack in EXACT engine load order (_t.trg -> _l.psx -> _o.psx -> .psx -> _2.psx) -> ZERO backward seeks!
+  console.log('');
+  const fpRes = buildFlamingPassionLevel();
+  addFile('t1rend10.bmp', fpRes.rendBmp);
+  addFile('t1levl10.bmp', fpRes.levlBmp);
+  addFile('SkFlm_T.trg',  fpRes.trgBuf);
+  addFile('skflm_l.psx',  fpRes.texBuf);
+  addFile('skflm_o.psx',  fpRes.objBuf);
+  addFile('skflm.psx',    fpRes.levelBuf);
+  addFile('skflm_2.psx',  fpRes.level2Buf);
+  console.log(`  [FLAMING-21] +7 ativos ineditos de Flaming Passion (Arabia - Crash 3) integrados (2 BMPs in-place + 5 em ordem linear no THPS1.WAD)!`);
+
   // 5. Deduplicate against originals_backup/CD.WAD (Neversoft left 43 byte-identical THPS1 .PSX files inside THPS2!)
   const origCdWad = fs.readFileSync(path.join(ROOT, 'originals_backup', 'CD.WAD'));
   const origCdHed = fs.readFileSync(path.join(ROOT, 'originals_backup', 'CD.HED'));
@@ -758,12 +773,12 @@ function main() {
   //       -> Eliminates ALL 3 full-disc Minute-71 seeks (-2.5..-4.5s) on THPS1 level loads!
   const rendBmps = neededEntries.filter(e => e.name.startsWith('t1rend')).sort((a, b) => a.name.localeCompare(b.name));
   const levlBmps = neededEntries.filter(e => e.name.startsWith('t1levl')).sort((a, b) => a.name.localeCompare(b.name));
-  if (rendBmps.length !== 10 || levlBmps.length !== 10) {
-    throw new Error(`Esperados 10 t1rend + 10 t1levl BMPs, encontrados ${rendBmps.length}+${levlBmps.length}`);
+  if (rendBmps.length !== 11 || levlBmps.length !== 11) {
+    throw new Error(`Esperados 11 t1rend + 11 t1levl BMPs, encontrados ${rendBmps.length}+${levlBmps.length}`);
   }
 
-  const REND_SLOT_IDX = 573; // s2bgd3.bmp (61s @ LBA 7955, 100% shadowed by levelsel.pre -> holds 10x5=50s!)
-  const LEVL_SLOT_IDX = 578; // s2bgd5.bmp (61s @ LBA 8049, 100% shadowed by equipsel.pre -> holds 10x6=60s!)
+  const REND_SLOT_IDX = 573; // s2bgd3.bmp (61s @ LBA 7955, 100% shadowed by levelsel.pre -> holds 10x5=50s; t1rend10 goes in [573..574] free tail!)
+  const LEVL_SLOT_IDX = 578; // s2bgd5.bmp (61s @ LBA 8049, 100% shadowed by equipsel.pre -> holds 10x6=60s; t1levl10 goes in [579..580] free tail!)
   const rendSlotOff = origCdHed.readUInt32LE(REND_SLOT_IDX * 12 + 4);
   const rendSlotEnd = origCdHed.readUInt32LE((REND_SLOT_IDX + 1) * 12 + 4);
   const levlSlotOff = origCdHed.readUInt32LE(LEVL_SLOT_IDX * 12 + 4);
@@ -912,6 +927,7 @@ function main() {
       },
     ];
     let totalCrashInPlaceSec = 0;
+    const slotEndSecAfterCrash = new Map();
     for (const slot of CRASH_INPLACE_SLOTS) {
       const firstIdx = slot.hedIndices[0];
       const lastIdx  = slot.hedIndices[slot.hedIndices.length - 1];
@@ -940,8 +956,29 @@ function main() {
         curSec += sec;
         totalCrashInPlaceSec += sec;
       }
+      slotEndSecAfterCrash.set(firstIdx, { curSec, maxEnd: slot.startSec + slot.maxSec });
     }
-    console.log(`  [FAST-CRASH] ${cdWadCrashMeta.length} ativos quentes de Crash B. gravados in-place em 6 slots .PRE mortos de CD.WAD (${totalCrashInPlaceSec}/289s, 0 shift, ZERO seek Minuto 71 no PlaySel/LevelSel/Shop/Hangar!)`);
+    // Place Flaming Passion (ID 21) t1rend10.bmp (5s) & t1levl10.bmp (6s) right into the unused tails of dead .PRE slots
+    // CD.WAD[573..574] (sec 7577..7581, 6s free) and CD.WAD[579..580] (sec 7708..7713, 7s free) — ZERO shift, ZERO overlap!
+    const extraBmpPlacements = [
+      { entry: rendBmps[10], slotKey: 573, hedIdx: 574, needSec: 5 },
+      { entry: levlBmps[10], slotKey: 579, hedIdx: 580, needSec: 6 },
+    ];
+    for (const pl of extraBmpPlacements) {
+      const st = slotEndSecAfterCrash.get(pl.slotKey);
+      if (!st || pl.entry.buf.length > pl.needSec * SECTOR_SIZE || st.curSec + pl.needSec > st.maxEnd) {
+        throw new Error(`Sem espaco livre para ${pl.entry.name} no slot dead-.PRE ${pl.slotKey}: cur=${st?.curSec}, need=${pl.needSec}, max=${st?.maxEnd}`);
+      }
+      const cdWadOff = st.curSec * SECTOR_SIZE;
+      pl.entry.buf.copy(curCdWad, cdWadOff);
+      cdWadBmpsMeta.push({
+        name: pl.entry.name, hash: pl.entry.hash, hashHex: '0x' + pl.entry.hash.toString(16).padStart(8, '0'),
+        cdHedIdx: pl.hedIdx, cdWadOff,
+        lba: 455 + st.curSec, size: pl.entry.buf.length, sectors: pl.needSec, sha256: sha256(pl.entry.buf),
+      });
+      st.curSec += pl.needSec;
+    }
+    console.log(`  [FAST-CRASH] ${cdWadCrashMeta.length} ativos quentes de Crash B. + 2 BMPs Flaming Passion gravados in-place em 6 slots .PRE mortos de CD.WAD (${totalCrashInPlaceSec + 11}/289s, 0 shift!)`);
 
     // Only the remaining non-hot Crash assets (crash_L, crashb_L, cr_mall, cr_down, cr_jam) go into THPS1.WAD!
     const crashFiles = fs.readdirSync(crashAssetsDir)

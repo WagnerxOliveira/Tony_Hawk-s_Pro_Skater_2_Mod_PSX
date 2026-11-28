@@ -54,34 +54,27 @@ const SLUS_HDR = 0x800;
 
 const THPS1_ADDR = {
   Base:              0x800E6000,
-  TotalBytes:        10 * 2048, // 20,480 B (0x800E6000..0x800EAFFF)
-  NewHeapStart:      0x800EC800, // Heap begins right after boot-resident CASHART (0x800EB000..0x800EC7FF)
+  TotalBytes:        11 * 2048, // 22,528 B (0x800E6000..0x800EB7FF = VOICES.DAT Sectors 7..17!)
+  NewHeapStart:      0x800ED000, // Heap begins right after boot-resident CASHART (0x800EB800..0x800ECFFF)
 
-  ExtLevelTable:     0x800E6000, // 21 * 0x174 = 7,812 B -> 0x800E7E84 (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egypt!)
-  DisplayOrderWords: 0x800E7E84, // 21 * 4 = 84 B -> 0x800E7ED8 (interleaved carousel + Egypt right before Custom Park!)
-  SlotOfLevel:       0x800E7ED8, // 21 B (padded 24 B) -> 0x800E7EF0
-  LevelBmpSecTable:  0x800E7EF0, // 21 * 4 = 84 B -> 0x800E7F44: { u16 rendSec, u16 levlSec } inside CD.WAD for O(1) lazy load!
-  g_LevelSelState:   0x800E7F44, // 28 B -> 0x800E7F60: +0 RendSpr, +4 MapSpr, +8 Mode, +12 LoadedMask, +16 SpecialMode, +20 SavedNormLv, +24 PromptState!
-  g_TurboState:      0x800E7F70, // 32 B -> 0x800E7F90: LastBarFrame(+0), LastPadFrame(+4), BurstBuf(+8), StartSec(+12), EndSec(+16), XaSaved(+20)
-  Thps1StringsSpill2:0x800E7F90, // 112 B secondary overflow string pool -> 0x800E8000!
+  ExtLevelTable:     0x800E6000, // 22 * 0x174 = 8,184 B -> 0x800E7FF8 (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egypt, 21 Flaming Passion Arabia!)
 
   // Resident Special Levels Code inside freed SLUS g_LevelTable tail (0x800B92C0..0x800B943F = 384 B, ZERO Heap shift!)
   // Secret Crash 3 Green Gem Spawn Hook lives in MODCODE free tail @ 0x800E2F80 (128 B slot, 52 B used)!
   LevelSelSpecialBase:        0x800B92C0,
   Entry_SecretGemSpawn:       0x800E2F80, //  52 B inside MODCODE free tail: Tomb Time (20) Secret sub=16 -> o[20] Green Gem (0x5120A108)!
-  Entry_LevelSelUpDown:       0x800B92C0, // 196 B -> 0x800B9384: PAD_DOWN -> Special Levels (Tomb Time 20), PAD_UP -> Normal Levels!
-  Entry_LevelSelUpdatePrompt: 0x800B9384, // 188 B -> 0x800B9440: Updates native 196(this) Up/Down CButtonPrompt cleanly!
+  Entry_LevelSelUpDown:       0x800B92C0, // 224 B -> 0x800B93A0: PAD_DOWN -> Special Levels (20/21), PAD_UP -> Normal Levels!
+  Entry_LevelSelUpdatePrompt: 0x800B93A0, // 160 B -> 0x800B9440: Updates native 196(this) Up/Down CButtonPrompt cleanly!
   LevelSelSpecialEnd:         0x800B9440,
 
-  ExtLightTable:     0x800E8000, // 21 * 52 = 1,092 B -> 0x800E8444
-  ExtShadowTable:    0x800E8444, // 21 * 16 = 336 B   -> 0x800E8594
-  ExtSkyTable:       0x800E8594, // 10 * 64 = 640 B   -> 0x800E8814 (HighScore for levels 11..20)
-  Thps1GapList:      0x800E8814, // 28+1 * 12 B = 348 B -> 0x800E8970 (live THPS1 + Egypt G6/G7 gap table!)
-  EgyptCareer:       0x800E8970, // 21 skaters * 12 B = 252 B -> 0x800E8A6C (+0 u16 flags, +2 u8 secret, +4 u32[2] cashBits!)
-  CareerResetAux:    0x800E8A6C, // 68 B -> 0x800E8AB0: Entry_CareerResetAux (zeroes ExtCareer 2000B + EgyptCareer 252B!)
-  Thps1Hed:          0x800B873C, // Relocated into freed SLUS g_LevelTable RAM (46 * 12 + 4 = 556 B, 43 used!)
-  TurboBurstBase:    0x800E8AB0, // 576 B -> 0x800E8CF0: Entry_BurstCdOpen (572 B used, contiguous CD-ROM streaming cache!)
-  Thps1StringsSpill: 0x800E8CF0, // 784 B overflow string pool -> 0x800E9000 (ZERO NewHeapStart shift!)
+  ExtLightTable:     0x800E8000, // 22 * 52 = 1,144 B -> 0x800E8478
+  ExtShadowTable:    0x800E8478, // 22 * 16 = 352 B   -> 0x800E85D8
+  ExtSkyTable:       0x800E85D8, // 11 * 64 = 704 B   -> 0x800E8898 (HighScore for levels 11..21)
+  Thps1GapList:      0x800E8898, // 32+1 * 12 B = 396 B -> 0x800E8A24 (live THPS1 + Egypt + Flaming Passion G6/G7 gap table!)
+  CareerResetAux:    0x800E8A24, // 68 B -> 0x800E8A68: Entry_CareerResetAux (zeroes ExtCareer 2000B + SpecialCareer 504B!)
+  Thps1Hed:          0x800B873C, // Relocated into freed SLUS g_LevelTable RAM (54 * 12 + 4 = 652 B, 48 used!)
+  TurboBurstBase:    0x800E8A68, // 576 B -> 0x800E8CA8: Entry_BurstCdOpen (572 B used, contiguous CD-ROM streaming cache!)
+  Thps1StringsSpill: 0x800E8CA8, // 856 B overflow string pool -> 0x800E9000
 
   Thps1Strings:      0x800E9000, // 1,760 B primary string pool -> 0x800E96E0
   g_Thps1BaseLba:    0x800E96E0,
@@ -93,15 +86,25 @@ const THPS1_ADDR = {
   g_FastBurstXaSaved:0x800E96F8, // XA paused state across FastMap!
 
   ExtCareer:         0x800E9700, // 20 skaters * 100 B = 2,000 B -> 0x800E9ED0
-  TurboAuxBase:      0x800E9ED0, // 304 B -> 0x800EA000: LoadingBarThrottle, CdPollPadThrottle, BurstFree, EgyptCareerPtr!
+  TurboAuxBase:      0x800E9ED0, // 304 B -> 0x800EA000: LoadingBarThrottle, CdPollPadThrottle, BurstFree, SpecialCareerPtr!
   TurboClusterTable: 0x800E3700, // 256 B in VOICES.DAT Sector 1 free tail: { u16 triggerSec, i8 startDelta, u8 nSec }[<=63] + 0xFFFF!
-  Entry_BurstCdOpen:        0x800E8AB0,
+  Entry_BurstCdOpen:        0x800E8A68,
   Entry_LoadingBarThrottle: 0x800E9ED0,
   Entry_CdPollPadThrottle:  0x800E9F10,
   Entry_BurstFree:          0x800E9F48,
-  Entry_EgyptCareerPtr:     0x800E9F98,
+  Entry_SpecialCareerPtr:   0x800E9F98,
 
   CodeBase:          0x800EA000, // 4,096 B -> 0x800EAFFF
+
+  // 11th Resident THPS1_ENGINE Sector (0x800EB000..0x800EB7FF = 2,048 B):
+  SpecialCareer:     0x800EB000, // 2 special levels (20 & 21) * 21 skaters * 12 B = 504 B -> 0x800EB1F8 (+0 u16 flags, +2 u8 secret, +4 u32[2] cashBits!)
+  DisplayOrderWords: 0x800EB1F8, // 22 * 4 = 88 B -> 0x800EB250
+  SlotOfLevel:       0x800EB250, // 22 B (padded 24 B) -> 0x800EB268
+  LevelBmpSecTable:  0x800EB268, // 22 * 4 = 88 B -> 0x800EB2C0: { u16 rendSec, u16 levlSec } inside CD.WAD for O(1) lazy load!
+  g_LevelSelState:   0x800EB2C0, // 32 B -> 0x800EB2E0: +0 RendSpr, +4 MapSpr, +8 Mode, +12 LoadedMask, +16 SpecialMode, +20 SavedNormLv, +24 PromptState, +28 SavedSpecLv!
+  g_TurboState:      0x800EB2E0, // 32 B -> 0x800EB300: LastBarFrame(+0), LastPadFrame(+4), BurstBuf(+8), StartSec(+12), EndSec(+16), XaSaved(+20)
+  LevelSelPromptCfg: 0x800EB300, // 24 B -> 0x800EB318: 3 x { u16 x, u16 y, u32 strPtr } for Entry_LevelSelUpdatePrompt!
+  Thps1StringsSpill2:0x800EB318, // 1,256 B secondary overflow string pool -> 0x800EB800!
   Entry_CdWadFallback:        0x800EA000,
   Entry_CareerCountMedals:    0x800EA008,
   Entry_CareerLevelIsOpenIn:  0x800EA010,
@@ -142,12 +145,12 @@ const THPS1_ADDR = {
 };
 
 // Normal Carousel Display/Progression Order (20 normal slots: THPS2 <-> THPS1 strictly interleaved 0..18 + Custom Park 10 at slot 19).
-// Crash 3 Egypt Tomb Time (ID 20) is accessed EXCLUSIVELY via D-Pad DOWN ("BAIXO: FASES ESPECIAIS") in LevelSel!
-const DISPLAY_ORDER = [0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20];
-const SLOT_OF_LEVEL = new Array(21).fill(0);
+// Special Crash 3 Levels (ID 20 Tomb Time Egypt & ID 21 Flaming Passion Arabia) are accessed EXCLUSIVELY via D-Pad DOWN ("BAIXO: FASES ESPECIAIS") in LevelSel!
+const DISPLAY_ORDER = [0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21];
+const SLOT_OF_LEVEL = new Array(22).fill(0);
 for (let s = 0; s < DISPLAY_ORDER.length; s++) SLOT_OF_LEVEL[DISPLAY_ORDER[s]] = s;
 
-// Interleaved unlock requirements (cashRequired @ +0x44, medalsRequired @ +0x48) keyed by internal levelId (0..20)
+// Interleaved unlock requirements (cashRequired @ +0x44, medalsRequired @ +0x48) keyed by internal levelId (0..21)
 const UNLOCK_REQS = {
   0:  { cash: 0,     medals: 0 }, // Slot  0: THPS2 Hangar (UNLOCKED AT START!)
   11: { cash: 1000,  medals: 0 }, // Slot  1: THPS1 Warehouse
@@ -168,8 +171,9 @@ const UNLOCK_REQS = {
   8:  { cash: 55000, medals: 0 }, // Slot 16: THPS2 Chopper Drop
   19: { cash: 60000, medals: 0 }, // Slot 17: THPS1 Roswell (Comp)
   9:  { cash: 0,     medals: 6 }, // Slot 18: THPS2 Skate Heaven
-  20: { cash: 0,     medals: 0 }, // Slot 19: Tomb Time - Egito (Crash 3) -> UNLOCKED IMMEDIATELY right before Create-A-Park!
-  10: { cash: 0,     medals: 0 }, // Slot 20: Custom Park (Free Skate / Create-A-Park)
+  10: { cash: 0,     medals: 0 }, // Slot 19: Custom Park (Free Skate / Create-A-Park)
+  20: { cash: 0,     medals: 0 }, // Special #1: Tomb Time - Egito (Crash 3) -> UNLOCKED IMMEDIATELY!
+  21: { cash: 0,     medals: 0 }, // Special #2: Flaming Passion - Arabia (Crash 3) -> UNLOCKED IMMEDIATELY!
 };
 
 // All 9 THPS1 Level Definitions:
@@ -327,9 +331,30 @@ const THPS1_DEFS = [
       { type: 7, p1: 0,          p2: 0,              text: '100% Rei do Egito!',    cash: 1500 },
     ],
   },
+  {
+    // Second Special Crash Bandicoot 3 Level ("Flaming Passion", Arabia - Crash 3, ID 21, accessed via FASES ESPECIAIS!)
+    // Preserves 100% of School II skeleton + 2 secret garden portals right by the Secret Tape -> Massive 12,000x16,000 Arabian Kingdom!
+    // primBufDelta=-46000 (51.3 KB/frame OT buffer + 100% lossless -43.7 KB skflm.psx dedup -> CRASH_SFXBANK 32KB active & 0 PrimBuf overflow!)
+    id: 21, name: 'Flaming Passion', loc: 'Arabia - Crash 3', vab: 'school2', isComp: 0, trg: 'SkFlm_T',
+    rend: 't1rend10.bmp', levl: 't1levl10.bmp', globeLon: 510, globeLat: -10, lightFrom: 1, primBufDelta: -46000,
+    gapMin: 4400, gapMax: 4499,
+    scores: [20000, 55000, 120000], par: [20000, 7000, 3000],
+    goals: [
+      { type: 0, p1: 20000,      p2: 0,              text: 'Arabia - 20,000',       cash: 500 },
+      { type: 0, p1: 55000,      p2: 0,              text: 'Sultao Pro - 55,000',   cash: 850 },
+      { type: 0, p1: 120000,     p2: 0,              text: 'Genio Insano - 120k',   cash: 1300 },
+      { type: 1, p1: 0,          p2: 0,              text: 'Formar C-R-A-S-H',      cash: 600 },
+      { type: 4, p1: 5,          p2: 'SINOS ARABES', text: 'Tocar 5 Sinos Arabes',  cash: 750 },
+      { type: 3, p1: 0x12F6063F, p2: 'RELIQUIAS',    text: '5 Reliquias da Arabia', cash: 850 },
+      { type: 5, p1: 0,          p2: 'Kickflip',     text: 'Kickflip Tapete Magico',cash: 850 },
+      { type: 2, p1: 0,          p2: 'TRILHOS SULTAO',text: '3 Trilhos do Sultao',  cash: 950 },
+      { type: 6, p1: 0,          p2: 0,              text: 'Fita Secreta + Portal', cash: 1000 },
+      { type: 7, p1: 0,          p2: 0,              text: '100% Sultao da Arabia!',cash: 1600 },
+    ],
+  },
 ];
 
-// 28 Live Verified Extended Gaps (24 THPS1 + 4 Crash 3 Egypt Tomb Time mapped directly from Hangar's 4 career gaps!)
+// 32 Live Verified Extended Gaps (24 THPS1 + 4 Crash 3 Egypt Tomb Time + 4 Crash 3 Arabia Flaming Passion!)
 // Every gapId matches an exact live 0x00C9 EndGap trigger inside its level's .TRG and falls inside [gapMin, gapMax]!
 const THPS1_GAPS = [
   // [11] Warehouse (gapMin=1000, gapMax=1099)
@@ -367,6 +392,11 @@ const THPS1_GAPS = [
   { f0: 23, gt: 1, gapId:  4301, pts: 500, name: '[VOO DO HALFPIPE]'   },
   { f0: 19, gt: 1, gapId:  4302, pts: 500, name: '[VOO DA ESFINGE]'    },
   { f0: 19, gt: 1, gapId:  4303, pts: 500, name: '[SALTO DA TUMBA]'    },
+  // [21] Flaming Passion - Arabia (Crash 3, School II + Arabian Kingdom, gapMin=4400, gapMax=4499)
+  { f0: 19, gt: 2, gapId:  4400, pts: 500, name: '[VOO TAPETE MAGICO]' },
+  { f0: 25, gt: 1, gapId:  4401, pts: 400, name: '[TRILHO DO SULTAO]'  },
+  { f0: 25, gt: 1, gapId:  4402, pts: 600, name: '[TRILHO DO GENIO]'   },
+  { f0: 25, gt: 1, gapId:  4403, pts: 500, name: '[TRILHO DE AGRABAH]' },
 ];
 
 // ============================================================================
@@ -460,6 +490,7 @@ class MipsAsm {
   sltiu(rt, rs, imm) { this.i(0x0B, rs, rt, imm); }
   andi(rt, rs, imm) { this.i(0x0C, rs, rt, imm); }
   ori(rt, rs, imm) { this.i(0x0D, rs, rt, imm); }
+  xori(rt, rs, imm) { this.i(0x0E, rs, rt, imm); }
   lui(rt, imm) { this.i(0x0F, 0, rt, imm); }
   lb(rt, imm, rs) { this.i(0x20, rs, rt, imm); }
   lh(rt, imm, rs) { this.i(0x21, rs, rt, imm); }
@@ -536,7 +567,7 @@ function buildThps1ResidentBlock() {
     } else if (strSpillCursor + len <= THPS1_ADDR.Thps1Strings) {
       addr = strSpillCursor;
       strSpillCursor += len;
-    } else if (strSpill2Cursor + len <= THPS1_ADDR.ExtLightTable) {
+    } else if (strSpill2Cursor + len <= THPS1_ADDR.Base + THPS1_ADDR.TotalBytes) {
       addr = strSpill2Cursor;
       strSpill2Cursor += len;
     } else {
@@ -639,53 +670,58 @@ function buildThps1ResidentBlock() {
     }
   }
 
-  // --- C. Display Order, Inverse Lookup & Contiguous Fast-Burst Level Select Tables (21 levels!) ---
-  for (let i = 0; i < 21; i++) {
+  // --- C. Display Order, Inverse Lookup & Contiguous Fast-Burst Level Select Tables (22 levels!) ---
+  for (let i = 0; i < 22; i++) {
     block.writeUInt32LE(DISPLAY_ORDER[i] >>> 0, (THPS1_ADDR.DisplayOrderWords - THPS1_ADDR.Base) + i * 4);
     block.writeUInt8(SLOT_OF_LEVEL[i] & 0xFF, (THPS1_ADDR.SlotOfLevel - THPS1_ADDR.Base) + i);
   }
-  // Build direct O(1) LevelBmpSecTable @ 0x800E7EF0 (21 x { u16 rendSec, u16 levlSec } = 84 B -> 0x800E7F44)
-  // Enables Instant 1-Level On-Demand LevelSel BMP Loading (11 sectors = 0.07s on entry vs 231 sectors = 2.42s!):
+  // Build direct O(1) LevelBmpSecTable @ 0x800EB268 (22 x { u16 rendSec, u16 levlSec } = 88 B -> 0x800EB2C0)
+  // Enables Instant 1-Level On-Demand LevelSel BMP Loading (11 sectors = 0.07s on entry!):
   //   - THPS2 0..10: s2rend (sec 9553..9607, 5s each) & s2levl (sec 9476..9541, 6s each)
-  //   - THPS1+Egypt 11..20: t1rend in CD.WAD[573] (sec 7500..7549, 5s each) & t1levl in CD.WAD[578] (sec 7594..7653, 6s each)
+  //   - THPS1+Special 11..21: t1rend00..10 & t1levl00..10 in dead .PRE-shadowed CD.WAD slots (0 shift!)
   const S2_REND_DISC_ORDER = [2, 5, 3, 1, 6, 0, 4, 7, 8, 9, 10];
   const S2_LEVL_DISC_ORDER = [9, 2, 5, 3, 1, 6, 4, 0, 7, 8, 10];
   const inPlace = manifest.cdWadInPlace;
-  if (!inPlace || !Array.isArray(inPlace.bmps) || inPlace.bmps.length !== 20) {
-    throw new Error('thps1_manifest.json sem 20 cdWadInPlace.bmps (rode tools/port_thps1_levels.js primeiro!)');
+  if (!inPlace || !Array.isArray(inPlace.bmps) || inPlace.bmps.length !== 22) {
+    throw new Error('thps1_manifest.json sem 22 cdWadInPlace.bmps (rode tools/port_thps1_levels.js primeiro!)');
   }
-  const T1_REND_CD_SEC = inPlace.rendBaseSec; // 7500 (LBA 7955)
-  const T1_LEVL_CD_SEC = inPlace.levlBaseSec; // 7594 (LBA 8049)
-  const rendSecByLvl = new Array(21).fill(0);
-  const levlSecByLvl = new Array(21).fill(0);
+  const rendSecByLvl = new Array(22).fill(0);
+  const levlSecByLvl = new Array(22).fill(0);
   for (let k = 0; k < 11; k++) {
     rendSecByLvl[S2_REND_DISC_ORDER[k]] = 9553 + k * 5;
     levlSecByLvl[S2_LEVL_DISC_ORDER[k]] = 9476 + k * 6;
   }
-  for (let k = 0; k < 10; k++) {
-    const rName = `t1rend0${k}.bmp`, lName = `t1levl0${k}.bmp`;
+  for (let k = 0; k < 11; k++) {
+    const kk = String(k).padStart(2, '0');
+    const rName = `t1rend${kk}.bmp`, lName = `t1levl${kk}.bmp`;
     const rEnt = inPlace.bmps.find(e => e.name === rName);
     const lEnt = inPlace.bmps.find(e => e.name === lName);
-    if (!rEnt || (rEnt.cdWadOff >> 11) !== T1_REND_CD_SEC + k * 5) throw new Error(`FastMap mismatch: ${rName}`);
-    if (!lEnt || (lEnt.cdWadOff >> 11) !== T1_LEVL_CD_SEC + k * 6) throw new Error(`FastMap mismatch: ${lName}`);
-    rendSecByLvl[11 + k] = T1_REND_CD_SEC + k * 5;
-    levlSecByLvl[11 + k] = T1_LEVL_CD_SEC + k * 6;
+    if (!rEnt || (rEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: ${rName}`);
+    if (!lEnt || (lEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: ${lName}`);
+    rendSecByLvl[11 + k] = rEnt.cdWadOff >> 11;
+    levlSecByLvl[11 + k] = lEnt.cdWadOff >> 11;
   }
   const bmpTblOff = THPS1_ADDR.LevelBmpSecTable - THPS1_ADDR.Base;
-  for (let lv = 0; lv < 21; lv++) {
+  for (let lv = 0; lv < 22; lv++) {
     if (!rendSecByLvl[lv] || !levlSecByLvl[lv]) throw new Error(`Missing LevelBmpSecTable entry for level ${lv}`);
     block.writeUInt16LE(rendSecByLvl[lv] & 0xFFFF, bmpTblOff + lv * 4 + 0);
     block.writeUInt16LE(levlSecByLvl[lv] & 0xFFFF, bmpTblOff + lv * 4 + 2);
   }
-  // Zero g_LevelSelState (28 B @ 0x800E7F44..0x800E7F5F: RendSpr, MapSpr, Mode, LoadedMask, SpecialMode, SavedNormLv, PromptState!)
-  block.fill(0, THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base, (THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base) + 28);
+  // Zero g_LevelSelState (32 B @ 0x800EB2C0..0x800EB2DF: RendSpr, MapSpr, Mode, LoadedMask, SpecialMode, SavedNormLv, PromptState, SavedSpecLv!)
+  block.fill(0, THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base, (THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base) + 32);
 
-  // Intern the 3 LevelSel Special-Mode prompt strings cleanly inside existing StringPool slack (ZERO Heap shift!)
+  // Intern the 3 LevelSel Special-Mode prompt strings & populate LevelSelPromptCfg @ 0x800EB300 (24 B)!
   const strSpecialDown = internStr('BAIXO: FASES ESPECIAIS');
   const strSpecialUp   = internStr('CIMA: FASES NORMAIS');
   const strCapSelect   = internStr('SELECT');
+  {
+    const pOff = THPS1_ADDR.LevelSelPromptCfg - THPS1_ADDR.Base;
+    block.writeUInt32LE(((201 << 16) | 172) >>> 0, pOff + 0);  block.writeUInt32LE(strSpecialDown >>> 0, pOff + 4);  // Mode 1: Normal
+    block.writeUInt32LE(((201 << 16) | 184) >>> 0, pOff + 8);  block.writeUInt32LE(strSpecialUp   >>> 0, pOff + 12); // Mode 2: Special
+    block.writeUInt32LE(((220 << 16) | 67)  >>> 0, pOff + 16); block.writeUInt32LE(strCapSelect   >>> 0, pOff + 20); // Mode 3: CAP
+  }
 
-  // --- C2. Build Live THPS1 + Egypt Gap Table @ 0x800E8814 (28 gaps + sentinel = 348 B!) ---
+  // --- C2. Build Live THPS1 + Egypt + Flaming Passion Gap Table @ 0x800E8898 (32 gaps + sentinel = 396 B!) ---
   let gapOff = THPS1_ADDR.Thps1GapList - THPS1_ADDR.Base;
   for (const g of THPS1_GAPS) {
     block.writeUInt16LE(g.f0 & 0xFFFF, gapOff + 0);
@@ -702,8 +738,8 @@ function buildThps1ResidentBlock() {
   block.writeUInt16LE(0, gapOff + 6);
   block.writeUInt32LE(0, gapOff + 8);
   gapOff += 12;
-  if (THPS1_ADDR.Base + gapOff > THPS1_ADDR.EgyptCareer) {
-    throw new Error(`Thps1GapList overflow: 0x${(THPS1_ADDR.Base + gapOff).toString(16)} > 0x${THPS1_ADDR.EgyptCareer.toString(16)}`);
+  if (THPS1_ADDR.Base + gapOff > THPS1_ADDR.CareerResetAux) {
+    throw new Error(`Thps1GapList overflow: 0x${(THPS1_ADDR.Base + gapOff).toString(16)} > 0x${THPS1_ADDR.CareerResetAux.toString(16)}`);
   }
 
   // --- D. Extended Light (stride 52), Shadow (stride 16), and THPS1 HighScore Table (stride 64 @ 0x800E8550) ---
@@ -742,9 +778,9 @@ function buildThps1ResidentBlock() {
   const primaryUsed = strCursor - THPS1_ADDR.Thps1Strings;
   const spillUsed = strSpillCursor - THPS1_ADDR.Thps1StringsSpill;
   const spill2Used = strSpill2Cursor - THPS1_ADDR.Thps1StringsSpill2;
-  console.log(`  [THPS1] StringPool: primary=${primaryUsed}/1760B + spill1=${spillUsed}/784B + spill2=${spill2Used}/112B (total ${primaryUsed + spillUsed + spill2Used} B)`);
+  console.log(`  [THPS1] StringPool: primary=${primaryUsed}/1760B + spill1=${spillUsed}/856B + spill2=${spill2Used}/1256B (total ${primaryUsed + spillUsed + spill2Used} B)`);
   console.log(`  [THPS1] GapTable  : ${THPS1_GAPS.length} gaps + sentinel @ 0x${THPS1_ADDR.Thps1GapList.toString(16)} (${(THPS1_GAPS.length + 1) * 12} B)`);
-  console.log(`  [THPS1] THPS1.HED : ${manifest.entries.length} arquivos indexados em 0x${THPS1_ADDR.Thps1Hed.toString(16)} (max 46)`);
+  console.log(`  [THPS1] THPS1.HED : ${manifest.entries.length} arquivos indexados em 0x${THPS1_ADDR.Thps1Hed.toString(16)} (max 54)`);
   return { block, manifest, specialPromptStrs: { strSpecialDown, strSpecialUp, strCapSelect } };
 }
 
@@ -860,10 +896,10 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.jr(R.ra);
   a.addiu(R.v0, R.v0, 12);
   a.label('glfp_ext');
-  a.addiu(R.t8, R.zero, 20);
-  a.bne(R.a1, R.t8, 'glfp_t1');
+  a.slti(R.t8, R.a1, 20);
+  a.bne(R.t8, R.zero, 'glfp_t1');
   a.nop();
-  a.j(THPS1_ADDR.Entry_EgyptCareerPtr);
+  a.j(THPS1_ADDR.Entry_SpecialCareerPtr);
   a.nop();
   a.label('glfp_t1');
   a.addiu(R.sp, R.sp, -8);
@@ -909,10 +945,10 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.label('gcbp_ext');
   a.addiu(R.sp, R.sp, -8);
   a.sw(R.ra, 0, R.sp);
-  a.addiu(R.t8, R.zero, 20);
-  a.bne(R.a1, R.t8, 'gcbp_t1');
+  a.slti(R.t8, R.a1, 20);
+  a.bne(R.t8, R.zero, 'gcbp_t1');
   a.nop();
-  a.jal(THPS1_ADDR.Entry_EgyptCareerPtr);
+  a.jal(THPS1_ADDR.Entry_SpecialCareerPtr);
   a.nop();
   a.j('gcbp_done');
   a.addiu(R.v0, R.v0, 4);
@@ -1046,7 +1082,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
 
   a.label('ccm_next');
   a.addiu(R.s2, R.s2, 1);
-  a.slti(R.v0, R.s2, 21);
+  a.slti(R.v0, R.s2, 22);
   a.bne(R.v0, R.zero, 'ccm_loop');
   a.nop();
 
@@ -1080,14 +1116,14 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.nop();
 
   a.bltz(R.a0, 'clio_open');
-  a.slti(R.v0, R.a0, 21);
+  a.slti(R.v0, R.a0, 22);
   a.beq(R.v0, R.zero, 'clio_closed');
   a.nop();
-  // Custom park (id=10) AND Crash 3 Egypt Tomb Time (id=20) are ALWAYS open right away!
+  // Custom park (id=10) AND ALL Special Crash 3 Levels (id=20 Tomb Time, id=21 Flaming Passion) are ALWAYS open right away!
   a.addiu(R.v0, R.zero, 10);
   a.beq(R.a0, R.v0, 'clio_open');
-  a.addiu(R.v0, R.zero, 20);
-  a.beq(R.a0, R.v0, 'clio_open');
+  a.slti(R.v0, R.a0, 20);
+  a.beq(R.v0, R.zero, 'clio_open');
   a.nop();
 
   a.move(R.s0, R.a1);             // s0 = skaterProg
@@ -1509,33 +1545,36 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   // 15. Hook_LevelSelMoveCursor [jal @ levelsel.bin +0x12A8]
   //     On entry: $s1 = CLevelSel* this, $s2 = delta (-1/0/+1), $s3 = 10
   //     - Normal Mode (g_SpecialLevelMode == 0): strictly cycles 19 Career (0..18) or 20 Free/Single/2P
-  //       (0..19 incl. Custom Park 10) normal levels — NEVER lands on Tomb Time (20) via Left/Right!
-  //     - Special Mode (g_SpecialLevelMode == 1, toggled via PAD_DOWN / PAD_UP): stays cleanly on Tomb Time (20)!
+  //       (0..19 incl. Custom Park 10) normal levels — NEVER lands on Special Levels (20/21) via Left/Right!
+  //     - Special Mode (g_SpecialLevelMode == 1, toggled via PAD_DOWN / PAD_UP): smoothly toggles
+  //       Tomb Time Egypt (20) <-> Flaming Passion Arabia (21) on LEFT/RIGHT via `xori v0, v0, 1`!
   //     - Calls Helper_EnsureLevelBmps(newLevel) + updates native 196(s1) Up/Down prompt cleanly!
   // --------------------------------------------------------------------------
   a.label('Hook_LevelSelMoveCursor');
   a.lui(R.t0, 0x800E);
-  a.lw(R.t1, -32136, R.t0);       // t1 = current g_SelectedLevel (0..20)
+  a.lw(R.t1, -32136, R.t0);       // t1 = current g_SelectedLevel (0..21)
   a.lw(R.t2, -31844, R.t0);       // t2 = gameMode (1=Career)
   a.la(R.t6, THPS1_ADDR.g_LevelSelState);
-  // On delta == 0 (initial ctor or Up/Down toggle), auto-sync g_SpecialLevelMode with (curLevel == 20)!
+  // On delta == 0 (initial ctor or Up/Down toggle), auto-sync g_SpecialLevelMode with (curLevel >= 20)!
   a.bne(R.s2, R.zero, 'lsmc_rd_sp');
-  a.addiu(R.t7, R.zero, 20);
-  a.beq(R.t1, R.t7, 'lsmc_sync1');
-  a.addiu(R.t7, R.zero, 1);
-  a.move(R.t7, R.zero);
-  a.label('lsmc_sync1');
+  a.sltiu(R.t7, R.t1, 20);        // delay slot: 1 if curLevel < 20, else 0
+  a.xori(R.t7, R.t7, 1);          // t7 = 1 if curLevel >= 20 (Special), else 0 (Normal)
   a.j('lsmc_chk_sp');
-  a.sw(R.t7, 16, R.t6);           // g_SpecialLevelMode = (curLevel == 20)
+  a.sw(R.t7, 16, R.t6);           // g_SpecialLevelMode = (curLevel >= 20)
 
   a.label('lsmc_rd_sp');
   a.lw(R.t7, 16, R.t6);           // g_SpecialLevelMode
   a.nop();
   a.label('lsmc_chk_sp');
   a.beq(R.t7, R.zero, 'lsmc_normal');
-  a.addiu(R.v0, R.zero, 20);
+  a.andi(R.v0, R.t1, 1);          // delay slot: bit 0 of curLevel (safe/unused on lsmc_normal!)
+  a.beq(R.s2, R.zero, 'lsmc_sp_st'); // delta == 0 (initial / UpDown) -> keep active special level!
+  a.ori(R.v0, R.v0, 20);          // delay slot: v0 = 20 (Tomb Time) or 21 (Flaming Passion)!
+  a.xori(R.v0, R.v0, 1);          // LEFT or RIGHT -> toggle 20 (Tomb Time) <-> 21 (Flaming Passion)!
+  a.label('lsmc_sp_st');
+  a.sw(R.v0, -32136, R.t0);       // store new g_SelectedLevel (20 or 21)
   a.j('lsmc_ensure');
-  a.sw(R.v0, -32136, R.t0);       // Special Mode: keep g_SelectedLevel = 20 (Tomb Time)!
+  a.sw(R.v0, 28, R.t6);           // delay slot: save g_SavedSpecialLevel!
 
   a.label('lsmc_normal');
   a.sltiu(R.t3, R.t1, 20);
@@ -1668,13 +1707,13 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.label('sfs_ext');
   a.addiu(R.sp, R.sp, -8);
   a.sw(R.ra, 0, R.sp);
-  a.addiu(R.t8, R.zero, 20);
-  a.bne(R.a1, R.t8, 'sfs_t1');
+  a.slti(R.t8, R.a1, 20);
+  a.bne(R.t8, R.zero, 'sfs_t1');
   a.nop();
-  a.jal(THPS1_ADDR.Entry_EgyptCareerPtr);
+  a.jal(THPS1_ADDR.Entry_SpecialCareerPtr);
   a.nop();
   a.j('sfs_done');
-  a.addiu(R.v0, R.v0, 2);         // secretFlag @ EgyptCareer + 2
+  a.addiu(R.v0, R.v0, 2);         // secretFlag @ SpecialCareer + 2
   a.label('sfs_t1');
   a.jal('Helper_ExtCareerPtr');
   a.nop();
@@ -1768,7 +1807,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.label('ccg_next');
   a.addiu(R.s3, R.s3, 0x174);
   a.addiu(R.s1, R.s1, 1);
-  a.slti(R.t0, R.s1, 21);
+  a.slti(R.t0, R.s1, 22);
   a.bne(R.t0, R.zero, 'ccg_loop');
   a.nop();
   a.move(R.v0, R.s2);
@@ -1859,7 +1898,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.sw(R.t1, 4, R.t0);             // g_SavedMapSprites
   a.sw(R.t2, 8, R.t0);             // g_SavedMapMode
   a.sw(R.zero, 12, R.t0);          // g_LoadedLevelMask = 0
-  a.sltiu(R.t3, R.a0, 21);
+  a.sltiu(R.t3, R.a0, 22);
   a.bne(R.t3, R.zero, 'lsfm_go');
   a.nop();
   a.move(R.a0, R.zero);
@@ -1867,11 +1906,11 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.j('Helper_EnsureLevelBmps');
   a.nop();
 
-  // Helper_EnsureLevelBmps($a0 = levelId 0..20)
+  // Helper_EnsureLevelBmps($a0 = levelId 0..21)
   // Fast path (<8 CPU cycles): returns immediately if bit (1 << levelId) is already set in g_LoadedLevelMask!
   // Slow path (~0.07s): loads rend (5s) + levl (6s) into a tiny 12 KB Heap[1] temp buffer & uploads to VRAM!
   a.label('Helper_EnsureLevelBmps');
-  a.sltiu(R.t0, R.a0, 21);
+  a.sltiu(R.t0, R.a0, 22);
   a.beq(R.t0, R.zero, 'elb_fast_ret');
   a.nop();
   a.la(R.t1, THPS1_ADDR.g_LevelSelState);
@@ -2327,31 +2366,33 @@ function assembleTurboAuxCode() {
   a.jr(R.ra);
   a.nop();
 
-  // Entry_EgyptCareerPtr @ 0x800E9F98 (84 B): Leaf skaterIdx*12 resolver for Tomb Time Egypt (Slots 0..20!)
-  a.padTo(THPS1_ADDR.Entry_EgyptCareerPtr);
+  // Entry_SpecialCareerPtr @ 0x800E9F98 (92 B / 104 B): Leaf skaterIdx*12 resolver for Special Levels 20 (Tomb Time) & 21 (Flaming Passion)!
+  // Inputs: $a0 = SCareerSkater*, $a1 = levelId (20 -> base+0, 21 -> base+252). Clobbers ONLY $v0, $t8, $t9!
+  a.padTo(THPS1_ADDR.Entry_SpecialCareerPtr);
   a.la(R.t8, 0x800B85C4);
-  a.bne(R.a0, R.t8, 'egcp_std');
-  a.nop();
-  a.la(R.v0, THPS1_ADDR.EgyptCareer + 20 * 12);
-  a.jr(R.ra);
-  a.nop();
-  a.label('egcp_std');
+  a.beq(R.a0, R.t8, 'spcp_ok');
+  a.addiu(R.v0, R.zero, 20);       // delay slot: Slot 20 = Crash B.!
   a.la(R.t8, 0x800BA78C);
   a.subu(R.v0, R.a0, R.t8);
   a.addiu(R.t9, R.zero, 228);
   a.divu(R.v0, R.t9);
   a.mflo(R.v0);
   a.sltiu(R.t8, R.v0, 20);
-  a.bne(R.t8, R.zero, 'egcp_ok');
+  a.bne(R.t8, R.zero, 'spcp_ok');
   a.nop();
   a.move(R.v0, R.zero);
-  a.label('egcp_ok');
+  a.label('spcp_ok');
   a.sll(R.t8, R.v0, 3);
   a.sll(R.t9, R.v0, 2);
-  a.addu(R.v0, R.t8, R.t9);
-  a.la(R.t8, THPS1_ADDR.EgyptCareer);
+  a.addu(R.v0, R.t8, R.t9);        // skaterIdx * 12
+  a.la(R.t8, THPS1_ADDR.SpecialCareer);
+  a.addiu(R.t9, R.zero, 20);
+  a.beq(R.a1, R.t9, 'spcp_ret');
+  a.addu(R.v0, R.v0, R.t8);        // delay slot: &SpecialCareer[0][skaterIdx]
+  a.addiu(R.v0, R.v0, 252);        // level 21 (Flaming Passion) -> &SpecialCareer[1][skaterIdx]!
+  a.label('spcp_ret');
   a.jr(R.ra);
-  a.addu(R.v0, R.v0, R.t8);
+  a.nop();
 
   const used = a.pc() - THPS1_ADDR.TurboAuxBase;
   if (used > MAX_BYTES) throw new Error(`TURBO_AUX exceeds ${MAX_BYTES} B (${used} B)!`);
@@ -2361,7 +2402,7 @@ function assembleTurboAuxCode() {
 }
 
 // ============================================================================
-// 2D. Assemble CareerResetAux @ 0x800E8A6C (68 B): zeroes ExtCareer[2000B] + EgyptCareer[252B]
+// 2D. Assemble CareerResetAux @ 0x800E8A24 (68 B): zeroes ExtCareer[2000B] + SpecialCareer[504B]
 // ============================================================================
 function assembleCareerResetAuxCode() {
   const a = new MipsAsm(THPS1_ADDR.CareerResetAux);
@@ -2373,14 +2414,14 @@ function assembleCareerResetAuxCode() {
   a.addiu(R.t8, R.t8, 4);
   a.bne(R.t8, R.t9, 'cre_loop');
   a.nop();
-  a.la(R.t8, THPS1_ADDR.EgyptCareer);
-  a.addiu(R.t9, R.t8, 252);
+  a.la(R.t8, THPS1_ADDR.SpecialCareer);
+  a.addiu(R.t9, R.t8, 504);
   a.label('cre_eg_loop');
   a.sw(R.zero, 0, R.t8);
   a.addiu(R.t8, R.t8, 4);
   a.bne(R.t8, R.t9, 'cre_eg_loop');
   a.nop();
-  a.j(0x800B89B0);                 // Hook_CrashCareerReset -> resets Crash B. Slot 20 & tail-jumps to 0x8002C4D8!
+  a.j(0x800B8A10);                 // Hook_CrashCareerReset (CRASH_ADDR.Entry_CrashCareerReset) -> resets Crash B. Slot 20 & tail-jumps to 0x8002C4D8!
   a.nop();
   const used = a.pc() - THPS1_ADDR.CareerResetAux;
   if (used > MAX_BYTES) throw new Error(`CAREER_RESET_AUX exceeds ${MAX_BYTES} B (${used} B)!`);
@@ -2390,12 +2431,11 @@ function assembleCareerResetAuxCode() {
 }
 
 // ============================================================================
-// 2E. Assemble LevelSel Special Mode + Secret Green Gem Code @ 0x800B92C0..0x800B943F (384 B in SLUS_010.66!)
-//     - Entry_SecretGemSpawn       (0x800B92C0): Tomb Time (20) Secret sub=16 -> o[20] Crash 3 Green Gem (0x5120A108)!
-//     - Entry_LevelSelUpDown       (0x800B92F0): PAD_DOWN -> Fases Especiais (Tomb Time 20), PAD_UP -> Fases Normais!
-//     - Entry_LevelSelUpdatePrompt (0x800B9380): Updates native 196(this) Up/Down CButtonPrompt cleanly!
+// 2E. Assemble LevelSel Special Mode Code @ 0x800B92C0..0x800B943F (384 B in SLUS_010.66!)
+//     - Entry_LevelSelUpDown       (0x800B92C0): PAD_DOWN -> Special Levels (20 Tomb Time / 21 Flaming Passion), PAD_UP -> Normal Levels!
+//     - Entry_LevelSelUpdatePrompt (0x800B93A0): Updates native 196(this) Up/Down CButtonPrompt cleanly via LevelSelPromptCfg @ 0x800EB300!
 // ============================================================================
-function assembleLevelSelSpecialCode({ strSpecialDown, strSpecialUp, strCapSelect }) {
+function assembleLevelSelSpecialCode() {
   const a = new MipsAsm(THPS1_ADDR.LevelSelSpecialBase);
   const MAX_BYTES = THPS1_ADDR.LevelSelSpecialEnd - THPS1_ADDR.LevelSelSpecialBase; // 384 B
 
@@ -2417,12 +2457,16 @@ function assembleLevelSelSpecialCode({ strSpecialDown, strSpecialUp, strCapSelec
   a.lw(R.t5, -32136, R.t4);        // g_SelectedLevel
   a.addiu(R.t7, R.zero, 1);        // fills load delay!
   a.sltu(R.t3, R.t5, R.t6);
-  a.beq(R.t3, R.zero, 'lsud_set_sp');
+  a.beq(R.t3, R.zero, 'lsud_rd_sp');
   a.sw(R.t7, 16, R.t0);            // g_SpecialLevelMode = 1
   a.sw(R.t5, 20, R.t0);            // g_SavedNormalLevel
-  a.label('lsud_set_sp');
+  a.label('lsud_rd_sp');
+  a.lw(R.t5, 28, R.t0);            // g_SavedSpecialLevel (20 or 21)
+  a.addiu(R.t7, R.zero, 21);       // fills load delay!
+  a.beq(R.t5, R.t7, 'lsud_apply');
+  a.sw(R.t5, -32136, R.t4);        // if 21 -> restore 21 (Flaming Passion)!
   a.j('lsud_apply');
-  a.sw(R.t6, -32136, R.t4);        // delay slot: g_SelectedLevel = 20 (Tomb Time)!
+  a.sw(R.t6, -32136, R.t4);        // else default to 20 (Tomb Time)!
 
   // Special Mode: check PAD_UP (+161 P1 / +525 P2)
   a.label('lsud_chk_up');
@@ -2432,14 +2476,14 @@ function assembleLevelSelSpecialCode({ strSpecialDown, strSpecialUp, strCapSelec
   a.or(R.t2, R.t2, R.t3);
   a.beq(R.t2, R.zero, 'lsud_fast_ret');
   a.sb(R.zero, 525, R.v1);
+  a.lw(R.t7, -32136, R.t4);        // cur special level (20 or 21)
   a.lw(R.t5, 20, R.t0);            // g_SavedNormalLevel
   a.sw(R.zero, 16, R.t0);          // g_SpecialLevelMode = 0 (fills load delay!)
+  a.sw(R.t7, 28, R.t0);            // save g_SavedSpecialLevel!
   a.sltu(R.t7, R.t5, R.t6);
-  a.bne(R.t7, R.zero, 'lsud_rst_ok');
-  a.nop();
-  a.move(R.t5, R.zero);
-  a.label('lsud_rst_ok');
-  a.sw(R.t5, -32136, R.t4);        // restore g_SelectedLevel!
+  a.bne(R.t7, R.zero, 'lsud_apply');
+  a.sw(R.t5, -32136, R.t4);        // delay slot: restore g_SelectedLevel if < 20!
+  a.sw(R.zero, -32136, R.t4);      // clamp invalid -> 0 (Hangar)
 
   a.label('lsud_apply');
   a.addiu(R.sp, R.sp, -24);
@@ -2482,7 +2526,7 @@ function assembleLevelSelSpecialCode({ strSpecialDown, strSpecialUp, strCapSelec
   a.label('lsup_have_m');
   a.addiu(R.t0, R.s1, -1);
   a.sll(R.t0, R.t0, 3);
-  a.la(R.t1, 'g_PromptCfgTbl');
+  a.la(R.t1, THPS1_ADDR.LevelSelPromptCfg);
   a.addu(R.t1, R.t1, R.t0);
   a.lhu(R.t2, 0, R.t1);            // x
   a.lhu(R.t3, 2, R.t1);            // y
@@ -2507,12 +2551,6 @@ function assembleLevelSelSpecialCode({ strSpecialDown, strSpecialUp, strCapSelec
   a.label('lsup_fast');
   a.jr(R.ra);
   a.nop();
-
-  a.align(4);
-  a.label('g_PromptCfgTbl');
-  a.word((201 << 16) | 172); a.word(strSpecialDown); // Mode 1: Normal  (172, 201) "BAIXO: FASES ESPECIAIS" (clear of VIDEO frame!)
-  a.word((201 << 16) | 184); a.word(strSpecialUp);   // Mode 2: Special (184, 201) "CIMA: FASES NORMAIS" (clear of VIDEO frame!)
-  a.word((220 << 16) | 67);  a.word(strCapSelect);   // Mode 3: CAP     ( 67, 220) "SELECT"
 
   const used = a.pc() - THPS1_ADDR.LevelSelSpecialBase;
   if (used > MAX_BYTES) throw new Error(`LEVELSEL_SPECIAL exceeds ${MAX_BYTES} B (${used} B)!`);
@@ -2620,12 +2658,12 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
     patchExact(slusBuf, r2f(0x800484AC), 0x3C04800C, (0x3C040000 | hi) >>> 0, 'ExtLightTable lui @ 0x800484AC');
     patchExact(slusBuf, r2f(0x800484B8), 0x2484961C, (0x24840000 | lo) >>> 0, 'ExtLightTable lo  @ 0x800484B8');
   }
-  // 3. Relocate ExtShadowTable (0x800B9824 -> 0x800E8444) @ 0x8004907C / 0x80049088 / 0x800490E0
+  // 3. Relocate ExtShadowTable (0x800B9824 -> 0x800E8478) @ 0x8004907C / 0x80049088 / 0x800490E0
   {
     const { hi, lo } = splitHiLo(THPS1_ADDR.ExtShadowTable);
     patchExact(slusBuf, r2f(0x8004907C), 0x3C09800C, (0x3C090000 | hi) >>> 0, 'ExtShadowTable lui @ 0x8004907C', [0x3C09800F]);
-    patchExact(slusBuf, r2f(0x80049088), 0x25239824, (0x25230000 | lo) >>> 0, 'ExtShadowTable lo1 @ 0x80049088', [0x25238410]);
-    patchExact(slusBuf, r2f(0x800490E0), 0x25249824, (0x25240000 | lo) >>> 0, 'ExtShadowTable lo2 @ 0x800490E0', [0x25248410]);
+    patchExact(slusBuf, r2f(0x80049088), 0x25239824, (0x25230000 | lo) >>> 0, 'ExtShadowTable lo1 @ 0x80049088', [0x25238410, 0x25238444]);
+    patchExact(slusBuf, r2f(0x800490E0), 0x25249824, (0x25240000 | lo) >>> 0, 'ExtShadowTable lo2 @ 0x800490E0', [0x25248410, 0x25248444]);
   }
   // 4. High Score Table Safe Redirection (6 sites: 0..10 -> 0x800BB95C, 11..19 -> 0x800E8550, ZERO memory corruption & ZERO delay-slot hazards!)
   patchExact(slusBuf, r2f(0x8002E988), 0x0012B980, jalW(THPS1_ADDR.Entry_HiScore_s7_s2), 'HiScoreDisplay1 sll s7,s2,6 @ 0x8002E988');
@@ -2776,8 +2814,7 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchExact(slusBuf, r2f(0x80061A70), 0x0C0127A9, jalW(THPS1_ADDR.Entry_Car216_SetModel),     'CCar 216 c_cable/c_cabl1 @ 0x80061A70');
 
   // Install Resident LevelSel Special Mode Code @ 0x800B92C0..0x800B943F (384 B in SLUS_010.66!)
-  if (!specialPromptStrs) specialPromptStrs = buildThps1ResidentBlock().specialPromptStrs;
-  const lsSpecialBuf = assembleLevelSelSpecialCode(specialPromptStrs);
+  const lsSpecialBuf = assembleLevelSelSpecialCode();
   lsSpecialBuf.copy(slusBuf, r2f(THPS1_ADDR.LevelSelSpecialBase));
   // Hook PowerUp_Spawn Secret Tape (subtype 16) @ 0x80035E34 -> Entry_SecretGemSpawn (Tomb Time 20 -> o[20] Green Gem 0x5120A108!)
   // AND PowerUp_Collect Secret Tape @ 0x800367E4 -> Entry_SecretGemCollect (0x800E2FB4 -> Crash 3 Gem Fanfare SFX #02 GSh2A!)
@@ -2857,37 +2894,37 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   const lsRelocs = relocateLevelTableRefs(lsMod, lsOrig, 0, lsOrig.length, 'levelsel.bin');
   if (lsRelocs !== 13) throw new Error(`Expected 13 g_LevelTable relocs in levelsel.bin, got ${lsRelocs}`);
 
-  // 2. Expand CLevelRend (300 -> 468 B, sprites[21] @ +300) & hook Instant 5-Burst CD-ROM Loader!
-  patchLs(0x0970, 0x2404012C, 0x240401D4, 'CLevelRend new(300 -> 468)');
-  // Skip FileIO_Kick (+0x0ABC) because our 5-burst CdRead loader already uploaded all 42 BMPs synchronously;
+  // 2. Expand CLevelRend (300 -> 476 B, sprites[22] @ +300) & hook Instant On-Demand CD-ROM Loader!
+  patchLs(0x0970, 0x2404012C, 0x240401DC, 'CLevelRend new(300 -> 476)');
+  // Skip FileIO_Kick (+0x0ABC) because our on-demand CdRead loader already uploaded active BMPs synchronously;
   // calling FileIO_Kick on an empty queue unconditionally sets active=1 and reads stale playsel ring entries!
   patchLs(0x0ABC, 0x0C0168EE, 0x00000000, 'LevelSel::ctor skip empty FileIO_Kick');
   patchLs(0x287C, 0x263400CC, 0x2634012C, 'CLevelRend sprites +204->+300 (ctor)');
-  patchLs(0x28B0, 0x2A62000B, 0x2A620015, 'CLevelRend ctor loop 11->21');
+  patchLs(0x28B0, 0x2A62000B, 0x2A620016, 'CLevelRend ctor loop 11->22');
   // Tighten initial preview video countdown (32 -> 10 frames = 0.16s) so bottom FMV starts smoothly right away!
   patchLs(0x2AD4, 0x24030020, 0x2403000A, 'CLevelRend init video delay 32->10 frames');
-  // At +0x2AF8: jal Entry_LevelSelFastRend (keeps delay slot +0x2AFC `sw v1, 296(s1)`!) then `b +0x2B7C` (skip 21 FileIO queues!)
+  // At +0x2AF8: jal Entry_LevelSelFastRend (keeps delay slot +0x2AFC `sw v1, 296(s1)`!) then `b +0x2B7C` (skip 22 FileIO queues!)
   patchLs(0x2AF8, 0x0C0167FF, jalW(THPS1_ADDR.Entry_LevelSelFastRend), 'CLevelRend jal FastRend');
   patchLs(0x2B00, 0x263500F8, 0x1000001E, 'CLevelRend b +0x2B7C (+30 words)');
   patchLs(0x2B04, 0x27B30050, 0x00000000, 'CLevelRend delay nop');
   patchLs(0x2BE4, 0x265000CC, 0x2650012C, 'CLevelRend dtor +204->+300');
-  patchLs(0x2C14, 0x2A22000B, 0x2A220015, 'CLevelRend dtor loop 11->21');
+  patchLs(0x2C14, 0x2A22000B, 0x2A220016, 'CLevelRend dtor loop 11->22');
   patchLs(0x2DA0, 0x8C4400CC, 0x8C44012C, 'CLevelRend draw +204->+300');
   // Skip now-unused FileIO async polling loop in CLevelRend::Update State 0 (+0x2EA0 -> b +0x2F18)!
   patchLs(0x2EA0, 0x00009821, 0x1000001D, 'CLevelRend::Update skip async poll -> +0x2F18');
   patchLs(0x2EA4, 0x269200CC, 0x00000000, 'CLevelRend::Update delay nop');
   patchLs(0x3048, 0x269000CC, 0x2690012C, 'CLevelRend swap +204->+300');
 
-  // 3. Expand CLevelMap (624 -> 792 B, sprites[21] @ +624) & hook Instant 5-Burst CD-ROM Loader!
-  patchLs(0x09B8, 0x24040270, 0x24040318, 'CLevelMap new(624 -> 792)');
+  // 3. Expand CLevelMap (624 -> 800 B, sprites[22] @ +624) & hook Instant On-Demand CD-ROM Loader!
+  patchLs(0x09B8, 0x24040270, 0x24040320, 'CLevelMap new(624 -> 800)');
   patchLs(0x32B0, 0x265401E8, 0x26540270, 'CLevelMap sprites +488->+624 (ctor)');
-  patchLs(0x3314, 0x2A22000B, 0x2A220015, 'CLevelMap ctor loop 11->21');
-  // At +0x343C: jal Entry_LevelSelFastMap (keeps delay slot +0x3440 `sw zero, 620(s2)`!) then `b +0x34BC` (skip 21 FileIO queues!)
+  patchLs(0x3314, 0x2A22000B, 0x2A220016, 'CLevelMap ctor loop 11->22');
+  // At +0x343C: jal Entry_LevelSelFastMap (keeps delay slot +0x3440 `sw zero, 620(s2)`!) then `b +0x34BC` (skip 22 FileIO queues!)
   patchLs(0x343C, 0x0C0167FF, jalW(THPS1_ADDR.Entry_LevelSelFastMap), 'CLevelMap jal FastMap');
   patchLs(0x3444, 0x26550224, 0x1000001D, 'CLevelMap b +0x34BC (+29 words)');
   patchLs(0x3448, 0x27B40050, 0x00000000, 'CLevelMap delay nop');
   patchLs(0x351C, 0x265001E8, 0x26500270, 'CLevelMap dtor +488->+624');
-  patchLs(0x3554, 0x2A22000B, 0x2A220015, 'CLevelMap dtor loop 11->21');
+  patchLs(0x3554, 0x2A22000B, 0x2A220016, 'CLevelMap dtor loop 11->22');
   // Skip now-unused FileIO async polling loop in CLevelMap::Update (+0x3630 -> b +0x36C0)!
   patchLs(0x3630, 0x3C04800D, 0x10000023, 'CLevelMap::Update skip async poll -> +0x36C0');
   patchLs(0x3634, 0x8C8474E4, 0x00000000, 'CLevelMap::Update delay nop');

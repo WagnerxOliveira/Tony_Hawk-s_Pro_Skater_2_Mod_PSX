@@ -687,13 +687,13 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     if (prev.length >= 2048) prev.copy(sec0, 0, 0, 2048);
   }
 
-  // Resident Sectors 2..19 (36864 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [20480 B] + BOOT-RESIDENT CASHART [6144 B]!)
-  const RESIDENT_EXTRA_SECTORS = 18;
+  // Resident Sectors 2..20 (38912 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [22528 B] + BOOT-RESIDENT CASHART [6144 B]!)
+  const RESIDENT_EXTRA_SECTORS = 19;
   const RESIDENT_EXTRA_BYTES = RESIDENT_EXTRA_SECTORS * 2048;
 
   const allEntries = [];
   const payloads = [];
-  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..16=THPS1_ENGINE, 17..19=CASHART
+  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..17=THPS1_ENGINE, 18..20=CASHART
 
   const groups = [
     { skater: 'Lulao',         skaterIdx: 2, dir: lulaoDir,  files: lulaoFiles,  prefix: 'lulao' },
@@ -781,10 +781,10 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
   payloads.push(crashSfxBank.bankBuf);
   curSector += crashSfxBank.totalSectors;
 
-  // Boot-Resident LULAO_CASHART (3 sectors = 6,144 B -> Sectors 17..19 -> RAM 0x800EB000..0x800EC7FF!):
+  // Boot-Resident LULAO_CASHART (3 sectors = 6,144 B -> Sectors 18..20 -> RAM 0x800EB800..0x800ECFFF!):
   // Loaded ONCE at boot alongside MODCODE/THPS1_ENGINE -> eliminates the 318k-sector CD seek (~2.0 s) on EVERY level load!
   let cashArtBuf = Buffer.alloc(3 * 2048, 0);
-  let cashArtStartSec = 17;
+  let cashArtStartSec = 18;
   let cashArtSectors = 3;
   if (fs.existsSync(cashArtPath)) {
     const rawCash = fs.readFileSync(cashArtPath);
@@ -792,7 +792,7 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
       throw new Error(`lulao_cash_art.bin invalido (${rawCash.length} B)! Execute mod_lulao_world_assets.js primeiro.`);
     }
     rawCash.copy(cashArtBuf, 0);
-    console.log(`  [CASHART] Boot-residente em VOICES.DAT setores 17..19 -> RAM 0x800EB000 (${cashArtBuf.length} B, 0 seeks por fase!)`);
+    console.log(`  [CASHART] Boot-residente em VOICES.DAT setores 18..20 -> RAM 0x800EB800 (${cashArtBuf.length} B, 0 seeks por fase!)`);
   } else {
     cashArtStartSec = 0;
     cashArtSectors = 0;
@@ -822,7 +822,7 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     cashArt: {
       startSector: cashArtStartSec,
       sectors: cashArtSectors,
-      ramAddr: '0x800eb000',
+      ramAddr: '0x800eb800',
     },
     crash: {
       startSector: crashSfxStartSec,

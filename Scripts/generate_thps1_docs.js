@@ -388,8 +388,8 @@ push(`
 | \`0x800E96E0..0x800E96FF\` | \`32 B\` | Estado de Runtime | \`g_Thps1BaseLba\`, \`g_VoicesTotalSectors (1174)\`, \`g_SavedRendSprites @ 0x800E96F4\`, \`g_FastBurstXaSaved @ 0x800E96F8\`. |
 | \`0x800E9700..0x800E9ECF\` | \`2.000 B\` | \`g_ExtCareer[20 × 100 B]\` | Progresso completo (flags das **10 metas/fase**, medalhas, \`secretFlags\` via 6 hooks \`.TRG\`, bits de \`$100\` Cash) dos 20 skatistas nas 9 fases THPS1 (\`11..19\`), limpo em \`Career_InitAll @ 0x80023988\`. |
 | \`0x800EA000..0x800EAFFF\` | \`4.096 B\` | \`THPS1_CODE\` | **32 rotinas MIPS R3000A** (\`4.072 B\` usados / \`24 B\` livres): \`Hook_CdWadFallback\`, \`Entry_CompLoadBmp @ 0x80022E2C\` (\`t1comp0/1/2.bmp\`), \`FastBurst\` 1-Visita, contagem **10 metas × 10% = 100%**, \`Entry_SetGapList @ 0x80083848\`, \`Entry_GapChecklistGuard @ 0x80024CD4\`, botão \`View Goals\`, prêmios/pódio de competição, High Scores, 6 hooks \`.TRG SecretFlag\` e despacho \`Hook_Car215/216_SetModel\`. |
-| \`0x800EB000..0x800EC7FF\` | \`6.144 B\` | \`LULAO_CASHART\` Boot-Residente | Arte das notas do Lulão (Setores \`17..19\` de \`VOICES.DAT\`) carregada no boot — zero seek de CD ao entrar em qualquer fase (\`-1,92 s\` em \`items.psx → bits.psx\`!). |
-| \`0x800EC800..0x801FFFFF\` | \`~1,09 MB\` | \`NewHeapStart\` | Heap dinâmica principal do THPS2 (\`InitHeap @ 0x800A294C/50\` e \`HeapStartPtr @ 0x800E2674\`). |
+| \`0x800EB800..0x800ECFFF\` | \`6.144 B\` | \`LULAO_CASHART\` Boot-Residente | Arte das notas do Lulão (Setores \`18..20\` de \`VOICES.DAT\`) carregada no boot — zero seek de CD ao entrar em qualquer fase (\`-1,92 s\` em \`items.psx → bits.psx\`!). |
+| \`0x800ED000..0x801FFFFF\` | \`~1,09 MB\` | \`NewHeapStart\` | Heap dinâmica principal do THPS2 (\`InitHeap @ 0x800A294C/50\` e \`HeapStartPtr @ 0x800E2674\`). |
 
 ---
 

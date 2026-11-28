@@ -193,9 +193,9 @@ try {
     [0x80082EF0, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082F70, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082FD4, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
-    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x3800 = 0x800EC800)
-    [0x800A2950, 0x2484C800],                          // InitHeap start -> 0x800EC800 (above boot-resident CASHART @ 0x800EB000!)
-    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800EC800
+    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x3000 = 0x800ED000)
+    [0x800A2950, 0x2484D000],                          // InitHeap start -> 0x800ED000 (above boot-resident CASHART @ 0x800EB800!)
+    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800ED000
   ]);
   const isTextPool = (off) => (off >= 0x059BC0 && off < 0x05BC00) || (off >= 0x0A0000 && off < 0x0D2E74);
   const isModTail = (ram) => ram >= 0x800E2680 && ram < 0x800E2800;
@@ -960,8 +960,8 @@ try {
         gpErr++;
       }
       const cBaseOff = cashMeta.startSector * 2048;
-      if (cashMeta.startSector !== 17 || cBaseOff + 6144 > voicesBuf.length || voicesBuf.readUInt32LE(cBaseOff) !== 0x43415348) {
-        fail('VOICES', `LULAO_CASHART boot-residente invalido em VOICES.DAT @ setor +${cashMeta.startSector} (esperado setor 17)!`);
+      if (cashMeta.startSector !== 18 || cBaseOff + 6144 > voicesBuf.length || voicesBuf.readUInt32LE(cBaseOff) !== 0x43415348) {
+        fail('VOICES', `LULAO_CASHART boot-residente invalido em VOICES.DAT @ setor +${cashMeta.startSector} (esperado setor 18)!`);
         gpErr++;
       }
       // Validate CRASH_SFXBANK ("CRSF" magic, 12 native Crash 3 .VAG clips + exact per-clip Naughty Dog SPU pitches @ +104..+127)
@@ -1044,16 +1044,16 @@ try {
         }
       }
       if (clipErr === 0) {
-        // Also validate THPS1 Resident Engine Block (Sectors 7..16 = 20,480 B at file off 14336..34816) bit-for-bit!
+        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B at file off 14336..36864) bit-for-bit!
         const savedLog2 = console.log; console.log = () => {};
         let expThps1Blk;
         try { expThps1Blk = buildThps1ResidentBlock().block; } finally { console.log = savedLog2; }
         expThps1Blk.writeUInt32LE(voicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
         const gotThps1Blk = voicesBuf.subarray(14336, 14336 + THPS1_ADDR.TotalBytes);
         if (!gotThps1Blk.equals(expThps1Blk)) {
-          fail('VOICES', 'Setores 7..16 (THPS1_ENGINE 20.480 B) em VOICES.DAT diferem do bloco residente esperado!');
+          fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 20 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 20KB + CASHART 6KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 21 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART 6KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
         }
       }
     }
@@ -1082,11 +1082,11 @@ try {
       if (en.name.endsWith('.trg') && slice.subarray(0, 4).toString('ascii') !== '_TRG') { fail('THPS1', `${en.name} nao e _TRG valido!`); t1Err++; }
       if (en.name.endsWith('.psx') && slice.readUInt32LE(0) !== 0x00020004) { fail('THPS1', `${en.name} nao e PSX 0x00020004 valido!`); t1Err++; }
     }
-    // Verify ALL 39 in-place CD.WAD THPS1/Egypt files (20 LevelSel BMPs @ [573]/[578] + 19 level files @ [1127..1185]) cryptographically via SHA-256!
+    // Verify ALL 41 in-place CD.WAD THPS1/Egypt/FlamingPassion files (22 LevelSel BMPs @ dead-.PRE slots + 19 level files @ [1127..1185]) cryptographically via SHA-256!
     const inPlace = thps1Man.cdWadInPlace;
     const inPlaceZoneMap = new Map();
-    if (!inPlace || !Array.isArray(inPlace.bmps) || inPlace.bmps.length !== 20 || !Array.isArray(inPlace.levelFiles) || inPlace.levelFiles.length !== 19) {
-      fail('THPS1', 'Manifesto build/thps1_manifest.json sem bloco cdWadInPlace valido (20 BMPs + 19 arquivos de fase)!');
+    if (!inPlace || !Array.isArray(inPlace.bmps) || inPlace.bmps.length !== 22 || !Array.isArray(inPlace.levelFiles) || inPlace.levelFiles.length !== 19) {
+      fail('THPS1', 'Manifesto build/thps1_manifest.json sem bloco cdWadInPlace valido (22 BMPs + 19 arquivos de fase)!');
       t1Err++;
     } else {
       for (const b of inPlace.bmps) {
@@ -1152,8 +1152,8 @@ try {
     const totalInjectedCol = thps1Man.levels.reduce((s, l) => s + ((l.trgStats && l.trgStats.g5Injected) || 0), 0);
     const inPlaceCrashFiles = (inPlace && Array.isArray(inPlace.crashFiles)) ? inPlace.crashFiles : [];
     const totalThps1Assets = thps1Man.totalFiles + (inPlace ? inPlace.bmps.length + inPlace.levelFiles.length + inPlaceCrashFiles.length : 0);
-    if (totalThps1Goals !== 70 || THPS1_GAPS.length !== 28 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 15 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 82) {
-      fail('THPS1', `Invariante 70 metas/30+5 objetos/28 gaps/15 THPS1.WAD/28 Crash CD.WAD/82 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
+    if (totalThps1Goals !== 80 || THPS1_GAPS.length !== 32 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 20 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 89) {
+      fail('THPS1', `Invariante 80 metas/30+5 objetos/32 gaps/20 THPS1.WAD/28 Crash CD.WAD/89 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
       t1Err++;
     }
     // Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, Slot 19 right before Create-A-Park!) Forensic Validation:
@@ -1255,6 +1255,86 @@ try {
       }
       if (egErr === 0) {
         pass(`Fase Especial Tomb Time v4 (Egito - Crash 3, ID 20): 5/5 arquivos lineares (1P+2P Tumba Secreta 12000x12000, 0 vazamentos Hangar Z<-7250, 0 quads >1050u, drawDist=15000 + sunset fog, Arco Passavel 360°, 105 texturas, 21 objetos incl. Gema Verde 0x5120A108, 758 nos TRG) 100% validos!`);
+      }
+    }
+    // Second Special Crash 3 Level ("Flaming Passion", Arabia - Crash 3, Level ID 21) Forensic Validation:
+    {
+      let fpErr = 0;
+      const reqFp = ['skflm_t.trg', 'skflm_l.psx', 'skflm_o.psx', 'skflm.psx', 'skflm_2.psx'];
+      let prevRel = -1;
+      for (const ff of reqFp) {
+        const en = thps1Man.entries.find(e => e.name.toLowerCase() === ff);
+        if (!en) { fail('FLAMING21', `Arquivo da fase Flaming Passion ausente em THPS1.WAD: ${ff}`); fpErr++; continue; }
+        if (en.relOffset < prevRel) { fail('FLAMING21', `Arquivo ${ff} fora da ordem linear de carregamento em THPS1.WAD!`); fpErr++; }
+        prevRel = en.relOffset;
+        const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
+        if (ff === 'skflm.psx') {
+          const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
+          const nOrig = 1164;
+          let p = pm, okRgbs = false, okGrid = false;
+          while (p + 4 <= raw.length) {
+            const tag = raw.readUInt32LE(p); p += 4;
+            if (tag === 0xFFFFFFFF) break;
+            const len = raw.readUInt32LE(p); p += 4;
+            if (tag === 0x73424752 && len === 1024) okRgbs = true;
+            if (tag === 0x0000000A && len >= 10000) okGrid = true;
+            p += len;
+          }
+          const hdrEnd = 12 + nObj * 36;
+          let bigQuad = 0;
+          for (let oi = nOrig; oi < nObj; oi++) {
+            const mi = raw.readUInt16LE(12 + oi * 36 + 22);
+            const mo = raw.readUInt32LE(hdrEnd + 4 + mi * 4);
+            const nv = raw.readUInt16LE(mo + 2), nn = raw.readUInt16LE(mo + 4), nf = raw.readUInt16LE(mo + 6);
+            const vs = [];
+            for (let vi = 0; vi < nv; vi++) vs.push([raw.readInt16LE(mo + 28 + vi * 8), raw.readInt16LE(mo + 28 + vi * 8 + 2), raw.readInt16LE(mo + 28 + vi * 8 + 4)]);
+            let fp = mo + 28 + nv * 8 + nn * 8;
+            for (let fi = 0; fi < nf; fi++) {
+              const fl = raw.readUInt16LE(fp), fsz = raw.readUInt16LE(fp + 2);
+              if ((fl & 0x0080) === 0 && (fl & 0x0010) === 0) {
+                const p0 = vs[raw[fp + 4]], p1 = vs[raw[fp + 5]], p2 = vs[raw[fp + 6]], p3 = vs[raw[fp + 7]];
+                const me = Math.max(
+                  Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]),
+                  Math.hypot(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]),
+                  Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]),
+                  Math.hypot(p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2])
+                );
+                if (me > 1050) bigQuad++;
+              }
+              fp += fsz;
+            }
+          }
+          if (!okRgbs || !okGrid || nObj < nOrig + 45 || raw.length < 395000 || raw.length > 540000 || bigQuad > 0) {
+            fail('FLAMING21', `skflm.psx invalido (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid}, bigQuad=${bigQuad})`); fpErr++;
+          }
+        }
+        if (ff === 'skflm_l.psx') {
+          const lInfo = psxLib.parsePsxStructure(raw);
+          if (lInfo.textures.length !== 225) {
+            fail('FLAMING21', `skflm_l.psx estrutura inesperada (tex=${lInfo.textures.length}, sz=${raw.length})`); fpErr++;
+          }
+        }
+        if (ff === 'skflm_o.psx') {
+          const oInfo = psxLib.parsePsxStructure(raw);
+          if (oInfo.numMeshes !== 6 || oInfo.meshHashes[4] !== 0x12F6063F) {
+            fail('FLAMING21', `skflm_o.psx invalido (meshes=${oInfo.numMeshes}, h4=0x${(oInfo.meshHashes[4] || 0).toString(16)})`); fpErr++;
+          }
+        }
+        if (ff === 'skflm_t.trg') {
+          const numN = raw.readUInt32LE(8);
+          const lastOff = raw.readUInt32LE(12 + (numN - 1) * 4);
+          const lastType = raw.readUInt16LE(lastOff);
+          const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
+          const hasDraw8k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x60, 0x22, 0x00, 0x08])) >= 0;
+          const hasTwilight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x4c, 0x00, 0x22, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x22, 0x00, 0x4c, 0x16])) >= 0;
+          const hasOldStr = raw.indexOf(Buffer.from('SkSl2', 'ascii')) >= 0;
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN !== 969 || lastType !== 255 || !hasDraw8k || !hasTwilight || hasOldStr) {
+            fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw8k=${hasDraw8k}, twilight=${hasTwilight}, hasSkSl2=${hasOldStr})`); fpErr++;
+          }
+        }
+      }
+      if (fpErr === 0) {
+        pass(`Fase Especial #2 Flaming Passion (Arabia - Crash 3, ID 21): 5/5 arquivos lineares (School II 1.164 lossless + 57 setores Reino Arabe 12000x16000, 2 portais nos jardins da Secret Tape, 0 quads >1050u, drawDist=8800 + midnight-indigo twilight fog, 225 texturas, 969 nos TRG c/ 41 trilhos arabes + 8 coletaveis + 4 gaps 4400..4403) 100% validos!`);
       }
     }
     // Crash Bandicoot ("Crash B.", Brand-New Slot 20) Forensic Validation:
@@ -1422,7 +1502,7 @@ try {
       pass(`Crash B. (Novo Slot 20 — 0 skatistas excluidos!): 33/33 ativos (28 in-place CD.WAD [0 shift!] + 5 em THPS1.WAD: 4 .PSX <= 67.5 KB c/ Gouraud nativo + 4 .PSH CRASH*PART_, 8 shapes s2dCR/s2gCR, crash_it.psx <= 40.784 B + 7 cr_*.psx ok) + tricks.bin (Bob + Casper to 360 Flip [73]) 100% validos`);
     }
     if (t1Err === 0) {
-      pass(`THPS1 + Egito Zero-Seek CD.WAD + THPS1.WAD @ LBA ${thps1File.lba} (${thps1Sectors} set., ${(thps1Disk.length/1048576).toFixed(2)} MB): 67 ativos in-place em CD.WAD (20 BMPs LevelSel + 19 THPS1 + 28 Crash B. quentes) + ${thps1Man.totalFiles} em THPS1.WAD (5 THPS1 + 5 Crash B. + 5 Egito linear) + ${totalThps1Goals} metas + ${THPS1_GAPS.length} Gaps ao vivo 100% validos`);
+      pass(`THPS1 + 2 Fases Especiais Zero-Seek CD.WAD + THPS1.WAD @ LBA ${thps1File.lba} (${thps1Sectors} set., ${(thps1Disk.length/1048576).toFixed(2)} MB): 69 ativos in-place em CD.WAD (22 BMPs LevelSel + 19 THPS1 + 28 Crash B. quentes) + ${thps1Man.totalFiles} em THPS1.WAD (5 THPS1 + 5 Crash B. + 5 Egito + 5 Flaming Passion linear) + ${totalThps1Goals} metas + ${THPS1_GAPS.length} Gaps ao vivo 100% validos`);
     }
   }
 

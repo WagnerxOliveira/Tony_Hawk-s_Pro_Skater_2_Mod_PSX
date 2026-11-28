@@ -40,24 +40,24 @@ const CRASH_ADDR = {
   CrashCareerData:   0x800B85C4, // 228 B -> 0x800B86A8
   CrashDeckShadow:   0x800B86A8, //  48 B -> 0x800B86D8 (+2=deckIdx, +22=brandSkater, +42=wheelColor)
   CrashExtCareer:    0x800B86D8, // 100 B -> 0x800B873C
-  Thps1Hed:          0x800B873C, // 564 B -> 0x800B8970 (46 * 12 + 4 = 556 B, we use 38!)
-  CodeBase:          0x800B8970, // 816 B -> 0x800B8CA0 (we use ~668 B, 148 B free!)
+  Thps1Hed:          0x800B873C, // 660 B -> 0x800B89D0 (54 * 12 + 4 = 652 B, we use 48!)
+  CodeBase:          0x800B89D0, // 720 B -> 0x800B8CA0 (we use ~668 B, 52 B free!)
   SkaterStrings:     0x800B8CA0, // 656 B -> 0x800B8F30 (we use ~628 B)
   StrMapBase:        0x800B8F30, // 50 * 8 + 8 = 408 B -> 0x800B90C8 (max 50 pairs + {0,0})
   StrOrigBackup:     0x800B90C8, // 50 * 4 = 200 B     -> 0x800B9190
   StrPoolBase:       0x800B9190, // 304 B              -> 0x800B92C0 (we use 288 B; 0x800B92C0..0x800B943F reserved for LevelSelSpecialCode!)
   RegionEnd:         0x800B92C0,
 
-  // Fixed entry jump table @ 0x800B8970 (8 B per entry = j + nop)
-  Entry_GetSkaterCareerData: 0x800B8970,
-  Entry_GetSkaterStyle:      0x800B8978,
-  Entry_SetSkaterStyle:      0x800B8980,
-  Entry_SyncActiveDeck:      0x800B8988,
-  Entry_EquipDeckBasePtr:    0x800B8990,
-  Entry_EquipWheelBasePtr:   0x800B8998,
-  Entry_EquipSponsorGuard:   0x800B89A0,
-  Entry_CdWadCrashIntercept: 0x800B89A8,
-  Entry_CrashCareerReset:    0x800B89B0,
+  // Fixed entry jump table @ 0x800B89D0 (8 B per entry = j + nop)
+  Entry_GetSkaterCareerData: 0x800B89D0,
+  Entry_GetSkaterStyle:      0x800B89D8,
+  Entry_SetSkaterStyle:      0x800B89E0,
+  Entry_SyncActiveDeck:      0x800B89E8,
+  Entry_EquipDeckBasePtr:    0x800B89F0,
+  Entry_EquipWheelBasePtr:   0x800B89F8,
+  Entry_EquipSponsorGuard:   0x800B8A00,
+  Entry_CdWadCrashIntercept: 0x800B8A08,
+  Entry_CrashCareerReset:    0x800B8A10,
 };
 
 // ============================================================================
@@ -609,17 +609,17 @@ function patchEquipSelBin(wadBuf, origWad, hedBuf, origHed) {
   patchExact(eq, 0x2CC8, 0x2A020014, 0x2A020015, 'equipsel brand match loop 20->21 @ +0x2CC8');
 
   // 2. Guard sponsorLogos[20] OOB when skaterIdx == 20 (+0x11CC..+0x11D8)
-  patchExact(eq, 0x11CC, 0x00000000, jalW(CRASH_ADDR.Entry_EquipSponsorGuard), 'equipsel sponsorLogos guard jal @ +0x11CC');
+  patchExact(eq, 0x11CC, 0x00000000, jalW(CRASH_ADDR.Entry_EquipSponsorGuard), 'equipsel sponsorLogos guard jal @ +0x11CC', [jalW(0x800B89A0)]);
   patchExact(eq, 0x11D0, 0x00021080, 0x00000000,                                'equipsel sponsorLogos delay nop');
   patchExact(eq, 0x11D4, 0x00A21021, 0x00000000,                                'equipsel sponsorLogos nop2');
   patchExact(eq, 0x11D8, 0x8C430000, 0x00000000,                                'equipsel sponsorLogos nop3');
 
   // 3. Save equipped deckIdx (+2) & brandSkater (+22) into g_CrashDeckShadow when skater == 20 (+0x1088..+0x108C)
-  patchExact(eq, 0x1088, 0xA06B003E, jalW(CRASH_ADDR.Entry_EquipDeckBasePtr),  'equipsel saveDeck jal @ +0x1088');
+  patchExact(eq, 0x1088, 0xA06B003E, jalW(CRASH_ADDR.Entry_EquipDeckBasePtr),  'equipsel saveDeck jal @ +0x1088', [jalW(0x800B8990)]);
   patchExact(eq, 0x108C, 0x00EC1021, 0xA06B003E,                                'equipsel saveDeck delay sb t3,62(v1) @ +0x108C');
 
   // 4. Save wheel color (+42) into g_CrashDeckShadow when skater == 20 (+0x44B8..+0x44BC)
-  patchExact(eq, 0x44B8, 0x9206016C, jalW(CRASH_ADDR.Entry_EquipWheelBasePtr), 'equipsel saveWheel jal @ +0x44B8');
+  patchExact(eq, 0x44B8, 0x9206016C, jalW(CRASH_ADDR.Entry_EquipWheelBasePtr), 'equipsel saveWheel jal @ +0x44B8', [jalW(0x800B8998)]);
   patchExact(eq, 0x44BC, 0x00651821, 0x9206016C,                                'equipsel saveWheel delay lbu a2,364(s0) @ +0x44BC');
 
   eq.copy(wadBuf, eqOff);
@@ -868,24 +868,24 @@ function applyCrashEnginePatches(slusBuf, wadBuf, hedBuf, thps1Manifest) {
   crashCode.copy(slusBuf, r2f(CRASH_ADDR.CodeBase));
 
   // Career_GetSkaterData @ 0x8002600C -> j Hook_GetSkaterCareerData
-  patchExact(slusBuf, r2f(0x8002600C), 0x000410C0, jW(CRASH_ADDR.Entry_GetSkaterCareerData), 'Career_GetSkaterData j @ 0x8002600C');
+  patchExact(slusBuf, r2f(0x8002600C), 0x000410C0, jW(CRASH_ADDR.Entry_GetSkaterCareerData), 'Career_GetSkaterData j @ 0x8002600C', [jW(0x800B8970)]);
   patchExact(slusBuf, r2f(0x80026010), 0x00441023, 0x00000000,                               'Career_GetSkaterData delay nop');
 
   // GetSkaterStyle @ 0x8008A73C -> j Hook_GetSkaterStyle
-  patchExact(slusBuf, r2f(0x8008A73C), 0x00052880, jW(CRASH_ADDR.Entry_GetSkaterStyle),      'GetSkaterStyle j @ 0x8008A73C');
+  patchExact(slusBuf, r2f(0x8008A73C), 0x00052880, jW(CRASH_ADDR.Entry_GetSkaterStyle),      'GetSkaterStyle j @ 0x8008A73C', [jW(0x800B8978)]);
   patchExact(slusBuf, r2f(0x8008A740), 0x00852021, 0x00000000,                               'GetSkaterStyle delay nop');
 
   // SetSkaterStyle @ 0x8008A708 -> j Hook_SetSkaterStyle
-  patchExact(slusBuf, r2f(0x8008A708), 0x00031880, jW(CRASH_ADDR.Entry_SetSkaterStyle),      'SetSkaterStyle j @ 0x8008A708');
+  patchExact(slusBuf, r2f(0x8008A708), 0x00031880, jW(CRASH_ADDR.Entry_SetSkaterStyle),      'SetSkaterStyle j @ 0x8008A708', [jW(0x800B8980)]);
   patchExact(slusBuf, r2f(0x8008A70C), 0x02A31821, 0x00000000,                               'SetSkaterStyle delay nop');
 
   // SyncActiveDeck @ 0x80083AC4..0x80083ACC -> jal Hook_SyncActiveDeck
-  patchExact(slusBuf, r2f(0x80083AC4), 0xA0860000, jalW(CRASH_ADDR.Entry_SyncActiveDeck),    'SyncActiveDeck jal @ 0x80083AC4');
+  patchExact(slusBuf, r2f(0x80083AC4), 0xA0860000, jalW(CRASH_ADDR.Entry_SyncActiveDeck),    'SyncActiveDeck jal @ 0x80083AC4', [jalW(0x800B8988)]);
   patchExact(slusBuf, r2f(0x80083AC8), 0x90450016, 0xA0860000,                               'SyncActiveDeck delay sb a2,0(a0) @ 0x80083AC8');
   patchExact(slusBuf, r2f(0x80083ACC), 0x00401821, 0x00000000,                               'SyncActiveDeck nop @ 0x80083ACC');
 
   // CDWAD_Open Crash-Exclusive Collectibles Hash Intercept @ 0x80054154
-  patchExact(slusBuf, r2f(0x80054154), 0x0C014FC0, jalW(CRASH_ADDR.Entry_CdWadCrashIntercept), 'CDWAD_Open Crash hash intercept @ 0x80054154');
+  patchExact(slusBuf, r2f(0x80054154), 0x0C014FC0, jalW(CRASH_ADDR.Entry_CdWadCrashIntercept), 'CDWAD_Open Crash hash intercept @ 0x80054154', [jalW(0x800B89A8)]);
 
   // 5x tricks.bin lh -> lhu (opcode 0x21 -> 0x25, allowing unsigned offsets >= 0x8000!)
   patchExact(slusBuf, r2f(0x80014150), 0x84640000, 0x94640000, 'tricks.bin lhu #1 @ 0x80014150');

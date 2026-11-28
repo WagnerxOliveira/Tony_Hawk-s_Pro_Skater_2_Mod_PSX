@@ -97,6 +97,8 @@ const scriptsToSync = [
   'mod_crash_collectibles.js',
   'mod_crash_engine.js',
   'mod_egypt_level.js',
+  'extract_flaming_passion.js',
+  'mod_flaming_passion_level.js',
   'mod_skater_bios.js',
   'mod_bail_screams.js',
   'mod_hangar_walls.js',

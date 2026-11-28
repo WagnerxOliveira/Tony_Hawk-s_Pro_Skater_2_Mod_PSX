@@ -27,7 +27,7 @@ flowchart TB
     DUMP --> EXT["Scripts/extract_thps1.js<br/>Parser CD.HED ASCII + Desempacotador .PRE"]
     EXT --> TREE["📂 EXTRAIDOS_ARQUIVOS_THPS1/<br/>669 arquivos do CD.WAD + 58 sub-arquivos .PRE<br/>organizados em 9 categorias / 25 subpastas"]
     TREE --> PORT["Scripts/port_thps1_levels.js + mod_thps1_custom_objects.js<br/>• Converte 2.301 trilhos .TRG + 68 moedas -> $100 Cash + 333 remapes SFX/Shatter<br/>• Esculpe 6 objetos 3D satiricos (fl=0x2003) nos sk*_o.psx<br/>• Injeta 30 coletaveis Type 5 subtype 33 (5 por fase regular, Mall #3/#4 auditados)<br/>• Gera 18 BMPs Level Select + 3 telas Comp (t1comp0..2.bmp) + 60 metas + 24 Gaps"]
-    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>1,63 MB • 836 setores • 15 arquivos prioritários"]
+    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>2,57 MB • 1318 setores • 20 arquivos prioritários"]
     WAD --> ENG["⚡ Motor Residente MIPS (0x800E6000..0x800EC7FF)<br/>• g_ExtLevelTable[20] (60 metas) + g_Thps1GapList[24] + CASHART @ 0x800EB000<br/>• Hook_CdWadFallback + Entry_CompLoadBmp + FastBurst 1-Visita + Fade 2×<br/>• 70+13+8 relocações + Carrossel Intercalado 19 fases"]
 ```
 
@@ -120,18 +120,18 @@ Porém, **não era possível simplesmente apontar o THPS2 para essas sobras orig
 2. **4 modelos `.PSX` diferiam da versão final USA do THPS1** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`), **`skvans_t.psx`** (Skate Park Chicago) **estava ausente**, e **`c_cable.psx`** no THPS2 tinha apenas 1 textura placeholder em vez das 11 texturas reais do bonde de San Francisco.
 3. **Os outros 43 arquivos `.PSX` eram 100% idênticos bit-a-bit ao THPS1 USA!**
 
-### Solução Cirúrgica: Alojamento Zero-Seek *In-Place* em `CD.WAD` (37 Ativos) + `THPS1.WAD` Ultraleve (15 Ativos Exclusivos)
+### Solução Cirúrgica: Alojamento Zero-Seek *In-Place* em `CD.WAD` (37 Ativos) + `THPS1.WAD` Ultraleve (20 Ativos Exclusivos)
 Em vez de duplicar 7,7 MB de geometria ou forçar o canhão laser a saltar até o Minuto 71 (`LBA 319.067`), [`Scripts/port_thps1_levels.js`](../Scripts/port_thps1_levels.js) + [`Scripts/mod_thps1_custom_objects.js`](../Scripts/mod_thps1_custom_objects.js) aplicam uma arquitetura híbrida de máxima velocidade em hardware real PS1 2× (preservando **48/48 LBAs Redump** e **0 deslocamento em todas as 1.472 entradas do THPS2**!):
 - **18 BMPs de Level Select alojados *in-place* em slots órfãos 100% sombreados por `.PRE` dentro do `CD.WAD`:** `t1rend00..08.bmp` (`45s`) em `CD.WAD[573]` (`LBA 7.955`, ex-`s2bgd3.bmp`) e `t1levl00..08.bmp` (`54s`) em `CD.WAD[578]` (`LBA 8.049`, ex-`s2bgd5.bmp`), permitindo que `FastMap` carregue **40/40 fotos em 5 rajadas estritamente crescentes sem sair do `CD.WAD` (`139f = 2,32 s`)**!
 - **19 arquivos modificados de fase alojados na zona fechada `CD.WAD[1127..1185]` (exatos `4.577 / 4.577` setores, `Delta = 0`, ordenados na sequência real `_T.trg → _o.psx → _l.psx → .psx`!):**
   - **9 arquivos `.TRG` integralmente convertidos** (2.301 trilhos + 68 moedas → `$100 Cash` + **30 coletáveis 3D `Type 5 subtype 33` injetados** — 5 por fase regular, com Malas #3/#4 de *Mall NY* auditadas em espaço aberto contra os 11.126 triângulos — + **333 remapes cirúrgicos SFX/Shatter** (`84` shatters + `249` SFX) + `C_Cable → C_Cabl1`),
   - **6 arquivos `sk*_o.psx` com novos objetos 3D geométricos esculpidos** (`skware_o`, `skschl_o`, `skmall_o`, `skdown_o`, `skjam_o`, `sksf_o`: `+2,8 KB..+3,9 KB` cada, todos em `fl = 0x2003` full-quad + texturas `64×48` 4-bit 16 cores),
   - **4 `.PSX` divergentes do THPS1 USA** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`).
-- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `1,63 MB` / `836 setores`, apenas 15 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
+- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `2,57 MB` / `1318 setores`, apenas 20 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
 
-No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (15 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
+No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (20 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
 
-### Tabela dos 15 Arquivos Empacotados em `THPS1.WAD`
+### Tabela dos 20 Arquivos Empacotados em `THPS1.WAD`
 
 | # | Arquivo | Hash Neversoft | Offset em `THPS1.WAD` | Tamanho | Setores | Função |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -145,11 +145,16 @@ No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (15 en
 | 8 | `skegyp_o.psx` | `0X3B4ECEF5` | `0x000B9000` | 133.232 B | 66 | Objetos da fase + **Novo Objeto 3D Geométrico Satírico esculpido (`fl=0x2003`)** |
 | 9 | `skegyp.psx` | `0X333D0C49` | `0x000DA000` | 312.364 B | 153 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 | 10 | `skegyp_2.psx` | `0XB02F9C74` | `0x00126800` | 276.568 B | 136 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 11 | `cr_down.psx` | `0X00863604` | `0x0016A800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 12 | `cr_jam.psx` | `0X89CDB8F3` | `0x0016F800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 13 | `cr_mall.psx` | `0X24A822FD` | `0x0017B000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 14 | `crash_L.psx` | `0X5B4B3564` | `0x00184000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 15 | `crashb_L.psx` | `0XA4E62AC1` | `0x00193000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 11 | `skflm_t.trg` | `0XCED85F98` | `0x0016A800` | 28.676 B | 15 | `.TRG v2.0` convertido (trilhos THPS2 + moedas → `$100` Cash + 5 coletáveis 3D + remapeamento SFX/Shatter) |
+| 12 | `skflm_l.psx` | `0X69B49E0D` | `0x00172000` | 341.176 B | 167 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 13 | `skflm_o.psx` | `0X15560772` | `0x001C5800` | 5.960 B | 3 | Objetos da fase + **Novo Objeto 3D Geométrico Satírico esculpido (`fl=0x2003`)** |
+| 14 | `skflm.psx` | `0X2AB4BA81` | `0x001C7000` | 425.900 B | 208 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 15 | `skflm_2.psx` | `0X9E3755F3` | `0x0022F000` | 180.444 B | 89 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 16 | `cr_down.psx` | `0X00863604` | `0x0025B800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 17 | `cr_jam.psx` | `0X89CDB8F3` | `0x00260800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 18 | `cr_mall.psx` | `0X24A822FD` | `0x0026C000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 19 | `crash_L.psx` | `0X5B4B3564` | `0x00275000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 20 | `crashb_L.psx` | `0XA4E62AC1` | `0x00284000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 
 ---
 
@@ -219,6 +224,10 @@ Cada uma das 6 fases regulares do THPS1 recebeu **4 Gaps reais verificados** con
 | 26 | [18] Streets SF | `4301` | `G7` Multi-Gap | `500` | `[VOO DO HALFPIPE]` |
 | 27 | [18] Streets SF | `4302` | `G7` Multi-Gap | `500` | `[VOO DA ESFINGE]` |
 | 28 | [18] Streets SF | `4303` | `G7` Multi-Gap | `500` | `[SALTO DA TUMBA]` |
+| 29 | [18] Streets SF | `4400` | `G6` Trick+Gap | `500` | `[VOO TAPETE MAGICO]` |
+| 30 | [18] Streets SF | `4401` | `G7` Multi-Gap | `400` | `[TRILHO DO SULTAO]` |
+| 31 | [18] Streets SF | `4402` | `G7` Multi-Gap | `600` | `[TRILHO DO GENIO]` |
+| 32 | [18] Streets SF | `4403` | `G7` Multi-Gap | `500` | `[TRILHO DE AGRABAH]` |
 
 ---
 
@@ -254,20 +263,20 @@ Seguindo rigorosamente a mecânica de desbloqueio e a interface de Seleção de 
 | Endereço RAM | Tamanho | Estrutura / Código Residente | Papel no Motor de 20 Fases |
 | :--- | :---: | :--- | :--- |
 | `0x800E6000..0x800E7D0F` | `7.440 B` | `g_ExtLevelTable[20]` | Cópia expandida de `0x800B8444` (stride `0x174`): slots `0..10` do THPS2 intactos + slots `11..19` das 9 fases THPS1 (**60 objetivos satíricos completos `G0..G9`** nas 6 fases regulares + `gapMin/gapMax` disjuntos + `+0x50 primBufDelta` calibrado: `+12000` *Warehouse*, `-20000` *School*, `-18000` *Downtown*, `-24000` *Downhill Jam*, `-28000` *Mall*/*Streets SF*). Todas as **70 referências em `SLUS_010.66`**, **13 em `levelsel.bin`** e **8 em `options.bin`** foram relocadas para cá! |
-| `0x800E7D20..0x800E7D6F` | `80 B` | `g_DisplayOrderWords[20]` | Ordem intercalada do carrossel: `[0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20]`. |
+| `0x800E7D20..0x800E7D6F` | `80 B` | `g_DisplayOrderWords[20]` | Ordem intercalada do carrossel: `[0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21]`. |
 | `0x800E7D70..0x800E7D83` | `20 B` | `g_SlotOfLevel[20]` | Mapa inverso instantâneo `levelId → displaySlot`. |
 | `0x800E7DE0..0x800E7E5F` | `128 B` | `FastBurst Descriptors` | Descritores unificados **1-Visita a `THPS1.WAD`** (mantendo `XA` pausado entre `CLevelRend` e `CLevelMap`, `-20%` no Level Select: `471f → 378f`, **40/40 fotos no Frame 1**) + **vídeos preview inferiores restaurados** (`vlcBufSize=16896`, `ringSec=16`, `90,8 KB` livres na `Heap[1]`). |
 | `0x800E7E60..0x800E7FFF` | `416 B` | `g_Thps1GapList[24+1]` | **24 Gaps ao vivo do THPS1** (`300 B` usados / `116 B` livres: 4 por fase regular, `1× G6 Trick+Gap` + `3× G7 Multi-Gap`), selecionados dinamicamente por `Entry_SetGapList @ 0x80083848`. |
 | `0x800E8000..0x800E840F` | `1.040 B` | `g_ExtLightTable[20]` | Tabela expandida de iluminação direcional (stride `52 B`). |
 | `0x800E8410..0x800E854F` | `320 B` | `g_ExtShadowTable[20]` | Tabela expandida de cor/intensidade de sombra (stride `16 B`). |
 | `0x800E8550..0x800E8A4F` | `1.280 B` | `g_ExtHighScoreTable[20]` | Tabela expandida de recordes (*High Scores*, stride `64 B`), com 6 hooks seguros mantendo `0..10` nativos para compatibilidade de Memory Card! |
-| `0x800E8A50..0x800E8C7F` | `560 B` | `g_Thps1Hed[15+1]` | Índice residente em RAM de `THPS1.WAD` (**15 entradas prioritárias** + sentinela `0xFFFFFFFF`, suporte até 46 entradas). |
+| `0x800E8A50..0x800E8C7F` | `560 B` | `g_Thps1Hed[20+1]` | Índice residente em RAM de `THPS1.WAD` (**20 entradas prioritárias** + sentinela `0xFFFFFFFF`, suporte até 46 entradas). |
 | `0x800E8C80..0x800E96DF` | `2.656 B` | `g_Thps1Strings` (2 segmentos) | Pool compacto byte-packed em 2 segmentos (`0x800E9000..0x800E96DF` primário + `0x800E8C80..0x800E8FFF` spill): nomes das 9 fases, **60 títulos satíricos pixel-validados em `s2goal.fnt`**, `t1comp0..2.bmp`, rótulos HUD e **24 nomes de Gaps**. |
 | `0x800E96E0..0x800E96FF` | `32 B` | Estado de Runtime | `g_Thps1BaseLba`, `g_VoicesTotalSectors (1174)`, `g_SavedRendSprites @ 0x800E96F4`, `g_FastBurstXaSaved @ 0x800E96F8`. |
 | `0x800E9700..0x800E9ECF` | `2.000 B` | `g_ExtCareer[20 × 100 B]` | Progresso completo (flags das **10 metas/fase**, medalhas, `secretFlags` via 6 hooks `.TRG`, bits de `$100` Cash) dos 20 skatistas nas 9 fases THPS1 (`11..19`), limpo em `Career_InitAll @ 0x80023988`. |
 | `0x800EA000..0x800EAFFF` | `4.096 B` | `THPS1_CODE` | **32 rotinas MIPS R3000A** (`4.072 B` usados / `24 B` livres): `Hook_CdWadFallback`, `Entry_CompLoadBmp @ 0x80022E2C` (`t1comp0/1/2.bmp`), `FastBurst` 1-Visita, contagem **10 metas × 10% = 100%**, `Entry_SetGapList @ 0x80083848`, `Entry_GapChecklistGuard @ 0x80024CD4`, botão `View Goals`, prêmios/pódio de competição, High Scores, 6 hooks `.TRG SecretFlag` e despacho `Hook_Car215/216_SetModel`. |
-| `0x800EB000..0x800EC7FF` | `6.144 B` | `LULAO_CASHART` Boot-Residente | Arte das notas do Lulão (Setores `17..19` de `VOICES.DAT`) carregada no boot — zero seek de CD ao entrar em qualquer fase (`-1,92 s` em `items.psx → bits.psx`!). |
-| `0x800EC800..0x801FFFFF` | `~1,09 MB` | `NewHeapStart` | Heap dinâmica principal do THPS2 (`InitHeap @ 0x800A294C/50` e `HeapStartPtr @ 0x800E2674`). |
+| `0x800EB800..0x800ECFFF` | `6.144 B` | `LULAO_CASHART` Boot-Residente | Arte das notas do Lulão (Setores `18..20` de `VOICES.DAT`) carregada no boot — zero seek de CD ao entrar em qualquer fase (`-1,92 s` em `items.psx → bits.psx`!). |
+| `0x800ED000..0x801FFFFF` | `~1,09 MB` | `NewHeapStart` | Heap dinâmica principal do THPS2 (`InitHeap @ 0x800A294C/50` e `HeapStartPtr @ 0x800E2674`). |
 
 ---
 
