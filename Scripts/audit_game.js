@@ -1270,19 +1270,32 @@ try {
         const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
         if (ff === 'skflm.psx') {
           const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
-          const nOrig = 1164;
-          let p = pm, okRgbs = false, okGrid = false;
+          let p = pm, okRgbs = false, okGrid = false, okTag06 = true;
+          const hdrEnd = 12 + nObj * 36;
           while (p + 4 <= raw.length) {
             const tag = raw.readUInt32LE(p); p += 4;
             if (tag === 0xFFFFFFFF) break;
             const len = raw.readUInt32LE(p); p += 4;
             if (tag === 0x73424752 && len === 1024) okRgbs = true;
             if (tag === 0x0000000A && len >= 10000) okGrid = true;
+            if (tag === 0x00000006) {
+              let o6 = p;
+              while (o6 + 16 <= p + len) {
+                const objOff = raw.readUInt32LE(o6), cnt = raw.readUInt32LE(o6 + 12);
+                if (objOff === 0 && cnt === 0) break;
+                const oi6 = Math.round((objOff - 12) / 36);
+                if (12 + oi6 * 36 !== objOff || oi6 < 0 || oi6 >= nObj) { okTag06 = false; break; }
+                const mi6 = raw.readUInt16LE(objOff + 22);
+                const mo6 = raw.readUInt32LE(hdrEnd + 4 + mi6 * 4);
+                if (raw.readUInt16LE(mo6 + 6) !== cnt) { okTag06 = false; break; }
+                o6 += 16 + cnt * 16;
+              }
+            }
             p += len;
           }
-          const hdrEnd = 12 + nObj * 36;
           let bigQuad = 0;
-          for (let oi = nOrig; oi < nObj; oi++) {
+          const fpStartOi = Math.max(0, nObj - 49);
+          for (let oi = fpStartOi; oi < nObj; oi++) {
             const mi = raw.readUInt16LE(12 + oi * 36 + 22);
             const mo = raw.readUInt32LE(hdrEnd + 4 + mi * 4);
             const nv = raw.readUInt16LE(mo + 2), nn = raw.readUInt16LE(mo + 4), nf = raw.readUInt16LE(mo + 6);
@@ -1304,8 +1317,8 @@ try {
               fp += fsz;
             }
           }
-          if (!okRgbs || !okGrid || nObj < nOrig + 45 || raw.length < 395000 || raw.length > 540000 || bigQuad > 0) {
-            fail('FLAMING21', `skflm.psx invalido (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid}, bigQuad=${bigQuad})`); fpErr++;
+          if (!okRgbs || !okGrid || !okTag06 || nObj < 800 || raw.length < 350000 || raw.length > 425000 || bigQuad > 0) {
+            fail('FLAMING21', `skflm.psx invalido (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid}, tag06=${okTag06}, bigQuad=${bigQuad})`); fpErr++;
           }
         }
         if (ff === 'skflm_l.psx') {
@@ -1316,8 +1329,8 @@ try {
         }
         if (ff === 'skflm_o.psx') {
           const oInfo = psxLib.parsePsxStructure(raw);
-          if (oInfo.numMeshes !== 6 || oInfo.meshHashes[4] !== 0x12F6063F) {
-            fail('FLAMING21', `skflm_o.psx invalido (meshes=${oInfo.numMeshes}, h4=0x${(oInfo.meshHashes[4] || 0).toString(16)})`); fpErr++;
+          if (oInfo.numMeshes !== 6 || oInfo.meshHashes[4] !== 0x12F6063F || oInfo.textures.length !== 1) {
+            fail('FLAMING21', `skflm_o.psx invalido (meshes=${oInfo.numMeshes}, h4=0x${(oInfo.meshHashes[4] || 0).toString(16)}, tex=${oInfo.textures.length})`); fpErr++;
           }
         }
         if (ff === 'skflm_t.trg') {
@@ -1325,16 +1338,16 @@ try {
           const lastOff = raw.readUInt32LE(12 + (numN - 1) * 4);
           const lastType = raw.readUInt16LE(lastOff);
           const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
-          const hasDraw8k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x60, 0x22, 0x00, 0x08])) >= 0;
-          const hasTwilight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x4c, 0x00, 0x22, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x22, 0x00, 0x4c, 0x16])) >= 0;
+          const hasDraw6k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x70, 0x17, 0xd0, 0x07])) >= 0;
+          const hasNight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x34, 0x00, 0x0e, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x0e, 0x00, 0x34, 0x16])) >= 0;
           const hasOldStr = raw.indexOf(Buffer.from('SkSl2', 'ascii')) >= 0;
-          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN !== 969 || lastType !== 255 || !hasDraw8k || !hasTwilight || hasOldStr) {
-            fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw8k=${hasDraw8k}, twilight=${hasTwilight}, hasSkSl2=${hasOldStr})`); fpErr++;
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN !== 971 || lastType !== 255 || !hasDraw6k || !hasNight || hasOldStr) {
+            fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw6k=${hasDraw6k}, night=${hasNight}, hasSkSl2=${hasOldStr})`); fpErr++;
           }
         }
       }
       if (fpErr === 0) {
-        pass(`Fase Especial #2 Flaming Passion (Arabia - Crash 3, ID 21): 5/5 arquivos lineares (School II 1.164 lossless + 57 setores Reino Arabe 12000x16000, 2 portais nos jardins da Secret Tape, 0 quads >1050u, drawDist=8800 + midnight-indigo twilight fog, 225 texturas, 969 nos TRG c/ 41 trilhos arabes + 8 coletaveis + 4 gaps 4400..4403) 100% validos!`);
+        pass(`Fase Especial #2 Flaming Passion (Arabia - Crash 3, ID 21): 5/5 arquivos lineares (School II lossless merged + 49 setores Reino Arabe 12000x16000, 2 portais nos jardins da Secret Tape, 0 quads >1050u, drawDist=6000 + ceu noturno estrelado puro s/ silhueta arabe, skflm_o Rel1G 3D, 225 texturas, 971 nos TRG c/ 41 trilhos arabes + 10 coletaveis + 4 gaps 4400..4403) 100% validos!`);
       }
     }
     // Crash Bandicoot ("Crash B.", Brand-New Slot 20) Forensic Validation:

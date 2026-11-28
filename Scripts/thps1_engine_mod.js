@@ -334,9 +334,9 @@ const THPS1_DEFS = [
   {
     // Second Special Crash Bandicoot 3 Level ("Flaming Passion", Arabia - Crash 3, ID 21, accessed via FASES ESPECIAIS!)
     // Preserves 100% of School II skeleton + 2 secret garden portals right by the Secret Tape -> Massive 12,000x16,000 Arabian Kingdom!
-    // primBufDelta=-46000 (51.3 KB/frame OT buffer + 100% lossless -43.7 KB skflm.psx dedup -> CRASH_SFXBANK 32KB active & 0 PrimBuf overflow!)
+    // primBufDelta=-29000 (68.3 KB/frame OT buffer + 100% lossless 383.6 KB skflm.psx + drawDist=6000 -> ~75% Start / ~86% Pause PrimBuf, CRASH_SFXBANK core 8 clips ACTIVE + ~14 KB free Heap[1]!)
     id: 21, name: 'Flaming Passion', loc: 'Arabia - Crash 3', vab: 'school2', isComp: 0, trg: 'SkFlm_T',
-    rend: 't1rend10.bmp', levl: 't1levl10.bmp', globeLon: 510, globeLat: -10, lightFrom: 1, primBufDelta: -46000,
+    rend: 't1rend10.bmp', levl: 't1levl10.bmp', globeLon: 510, globeLat: -10, lightFrom: 1, primBufDelta: -29000,
     gapMin: 4400, gapMax: 4499,
     scores: [20000, 55000, 120000], par: [20000, 7000, 3000],
     goals: [

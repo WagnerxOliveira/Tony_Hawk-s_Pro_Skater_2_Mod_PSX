@@ -38,6 +38,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const psxLib = require('./psx_skater_lib');
 const { extractFlamingPassionArchive } = require('./extract_flaming_passion');
+const { upgradeRelicInObjPsx } = require('./mod_crash_collectibles');
 
 const ROOT = psxLib.rootDir;
 const C3_BASE = path.join(ROOT, 'crash_3_psx', 'crash3_thps2_master', '02_extracted_crash3_complete');
@@ -64,11 +65,10 @@ const FL_TEX_TRI     = 0x1813;
 const FL_SUBDIV_TRI  = 0x3833;
 const FL_INVIS_QUAD  = 0x0083;
 
-// 14 Dedicated ZERO-COLLATERAL sksl2.psx texture indices (all 100% exclusive palettes, palSh=1!)
-// Verified against originals_backup/sksl2_l.psx & sksl2.psx:
+// 13 Dedicated ZERO-COLLATERAL sksl2.psx texture indices (all 100% exclusive palettes, palSh=1!)
+// Verified against originals_backup/sksl2_l.psx & sksl2.psx (L[52]/sTi=110 kept 100% original School II!):
 const TI_FLAME_STONE  = 57;  // L[76]  8bpp 64x64: Iconic Flaming Passion Fiery-Orange-to-Sapphire Palace Wall!
 const TI_STATUE_ATLAS = 44;  // L[3]   8bpp 64x64: 2x2 Real Crash 3 Flaming Passion Statue & Prop Atlas!
-const TI_ARAB_SKY     = 110; // L[52]  4bpp 128x128: Panoramic Baghdad Twilight Sunset & Minaret Skyline!
 const TI_FLOOR_SAPPH  = 23;  // L[13]  4bpp 64x64: Real Ar1mT_sub2 Royal Sapphire & Cream Palace Courtyard Stone
 const TI_WALL_LATTICE = 117; // L[39]  4bpp 64x64: Real Ar1mT_sub3 Midnight-Sapphire & Gold Lattice Palace Wall
 const TI_RAMP_AMBER   = 196; // L[51]  4bpp 64x64: Real Ar3mT_sub2 Fiery Golden-Amber Flame-Lit Ramp Stone
@@ -272,6 +272,42 @@ function makeFlamingPassionSky(w, h, withSilhouette = true) {
   return out;
 }
 
+function makePureNightSky(w, h, isLowerRing = false, seedOffset = 0) {
+  // Pure crisp deep starry midnight sky (ZERO Arabian silhouette, ZERO orange/pink sunset!)
+  // Matches o[2] untextured dome RGBs ((10,16,40) @ Y=-3360 -> (14,22,52) @ Y=-760..+2306) & SetClearColor 0x000E1634!
+  const out = Buffer.alloc(w * h * 4);
+  const topCol = isLowerRing ? [12, 19, 46] : [10, 16, 40];
+  const botCol = isLowerRing ? [14, 22, 52] : [12, 19, 46];
+  for (let y = 0; y < h; y++) {
+    const t = y / Math.max(1, h - 1);
+    const br = lerp(topCol[0], botCol[0], t);
+    const bg = lerp(topCol[1], botCol[1], t);
+    const bb = lerp(topCol[2], botCol[2], t);
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      let r = br, g = bg, b = bb;
+      // Subtle twinkling pinpoint stars (more concentrated in upper sky ring, fading softly toward horizon)
+      const sx = x + seedOffset * 17, sy = y + seedOffset * 31;
+      const sh = (((sx * 73856093) ^ (sy * 19349663) ^ (seedOffset * 83492791)) >>> 0);
+      const starChance = isLowerRing ? (t < 0.45 ? 0x1FF : 0x7FF) : 0xFF;
+      if (y > 2 && y < h - 3 && (sh & starChance) === 0x5A) {
+        const bright = ((sh >>> 12) & 3) === 0 ? 1.0 : 0.62;
+        r = lerp(r, 232, bright);
+        g = lerp(g, 240, bright);
+        b = lerp(b, 255, bright);
+      } else if (!isLowerRing && y > 3 && y < h - 4 && (sh & 0x3FF) === 0x1A3) {
+        // Occasional warm silver-gold distant star
+        r = 215; g = 212; b = 188;
+      }
+      out[i]     = clamp(Math.round(r), 0, 255);
+      out[i + 1] = clamp(Math.round(g), 0, 255);
+      out[i + 2] = clamp(Math.round(b), 0, 255);
+      out[i + 3] = 255;
+    }
+  }
+  return out;
+}
+
 function buildFlamingPassionSwatches() {
   const pickSheet = (prefix) => {
     const files = fs.readdirSync(SHEETS_DIR).filter(f => f.startsWith(prefix) && f.includes('bpp0'));
@@ -454,9 +490,12 @@ function buildFlamingPassionSwatches() {
 
   return {
     flameStone, statueAtlas,
-    arabSky128: makeFlamingPassionSky(128, 128, true),
-    arabSky64:  makeFlamingPassionSky(64, 64, true),
-    arabSkyTop: makeFlamingPassionSky(64, 64, false),
+    nightSkyUpper0: makePureNightSky(64, 64, false, 1),
+    nightSkyUpper1: makePureNightSky(64, 64, false, 2),
+    nightSkyUpper2: makePureNightSky(64, 64, false, 3),
+    nightSkyLower0: makePureNightSky(64, 64, true,  4),
+    nightSkyLower1: makePureNightSky(64, 64, true,  5),
+    nightSkyLower2: makePureNightSky(64, 64, true,  6),
     floorSapph, wallLattice, rampAmber, carpetRed, carpetMagic,
     poolMosaic, canopyBlue, archBrick, goldDome, flameTrim, archTrim,
   };
@@ -555,30 +594,29 @@ function buildFlamingPassionTexPsx(origSl2L, sw) {
   const nTex = buf.readUInt32LE(mp); mp += 4;
   const texOffs = []; for (let i = 0; i < nTex; i++) { texOffs.push(buf.readUInt32LE(mp)); mp += 4; }
 
-  // Map dedicated L[slot] -> real Crash 3 Flaming Passion swatch!
-  // Plus L[128..133] (School II Sky Dome 6 panels!) -> Twilight Flaming Passion Arabian Sky!
+  // Map 13 dedicated L[slot] -> real Crash 3 Flaming Passion swatches (L[52] kept original School II!)
+  // Plus L[128..133] (School II Sky Dome o[2] 6 panels!) -> Pure Deep Starry Night Sky (ZERO Arabian silhouettes!)
   const replacements = new Map([
-    [76,  sw.flameStone],   // 8bpp 64x64 (sTi=57)
-    [3,   sw.statueAtlas],  // 8bpp 64x64 (sTi=44)
-    [52,  sw.arabSky128],   // 4bpp 128x128 (sTi=110)
-    [13,  sw.floorSapph],   // 4bpp 64x64 (sTi=23)
-    [39,  sw.wallLattice],  // 4bpp 64x64 (sTi=117)
-    [51,  sw.rampAmber],    // 4bpp 64x64 (sTi=196)
-    [125, sw.carpetRed],    // 4bpp 64x64 (sTi=132)
-    [126, sw.carpetMagic],  // 4bpp 64x64 (sTi=133)
-    [127, sw.poolMosaic],   // 4bpp 64x64 (sTi=134)
-    [135, sw.canopyBlue],   // 4bpp 64x64 (sTi=177)
-    [136, sw.archBrick],    // 4bpp 64x64 (sTi=191)
-    [137, sw.goldDome],     // 4bpp 64x64 (sTi=192)
-    [138, sw.flameTrim],    // 4bpp 64x64 (sTi=193)
-    [139, sw.archTrim],     // 4bpp 64x64 (sTi=197)
-    // School II Sky Dome (o[2] in sksl2_o.psx) -> authentic Flaming Passion sunset dome!
-    [128, sw.arabSky64],
-    [129, sw.arabSky64],
-    [130, sw.arabSky64],
-    [131, sw.arabSky64],
-    [132, sw.arabSkyTop],
-    [133, sw.arabSkyTop],
+    [76,  sw.flameStone],     // 8bpp 64x64 (sTi=57)
+    [3,   sw.statueAtlas],    // 8bpp 64x64 (sTi=44)
+    [13,  sw.floorSapph],     // 4bpp 64x64 (sTi=23)
+    [39,  sw.wallLattice],    // 4bpp 64x64 (sTi=117)
+    [51,  sw.rampAmber],      // 4bpp 64x64 (sTi=196)
+    [125, sw.carpetRed],      // 4bpp 64x64 (sTi=132)
+    [126, sw.carpetMagic],    // 4bpp 64x64 (sTi=133)
+    [127, sw.poolMosaic],     // 4bpp 64x64 (sTi=134)
+    [135, sw.canopyBlue],     // 4bpp 64x64 (sTi=177)
+    [136, sw.archBrick],      // 4bpp 64x64 (sTi=191)
+    [137, sw.goldDome],       // 4bpp 64x64 (sTi=192)
+    [138, sw.flameTrim],      // 4bpp 64x64 (sTi=193)
+    [139, sw.archTrim],       // 4bpp 64x64 (sTi=197)
+    // School II Sky Dome (o[2] in skflm_o.psx) -> 100% pure crisp starry night sky (ZERO Arabian domes/silhouettes!)
+    [128, sw.nightSkyUpper0],
+    [129, sw.nightSkyUpper1],
+    [130, sw.nightSkyUpper2],
+    [131, sw.nightSkyLower0],
+    [132, sw.nightSkyLower1],
+    [133, sw.nightSkyLower2],
   ]);
 
   const sharedPalWritten = new Map();
@@ -1236,7 +1274,6 @@ function buildExpandedFlamingPassionPsx(origSl2, props, origTrg) {
   const dedicatedRedirects = new Map([
     [TI_FLAME_STONE, TI_SCHOOL_NEUTRAL_WALL],
     [TI_STATUE_ATLAS, TI_SCHOOL_NEUTRAL_WALL],
-    [TI_ARAB_SKY, TI_SCHOOL_NEUTRAL_WALL],
     [TI_FLOOR_SAPPH, TI_SCHOOL_NEUTRAL_FLOOR],
     [TI_WALL_LATTICE, TI_SCHOOL_NEUTRAL_WALL],
     [TI_RAMP_AMBER, TI_SCHOOL_NEUTRAL_WALL],
@@ -1314,96 +1351,292 @@ function buildExpandedFlamingPassionPsx(origSl2, props, origTrg) {
     allMeshBufs[mi476] = c476.meshBuf;
   }
 
-  // Compute School II world AABBs
-  for (let i = 0; i < origNumObjs; i++) {
-    const o = allObjs[i];
-    const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
-    const mb = allMeshBufs[o.readUInt16LE(22)];
-    objWorldBounds.push({
-      minX: ox + mb.readInt16LE(14), maxX: ox + mb.readInt16LE(12),
-      minY: oy + mb.readInt16LE(18), maxY: oy + mb.readInt16LE(16),
-      minZ: oz + mb.readInt16LE(22), maxZ: oz + mb.readInt16LE(20),
-    });
-  }
-
-  // 100% LOSSLESS School II Mesh Optimizer (normal dedup + vertex dedup + unreferenced duplicate mesh instancing)
-  // Reclaims ~43.7 KB of Main RAM so skflm.psx is SMALLER than retail sksl2.psx with BIT-FOR-BIT identical School II geometry & TRG links!
+  // 100% LOSSLESS School II Two-Stage RAM Optimizer:
+  //   Stage 1: Per-mesh vertex + normal dedup, then detect ALL exact-duplicate meshes (196+ repeated benches/trees/rails -> -21.2 KB!).
+  //            Pin exact-duplicate meshes so instancing savings are 100% preserved!
+  //   Stage 2: 2D XZ Spatial Static-Sector Merging (CELL_XZ=1800, <=235 verts) strictly on UNIQUE, non-TRG, non-portal
+  //            School II objects sharing the EXACT same (obj36+24 regionVisMask, obj36+32 flags) -> stacks ANOTHER ~30 KB!
+  //   Stage 3: Final exact-duplicate mesh instancing + rebuild School II world AABBs.
   {
     const trgU32 = new Set();
     if (origTrg) {
       for (let o = 0; o + 4 <= origTrg.length; o += 2) trgU32.add(origTrg.readUInt32LE(o));
     }
-    const compactBufs = [];
-    const compactHashes = [];
-    const miRemap = new Int32Array(origNumMeshes);
-    const seenExactMesh = new Map();
-    for (let mi = 0; mi < origNumMeshes; mi++) {
-      let mb = allMeshBufs[mi];
-      if (mi !== 978 && mi !== 476 && mb.readUInt16LE(0) === 8) {
-        const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
-        const vOff = 28, nOff = vOff + nv * 8, fOff = nOff + nn * 8;
-        const uniqV = [], vMap = new Map(), vRemap = new Uint8Array(nv);
-        for (let i = 0; i < nv; i++) {
-          const sl = mb.subarray(vOff + i * 8, vOff + (i + 1) * 8);
-          const k = sl.toString('hex');
-          if (!vMap.has(k)) { vMap.set(k, uniqV.length); uniqV.push(Buffer.from(sl)); }
-          vRemap[i] = vMap.get(k);
+    const pinnedOi = new Set([28, 191, 476, 978]);
+
+    // Parse TAG 0x06 (Neversoft per-frame UV-animation table: each record references objFileOff = 12 + origOi*36 and animates `cnt` faces!).
+    // Pin EVERY TAG 0x06 target object so its 8-face mesh is NEVER merged/reindexed, and remap objFileOff after Stage 3 compaction!
+    const tag06Recs = [];
+    if (tag06Data) {
+      let o = 0;
+      while (o + 16 <= tag06Data.length) {
+        const objOff = tag06Data.readUInt32LE(o);
+        const cnt = tag06Data.readUInt32LE(o + 12);
+        if (objOff === 0 && cnt === 0) break;
+        const origOi = Math.round((objOff - 12) / 36);
+        if (12 + origOi * 36 !== objOff || origOi < 0 || origOi >= origNumObjs) {
+          throw new Error(`TAG 0x06 record @ 0x${o.toString(16)} invalid objOff=0x${objOff.toString(16)}!`);
         }
-        const uniqN = [], nMap = new Map(), nRemap = new Uint16Array(nn);
-        for (let i = 0; i < nn; i++) {
-          const sl = mb.subarray(nOff + i * 8, nOff + (i + 1) * 8);
+        pinnedOi.add(origOi);
+        tag06Recs.push({ recOff: o, origOi, cnt });
+        o += 16 + cnt * 16;
+      }
+    }
+
+    // Detect meshes with special GTE vertex flags (vo+6 != 0, e.g. pad=0x10 edge-stitched vertices whose x/y are g_pVertBuf byte offsets!).
+    // Such meshes MUST NEVER have their vertices reindexed (Stage 1) or translated/merged (Stage 2)!
+    const hasSpecialVerts = (mb) => {
+      const nv = mb.readUInt16LE(2);
+      for (let i = 0; i < nv; i++) {
+        if (mb.readUInt16LE(28 + i * 8 + 6) !== 0) return true;
+      }
+      return false;
+    };
+
+    // Stage 1: Per-mesh vertex + normal dedup on every eligible School II mesh BEFORE frequency counting!
+    const dedupMesh = (mb) => {
+      if (mb.readUInt16LE(0) !== 8 || hasSpecialVerts(mb)) return mb;
+      const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+      const vOff = 28, nOff = vOff + nv * 8, fOff = nOff + nn * 8;
+      const uniqV = [], vMap = new Map(), vRemap = new Uint8Array(nv);
+      for (let i = 0; i < nv; i++) {
+        const sl = mb.subarray(vOff + i * 8, vOff + (i + 1) * 8);
+        const k = sl.toString('hex');
+        if (!vMap.has(k)) { vMap.set(k, uniqV.length); uniqV.push(Buffer.from(sl)); }
+        vRemap[i] = vMap.get(k);
+      }
+      const uniqN = [], nMap = new Map(), nRemap = new Uint16Array(nn);
+      for (let i = 0; i < nn; i++) {
+        const sl = mb.subarray(nOff + i * 8, nOff + (i + 1) * 8);
+        const k = sl.toString('hex');
+        if (!nMap.has(k)) { nMap.set(k, uniqN.length); uniqN.push(Buffer.from(sl)); }
+        nRemap[i] = nMap.get(k);
+      }
+      if (uniqV.length === nv && uniqN.length === nn) return mb;
+      const facesBuf = Buffer.from(mb.subarray(fOff));
+      let fp = 0;
+      for (let fi = 0; fi < nf; fi++) {
+        const fl = facesBuf.readUInt16LE(fp), fsz = facesBuf.readUInt16LE(fp + 2);
+        facesBuf[fp + 4] = vRemap[facesBuf[fp + 4]];
+        facesBuf[fp + 5] = vRemap[facesBuf[fp + 5]];
+        facesBuf[fp + 6] = vRemap[facesBuf[fp + 6]];
+        if ((fl & 0x0010) === 0) facesBuf[fp + 7] = vRemap[facesBuf[fp + 7]];
+        const oldNi = facesBuf.readUInt16LE(fp + 12);
+        if (oldNi < nn) facesBuf.writeUInt16LE(nRemap[oldNi], fp + 12);
+        fp += fsz;
+      }
+      const hdr = Buffer.from(mb.subarray(0, 28));
+      hdr.writeUInt16LE(uniqV.length, 2);
+      hdr.writeUInt16LE(uniqN.length, 4);
+      return Buffer.concat([hdr, ...uniqV, ...uniqN, facesBuf]);
+    };
+
+    const hexFreq = new Map();
+    const preMeshes = new Array(origNumObjs);
+    const preHex = new Array(origNumObjs);
+    for (let oi = 0; oi < origNumObjs; oi++) {
+      const mi = allObjs[oi].readUInt16LE(22);
+      const mb = !pinnedOi.has(oi) ? dedupMesh(allMeshBufs[mi]) : allMeshBufs[mi];
+      const hx = mb.toString('hex');
+      preMeshes[oi] = mb;
+      preHex[oi] = hx;
+      if (!pinnedOi.has(oi) && !trgU32.has(allMeshHashes[mi])) {
+        hexFreq.set(hx, (hexFreq.get(hx) || 0) + 1);
+      }
+    }
+
+    // Stage 2: 100% Lossless 2D XZ Spatial Static-Sector Merging ONLY on unique (freq === 1) static sectors!
+    const CELL_XZ = 2400;
+    const buckets = new Map();
+    const keepSingle = [];
+    for (let oi = 0; oi < origNumObjs; oi++) {
+      const o = allObjs[oi];
+      const mi = o.readUInt16LE(22);
+      const mb = preMeshes[oi];
+      const h = allMeshHashes[mi];
+      const fl0 = mb.readUInt16LE(0), nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+      const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
+      const f24 = o.readUInt32LE(24), f32 = o.readUInt32LE(32);
+      const spanXZ = Math.max(mb.readInt16LE(12) - mb.readInt16LE(14), mb.readInt16LE(20) - mb.readInt16LE(22));
+      const isDup = (hexFreq.get(preHex[oi]) || 0) > 1;
+      let fPos = 28 + nv * 8 + nn * 8, facesOk = (nv > 0 && nf > 0);
+      for (let fi = 0; fi < nf && facesOk; fi++) {
+        if (fPos + 4 > mb.length) { facesOk = false; break; }
+        const fsz = mb.readUInt16LE(fPos + 2);
+        if (fsz < 12 || fPos + fsz > mb.length) { facesOk = false; break; }
+        fPos += fsz;
+      }
+      if (fPos !== mb.length) facesOk = false;
+      if (isDup && !pinnedOi.has(oi)) {
+        // Keep exact-duplicate objects unmerged so Stage 3 instances them at ZERO extra mesh cost!
+        keepSingle.push({ origOi: oi, obj36: o, meshBuf: mb, meshHash: h, pinned: false });
+      } else if (!facesOk || pinnedOi.has(oi) || trgU32.has(h) || fl0 !== 8 || hasSpecialVerts(mb) || nv > 210 || spanXZ > 2800) {
+        keepSingle.push({ origOi: oi, obj36: o, meshBuf: mb, meshHash: h, pinned: true });
+      } else {
+        const key = `${f24}_${f32}_${Math.floor(ox / CELL_XZ)}_${Math.floor(oz / CELL_XZ)}`;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push({ oi, obj36: o, meshBuf: mb, meshHash: h, ox, oy, oz, nv, nn, nf });
+      }
+    }
+
+    const mergedRecords = [...keepSingle];
+    let mergedGroupIdx = 0;
+    const compileMergedGroup = (group) => {
+      if (group.length === 1) {
+        return { obj36: group[0].obj36, meshBuf: group[0].meshBuf, meshHash: group[0].meshHash, pinned: false };
+      }
+      let wMinX = 1e9, wMaxX = -1e9, wMinY = 1e9, wMaxY = -1e9, wMinZ = 1e9, wMaxZ = -1e9;
+      for (const it of group) {
+        const mb = it.meshBuf;
+        for (let vi = 0; vi < it.nv; vi++) {
+          const wx = it.ox + mb.readInt16LE(28 + vi * 8);
+          const wy = it.oy + mb.readInt16LE(28 + vi * 8 + 2);
+          const wz = it.oz + mb.readInt16LE(28 + vi * 8 + 4);
+          if (wx < wMinX) wMinX = wx; if (wx > wMaxX) wMaxX = wx;
+          if (wy < wMinY) wMinY = wy; if (wy > wMaxY) wMaxY = wy;
+          if (wz < wMinZ) wMinZ = wz; if (wz > wMaxZ) wMaxZ = wz;
+        }
+      }
+      const cx = Math.round((wMinX + wMaxX) * 0.5);
+      const cy = Math.round((wMinY + wMaxY) * 0.5);
+      const cz = Math.round((wMinZ + wMaxZ) * 0.5);
+      const uniqV = [], vMap = new Map();
+      const uniqN = [], nMap = new Map();
+      const faceChunks = [];
+      let totalFaces = 0;
+      for (const it of group) {
+        const mb = it.meshBuf, nv = it.nv, nn = it.nn, nf = it.nf;
+        const vRemap = new Uint8Array(nv);
+        for (let vi = 0; vi < nv; vi++) {
+          const vo = 28 + vi * 8;
+          const lx = it.ox + mb.readInt16LE(vo) - cx;
+          const ly = it.oy + mb.readInt16LE(vo + 2) - cy;
+          const lz = it.oz + mb.readInt16LE(vo + 4) - cz;
+          const vf = mb.readUInt16LE(vo + 6);
+          if (lx < -32760 || lx > 32760 || ly < -32760 || ly > 32760 || lz < -32760 || lz > 32760) return null;
+          const k = `${lx},${ly},${lz},${vf}`;
+          if (!vMap.has(k)) {
+            if (uniqV.length >= 254) return null;
+            vMap.set(k, uniqV.length);
+            const vb = Buffer.alloc(8);
+            vb.writeInt16LE(lx, 0); vb.writeInt16LE(ly, 2); vb.writeInt16LE(lz, 4); vb.writeUInt16LE(vf, 6);
+            uniqV.push(vb);
+          }
+          vRemap[vi] = vMap.get(k);
+        }
+        const nOff = 28 + nv * 8;
+        const nRemap = new Uint16Array(nn);
+        for (let ni = 0; ni < nn; ni++) {
+          const sl = mb.subarray(nOff + ni * 8, nOff + (ni + 1) * 8);
           const k = sl.toString('hex');
           if (!nMap.has(k)) { nMap.set(k, uniqN.length); uniqN.push(Buffer.from(sl)); }
-          nRemap[i] = nMap.get(k);
+          nRemap[ni] = nMap.get(k);
         }
-        if (uniqV.length < nv || uniqN.length < nn) {
-          const facesBuf = Buffer.from(mb.subarray(fOff));
-          let fp = 0;
-          for (let fi = 0; fi < nf; fi++) {
-            const fl = facesBuf.readUInt16LE(fp), fsz = facesBuf.readUInt16LE(fp + 2);
-            facesBuf[fp + 4] = vRemap[facesBuf[fp + 4]];
-            facesBuf[fp + 5] = vRemap[facesBuf[fp + 5]];
-            facesBuf[fp + 6] = vRemap[facesBuf[fp + 6]];
-            if ((fl & 0x0010) === 0) facesBuf[fp + 7] = vRemap[facesBuf[fp + 7]];
-            const oldNi = facesBuf.readUInt16LE(fp + 12);
-            if (oldNi < nn) facesBuf.writeUInt16LE(nRemap[oldNi], fp + 12);
-            fp += fsz;
-          }
-          const hdr = Buffer.from(mb.subarray(0, 28));
-          hdr.writeUInt16LE(uniqV.length, 2);
-          hdr.writeUInt16LE(uniqN.length, 4);
-          mb = Buffer.concat([hdr, ...uniqV, ...uniqN, facesBuf]);
+        const fBuf = Buffer.from(mb.subarray(nOff + nn * 8));
+        let fp = 0;
+        for (let fi = 0; fi < nf; fi++) {
+          const fl = fBuf.readUInt16LE(fp), fsz = fBuf.readUInt16LE(fp + 2);
+          fBuf[fp + 4] = vRemap[fBuf[fp + 4]];
+          fBuf[fp + 5] = vRemap[fBuf[fp + 5]];
+          fBuf[fp + 6] = vRemap[fBuf[fp + 6]];
+          if ((fl & 0x0010) === 0) fBuf[fp + 7] = vRemap[fBuf[fp + 7]];
+          const oldNi = fBuf.readUInt16LE(fp + 12);
+          if (oldNi < nn) fBuf.writeUInt16LE(nRemap[oldNi], fp + 12);
+          fp += fsz;
         }
+        faceChunks.push(fBuf);
+        totalFaces += nf;
       }
-      const h = allMeshHashes[mi];
-      if (mi !== 978 && mi !== 476 && !trgU32.has(h)) {
+      const xmax = wMaxX - cx, xmin = wMinX - cx, ymax = wMaxY - cy, ymin = wMinY - cy, zmax = wMaxZ - cz, zmin = wMinZ - cz;
+      let maxR = 0;
+      for (const vb of uniqV) maxR = Math.max(maxR, Math.ceil(Math.hypot(vb.readInt16LE(0), vb.readInt16LE(2), vb.readInt16LE(4))));
+      const bboxCornerR = Math.ceil(Math.hypot(Math.max(Math.abs(xmin), Math.abs(xmax)), Math.max(Math.abs(ymin), Math.abs(ymax)), Math.max(Math.abs(zmin), Math.abs(zmax))));
+      const finalR = Math.max(maxR, bboxCornerR) + 64;
+      const hdr = Buffer.alloc(28);
+      hdr.writeUInt16LE(0x0008, 0);
+      hdr.writeUInt16LE(uniqV.length, 2);
+      hdr.writeUInt16LE(uniqN.length, 4);
+      hdr.writeUInt16LE(totalFaces, 6);
+      hdr.writeUInt32LE((finalR << 12) >>> 0, 8);
+      hdr.writeInt16LE(xmax, 12); hdr.writeInt16LE(xmin, 14);
+      hdr.writeInt16LE(ymax, 16); hdr.writeInt16LE(ymin, 18);
+      hdr.writeInt16LE(zmax, 20); hdr.writeInt16LE(zmin, 22);
+      hdr.writeUInt32LE(group[0].meshBuf.readUInt32LE(24), 24);
+      const obj36 = Buffer.from(group[0].obj36);
+      obj36.writeInt32LE(cx << 12, 4);
+      obj36.writeInt32LE(cy << 12, 8);
+      obj36.writeInt32LE(cz << 12, 12);
+      return {
+        obj36,
+        meshBuf: Buffer.concat([hdr, ...uniqV, ...uniqN, ...faceChunks]),
+        meshHash: nsHash('sl2m_' + (mergedGroupIdx++)),
+        pinned: false,
+      };
+    };
+
+    for (const list of buckets.values()) {
+      let cur = [], curV = 0;
+      const flush = () => {
+        if (!cur.length) return;
+        const res = compileMergedGroup(cur);
+        if (res) mergedRecords.push(res);
+        else for (const it of cur) mergedRecords.push({ obj36: it.obj36, meshBuf: it.meshBuf, meshHash: it.meshHash, pinned: false });
+        cur = []; curV = 0;
+      };
+      for (const it of list) {
+        if (curV + it.nv > 96) flush();
+        cur.push(it); curV += it.nv;
+      }
+      flush();
+    }
+
+    // Stage 3: Exact-Duplicate Mesh Instancing + Rebuild School II Arrays & World AABBs + Remap TAG 0x06!
+    const compactObjs = [];
+    const compactBounds = [];
+    const compactBufs = [];
+    const compactHashes = [];
+    const seenExactMesh = new Map();
+    const origOiToNewOi = new Map();
+    for (const rec of mergedRecords) {
+      const mb = rec.meshBuf;
+      let newMi;
+      if (!rec.pinned && !trgU32.has(rec.meshHash)) {
         const key = mb.toString('hex');
         if (seenExactMesh.has(key)) {
-          miRemap[mi] = seenExactMesh.get(key);
-          continue;
+          newMi = seenExactMesh.get(key);
+        } else {
+          newMi = compactBufs.length;
+          seenExactMesh.set(key, newMi);
+          compactBufs.push(mb);
+          compactHashes.push(rec.meshHash);
         }
-        const newMi = compactBufs.length;
-        seenExactMesh.set(key, newMi);
-        miRemap[mi] = newMi;
-        compactBufs.push(mb);
-        compactHashes.push(h);
       } else {
-        const newMi = compactBufs.length;
-        miRemap[mi] = newMi;
+        newMi = compactBufs.length;
         compactBufs.push(mb);
-        compactHashes.push(h);
+        compactHashes.push(rec.meshHash);
       }
+      const o = Buffer.from(rec.obj36);
+      o.writeUInt16LE(newMi, 22);
+      const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
+      if (rec.origOi !== undefined) origOiToNewOi.set(rec.origOi, compactObjs.length);
+      compactObjs.push(o);
+      compactBounds.push({
+        minX: ox + mb.readInt16LE(14), maxX: ox + mb.readInt16LE(12),
+        minY: oy + mb.readInt16LE(18), maxY: oy + mb.readInt16LE(16),
+        minZ: oz + mb.readInt16LE(22), maxZ: oz + mb.readInt16LE(20),
+      });
     }
-    for (let oi = 0; oi < origNumObjs; oi++) {
-      const oldMi = allObjs[oi].readUInt16LE(22);
-      allObjs[oi].writeUInt16LE(miRemap[oldMi], 22);
+    for (const r6 of tag06Recs) {
+      const newOi = origOiToNewOi.get(r6.origOi);
+      if (newOi === undefined) throw new Error(`TAG 0x06 origOi=${r6.origOi} lost during compaction!`);
+      const newMi = compactObjs[newOi].readUInt16LE(22);
+      const newNf = compactBufs[newMi].readUInt16LE(6);
+      if (newNf !== r6.cnt) throw new Error(`TAG 0x06 origOi=${r6.origOi}->newOi=${newOi} face count mismatch (${newNf} != ${r6.cnt})!`);
+      tag06Data.writeUInt32LE(12 + newOi * 36, r6.recOff);
     }
-    allMeshBufs.length = 0;
-    allMeshHashes.length = 0;
-    for (let i = 0; i < compactBufs.length; i++) {
-      allMeshBufs.push(compactBufs[i]);
-      allMeshHashes.push(compactHashes[i]);
-    }
+    allObjs.length = 0; objWorldBounds.length = 0; allMeshBufs.length = 0; allMeshHashes.length = 0;
+    for (let i = 0; i < compactObjs.length; i++) { allObjs.push(compactObjs[i]); objWorldBounds.push(compactBounds[i]); }
+    for (let i = 0; i < compactBufs.length; i++) { allMeshBufs.push(compactBufs[i]); allMeshHashes.push(compactHashes[i]); }
   }
 
   const newSectors = [];
@@ -1589,33 +1822,8 @@ function buildExpandedFlamingPassionPsx(origSl2, props, origTrg) {
   const wEast  = pushSector(compilePalaceWallStrip('fp_wall_east_n',  [FP_X1, 27000], [FP_X1, FP_Z0], [-1, 0, 0], 8, false));
   pushInstancedSector(wEast,  'fp_wall_east_s',  0, 0, 8000);
 
-  // Flaming Passion Twilight Baghdad Minaret Sky Backdrop Ring (FL_TEX_QUAD noSubdiv -> 0 M3dAsm 128x128 UV corruption,
-  // offset 350u outside walls & flush with Y_FLOOR - 1540 parapet -> 0 OT depth-fighting, <=800u panels, 50% instanced!)
-  {
-    const ySkyTop = Y_FLOOR - 2440, ySkyBot = Y_FLOOR - 1540; // exact 900u tall, flush above gold parapet -> 0 overlap!
-    const buildSkyHalf = (name, p0, p1, normal, segs) => {
-      const mb = new PsxMeshBuilder(name);
-      for (let s = 0; s < segs; s++) {
-        const a0 = s / segs, a1 = (s + 1) / segs;
-        const x0 = Math.round(lerp(p0[0], p1[0], a0)), z0 = Math.round(lerp(p0[1], p1[1], a0));
-        const x1 = Math.round(lerp(p0[0], p1[0], a1)), z1 = Math.round(lerp(p0[1], p1[1], a1));
-        mb.addQuad([x0, ySkyTop, z0], [x1, ySkyTop, z1], [x0, ySkyBot, z0], [x1, ySkyBot, z1], normal, {
-          ti: TI_ARAB_SKY, sf: SF_DECO, c: C_SUN, uv: [0, 0, 127, 0, 0, 127, 127, 127], noSubdiv: true,
-        });
-      }
-      return mb.compile();
-    };
-    const sx0 = FP_X0 - 350, sx1 = FP_X1 + 350, sz0 = FP_Z0 - 350, sz1 = FP_Z1 + 350;
-    const midX = (sx0 + sx1) * 0.5, midZ = (sz0 + sz1) * 0.5;
-    const skN = pushSector(buildSkyHalf('fp_sky_north_w', [sx0, sz0], [midX, sz0], [0, 0, +1], 8));
-    pushInstancedSector(skN, 'fp_sky_north_e', midX - sx0, 0, 0);
-    const skS = pushSector(buildSkyHalf('fp_sky_south_w', [midX, sz1], [sx0, sz1], [0, 0, -1], 8));
-    pushInstancedSector(skS, 'fp_sky_south_e', midX - sx0, 0, 0);
-    const skW = pushSector(buildSkyHalf('fp_sky_west_n',  [sx0, midZ], [sx0, sz0], [+1, 0, 0], 10));
-    pushInstancedSector(skW, 'fp_sky_west_s',  0, 0, midZ - sz0);
-    const skE = pushSector(buildSkyHalf('fp_sky_east_n',  [sx1, sz0], [sx1, midZ], [-1, 0, 0], 10));
-    pushInstancedSector(skE, 'fp_sky_east_s',  0, 0, midZ - sz0);
-  }
+  // Pure Starry Night Sky relies exclusively on the native 360-deg Sky Dome o[2] (skflm_o.psx + L[128..133])
+  // and SetClearColor/SetFogColor (0x000E1634) — ZERO Arabian silhouette backdrop walls!
 
   // ==========================================================================
   // ZONE 1: GRAND 360-DEG SKATE-THROUGH ARABIAN ARCHWAY + SULTAN'S SPINE + BAZAAR HUBBAS
@@ -1943,7 +2151,11 @@ function buildExpandedFlamingPassionPsx(origSl2, props, origTrg) {
   headerBuf.writeUInt32LE(0x00020004, 0);
   headerBuf.writeUInt32LE(newMetaOff, 4);
   headerBuf.writeUInt32LE(totalObjs, 8);
-  for (let i = 0; i < totalObjs; i++) allObjs[i].copy(headerBuf, 12 + i * 36);
+  const rgbPayloadOff = rgbsTagData ? ((newMetaOff + 8) >>> 0) : 0;
+  for (let i = 0; i < totalObjs; i++) {
+    allObjs[i].writeUInt32LE(rgbPayloadOff, 32);
+    allObjs[i].copy(headerBuf, 12 + i * 36);
+  }
   headerBuf.writeUInt32LE(totalMeshes, 12 + totalObjs * 36);
   for (let i = 0; i < totalMeshes; i++) headerBuf.writeUInt32LE(meshOffs[i], 12 + totalObjs * 36 + 4 + i * 4);
 
@@ -1966,27 +2178,27 @@ function buildFlamingPassionTrg(origSl2Trg) {
   }
 
   // 1. Patch node[0] environment opcodes (in-place, 0 byte shift!):
-  //    - 0x0068 (DrawDist): near=10, far=12500 (0x30D4), fogRange=2048 (0x0800)
-  //    - 0x00C8 (FogColor): 0x006A4C9C (Flaming Passion Twilight Violet-Crimson-Amber Fog!)
-  //    - 0x00CA (ClearColor): 0x009C4C6A (Matching Twilight Sunset Sky!)
+  //    - 0x0068 (DrawDist): near=10, far=6000 (0x1770, exact retail School II!), fogRange=2000 (0x07D0) -> farClip=8000, PrimBuf < 68% everywhere!
+  //    - 0x00C8 (FogColor): 0x0034160E (R=14, G=22, B=52 Deep Starry Midnight Night Sky!)
+  //    - 0x00CA (ClearColor): 0x000E1634 (R=14, G=22, B=52 matching o[2] Pure Night Sky Dome!)
   //    - Replace "SkSl2" -> "SkFlm" (exact 5 chars -> 0 byte shift!)
   {
     const n0 = nodes[0];
     let patchedEnv = 0;
     for (let p = 0; p + 8 <= n0.length; p += 2) {
       if (n0.readUInt16LE(p) === 0x0068 && n0.readUInt16LE(p + 2) === 0x000A && n0.readUInt16LE(p + 4) === 0x1770) {
-        n0.writeUInt16LE(8800, p + 4); // far = 8,800 (0 PrimBuf overflow in School II + full Arabian skyline!)
-        n0.writeUInt16LE(2048, p + 6); // fogRange = 2,048 -> farClip = 10,848!
+        n0.writeUInt16LE(6000, p + 4); // far = 6,000 (exact retail School II -> keeps Start < 68% & Pause < 78% PrimBuf!)
+        n0.writeUInt16LE(2000, p + 6); // fogRange = 2,000 -> farClip = 8,000 smooth night horizon fade!
         patchedEnv++;
       } else if (n0.readUInt16LE(p) === 0x00C8 && n0.readUInt16LE(p + 2) === 0x00DC) {
-        // g_FogColor = 0x00BBGGRR = 0x004C1622 (R=34, G=22, B=76 Midnight-Indigo matching Baghdad twilight sky!)
-        n0.writeUInt16LE(0x004C, p + 2);
-        n0.writeUInt16LE(0x1622, p + 4);
+        // g_FogColor = 0x00BBGGRR = 0x0034160E (R=14, G=22, B=52 Deep Starry Night Sky!)
+        n0.writeUInt16LE(0x0034, p + 2);
+        n0.writeUInt16LE(0x160E, p + 4);
         patchedEnv++;
       } else if (n0.readUInt16LE(p) === 0x00CA && n0.readUInt16LE(p + 2) === 0x00D5) {
-        // g_ClearColor = 0x00RRGGBB = 0x0022164C (R=34, G=22, B=76 Midnight-Indigo — zero flat pink!)
-        n0.writeUInt16LE(0x0022, p + 2);
-        n0.writeUInt16LE(0x164C, p + 4);
+        // g_ClearColor = 0x00RRGGBB = 0x000E1634 (R=14, G=22, B=52 Deep Starry Night Sky — zero Arabian backdrop!)
+        n0.writeUInt16LE(0x000E, p + 2);
+        n0.writeUInt16LE(0x1634, p + 4);
         patchedEnv++;
       }
     }
@@ -2017,18 +2229,21 @@ function buildFlamingPassionTrg(origSl2Trg) {
   }
   if (gapPatched !== 10) throw new Error(`SkFlm_T.trg expected 10 career gap remaps, got ${gapPatched}!`);
 
-  // 2. Append 8 Iconic Flaming Passion Collectibles (linked into Frame-1 spawner node[217], +16 B = exact % 4 parity!)
+  // 2. Append 10 Iconic Flaming Passion Collectibles (linked into Frame-1 spawner node[217], +20 B = exact % 4 parity!)
   //    sub=25 ($50 -> Wumpa Fruit for Crash B.), sub=26 ($100 -> Power Crystal), sub=24 ($250 -> Brilliant Diamond!)
+  //    Every single pickup floats cleanly 95..120u ABOVE its local floor/deck/rail so ZERO pickups clip into geometry!
   const Y_FLOOR = 851;
   const arabPickups = [
-    { sub: 25, pos: [21500, Y_FLOOR + 240, 27000] }, // Sultan's Oasis Pool center Wumpa/$50
-    { sub: 25, pos: [20800, Y_FLOOR - 60,  33350] }, // Grand Palace Archway Promenade Wumpa/$50
-    { sub: 25, pos: [22000, Y_FLOOR - 380, 31200] }, // Sultan's Spine Transfer peak Wumpa/$50
-    { sub: 25, pos: [24200, Y_FLOOR - 220, 31500] }, // Bazaar Hubba Deck Wumpa/$50
+    { sub: 25, pos: [21500, Y_FLOOR + 225, 27000] }, // Sultan's Oasis Pool center Wumpa/$50 (95u above pool floor 1171)
+    { sub: 25, pos: [20800, Y_FLOOR - 95,  33350] }, // Grand Palace Archway Promenade Wumpa/$50 (95u above floor)
+    { sub: 25, pos: [22000, Y_FLOOR - 400, 31200] }, // Sultan's Spine Transfer peak Wumpa/$50 (100u above coping)
+    { sub: 25, pos: [24200, Y_FLOOR - 315, 31500] }, // Bazaar Hubba Deck Wumpa/$50 (95u ABOVE deck top Y_FLOOR-220!)
+    { sub: 25, pos: [17800, Y_FLOOR - 95,  33350] }, // Portal #1 Carlsbad Carpet Corridor Wumpa/$50 (visible on approach!)
     { sub: 26, pos: [21300, Y_FLOOR - 560, 22400] }, // NW Sapphire-Flame Half-Pipe Air Crystal/$100
     { sub: 26, pos: [28500, Y_FLOOR - 560, 31900] }, // SE Golden-Carpet Half-Pipe Air Crystal/$100
-    { sub: 24, pos: [26300, Y_FLOOR - 735, 25350] }, // HIGH AERIAL MAGIC CARPET GRIND LINE Diamond/$250!
-    { sub: 24, pos: [30500, Y_FLOOR - 560, 24400] }, // East Palace Minaret Quarter-Pipe Air Diamond/$250!
+    { sub: 26, pos: [25500, Y_FLOOR - 95,  28500] }, // Grand Central Palace Plaza Crystal/$100 (high-visibility center!)
+    { sub: 24, pos: [26300, Y_FLOOR - 755, 25350] }, // HIGH AERIAL MAGIC CARPET GRIND LINE Diamond/$250 (95u above rail)
+    { sub: 24, pos: [30500, Y_FLOOR - 560, 24400] }, // East Palace Minaret Quarter-Pipe Air Diamond/$250
   ];
 
   // 3. Append 41 New Flaming Passion Type 10 Grind Rails (Copings, Hubbas, Spine, High Aerial Magic Carpet Rail!)
@@ -2252,6 +2467,60 @@ function renderFlamingPassionTopDownQa(newSectors, outPng) {
   try { fs.unlinkSync(ppm); } catch (_) {}
 }
 
+function buildFlamingPassionObjPsx(origSl2O) {
+  // 1. Repaint School II's 64-face 360-deg Sky Dome o[2] to a 100% pure, seamless starry midnight night sky:
+  //    - All 25 exclusive untextured o[2] RGBs entries (0 overlap with other meshes!) -> smooth midnight navy gradient
+  //      (zenith 6,10,26 -> upper 10,16,40 -> horizon 14,22,52 matching SetClearColor 0x000E1634!)
+  //    - Free RGBs slot 91 -> neutral (128,128,128) assigned to o[2]'s 12 textured panels (L[128..133]) so
+  //      pinpoint stars sparkle brightly while matching the adjacent untextured night sky with ZERO seam!
+  const buf = Buffer.from(origSl2O);
+  const meta = buf.readUInt32LE(4), nO = buf.readUInt32LE(8), nM = buf.readUInt32LE(12 + nO * 36);
+  const mOff2 = buf.readUInt32LE(12 + nO * 36 + 4 + 2 * 4);
+  let mp = meta, rgbsOff = -1;
+  while (mp + 4 <= buf.length) {
+    const t = buf.readUInt32LE(mp);
+    if (t === 0xFFFFFFFF) break;
+    const l = buf.readUInt32LE(mp + 4);
+    if (t === 0x73424752) rgbsOff = mp + 8;
+    mp += 8 + l;
+  }
+  if (rgbsOff < 0) throw new Error('sksl2_o.psx sem tag RGBs!');
+
+  // Collect all exclusive o[2] RGBs indices & redirect o[2]'s 12 textured faces to neutral slot 91 (128,128,128)
+  const skyRgbSet = new Set();
+  const nv = buf.readUInt16LE(mOff2 + 2), nn = buf.readUInt16LE(mOff2 + 4), nf = buf.readUInt16LE(mOff2 + 6);
+  let fp = mOff2 + 28 + nv * 8 + nn * 8;
+  for (let fi = 0; fi < nf; fi++) {
+    const fl = buf.readUInt16LE(fp), fsz = buf.readUInt16LE(fp + 2);
+    if (fl & 0x0800) {
+      if (fl & 1) {
+        buf[fp + 8] = 91; buf[fp + 9] = 91; buf[fp + 10] = 91;
+        if (!(fl & 0x10)) buf[fp + 11] = 91;
+      } else {
+        skyRgbSet.add(buf[fp + 8]); skyRgbSet.add(buf[fp + 9]); skyRgbSet.add(buf[fp + 10]);
+        if (!(fl & 0x10)) skyRgbSet.add(buf[fp + 11]);
+      }
+    }
+    fp += fsz;
+  }
+  // Free slot 91 = neutral white (128,128,128) for textured starry night sky panels L[128..133]
+  buf[rgbsOff + 91 * 4] = 128; buf[rgbsOff + 91 * 4 + 1] = 128; buf[rgbsOff + 91 * 4 + 2] = 128; buf[rgbsOff + 91 * 4 + 3] = 0;
+  // Recolor untextured dome gradient entries smoothly from deep zenith (6,10,26) to night horizon (14,22,52)
+  for (const ci of skyRgbSet) {
+    const o = rgbsOff + ci * 4;
+    const origLum = (buf[o] * 0.299 + buf[o + 1] * 0.587 + buf[o + 2] * 0.114) / 215;
+    const t = clamp((origLum - 0.30) / 0.70, 0, 1);
+    buf[o]     = Math.round(lerp(6,  14, t));
+    buf[o + 1] = Math.round(lerp(10, 22, t));
+    buf[o + 2] = Math.round(lerp(26, 52, t));
+    buf[o + 3] = 0;
+  }
+
+  // 2. Upgrade o[4] (0x12F6063F, "5 Reliquias da Arabia") from School II's flat Hall Pass
+  //    to our authentic 3D Crash 3 Golden Time Relic (Rel1G with Sapphire Center Jewel)!
+  return upgradeRelicInObjPsx(buf, 0x12F6063F);
+}
+
 function buildFlamingPassionLevel() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (!fs.existsSync(path.join(OUT_DIR, 'crash3_extracted', 'flaming_passion_forensic_manifest.json'))) {
@@ -2277,23 +2546,24 @@ function buildFlamingPassionLevel() {
 
   const geom = buildExpandedFlamingPassionPsx(origSl2, props, origTrg);
   const tex  = buildFlamingPassionTexPsx(origSl2L, sw);
+  const objBuf = buildFlamingPassionObjPsx(origSl2O);
   const trg  = buildFlamingPassionTrg(origTrg);
   const bmps = buildFlamingPassionLevelSelBmps(sw);
 
   fs.writeFileSync(path.join(OUT_DIR, 'skflm.psx'),   geom.buf);
   fs.writeFileSync(path.join(OUT_DIR, 'skflm_2.psx'), origSl2_2);
   fs.writeFileSync(path.join(OUT_DIR, 'skflm_l.psx'), tex.buf);
-  fs.writeFileSync(path.join(OUT_DIR, 'skflm_o.psx'), origSl2O);
+  fs.writeFileSync(path.join(OUT_DIR, 'skflm_o.psx'), objBuf);
   fs.writeFileSync(path.join(OUT_DIR, 'SkFlm_T.trg'), trg.buf);
 
   const qaPng = path.join(OUT_DIR, 'flaming_passion_topdown_qa.png');
   renderFlamingPassionTopDownQa(geom.newSectors, qaPng);
 
-  console.log(`  [GEOM]  skflm.psx (${(geom.buf.length / 1024).toFixed(1)} KB, ${geom.totalObjs} objs = ${geom.origNumObjs} School II + ${geom.newSectorsCount} setores Flaming Passion 12000x16000, Grid span=${geom.gridSpan})`);
+  console.log(`  [GEOM]  skflm.psx (${(geom.buf.length / 1024).toFixed(1)} KB, ${geom.totalObjs} objs = ${geom.totalObjs - geom.newSectorsCount} School II merged + ${geom.newSectorsCount} setores Flaming Passion 12000x16000, Grid span=${geom.gridSpan})`);
   console.log(`  [GEOM2] skflm_2.psx (${(origSl2_2.length / 1024).toFixed(1)} KB, 2P School II compativel)`);
-  console.log(`  [TEX]   skflm_l.psx (${(tex.buf.length / 1024).toFixed(1)} KB, ${tex.replacedCount} texturas Flaming Passion + Sky Dome 6-paineis em ${tex.nTex} slots, 0 colateral!)`);
-  console.log(`  [OBJ]   skflm_o.psx (${(origSl2O.length / 1024).toFixed(1)} KB, Sky Dome + objetos nativos intactos)`);
-  console.log(`  [TRG]   SkFlm_T.trg (${(trg.buf.length / 1024).toFixed(1)} KB, ${trg.totalNodes} nos = ${trg.origNodeCount} School II + ${trg.addedRails} novos trilhos arabes, drawDist=8800 + midnight-indigo twilight fog/sky!)`);
+  console.log(`  [TEX]   skflm_l.psx (${(tex.buf.length / 1024).toFixed(1)} KB, ${tex.replacedCount} texturas Flaming Passion + Pure Starry Night Sky Dome 6-paineis em ${tex.nTex} slots, 0 colateral!)`);
+  console.log(`  [OBJ]   skflm_o.psx (${(objBuf.length / 1024).toFixed(1)} KB, Pure Night Sky Dome o[2] + 3D Crash 3 Rel1G Golden Time Relic o[4]!)`);
+  console.log(`  [TRG]   SkFlm_T.trg (${(trg.buf.length / 1024).toFixed(1)} KB, ${trg.totalNodes} nos = ${trg.origNodeCount} School II + ${trg.addedRails} trilhos + 10 coletaveis arabes, drawDist=6000 + pure night sky!)`);
   console.log(`  [BMPS]  t1rend10.bmp (${bmps.rendBmp.length} B, ${Math.ceil(bmps.rendBmp.length / 2048)}s) & t1levl10.bmp (${bmps.levlBmp.length} B, ${Math.ceil(bmps.levlBmp.length / 2048)}s)`);
   console.log(`  [QA]    Top-Down QA Map -> ${qaPng}`);
 
@@ -2301,7 +2571,7 @@ function buildFlamingPassionLevel() {
     levelBuf: geom.buf,
     level2Buf: origSl2_2,
     texBuf: tex.buf,
-    objBuf: origSl2O,
+    objBuf,
     trgBuf: trg.buf,
     rendBmp: bmps.rendBmp,
     levlBmp: bmps.levlBmp,

@@ -1640,8 +1640,23 @@ function buildAllCrashCollectibles() {
   console.log('=== [mod_crash_collectibles v2] Concluido com sucesso! ===');
 }
 
+function upgradeRelicInObjPsx(origObjPsxBuf, targetHash) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(OBJ_3D_ROOT, 'tgeo_models_manifest.json'), 'utf8'));
+  const e = manifest.find(x => x.ename === 'Rel1G');
+  if (!e) throw new Error('Modelo Crash 3 ausente: Rel1G');
+  const relObj = parseObjFile(path.join(OBJ_3D_ROOT, e.obj));
+  const texRel = { name: 'c3_rel', ...makeRelicSplitTex() };
+  return replaceMeshesAndAppendTexsInPsx(origObjPsxBuf, [{
+    meshHash: targetHash >>> 0,
+    newTexs: [texRel],
+    buildMeshFn: ([ti]) => buildFacetedObjMesh(relObj, ti, 195, {
+      scaleX: 1.0, scaleY: 1.0, scaleZ: 1.85, yOffset: -12, isRelic: true,
+    }),
+  }]);
+}
+
 if (require.main === module) {
   buildAllCrashCollectibles();
 }
 
-module.exports = { buildAllCrashCollectibles };
+module.exports = { buildAllCrashCollectibles, upgradeRelicInObjPsx };

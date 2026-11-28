@@ -3621,7 +3621,7 @@ function assembleCrashSfxCode(gpMeta, L) {
   // Tight-level adaptive fallback: 16 sectors (32 KB = Core Slots 0..7: ALL 4 pickups + 4 Crash bails!)
   a.addiu(R.s5, R.zero, 16);
   a.sll(R.s0, R.s5, 11);                 // s0 = 32,768 B
-  a.ori(R.t1, R.zero, 58368);            // 32,768 + 25,600 B safety margin
+  a.ori(R.t1, R.zero, 49152);            // 32,768 + 16,384 B safety margin (keeps >=14 KB free even in Flaming Passion!)
   a.sltu(R.t0, R.v0, R.t1);
   a.bne(R.t0, R.zero, 'csa_fail');
   a.addiu(R.s3, R.zero, 8);              // delay slot: core 8 clips!
