@@ -27,7 +27,7 @@ flowchart TB
     DUMP --> EXT["Scripts/extract_thps1.js<br/>Parser CD.HED ASCII + Desempacotador .PRE"]
     EXT --> TREE["📂 EXTRAIDOS_ARQUIVOS_THPS1/<br/>669 arquivos do CD.WAD + 58 sub-arquivos .PRE<br/>organizados em 9 categorias / 25 subpastas"]
     TREE --> PORT["Scripts/port_thps1_levels.js + mod_thps1_custom_objects.js<br/>• Converte 2.301 trilhos .TRG + 68 moedas -> $100 Cash + 333 remapes SFX/Shatter<br/>• Esculpe 6 objetos 3D satiricos (fl=0x2003) nos sk*_o.psx<br/>• Injeta 30 coletaveis Type 5 subtype 33 (5 por fase regular, Mall #3/#4 auditados)<br/>• Gera 18 BMPs Level Select + 3 telas Comp (t1comp0..2.bmp) + 60 metas + 24 Gaps"]
-    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>2,55 MB • 1306 setores • 20 arquivos prioritários"]
+    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>2,52 MB • 1288 setores • 20 arquivos prioritários"]
     WAD --> ENG["⚡ Motor Residente MIPS (0x800E6000..0x800EC7FF)<br/>• g_ExtLevelTable[20] (60 metas) + g_Thps1GapList[24] + CASHART @ 0x800EB000<br/>• Hook_CdWadFallback + Entry_CompLoadBmp + FastBurst 1-Visita + Fade 2×<br/>• 70+13+8 relocações + Carrossel Intercalado 19 fases"]
 ```
 
@@ -127,7 +127,7 @@ Em vez de duplicar 7,7 MB de geometria ou forçar o canhão laser a saltar até 
   - **9 arquivos `.TRG` integralmente convertidos** (2.301 trilhos + 68 moedas → `$100 Cash` + **30 coletáveis 3D `Type 5 subtype 33` injetados** — 5 por fase regular, com Malas #3/#4 de *Mall NY* auditadas em espaço aberto contra os 11.126 triângulos — + **333 remapes cirúrgicos SFX/Shatter** (`84` shatters + `249` SFX) + `C_Cable → C_Cabl1`),
   - **6 arquivos `sk*_o.psx` com novos objetos 3D geométricos esculpidos** (`skware_o`, `skschl_o`, `skmall_o`, `skdown_o`, `skjam_o`, `sksf_o`: `+2,8 KB..+3,9 KB` cada, todos em `fl = 0x2003` full-quad + texturas `64×48` 4-bit 16 cores),
   - **4 `.PSX` divergentes do THPS1 USA** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`).
-- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `2,55 MB` / `1306 setores`, apenas 20 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
+- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `2,52 MB` / `1288 setores`, apenas 20 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
 
 No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (20 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
 
@@ -153,8 +153,8 @@ No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (20 en
 | 16 | `cr_down.psx` | `0X00863604` | `0x00255800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 | 17 | `cr_jam.psx` | `0X89CDB8F3` | `0x0025A800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 | 18 | `cr_mall.psx` | `0X24A822FD` | `0x00266000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 19 | `crash_L.psx` | `0X5B4B3564` | `0x0026F000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 20 | `crashb_L.psx` | `0XA4E62AC1` | `0x0027E000` | 60.428 B | 30 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 19 | `crash_L.psx` | `0X5B4B3564` | `0x0026F000` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 20 | `crashb_L.psx` | `0XA4E62AC1` | `0x00279800` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 
 ---
 

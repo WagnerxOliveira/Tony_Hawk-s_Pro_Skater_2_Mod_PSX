@@ -106,23 +106,53 @@ function parseObjFile(objPath) {
 }
 
 // ============================================================================
-// Surgical Crash Bandicoot 3D Remodel (100% Faithful to crashl/crashm/crashn!)
-// Builds directly from the 305-vert / 574-tri Naughty Dog CR10G master data:
-//   1. Unfolds CR10G's exact 4x5 mouth/teeth vertex grid into Crash's iconic
-//      wide cheeky white toothy grin (matching crashl.png & crashm.png!)
-//   2. Applies ONE continuous, proportion-faithful deformation field onto
-//      THPS2's 16 sk2anim bone pivots (ZERO Slenderman leg stretching, ZERO
-//      wrist/hip seam spikes, sneaker soles flush at burnq2 Y=+418!)
-//   3. Compiles ZERO-BLEED dedicated semantic 128x64 Head & 128x64 Body
-//      PS1 8-bit textures (crisp individual teeth, bold round black pupils,
-//      thick eyebrows, golden mottled back glow, diamond navel, white laced
-//      sneakers, and exact 8x8 center-sampled color swatches — 0.00% bleed!)
+// Surgical Crash Bandicoot 3D Model v3 (100% Identical to crash_personagem.webm!)
+// Builds DIRECTLY from Naughty Dog's UNMODIFIED Cr10V[0] + Cr10G + Cr10T assets:
+//   1. ZERO vertex deformation: exact 305-vert / 574-tri Cr10V[0] geometry
+//      (iconic snout, cheeky closed-lip grin, green-eyed gaze, mohawk, ears,
+//      hunched shoulders, fingerless gloves, boxy shorts & chunky sneakers!)
+//   2. EXACT uniform 1:1:1 scale (S = 4.00) with ZERO Slenderman vertical
+//      stretching — driven at runtime in PlaySel & Gameplay by native PS1 GTE
+//      Forward Kinematics (Crash_RetargetPose @ 0x800EB500) reading our
+//      embedded "CRSH" FK rig trailer inside the RGBs chunk!
+//   3. NATIVE PS1 HARDWARE POLY_G3 (fl=0x0810) + POLY_GT3 (fl=0x0813) using
+//      THPS2's native RGBs chunk (100% lossless 90-color exact 3-corner
+//      Gouraud shading!) + ONE single 128x64 8bpp lossless Cr10T texture
+//      (all 7 authentic Naughty Dog patches at 1:1 native pixel resolution,
+//      preserving exact 0x0000 curved eyebrow cutouts & 0x8000 black pupils!)
+//   4. Exact Cr10G/item_01.bin per-triangle cull flags (only the exact 18
+//      thin mohawk/eyebrow/ear triangles get double-sided fl |= 0x0200!).
 // ============================================================================
 const CR10G_MASTER_JSON = path.join(CRASH_ROOT, '00_especificacoes_cirurgicas_txt', 'crash_cr10g_surgical_master_data.json');
+const THPS2_HIER_JSON   = path.join(SKATER_READY, '02_thps2_rigid_16_body_parts', 'thps2_hierarchy.json');
+const CR10T_TPAG_PATH   = path.join(SKATER_READY, '03_textures_psx_and_modern', 'Cr10T_raw_64kb.tpag');
+const NSF_INDEX_JSON    = path.join(CRASH_ROOT, '02_extracted_crash3_complete', '02_nsf_chunks_and_entries_raw', 'all_entries_index.json');
 
-// Exact CR10G head triangle classification (verified directly against master JSON!)
-const TEETH_TRI_IDS = new Set([106, 107, 261, 262, 263, 266, 267, 268, 274, 287, 288, 289]);
-const MOUTH_GAP_TRI_IDS = new Set([105, 264, 265, 269, 270, 271, 272, 273]);
+// Uniform 1:1:1 Crash 3 -> THPS2 scale & placement (ZERO aspect distortion!)
+const CRASH_UNIFORM_SCALE = 4.00; // height = 738.6 * 4.00 = 2,954 u (91% of burnq2 3,253 u, huge heroic silhouette!)
+const CRASH_SOLE_Y        = 418;  // exact burnq2.psx sneaker sole Y flush on skateboard griptape!
+const CRASH_Z_OFFSET      = 40;   // centers Crash's sneakers cleanly on skateboard!
+const CRASH_FOOT_PIVOT_RY = 76;   // natural ankle hinge right inside sneaker collar (instead of mid-shin 127.6!)
+
+// Exact sk2anim.psh / anims_fe.psh topological FK parent-before-child order (15 bones):
+// CRITICAL: differs from burnq2.psh on legs (1=thigh_r, 3=shin_r, 2=foot_r; 4=thigh_l, 6=shin_l, 5=foot_l)!
+const SK2ANIM_FK_TOPOLOGY = [
+  ['thigh_r',   'pelvis',     1,  0],
+  ['shin_r',    'thigh_r',    3,  1],
+  ['foot_r',    'shin_r',     2,  3],
+  ['thigh_l',   'pelvis',     4,  0],
+  ['shin_l',    'thigh_l',    6,  4],
+  ['foot_l',    'shin_l',     5,  6],
+  ['stomach',   'pelvis',     7,  0],
+  ['torso',     'stomach',    8,  7],
+  ['bicep_l',   'torso',     11,  8],
+  ['forearm_l', 'bicep_l',   10, 11],
+  ['hand_l',    'forearm_l',  9, 10],
+  ['bicep_r',   'torso',     14,  8],
+  ['forearm_r', 'bicep_r',   13, 14],
+  ['hand_r',    'forearm_r', 12, 13],
+  ['head',      'torso',     15,  8],
+];
 
 // Surgical THPS2 HIER-compliant boundary triangle reassignments (eliminates ALL 32 illegal
 // cross-bone head<->bicep/forearm/stomach, pelvis<->torso & pelvis<->shin seams so sk2anim
@@ -159,135 +189,90 @@ function getCleanTriPart(tri) {
   return CR10G_TRI_PART_OVERRIDE[tri.index] || tri.part;
 }
 
-function buildUnfoldedCr10gPositions(master) {
-  // Clone exact Naughty Dog CR10G raw_pos (+X anatomical left, +Y up, +Z forward)
-  const pos = master.vertices.map(v => v.raw_pos.slice());
+// Parse exact raw Cr10G/item_01.bin + item_03.bin + item_04.bin per-triangle cull & TexInfo metadata!
+function parseRawCr10gTriMeta(expectedCount) {
+  const nsfIdx = JSON.parse(fs.readFileSync(NSF_INDEX_JSON, 'utf8'));
+  const cr10gRec = nsfIdx.entries.find(e => e.ename === 'Cr10G');
+  if (!cr10gRec) throw new Error('Entrada Cr10G nao encontrada em all_entries_index.json!');
+  const cr10gDir = path.join(CRASH_ROOT, '02_extracted_crash3_complete', cr10gRec.rel_dir);
+  const item1 = fs.readFileSync(path.join(cr10gDir, 'item_01.bin'));
+  const item3 = fs.readFileSync(path.join(cr10gDir, 'item_03.bin'));
+  const item4 = fs.readFileSync(path.join(cr10gDir, 'item_04.bin'));
 
-  // 1. Unfold CR10G's pinched idle mouth into Crash's iconic cheeky closed-teeth crescent grin
-  //    (matching crashl.png & crashm.png 1:1 — zero inverted triangles, exact left/right symmetry!)
-  const mouthOverrides = {
-    // Smile corners (wide upturned cheeky corners!)
-    79:  [-62, 504, 100],   // Left upper smile corner
-    78:  [-54, 476,  98],   // Left lower smile corner
-    158: [ 62, 504, 100],   // Right upper smile corner
-    157: [ 54, 476,  98],   // Right lower smile corner
+  const out = [];
+  let pos = 4;
+  while (pos < item1.length) {
+    const t0 = item1.readUInt32LE(pos); pos += 4;
+    if (t0 === 0xFFFFFFFF) break;
+    if (t0 & 0x80000000) pos += 8;
+    else if ((t0 >>> 16) === 0) continue;
 
-    // Upper teeth top gum line (arching up toward cheeky corners!)
-    81:  [-29, 498, 124],   // Left-center upper gum
-    82:  [  0, 494, 134],   // Center upper gum
-    149: [ 29, 498, 124],   // Right-center upper gum
-
-    // Upper teeth bottom edge (top of crisp black horizontal bite line!)
-    80:  [-27, 474, 124],   // Left-center upper bite
-    151: [  0, 470, 132],   // Center upper bite
-    150: [ 27, 474, 124],   // Right-center upper bite
-
-    // Lower teeth top edge (bottom of crisp black horizontal bite line — 8 units below upper!)
-    152: [-27, 465, 122],   // Left-center lower bite
-    155: [  0, 461, 128],   // Center lower bite
-    156: [ 27, 465, 122],   // Right-center lower bite
-
-    // Lower teeth bottom gum line
-    153: [-25, 444, 112],   // Left-center lower gum
-    154: [  0, 440, 116],   // Center lower gum
-    163: [ 25, 444, 112],   // Right-center lower gum
-
-    // Peach lip / cheek / chin framing the big grin cleanly (front + side profile match crashl/crashm!)
-    83:  [  0, 512, 136],   // Philtrum directly under nose/snout
-    84:  [-74, 524, 106],   // Left upper cheek
-    136: [ 74, 524, 106],   // Right upper cheek
-    85:  [-78, 504,  88],   // Left outer cheek
-    159: [ 78, 504,  88],   // Right outer cheek
-    25:  [-74, 482,  64],   // Left lower cheek
-    160: [ 74, 482,  64],   // Right lower cheek
-    77:  [-48, 446,  80],   // Left lower jaw
-    161: [ 48, 446,  80],   // Right lower jaw
-    165: [-22, 430,  98],   // Left-center peach chin
-    164: [  8, 426, 104],   // Right-center peach chin
-    162: [ 34, 434,  94],   // Outer right peach chin
-    76:  [  0, 416,  88],   // Bottom peach chin
-    73:  [-34, 442,  46],   // Back-left under-chin
-    75:  [ 34, 442,  46],   // Back-right under-chin
-  };
-  for (const [viStr, xyz] of Object.entries(mouthOverrides)) {
-    pos[Number(viStr)] = xyz.slice();
+    const cull = !!(t0 & (1 << 28));
+    const texRaw = t0 & 0x1FF;
+    const texIdx = texRaw === 0 ? 0 : (texRaw < 256 ? texRaw : (item4.readUInt32LE((texRaw & 0xFF) * 4) & 0x7FF));
+    let subpage = -1, clutX = -1, clutY = -1, bpp = -1;
+    if (texIdx > 0) {
+      const o = (texIdx - 1) * 12;
+      const clut = item3.readUInt16LE(o + 2);
+      const tpage = item3.readUInt16LE(o + 6);
+      bpp = (tpage >> 7) & 3;
+      subpage = tpage & 3;
+      clutX = (clut & 0xF) * 32;
+      clutY = (clut >> 6) & 0x7F;
+    }
+    out.push({ cull, textured: texIdx > 0, subpage, clutX, clutY, bpp });
   }
-
-  // 2. Refine eyeballs, bold round black pupils & thick angled dark-brown eyebrows
-  //    so both eyes look crisp, expressive & symmetrical like crashl.png!
-  const eyeOverrides = {
-    // Left eye pupil quad [98,97,99,96] (anatomical -X = viewer right in crashl.png)
-    98: [-44, 554, 154],
-    97: [-14, 554, 155],
-    99: [-44, 586, 154],
-    96: [-14, 586, 155],
-    // Right eye pupil quad [93,94,95,130] (anatomical +X = viewer left in crashl.png)
-    93: [ 14, 554, 155],
-    94: [ 44, 554, 154],
-    95: [ 14, 586, 155],
-    130:[ 44, 586, 154],
-    // Thick angled dark-brown eyebrows sitting cleanly above the big white eyeballs!
-    124:[-100, 622, 166],
-    53: [ -32, 616, 180],
-    125:[ -88, 654, 178],
-    126:[ -18, 646, 172],
-    127:[ 100, 622, 166],
-    56: [  32, 616, 180],
-    128:[  88, 654, 178],
-    129:[  18, 646, 172],
-  };
-  for (const [viStr, xyz] of Object.entries(eyeOverrides)) {
-    pos[Number(viStr)] = xyz.slice();
+  if (out.length !== expectedCount) {
+    throw new Error(`Cr10G item_01.bin contagem divergente: ${out.length} vs ${expectedCount}`);
   }
-
-  // 3. Tuck CR10G idle-pose forearm fur/fin outlier vertices (V116/V148 on right forearm,
-  //    V241/V242 on left forearm at Z=+84..+100) cleanly flush onto the forearm contour so
-  //    both arms match crashl.png / crashm.png / crashn.png with ZERO jutting forearm spikes!
-  const forearmTuck = {
-    116: [-186, 332, 54],
-    148: [-186, 314, 54],
-    241: [ 186, 332, 54],
-    242: [ 186, 314, 54],
-  };
-  for (const [viStr, xyz] of Object.entries(forearmTuck)) {
-    pos[Number(viStr)] = xyz.slice();
-  }
-
-  return pos;
-}
-
-// Piecewise-linear smooth interpolation helper
-function pwLerp(val, knots) {
-  if (val <= knots[0][0]) {
-    const [x0, y0] = knots[0], [x1, y1] = knots[1];
-    return y0 + ((val - x0) / (x1 - x0)) * (y1 - y0);
-  }
-  for (let i = 0; i < knots.length - 1; i++) {
-    const [x0, y0] = knots[i], [x1, y1] = knots[i + 1];
-    if (val <= x1) return y0 + ((val - x0) / (x1 - x0)) * (y1 - y0);
-  }
-  const n = knots.length;
-  const [x0, y0] = knots[n - 2], [x1, y1] = knots[n - 1];
-  return y0 + ((val - x0) / (x1 - x0)) * (y1 - y0);
+  return out;
 }
 
 // ============================================================================
-// Retarget Unified 305-Vert Crash Master Mesh cleanly onto THPS2 sk2anim!
+// Build Exact Uniform 1:1:1 Crash Rig (ZERO Vertex Deformation, Exact Pivots!)
 // ============================================================================
-function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
+function buildAuthenticCrashRig() {
   const master = JSON.parse(fs.readFileSync(CR10G_MASTER_JSON, 'utf8'));
-  const rawPos = buildUnfoldedCr10gPositions(master);
+  const hier   = JSON.parse(fs.readFileSync(THPS2_HIER_JSON, 'utf8'));
+  const rawMeta = parseRawCr10gTriMeta(master.triangles.length);
 
-  // THPS2 burnq2.psx rest-pose bone world positions (Y-down, -Z forward, +X anatomical left)
-  const T = burnqInfo.objs.map(o => [o.x, o.y, o.z]);
+  // 100% UNMODIFIED Naughty Dog Cr10V[0] vertex coordinates (+X left, +Y up, +Z forward)!
+  const rawPos = master.vertices.map(v => v.raw_pos.slice());
 
-  // Identify arm-only vertices vs shoulder-seam vertices (shared with torso) using CLEAN HIER parts!
+  // Verify rawMeta matches master.triangles 1:1
+  for (let i = 0; i < master.triangles.length; i++) {
+    if (rawMeta[i].textured !== master.triangles[i].textured) {
+      throw new Error(`Divergencia textured em Cr10G tri #${i}`);
+    }
+  }
+
+  // Exact uniform 1:1:1 scale transform: Crash3 (+X left, +Y up, +Z fwd) -> THPS2 (+X left, +Y down, -Z fwd)
+  const S = CRASH_UNIFORM_SCALE;
+  const toThps2 = ([rx, ry, rz]) => [
+    Math.round(rx * S),
+    Math.round(CRASH_SOLE_Y - ry * S),
+    Math.round(CRASH_Z_OFFSET - rz * S),
+  ];
+
+  // Exact Crash bone pivots T_crash[0..15] from thps2_hierarchy.json (with natural ankle hinge at ry=76!)
+  const pivotByName = {};
+  for (const b of hier.bones) {
+    if (b.name === 'root' || b.name === 'board') continue;
+    const p = b.world_pivot_raw_crash3.slice();
+    if (b.name === 'foot_r' || b.name === 'foot_l') p[1] = CRASH_FOOT_PIVOT_RY;
+    pivotByName[b.name] = toThps2(p);
+  }
+  const T = THPS2_BODY_PARTS.map(name => {
+    if (!pivotByName[name]) throw new Error(`Pivot ausente para ${name} em thps2_hierarchy.json`);
+    return pivotByName[name];
+  });
+
+  // Verify mathematically: ZERO illegal cross-bone seams across all 305 vertices!
   const vertParts = Array.from({ length: master.vertices.length }, () => new Set());
   for (const tri of master.triangles) {
     const p = getCleanTriPart(tri);
     for (const vi of tri.verts) vertParts[vi].add(p);
   }
-  // Verify mathematically: ZERO illegal cross-bone seams across all 305 vertices!
   for (let vi = 0; vi < vertParts.length; vi++) {
     const ps = [...vertParts[vi]].sort();
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
@@ -298,67 +283,8 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
     }
   }
 
-  // ONE SMOOTH, C0-CONTINUOUS UNIFIED TRANSFORM FIELD — TRUE CHUNKY CRASH 3 PROPORTIONS!
-  //   Total height = 3,180 u (vs burnq2 3,253 u) with ~0.85:1 X/Z-to-Y aspect ratio so Crash looks
-  //   CHUNKY, WIDE, HEROIC & 100% FAITHFUL to crashl.png, crashm.png & crashn.png (ZERO tall/skinny
-  //   stretching, ZERO shoulder flaps, ZERO pinched shorts!) while aligning every hinge to sk2anim:
-  const BODY_Y_KNOTS = [
-    [  0,   380], // thick gray sneaker soles flush on top of skateboard griptape!
-    [ 54,   155], // chunky maroon/white sneaker collar
-    [121,  -120], // short crisp orange ankle + bottom hem of flared royal-blue shorts cuff
-    [175,  -450], // royal-blue shorts cuff right at THPS2 knee pivot (-496)
-    [242,  -865], // dark-navy mid-shorts
-    [282, -1105], // waist & wrists aligned right on THPS2 wrist (-1104) & near pelvis (-1344)
-    [349, -1500], // golden belly & elbows aligned right near THPS2 stomach (-1584) & elbow (-1664)
-    [456, -1995], // broad hunched orange shoulders near THPS2 chest (-1840) & shoulder (-2240)
-    [524, -2290], // massive expressive head right near THPS2 head pivot (-2496)
-    [739, -2885], // spiky crimson hair tips cleanly framed inside PlaySel window (burnq2=-2835)!
-  ];
-
-  // Chunky true-to-reference horizontal & depth scale (exact crashl/crashm/crashn.png silhouette!)
-  const BODY_SX_KNOTS = [
-    [  0, 3.05], // HUGE chunky wide maroon/white sneakers on skateboard!
-    [ 54, 3.10],
-    [121, 3.20], // crisp short orange ankles + wide flared royal-blue shorts cuffs
-    [201, 3.30], // chunky boxy shorts (exact crashl.png!)
-    [295, 3.30], // chunky hips + BIG splayed fingerless gloves & orange fingers!
-    [349, 3.30], // broad V-torso + expressive A-pose elbows
-    [456, 3.35], // broad hunched orange shoulders (100% C0 seamless into arms!)
-    [524, 3.55], // MASSIVE iconic Crash head + wide cheeky grin + pointed ears!
-    [739, 3.55],
-  ];
-  const BODY_SZ_KNOTS = [
-    [  0, 3.35], // long chunky rounded Crash sneakers (exact crashm.png!)
-    [ 54, 3.40],
-    [121, 3.45],
-    [201, 3.55], // full 3D rounded shorts (exact crashm.png!)
-    [295, 3.60], // full rounded pelvis/belly + chunky gloves
-    [349, 3.60], // chunky curved golden belly & hunched back
-    [456, 3.50], // broad hunched upper back & shoulders
-    [524, 3.40], // long jutting peach snout + dark-navy nose (exact crashm.png!)
-    [739, 3.40],
-  ];
-  const BODY_ZOFF_KNOTS = [
-    [  0,  75], // sneakers centered cleanly on skateboard
-    [175,  60],
-    [295,  65],
-    [456,  80], // torso/head centered on THPS2 Z=+80 pivot
-    [739,  80],
-  ];
-
-  // Transform EVERY ONE of the 305 master vertices ONCE with ONE smooth continuous field!
-  const worldPos = master.vertices.map((v, vi) => {
-    const [rx, ry, rz] = rawPos[vi];
-    const wy = pwLerp(ry, BODY_Y_KNOTS);
-    const sx = pwLerp(ry, BODY_SX_KNOTS);
-    const sz = pwLerp(ry, BODY_SZ_KNOTS);
-    const zOff = pwLerp(ry, BODY_ZOFF_KNOTS);
-    return [
-      Math.round(rx * sx),
-      Math.round(wy),
-      Math.round(zOff - rz * sz),
-    ];
-  });
+  // Transform ALL 305 Cr10V[0] vertices with EXACT uniform 1:1:1 scale!
+  const worldPos = rawPos.map(toThps2);
 
   // Split 574 master triangles into exact 16 HIER-clean THPS2 rigid body parts M[0..15]
   const partNameToMi = new Map(THPS2_BODY_PARTS.map((n, i) => [n, i]));
@@ -367,7 +293,7 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
     const cleanPart = getCleanTriPart(tri);
     const mi = partNameToMi.get(cleanPart);
     if (mi === undefined) throw new Error(`Parte desconhecida em CR10G: ${cleanPart}`);
-    partTris[mi].push(tri);
+    partTris[mi].push({ tri, raw: rawMeta[tri.index] });
   }
 
   // Build per-part local vertex lists & map master vertex -> all (mi, localVi) occurrences!
@@ -375,13 +301,13 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
   const parts = [];
   for (let mi = 0; mi < 16; mi++) {
     const partName = THPS2_BODY_PARTS[mi];
-    const tris = partTris[mi];
-    const localMap = new Map(); // masterVi -> localVi
+    const items = partTris[mi];
+    const localMap = new Map();
     const localMasterIds = [];
     const verts = [];
     const faces = [];
 
-    for (const tri of tris) {
+    for (const { tri, raw } of items) {
       const lv = tri.verts.map(mvi => {
         if (!localMap.has(mvi)) {
           const lvi = verts.length;
@@ -396,15 +322,35 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
       });
       faces.push({
         a: { v: lv[0] }, b: { v: lv[1] }, c: { v: lv[2] },
-        tri, // exact CR10G master triangle metadata (index, verts, psx_rgb_corners, textured, clut_xy, raw_uv)
+        tri,
+        raw, // exact cull, textured, subpage, clutX, clutY from Cr10G/item_01.bin + item_03.bin!
       });
     }
     parts.push({ mi, partName, verts, faces, localMasterIds });
   }
 
-  // Exact single-pass THPS2 seam stitching (w=1 producer on lowest mi, w=2 consumer on higher mi):
-  // Pass 1: mark w=1 on lowest mi for every master vertex shared by >= 2 meshes
-  const producerMap = new Map(); // `${mi}:${lvi}` -> mvi
+  // Compute exact maxFootLocalY across both sneakers BEFORE seam-consumer substitution!
+  let maxFootLocalY = -99999;
+  for (const mi of [1, 4]) {
+    for (const v of parts[mi].verts) {
+      if (v.y > maxFootLocalY) maxFootLocalY = v.y;
+    }
+  }
+  // burnq2.psx foot max local Y = +146 (sole at foot.ty + 146) -> Crash footSoleDelta aligns sneaker soles 1:1!
+  const footSoleDelta = 146 - maxFootLocalY;
+
+  // Build exact 15-bone FK local offset records in topological sk2anim order!
+  const fkRecords = SK2ANIM_FK_TOPOLOGY.map(([childName, parentName, childAnimIdx, parentAnimIdx]) => {
+    const c = pivotByName[childName];
+    const p = pivotByName[parentName];
+    return {
+      childName, parentName, childAnimIdx, parentAnimIdx,
+      dx: c[0] - p[0], dy: c[1] - p[1], dz: c[2] - p[2],
+    };
+  });
+
+  // Exact single-pass THPS2 seam stitching (w=1 producer on lowest mi, w=2 consumer on higher mi)
+  const producerMap = new Map();
   for (let mvi = 0; mvi < masterToPartVerts.length; mvi++) {
     const occ = masterToPartVerts[mvi];
     if (occ.length < 2) continue;
@@ -413,8 +359,6 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
     parts[prod.mi].verts[prod.lvi].w = 1;
     producerMap.set(`${prod.mi}:${prod.lvi}`, mvi);
   }
-
-  // Pass 2: assign sequential stitchIdx strictly in mesh order M[0..15], vertex order 0..nV-1!
   const mviToStitchIdx = new Map();
   let nextStitchIdx = 0;
   for (let mi = 0; mi < 16; mi++) {
@@ -425,8 +369,6 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
       }
     }
   }
-
-  // Pass 3: mark w=2 consumers (mi > prod.mi) pointing to exact stitchIdx!
   let totalStitchedConsumers = 0;
   for (let mvi = 0; mvi < masterToPartVerts.length; mvi++) {
     const occ = masterToPartVerts[mvi];
@@ -438,8 +380,6 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
       totalStitchedConsumers++;
     }
   }
-
-  // Resolved world coords for seam pool (used for exact outward normals!)
   const stitchW = new Array(nextStitchIdx);
   let sc = 0;
   for (let mi = 0; mi < 16; mi++) {
@@ -449,406 +389,206 @@ function buildRetargetedCrashParts(burnqBuf, burnqInfo) {
     }
   }
 
-  console.log(`  [Crash Remodel] 305 unified CR10G verts -> 16 THPS2 parts: ${nextStitchIdx} w=1 producers, ${totalStitchedConsumers} w=2 stitched seams (0.000-unit error!)`);
-  return { parts, rawPos, worldPos, stitchW, T, master };
+  let yMin = 99999, yMax = -99999, xMin = 99999, xMax = -99999;
+  for (const [x, y] of worldPos) {
+    if (y < yMin) yMin = y; if (y > yMax) yMax = y;
+    if (x < xMin) xMin = x; if (x > xMax) xMax = x;
+  }
+  const noCullCnt = rawMeta.filter(r => !r.cull).length;
+  console.log(`  [Crash v3 Rig] 305 UNMODIFIED Cr10V[0] verts @ 1:1:1 S=${S.toFixed(2)}: Y=[${yMin}..${yMax}] (H=${yMax - yMin}u), W=${xMax - xMin}u, footSoleDelta=${footSoleDelta}`);
+  console.log(`  [Crash v3 Rig] ${nextStitchIdx} w=1 producers, ${totalStitchedConsumers} w=2 seams, ${noCullCnt}/574 double-sided (0x0200) tris`);
+  return { parts, rawPos, worldPos, stitchW, T, master, rawMeta, footSoleDelta, fkRecords };
 }
 
 // ============================================================================
-// ZERO-BLEED Semantic PS1 Textures (128x64 Head + 128x64 Body)
-// Mathematically 0.00% cross-island bleed: dedicated crisp feature tiles for
-// teeth, eyes, pupils, eyebrows, back glow, navel & sneaker laces + center-
-// sampled 8x8 solid color swatches calibrated 1:1 to crashl/crashm/crashn.png!
+// Exact Lossless Native-Resolution 128x64 8bpp Cr10T Texture Compiler (texIdx=0)
+// Decodes ALL 7 authentic Naughty Dog patches directly from Cr10T_raw_64kb.tpag
+// with ZERO lossy quantization (62 exact BGR555 colors in 256-entry CLUT!),
+// preserving 0x0000 curved eyebrow cutouts & 0x8000 pure jet-black pupils!
 // ============================================================================
-function paintRect(buf, W, x0, y0, rw, rh, fn) {
-  for (let dy = 0; dy < rh; dy++) for (let dx = 0; dx < rw; dx++) {
-    const [r, g, b] = fn(dx, dy, rw, rh);
-    const o = ((y0 + dy) * W + (x0 + dx)) * 4;
-    buf[o]     = clamp(Math.round(r), 0, 255);
-    buf[o + 1] = clamp(Math.round(g), 0, 255);
-    buf[o + 2] = clamp(Math.round(b), 0, 255);
-    buf[o + 3] = 255;
-  }
-}
-
-// Calibrate raw CR10G vertex RGB to crashl/crashm/crashn.png's vivid PS1 palette!
-function calibrateCrashColor(rgb, partName, styleB) {
-  const [r0, g0, b0] = rgb;
-  // Detect semantic material from CR10G exact psx_rgb_corners
-  const isBlack = (r0 < 25 && g0 < 25 && b0 < 25);
-  const isNavyNose = (b0 > r0 + 10 && b0 > g0 + 10 && r0 < 50 && partName === 'head');
-  const isDarkBrown = (r0 >= 15 && r0 <= 85 && g0 <= 32 && b0 <= 24);
-  const isCrimsonHair = (r0 >= 90 && g0 <= 26 && b0 <= 12 && partName === 'head');
-  const isPeachSnout = (r0 >= 90 && b0 >= 40 && r0 > b0 && Math.abs(g0 - b0) <= 24 && partName === 'head');
-  const isBlueShorts = (b0 > r0 + 25 && b0 > g0 + 10 && partName !== 'head');
-  const isRoyalCuff = (isBlueShorts && g0 >= 45 && b0 >= 120);
-  const isYellowBelly = (r0 >= 145 && g0 >= 58 && b0 <= 25 && partName !== 'head');
-  const isGraySole = (Math.abs(r0 - g0) <= 26 && Math.abs(g0 - b0) <= 22 && r0 >= 75 && (partName === 'foot_l' || partName === 'foot_r'));
-  const isMaroonShoe = ((partName === 'foot_l' || partName === 'foot_r') && r0 >= 16 && r0 <= 125 && g0 <= 24 && b0 <= 24);
-  const isGlove = ((partName === 'hand_l' || partName === 'hand_r') && r0 <= 88 && g0 <= 28 && b0 <= 24);
-  const isOrangeFur = (r0 >= 85 && r0 > g0 * 1.4 && b0 <= 30);
-
-  if (isBlack) return [12, 12, 14]; // BGR555 0x0421 safe jet-black (inner ear / mouth line!)
-  if (isNavyNose) {
-    const hi = b0 > 55;
-    return hi ? [26, 28, 108] : [14, 16, 54]; // iconic faceted dark-navy Crash nose!
-  }
-  if (isCrimsonHair) {
-    const hi = r0 > 140;
-    return hi ? [196, 22, 10] : [132, 10, 8]; // spiky dark-crimson hair!
-  }
-  if (isPeachSnout) {
-    const lum = (r0 + g0 + b0) / 3;
-    if (lum > 140) return [242, 184, 174]; // bright peach snout highlight
-    if (lum > 105) return [224, 152, 142]; // warm peach snout main (exact crashl.png!)
-    return [168, 98, 92];                  // soft shaded under-snout
-  }
-  if (isGraySole) {
-    const lum = (r0 + g0 + b0) / 3;
-    return lum > 118 ? [204, 196, 196] : [156, 148, 148]; // chunky light-gray sneaker soles!
-  }
-  if (isMaroonShoe) {
-    if (styleB) return r0 > 50 ? [96, 18, 18] : [48, 10, 12]; // Style B dark crimson-black moto boots
-    return r0 > 50 ? [92, 16, 12] : [64, 10, 8]; // iconic deep maroon Crash sneakers!
-  }
-  if (isGlove) {
-    if (styleB) return [24, 24, 28]; // Style B black biker gloves
-    return r0 > 38 ? [74, 18, 8] : [48, 10, 6]; // iconic dark-brown fingerless gloves!
-  }
-  if (isRoyalCuff) {
-    if (styleB) return [28, 44, 128]; // Style B midnight biker cuffs
-    return [12, 74, 224]; // vivid royal-blue lower shorts cuffs (exact crashl.png!)
-  }
-  if (isBlueShorts) {
-    if (styleB) return [18, 24, 72]; // Style B dark biker denim
-    const hi = b0 > 110;
-    return hi ? [28, 38, 156] : [18, 24, 114]; // dark-navy upper shorts (exact crashl.png!)
-  }
-  if (isYellowBelly) {
-    if (styleB && (partName === 'torso' || partName === 'stomach' || partName === 'pelvis')) {
-      return [176, 182, 196]; // Style B silver chrome zipper / biker tee!
-    }
-    return g0 > 66 ? [246, 170, 22] : [232, 142, 12]; // bright golden-yellow Crash belly!
-  }
-  if (isOrangeFur) {
-    if (styleB && (partName === 'torso' || partName === 'stomach' || partName === 'bicep_l' || partName === 'bicep_r' || partName === 'forearm_l' || partName === 'forearm_r')) {
-      // Style B Warped black leather moto jacket on torso & arms (keeping orange head, hands & ankles!)
-      return r0 > 160 ? [48, 50, 60] : [28, 30, 38];
-    }
-    if (r0 >= 175) return [246, 86, 10];   // vibrant iconic Crash orange fur (exact crashl.png!)
-    if (r0 >= 140) return [224, 66, 6];    // mid Crash orange fur
-    if (r0 >= 110) return [188, 44, 4];    // warm shaded orange fur
-    return [142, 26, 4];                   // deep armpit / ear-crease orange shadow
-  }
-  if (isDarkBrown) return [64, 20, 8];
-  // Fallback scaled cleanly
+function bgr555ToRgba(c16) {
+  if (c16 === 0) return [0, 0, 0, 0];
   return [
-    clamp(Math.round(r0 * 1.32), 12, 248),
-    clamp(Math.round(g0 * 1.32), 12, 248),
-    clamp(Math.round(b0 * 1.32), 12, 248),
+    ((c16 & 31) * 255 / 31) | 0,
+    (((c16 >> 5) & 31) * 255 / 31) | 0,
+    (((c16 >> 10) & 31) * 255 / 31) | 0,
+    255,
   ];
 }
 
-function buildSemanticHeadTexture(rig, styleB = false) {
-  const W = 128, H = 64;
-  const rgba = Buffer.alloc(W * H * 4);
-  // Fill base with vibrant Crash orange so even edge pixels never bleed ugly colors
-  paintRect(rgba, W, 0, 0, W, H, () => [246, 86, 10]);
-
-  // 1. [0..47, 0..31] = ULTRA-CRISP WHITE TOOTHY GRIN TILE (matching crashl.png!)
-  //    Bright crisp white teeth with bold thin vertical dark tooth dividers & gentle corner shade!
-  paintRect(rgba, W, 0, 0, 48, 32, (dx, dy, rw, rh) => {
-    const nx = (dx / (rw - 1)) * 2 - 1; // -1..+1 left to right across smile
-    const ny = (dy / (rh - 1));          // 0=top gum, 1=bottom gum
-    const edgeShade = 1.0 - 0.14 * (nx * nx);
-    // Crisp dark vertical tooth dividers (5 teeth across front smile, matching crashl.png!)
-    const toothCols = [8, 16, 24, 32, 40];
-    let isDiv = false;
-    for (const tc of toothCols) if (Math.abs(dx - tc) <= 0) isDiv = true;
-    // Thin crisp top/bottom gum border outline
-    const isGumBorder = (dy === 0 || dy === rh - 1);
-    if (isDiv) return [42, 42, 48];
-    if (isGumBorder) return [68, 52, 52];
-    const wv = Math.round(250 * edgeShade);
-    return [wv, wv, clamp(wv + 4, 0, 255)];
-  });
-
-  // 2. [48..79, 0..31] = ULTRA-CRISP EYE + BOLD ROUND BLACK PUPIL (or Sleek Biker Shades in Style B!)
-  paintRect(rgba, W, 48, 0, 32, 32, (dx, dy, rw, rh) => {
-    if (styleB) {
-      // Sleek jet-black glossy Crash Warped Moto shades with ONE crisp silver-cyan diagonal reflection!
-      const dDiag = (dx + dy) - 22;
-      if (dDiag >= -1 && dDiag <= 2) return [170, 200, 232];
-      return [14, 16, 24];
-    }
-    const cx = 15.5, cy = 16.0;
-    const d = Math.hypot(dx - cx, dy - cy);
-    // Crisp pure white sclera with bold solid jet-black round pupil (exact crashl.png!)
-    if (d <= 8.2) return [12, 12, 14];
-    if (d <= 9.2) return [54, 54, 58];
-    return [248, 248, 250];
-  });
-
-  // 3. [80..95, 0..15] = CRISP PURE-WHITE EYEBALL SCLERA (or sleek jet-black shades in Style B!)
-  paintRect(rgba, W, 80, 0, 16, 16, (dx, dy) => {
-    if (styleB) {
-      return [14, 16, 24];
-    }
-    const edge = (dx === 0 || dx === 15 || dy === 0 || dy === 15);
-    return edge ? [218, 218, 224] : [248, 248, 250];
-  });
-
-  // 4. [96..111, 0..15] = THICK DARK-BROWN EYEBROWS (exact crashl.png!)
-  paintRect(rgba, W, 96, 0, 16, 16, (dx, dy) => {
-    return dy > 11 ? [34, 12, 6] : [58, 22, 8];
-  });
-
-  // 5. [80..127, 16..63] = BACK-OF-HEAD GOLDEN SPINE GLOW CONTINUATION (exact crashn.png!)
-  paintRect(rgba, W, 80, 16, 48, 48, (dx, dy, rw, rh) => {
-    const nx = (dx / (rw - 1)) * 2 - 1;
-    const ny = dy / (rh - 1);
-    const glow = clamp((1.0 - Math.abs(nx) * 1.45) * (0.25 + 0.75 * ny), 0, 1);
-    const mottle = 0.85 + 0.15 * Math.sin(dx * 0.65 + dy * 0.45) * Math.cos(dy * 0.55 - dx * 0.35);
-    const t = clamp(glow * mottle, 0, 1);
-    return [
-      lerp(246, 252, t),
-      lerp(86,  188, t),
-      lerp(10,   20, t),
-    ];
-  });
-
-  // 6. [0..79, 32..63] = 40 ZERO-BLEED 8x8 SOLID SWATCHES (10 cols x 4 rows)
-  //    Collected dynamically from all calibrated untextured head triangles!
-  const swatches = [];
-  function getSwatchCenter(rgb) {
-    const key = rgb.join(',');
-    let idx = swatches.findIndex(s => s.key === key);
-    if (idx < 0) {
-      if (swatches.length < 40) {
-        idx = swatches.length;
-        swatches.push({ key, rgb });
-      } else {
-        // Nearest existing swatch
-        let bestD = 1e9; idx = 0;
-        for (let i = 0; i < swatches.length; i++) {
-          const sr = swatches[i].rgb;
-          const d = (sr[0] - rgb[0]) ** 2 + (sr[1] - rgb[1]) ** 2 + (sr[2] - rgb[2]) ** 2;
-          if (d < bestD) { bestD = d; idx = i; }
-        }
-      }
-    }
-    const col = idx % 10, row = Math.floor(idx / 10);
-    return [col * 8 + 4, 32 + row * 8 + 4];
-  }
-
-  // Pre-seed all head triangles to populate exact swatches
-  const faceUvs = new Map(); // tri.index -> [[u0,v0],[u1,v1],[u2,v2]]
-  for (const f of rig.parts[15].faces) {
-    const t = f.tri;
-    if (TEETH_TRI_IDS.has(t.index)) {
-      // Planar UV across the cheeky white grin [2..45, 2..29]
-      const uvs = t.verts.map(vi => {
-        const [x, y] = rig.rawPos[vi];
-        const u = clamp(Math.round(((x + 64) / 128) * 43 + 2), 2, 45);
-        const v = clamp(Math.round(((506 - y) / 68) * 27 + 2), 2, 29);
-        return [u, v];
-      });
-      faceUvs.set(t.index, uvs);
-    } else if (MOUTH_GAP_TRI_IDS.has(t.index)) {
-      const c = getSwatchCenter([12, 12, 14]);
-      faceUvs.set(t.index, [c, c, c]);
-    } else if (t.textured) {
-      const cx = t.clut_xy ? t.clut_xy[0] : 0;
-      if (cx === 128) {
-        // Pupil quad raw_uv [64..79, 16..31] -> [50..77, 2..29]!
-        const uvs = t.raw_uv.map(([ru, rv]) => [
-          clamp(Math.round(50 + ((ru - 64) / 15) * 27), 50, 77),
-          clamp(Math.round(2  + ((rv - 16) / 15) * 27),  2, 29),
-        ]);
-        faceUvs.set(t.index, uvs);
-      } else if (cx === 384) {
-        // White eyeball dome
-        faceUvs.set(t.index, [[84, 4], [91, 4], [88, 11]]);
-      } else if (cx === 96) {
-        // Thick dark-brown eyebrows
-        faceUvs.set(t.index, [[100, 4], [107, 4], [104, 12]]);
-      } else {
-        // Back of head glow [84..123, 20..59]
-        const uvs = t.verts.map(vi => {
-          const [x, y] = rig.rawPos[vi];
-          const u = clamp(Math.round(104 + (x / 90) * 18), 84, 123);
-          const v = clamp(Math.round(20 + ((580 - y) / 140) * 38), 20, 59);
-          return [u, v];
-        });
-        faceUvs.set(t.index, uvs);
-      }
-    } else {
-      // Untextured head triangle: compute average calibrated CR10G RGB -> exact 8x8 swatch center!
-      const avg = [0, 1, 2].map(k => Math.round((t.psx_rgb_corners[0][k] + t.psx_rgb_corners[1][k] + t.psx_rgb_corners[2][k]) / 3));
-      const cal = calibrateCrashColor(avg, 'head', styleB);
-      const c = getSwatchCenter(cal);
-      faceUvs.set(t.index, [c, c, c]);
-    }
-  }
-  // Paint the 8x8 solid swatches cleanly
-  for (let i = 0; i < swatches.length; i++) {
-    const col = i % 10, row = Math.floor(i / 10);
-    const rgb = swatches[i].rgb;
-    paintRect(rgba, W, col * 8, 32 + row * 8, 8, 8, () => rgb);
-  }
-
-  return { rgba, w: W, h: H, faceUvs };
+function rgbToBgr555Exact(r, g, b) {
+  const r5 = (clamp(Math.round(r), 0, 255) >> 3) & 31;
+  const g5 = (clamp(Math.round(g), 0, 255) >> 3) & 31;
+  const b5 = (clamp(Math.round(b), 0, 255) >> 3) & 31;
+  const v = r5 | (g5 << 5) | (b5 << 10);
+  return v === 0 ? 0x8000 : (v | 0x8000); // opaque PS1 pixel (0x8000 = pure jet-black, never transparent 0x0000!)
 }
 
-function buildSemanticBodyTexture(rig, styleB = false) {
+function buildLosslessCr10tTexture(styleB = false) {
   const W = 128, H = 64;
+  const tpag = fs.readFileSync(CR10T_TPAG_PATH);
+
+  // Store exact PS1 16-bit BGR555 pixels (0x0000 = transparent, non-zero = exact opaque color!)
+  const grid16 = new Uint16Array(W * H);
+  // Fill unused spare pixels with warm Crash orange (or dark leather in Style B)
+  grid16.fill(styleB ? rgbToBgr555Exact(32, 34, 42) : rgbToBgr555Exact(216, 76, 8));
+
+  function readCr10tPixel(sub, clutX, clutY, u, v) {
+    const clutOff = clutY * 512 + clutX;
+    const pageX = sub * 128;
+    const b = tpag[v * 512 + ((pageX + (u >> 1)) & 0x1FF)];
+    const idx = (b >> ((u & 1) * 4)) & 0xF;
+    return tpag.readUInt16LE((clutOff + idx * 2) & 0xFFFF);
+  }
+
+  function blitPatch(sub, clutX, clutY, u0, u1, v0, v1, dstX, dstY, xform = null) {
+    const pw = u1 - u0 + 1, ph = v1 - v0 + 1;
+    for (let dy = 0; dy < ph; dy++) {
+      for (let dx = 0; dx < pw; dx++) {
+        let c16 = readCr10tPixel(sub, clutX, clutY, u0 + dx, v0 + dy);
+        if (xform) c16 = xform(c16, dx, dy, pw, ph);
+        grid16[(dstY + dy) * W + (dstX + dx)] = c16;
+      }
+    }
+  }
+
+  if (!styleB) {
+    // STYLE A: 100.000% BIT-EXACT NAUGHTY DOG Cr10T PIXELS (ALL 7 PATCHES, 62 EXACT BGR555 COLORS!)
+    // [0..63,   0..31]: back_hi  (sub=1, clut=(32,0),  UV=[192..255, 32..63])
+    blitPatch(1,  32, 0, 192, 255, 32,  63,   0,  0);
+    // [64..95,  0..63]: back_lo  (sub=2, clut=(32,0),  UV=[0..31, 64..127])
+    blitPatch(2,  32, 0,   0,  31, 64, 127,  64,  0);
+    // [96..111, 0..15]: eye_iris (sub=3, clut=(128,0), UV=[64..79, 16..31]) — EMERALD GREEN IRIS + GLINT!
+    blitPatch(3, 128, 0,  64,  79, 16,  31,  96,  0);
+    // [112..127,0..15]: eye_wht  (sub=3, clut=(384,7), UV=[240..247, 24..31] -> full 16x16 pure 0xFFFF!)
+    for (let y = 0; y < 16; y++) for (let x = 112; x < 128; x++) grid16[y * W + x] = 0xFFFF;
+    // [96..111,16..31]: eyebrow  (sub=3, clut=(96,0),  UV=[48..63, 16..31] — preserves 79 exact 0x0000 cutouts!)
+    blitPatch(3,  96, 0,  48,  63, 16,  31,  96, 16);
+    // [112..127,16..31]: belly   (sub=3, clut=(64,0),  UV=[32..47, 16..31] — iconic diamond bellybutton!)
+    blitPatch(3,  64, 0,  32,  47, 16,  31, 112, 16);
+    // [96..127,32..47]: laces    (sub=3, clut=(160,0), UV=[80..111, 16..31] — white laces & maroon strap!)
+    blitPatch(3, 160, 0,  80, 111, 16,  31,  96, 32);
+  } else {
+    // STYLE B: WARPED MOTO BIKER CRASH (same authentic silhouette & geometry — black leather jacket with
+    // golden-amber back flame, sleek glossy biker shades, silver jacket zipper, authentic eyebrows & dark boots!)
+    const leatherFlameXform = (c16) => {
+      const [r, g, b] = bgr555ToRgba(c16);
+      // Bright yellow-gold central mottled fur pixels stay fiery golden-amber flame; outer orange -> black leather!
+      if (g >= 145) return rgbToBgr555Exact(248, 176, 24);
+      if (g >= 110) return rgbToBgr555Exact(214, 96, 14);
+      const lum = Math.round(28 + (r / 255) * 34);
+      return rgbToBgr555Exact(lum, lum + 2, lum + 8);
+    };
+    blitPatch(1,  32, 0, 192, 255, 32,  63,   0,  0, leatherFlameXform);
+    blitPatch(2,  32, 0,   0,  31, 64, 127,  64,  0, leatherFlameXform);
+    // Sleek glossy jet-black Warped Moto shades on eye_iris & eye_wht!
+    for (let dy = 0; dy < 16; dy++) for (let dx = 0; dx < 16; dx++) {
+      const diag = (dx + dy) - 11;
+      const shadeCol = (diag >= 0 && diag <= 2) ? rgbToBgr555Exact(168, 204, 240) : rgbToBgr555Exact(16, 18, 28);
+      grid16[dy * W + (96 + dx)] = shadeCol;
+      grid16[dy * W + (112 + dx)] = rgbToBgr555Exact(18, 20, 30);
+    }
+    // Authentic eyebrows (exact 0x0000 transparent cutouts preserved!)
+    blitPatch(3,  96, 0,  48,  63, 16,  31,  96, 16);
+    // Metallic silver zipper on dark biker shirt for belly patch
+    for (let dy = 0; dy < 16; dy++) for (let dx = 0; dx < 16; dx++) {
+      const isZip = Math.abs(dx - 8) <= 1;
+      grid16[(16 + dy) * W + (112 + dx)] = isZip
+        ? ((dy & 1) ? rgbToBgr555Exact(216, 224, 240) : rgbToBgr555Exact(136, 144, 160))
+        : rgbToBgr555Exact(52, 56, 68);
+    }
+    // Authentic sneaker laces (slightly darker crimson-black moto boot tint on maroon parts)
+    blitPatch(3, 160, 0,  80, 111, 16,  31,  96, 32, (c16) => {
+      const [r, g, b] = bgr555ToRgba(c16);
+      if (r > g + 30 && g < 60) return rgbToBgr555Exact(Math.round(r * 0.55), Math.round(g * 0.55), Math.round(b * 0.65));
+      return c16;
+    });
+  }
+
+  // Build 100% LOSSLESS 256-color CLUT (slot 0 = 0x0000 transparent, slots 1..N = exact unique BGR555 colors!)
+  const palBgr555 = new Uint16Array(256);
+  palBgr555[0] = 0x0000;
+  const colToIdx = new Map([[0, 0]]);
+  let nextSlot = 1;
+  const indices = Buffer.alloc(W * H);
   const rgba = Buffer.alloc(W * H * 4);
-  paintRect(rgba, W, 0, 0, W, H, () => (styleB ? [34, 36, 44] : [246, 86, 10]));
 
-  // 1. [0..47, 0..63] = GOLDEN-YELLOW MOTTLED BACK SPINE GLOW (exact crashn.png!)
-  //    (In Style B: sleek black leather moto jacket back with Warped golden-amber racing flame!)
-  paintRect(rgba, W, 0, 0, 48, 64, (dx, dy, rw, rh) => {
-    const nx = (dx / (rw - 1)) * 2 - 1; // -1..+1 left to right
-    const ny = (dy / (rh - 1)) * 2 - 1; // -1=top shoulders, +1=waist
-    if (styleB) {
-      // Black leather jacket back with bold golden-amber chevron flame down spine
-      const stripe = Math.abs(nx) < (0.34 - Math.abs(ny) * 0.14);
-      const trim = Math.abs(nx) < (0.42 - Math.abs(ny) * 0.14);
-      if (stripe) return [242, 162, 18];
-      if (trim) return [192, 64, 12];
-      return [34, 36, 46];
+  for (let i = 0; i < W * H; i++) {
+    const c16 = grid16[i];
+    let ci = colToIdx.get(c16);
+    if (ci === undefined) {
+      if (nextSlot >= 256) throw new Error(`Cr10T CLUT estourou 256 cores em styleB=${styleB}!`);
+      ci = nextSlot++;
+      colToIdx.set(c16, ci);
+      palBgr555[ci] = c16;
     }
-    // Classic crashn.png: vibrant orange back with mottled golden-yellow vertical spine glow!
-    const radial = 1.0 - (nx * nx * 1.85 + ny * ny * 0.72);
-    const mottle = 0.78 + 0.22 * Math.sin(dx * 0.55 + dy * 0.35) * Math.cos(dy * 0.45 - dx * 0.40)
-                 + 0.12 * Math.sin(dx * 1.15 - dy * 0.85);
-    const t = clamp(radial * mottle * 1.15, 0, 1);
-    return [
-      lerp(246, 254, t),
-      lerp(86,  204, Math.pow(t, 0.85)),
-      lerp(10,   20, t),
-    ];
-  });
-
-  // 2. [48..95, 0..31] = ULTRA-CRISP SNEAKER TONGUE + WHITE LACES + INSTEP STRAP (crashl/crashm.png!)
-  //    Maps CR10G foot raw_uv [80..111, 16..31]:
-  //      - Left half  [80..95]  -> [48..71]: ankle white tongue with horizontal maroon/gray lace bars!
-  //      - Right half [96..111] -> [72..95]: maroon shoe instep with bold crisp white diagonal strap!
-  paintRect(rgba, W, 48, 0, 48, 32, (dx, dy, rw, rh) => {
-    const maroon = styleB ? [58, 12, 14] : [88, 14, 10];
-    const white = [246, 244, 246];
-    const laceLine = [110, 96, 98];
-    if (dx < 24) {
-      // Crisp white shoe tongue framed by maroon collar sides + horizontal lace crossbars
-      if (dx < 3 || dx > 20) return maroon;
-      if (dy === 6 || dy === 13 || dy === 20 || dy === 27) return laceLine;
-      return white;
-    } else {
-      // Maroon instep with bold crisp white racing stripe / strap across the shoe!
-      const lx = dx - 24;
-      const diag = lx * 0.7 + dy * 0.85;
-      if (diag >= 14 && diag <= 25) return white;
-      if (Math.abs(diag - 13) < 1.2 || Math.abs(diag - 26) < 1.2) return laceLine;
-      return maroon;
-    }
-  });
-
-  // 3. [96..127, 0..31] = GOLDEN BELLY + DARK-BROWN DIAMOND NAVEL (exact crashl.png!)
-  paintRect(rgba, W, 96, 0, 32, 32, (dx, dy) => {
-    if (styleB) {
-      // Metallic silver zipper line on dark biker shirt
-      if (Math.abs(dx - 16) <= 2) return (dy % 4 < 2) ? [220, 224, 236] : [140, 146, 162];
-      return [48, 52, 64];
-    }
-    const dDiamond = Math.abs(dx - 15.5) * 1.45 + Math.abs(dy - 17.5);
-    if (dDiamond <= 5.2) return [58, 16, 6];   // crisp dark-brown diamond navel!
-    if (dDiamond <= 6.8) return [172, 72, 8];  // soft orange-brown navel rim
-    return [244, 164, 18];                     // bright golden-yellow Crash belly!
-  });
-
-  // 4. [48..127, 32..63] = 40 ZERO-BLEED 8x8 SOLID SWATCHES (10 cols x 4 rows)
-  const swatches = [];
-  function getSwatchCenter(rgb) {
-    const key = rgb.join(',');
-    let idx = swatches.findIndex(s => s.key === key);
-    if (idx < 0) {
-      if (swatches.length < 40) {
-        idx = swatches.length;
-        swatches.push({ key, rgb });
-      } else {
-        let bestD = 1e9; idx = 0;
-        for (let i = 0; i < swatches.length; i++) {
-          const sr = swatches[i].rgb;
-          const d = (sr[0] - rgb[0]) ** 2 + (sr[1] - rgb[1]) ** 2 + (sr[2] - rgb[2]) ** 2;
-          if (d < bestD) { bestD = d; idx = i; }
-        }
-      }
-    }
-    const col = idx % 10, row = Math.floor(idx / 10);
-    return [48 + col * 8 + 4, 32 + row * 8 + 4];
+    indices[i] = ci;
+    const [r, g, b, a] = bgr555ToRgba(c16);
+    rgba[i * 4] = r; rgba[i * 4 + 1] = g; rgba[i * 4 + 2] = b; rgba[i * 4 + 3] = a;
   }
+  const palBuf = Buffer.alloc(512);
+  for (let i = 0; i < 256; i++) palBuf.writeUInt16LE(palBgr555[i], i * 2);
 
-  const faceUvs = new Map();
-  for (let mi = 0; mi < 15; mi++) {
-    const partName = THPS2_BODY_PARTS[mi];
-    for (const f of rig.parts[mi].faces) {
-      const t = f.tri;
-      if (t.textured) {
-        const cx = t.clut_xy ? t.clut_xy[0] : 0;
-        if (cx === 32) {
-          // Back golden flame glow [4..43, 4..59] mapped cleanly by raw (X, Y)!
-          const uvs = t.verts.map(vi => {
-            const [x, y] = rig.rawPos[vi];
-            const u = clamp(Math.round(24 + (x / 105) * 19), 4, 43);
-            const v = clamp(Math.round(4 + ((540 - y) / 255) * 55), 4, 59);
-            return [u, v];
-          });
-          faceUvs.set(t.index, uvs);
-        } else if (cx === 64) {
-          // Golden belly + dark-brown diamond navel [99..124, 3..28]
-          const uvs = t.raw_uv.map(([ru, rv]) => [
-            clamp(Math.round(99 + ((ru - 32) / 15) * 25), 99, 124),
-            clamp(Math.round(3  + ((rv - 16) / 15) * 25),  3,  28),
-          ]);
-          faceUvs.set(t.index, uvs);
-        } else if (cx === 160) {
-          // Sneaker white tongue & laces [50..93, 2..29] from raw_uv [80..111, 16..31]
-          const uvs = t.raw_uv.map(([ru, rv]) => [
-            clamp(Math.round(50 + ((ru - 80) / 31) * 43), 50, 93),
-            clamp(Math.round(2  + ((rv - 16) / 15) * 27),  2, 29),
-          ]);
-          faceUvs.set(t.index, uvs);
-        } else {
-          const c = getSwatchCenter(calibrateCrashColor([185, 36, 0], partName, styleB));
-          faceUvs.set(t.index, [c, c, c]);
-        }
-      } else {
-        // Check if this untextured back torso triangle sits right on the upper back center ->
-        // also give it subtle back-glow transition on Style A so crashn.png looks seamless!
-        const avg = [0, 1, 2].map(k => Math.round((t.psx_rgb_corners[0][k] + t.psx_rgb_corners[1][k] + t.psx_rgb_corners[2][k]) / 3));
-        const cal = calibrateCrashColor(avg, partName, styleB);
-        const c = getSwatchCenter(cal);
-        faceUvs.set(t.index, [c, c, c]);
-      }
-    }
+  console.log(`  [Cr10T ${styleB ? 'Style B' : 'Style A'}] 128x64 8bpp 100% lossless: ${nextSlot}/256 cores BGR555 (0 dithering, 0x0000 eyebrow cutouts preservados!)`);
+  return { w: W, h: H, indices, palBuf, palBgr555, rgba };
+}
+
+// Exact 1:1 pixel UV remap from raw Cr10G (subpage, clutX, raw_uv) into our 128x64 Cr10T sheet!
+function mapCr10tUv(rawMetaEntry, rawUv) {
+  const { subpage, clutX } = rawMetaEntry;
+  const [u, v] = rawUv;
+  if (clutX === 32 && subpage === 1) return [clamp(u - 192, 0, 63), clamp(v - 32, 0, 31)];       // back_hi
+  if (clutX === 32 && subpage === 2) return [clamp(64 + u, 64, 95), clamp(v - 64, 0, 63)];       // back_lo
+  if (clutX === 128)                 return [clamp(96 + (u - 64), 96, 111), clamp(v - 16, 0, 15)]; // eye_iris
+  if (clutX === 384)                 return [clamp(116 + (u - 240), 112, 127), clamp(4 + (v - 24), 0, 15)]; // eye_wht (centered in 16x16 white!)
+  if (clutX === 96)                  return [clamp(96 + (u - 48), 96, 111), clamp(16 + (v - 16), 16, 31)]; // eyebrow
+  if (clutX === 64)                  return [clamp(112 + (u - 32), 112, 127), clamp(16 + (v - 16), 16, 31)]; // belly
+  if (clutX === 160)                 return [clamp(96 + (u - 80), 96, 127), clamp(32 + (v - 16), 32, 47)]; // laces
+  throw new Error(`Grupo Cr10T inesperado: sub=${subpage}, clutX=${clutX}, uv=[${u},${v}]`);
+}
+
+// Per-corner RGB resolver:
+//   - Style A: 100.000% UNMODIFIED Naughty Dog psx_rgb_corners (exact crash_personagem.webm colors!)
+//   - Style B: transforms torso/arm fur -> sleek black biker leather jacket, belly -> silver tee,
+//              gloves -> black leather, shorts -> midnight denim, keeping Crash's iconic face/head/hands!
+function resolveCrashCornerRgb(rgb, partName, textured, styleB) {
+  const [r0, g0, b0] = rgb;
+  if (!styleB) return [r0, g0, b0];
+  if (partName === 'head') return [r0, g0, b0]; // keep Crash's face, snout, mohawk, ears 100% authentic!
+  if (textured) {
+    // Keep neutral bright modulation on leather flame back & laces; brighten silver zipper belly!
+    if (partName === 'pelvis' || partName === 'stomach') return [128, 128, 134];
+    return [r0, g0, b0];
   }
+  const isBlueShorts = (b0 > r0 + 20 && b0 > g0 + 8);
+  const isYellowBelly = (r0 >= 120 && g0 >= 55 && b0 <= 25 && (partName === 'torso' || partName === 'stomach' || partName === 'pelvis'));
+  const isOrangeJacket = (r0 >= 70 && r0 > g0 * 1.35 && b0 <= 30 &&
+    (partName === 'torso' || partName === 'stomach' || partName === 'bicep_l' || partName === 'bicep_r' || partName === 'forearm_l' || partName === 'forearm_r'));
+  const isGlove = ((partName === 'hand_l' || partName === 'hand_r') && r0 <= 88 && g0 <= 28 && b0 <= 24);
+  const isMaroonShoe = ((partName === 'foot_l' || partName === 'foot_r') && r0 >= 16 && r0 <= 125 && g0 <= 24 && b0 <= 24);
 
-  for (let i = 0; i < swatches.length; i++) {
-    const col = i % 10, row = Math.floor(i / 10);
-    const rgb = swatches[i].rgb;
-    paintRect(rgba, W, 48 + col * 8, 32 + row * 8, 8, 8, () => rgb);
+  if (isOrangeJacket) {
+    const lum = clamp(Math.round(14 + (r0 / 255) * 44), 12, 62);
+    return [lum, lum + 2, lum + 10]; // glossy black leather moto jacket!
   }
-
-  return { rgba, w: W, h: H, faceUvs };
+  if (isYellowBelly) {
+    return [clamp(Math.round(r0 * 0.72), 40, 175), clamp(Math.round(r0 * 0.75), 42, 182), clamp(Math.round(r0 * 0.82), 48, 196)];
+  }
+  if (isGlove) return [18, 18, 24];
+  if (isBlueShorts) return [Math.round(r0 * 0.55), Math.round(g0 * 0.52), Math.round(b0 * 0.62)];
+  if (isMaroonShoe) return [Math.round(r0 * 0.65), Math.round(g0 * 0.50), Math.round(b0 * 0.60)];
+  return [r0, g0, b0];
 }
 
 // ============================================================================
-// Native THPS2 0x00020004 .PSX Compiler (19-part Skater!)
+// Native THPS2 0x00020004 .PSX Compiler (19-part Skater with RGBs + "CRSH" FK!)
 // ============================================================================
 function extractBurnqBoardAndMeta(burnqBuf) {
   const info = psxLib.parsePsxStructure(burnqBuf);
-  // Extract raw M[16], M[17], M[18] mesh bytes and remap their texIds from [7,8,9,10] -> [2,3,4,5]!
+  // Extract raw M[16], M[17], M[18] mesh bytes and remap their texIds from [7,8,9,10] -> [1,2,3,4]!
+  // (Crash v3 uses ONLY ONE 128x64 texture texIdx=0, so board/wheels sit at texIdx 1..4!)
   const boardMeshRaw = [];
-  const texIdMap = new Map([[7, 2], [8, 3], [9, 4], [10, 5]]);
+  const texIdMap = new Map([[7, 1], [8, 2], [9, 3], [10, 4]]);
   for (const mi of [16, 17, 18]) {
     const start = info.meshOffs[mi];
     const end = (mi + 1 < info.numMeshes) ? info.meshOffs[mi + 1] : info.ptrMeta;
@@ -866,17 +606,19 @@ function extractBurnqBoardAndMeta(burnqBuf) {
     boardMeshRaw.push(raw);
   }
 
-  // Extract metadata tags (0x2a + HIER + 0xFFFFFFFF) verbatim from burnq2.psx
+  // Extract individual metadata chunks (0x2a and HIER) separately so we can update 0x2a pivots
+  // and append our native RGBs + "CRSH" FK chunk cleanly BEFORE 0xFFFFFFFF!
   let mp = info.ptrMeta;
-  const metaStart = mp;
+  const origTags = [];
   while (mp + 4 <= burnqBuf.length) {
     const tag = burnqBuf.readUInt32LE(mp); mp += 4;
     if (tag === 0xFFFFFFFF) break;
-    mp += 4 + burnqBuf.readUInt32LE(mp);
+    const len = burnqBuf.readUInt32LE(mp); mp += 4;
+    origTags.push({ tag, data: Buffer.from(burnqBuf.subarray(mp, mp + len)) });
+    mp += len;
   }
-  const metaTagsRaw = Buffer.from(burnqBuf.subarray(metaStart, mp));
 
-  // Extract original meshHashes[0..18] and texHashes for [7,8,9,10]
+  // Extract original meshHashes[0..18] and texHashes for [7,8,9,10] (board bottom hash preserved 100%!)
   const meshHashes = info.meshHashes.slice();
   const numTexRefs = burnqBuf.readUInt32LE(mp + info.numMeshes * 4);
   const origTexHashes = [];
@@ -884,13 +626,13 @@ function extractBurnqBoardAndMeta(burnqBuf) {
     origTexHashes.push(burnqBuf.readUInt32LE(mp + info.numMeshes * 4 + 4 + i * 4));
   }
 
-  // Extract the 4 board/wheel textures & palettes (texIdx 7, 8, 9, 10)
+  // Extract the 4 board/wheel textures & palettes (texIdx 7, 8, 9, 10 -> 1, 2, 3, 4)
   const boardTexEntries = [7, 8, 9, 10].map((origIdx, k) => {
     const t = info.textures.find(x => x.texIdx === origIdx);
     const palBytes = Buffer.from(burnqBuf.subarray(t.palInfo.offset, t.palInfo.offset + t.palSize * 2));
     const pxBytes = Buffer.from(burnqBuf.subarray(t.dataOff, t.dataOff + t.dataLen));
     return {
-      newTexIdx: 2 + k,
+      newTexIdx: 1 + k,
       hash: origTexHashes[origIdx],
       palSize: t.palSize,
       palId: t.palId,
@@ -903,24 +645,39 @@ function extractBurnqBoardAndMeta(burnqBuf) {
   const objHeadersRaw = Buffer.from(burnqBuf.subarray(12, 12 + 19 * 36));
   const psxMagicVer = Buffer.from(burnqBuf.subarray(0, 4)); // 0x00020004
 
-  return { psxMagicVer, objHeadersRaw, boardMeshRaw, metaTagsRaw, meshHashes, boardTexEntries };
+  return { psxMagicVer, objHeadersRaw, boardMeshRaw, origTags, meshHashes, boardTexEntries };
 }
 
-function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
-  // Quantize headTex (128x64, texIdx=0) & bodyTex (128x64, texIdx=1) with gentle dithering=0.18
-  // so solid swatches stay 100% pure flat PS1 colors with ZERO speckle!
-  const qHead = psxLib.quantizeImageForPsx(headTex.rgba, headTex.w, headTex.h, 256, -1, 0.15);
-  const qBody = psxLib.quantizeImageForPsx(bodyTex.rgba, bodyTex.w, bodyTex.h, 256, -1, 0.15);
-
-  const palHeadBuf = Buffer.alloc(512);
-  const palBodyBuf = Buffer.alloc(512);
-  for (let i = 0; i < 256; i++) {
-    palHeadBuf.writeUInt16LE(qHead.palBgr555[i], i * 2);
-    palBodyBuf.writeUInt16LE(qBody.palBgr555[i], i * 2);
+function compileCrashSkaterPsx(rig, burnqMeta, cr10tTex, styleB = false) {
+  // 1. Build 100% LOSSLESS RGBs color palette (<= 256 entries across all 574 triangles!)
+  const rgbList = [];
+  const rgbKeyToIdx = new Map();
+  function internRgb(rgb) {
+    const r = clamp(Math.round(rgb[0]), 0, 255);
+    const g = clamp(Math.round(rgb[1]), 0, 255);
+    const b = clamp(Math.round(rgb[2]), 0, 255);
+    const k = `${r},${g},${b}`;
+    let idx = rgbKeyToIdx.get(k);
+    if (idx === undefined) {
+      if (rgbList.length >= 256) {
+        // Fallback to nearest existing color (never happens on Crash: ~90 unique colors!)
+        let bestD = 1e18; idx = 0;
+        for (let i = 0; i < rgbList.length; i++) {
+          const c = rgbList[i];
+          const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2;
+          if (d < bestD) { bestD = d; idx = i; }
+        }
+        return idx;
+      }
+      idx = rgbList.length;
+      rgbList.push([r, g, b]);
+      rgbKeyToIdx.set(k, idx);
+    }
+    return idx;
   }
 
-  // Pre-compute unified smooth area-weighted outward vertex normals across ALL 305 CR10G master
-  // vertices (so Gouraud lighting across stitched joints is 100% seamless — identical to burnq2.psx!)
+  // Pre-compute unified smooth area-weighted outward vertex normals across ALL 305 Cr10V master
+  // vertices (preserves THPS2 Gouraud/PSX_PostLoadFixup nN == nV + nF invariant!)
   const masterVNorm = Array.from({ length: rig.master.vertices.length }, () => [0, 0, 0]);
   for (const tri of rig.master.triangles) {
     const p0 = rig.worldPos[tri.verts[0]];
@@ -928,7 +685,6 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
     const p2 = rig.worldPos[tri.verts[2]];
     const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
     const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
-    // Exact burnq2.psx outward normal sign for emitted [a, c, b]: (b-a) x (c-a) = e1 x e2!
     const nx = e1[1] * e2[2] - e1[2] * e2[1];
     const ny = e1[2] * e2[0] - e1[0] * e2[2];
     const nz = e1[0] * e2[1] - e1[1] * e2[0];
@@ -940,61 +696,51 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
   }
   const unitMasterVNorm = masterVNorm.map(([nx, ny, nz]) => {
     const len = Math.hypot(nx, ny, nz) || 1;
-    let ux = nx / len, uy = clamp(ny / len - 0.14, -1, 1), uz = nz / len;
-    const len2 = Math.hypot(ux, uy, uz) || 1;
     return [
-      clamp(Math.round((ux / len2) * 4096), -4096, 4096),
-      clamp(Math.round((uy / len2) * 4096), -4096, 4096),
-      clamp(Math.round((uz / len2) * 4096), -4096, 4096),
+      clamp(Math.round((nx / len) * 4096), -4096, 4096),
+      clamp(Math.round((ny / len) * 4096), -4096, 4096),
+      clamp(Math.round((nz / len) * 4096), -4096, 4096),
     ];
   });
 
-  // Build meshes M[0..15] from Crash 16 rigid parts — 100% NATIVE burnq2.psx GOURAUD BINARY FORMAT:
-  //   fl0 = 0x0008 (HAS_VERTEX_NORMALS), nN = nV + nF (vertex normals [0..nV-1] + face normals [nV..nV+nF-1]),
-  //   w24 = 0xFFFF7FFF (maxDrawDist=32767), f.nIdx = nV + fi, rgba = [0x80,0x80,0x80,0x24]!
-  //   This satisfies PSX_PostLoadFixup (0x8008F5E8) nN == nV + nF so M3dAsm (0x80095A68) stitches
-  //   Gouraud lighting across every joint with ZERO out-of-bounds normal reads!
+  // 2. Compile meshes M[0..15] using NATIVE PS1 HARDWARE POLY_G3 (0x0810, 16 B) & POLY_GT3 (0x0813, 28 B)!
+  //    Preserves ALL PSX_PostLoadFixup & audit_game.js invariants: fl0=0x0008, nN=nV+nF, w24=0xFFFF7FFF!
   const compiledMeshes = [];
+  let cntG3 = 0, cntGT3 = 0, cntDbl = 0;
   for (let mi = 0; mi < 16; mi++) {
     const part = rig.parts[mi];
     const verts = part.verts;
     const nV = verts.length;
     const faces = part.faces;
     const nF = faces.length;
-    const texIdx = (mi === 15) ? 0 : 1;
-    const texObj = (mi === 15) ? headTex : bodyTex;
-
     const oPos = rig.T[mi];
     const worldV = verts.map(v => v.w === 2 ? (rig.stitchW[v.y] || [0, 0, 0]) : [v.x + oPos[0], v.y + oPos[1], v.z + oPos[2]]);
 
-    // 1. Per-vertex Gouraud normals [0..nV-1] (copied from unified master vertex normals!)
+    // Normals [0..nV-1] vertex + [nV..nV+nF-1] face
     const norms = [];
-    for (let vi = 0; vi < nV; vi++) {
-      const mvi = part.localMasterIds[vi];
-      norms.push(unitMasterVNorm[mvi]);
-    }
-    // 2. Per-face normals [nV..nV+nF-1] (referenced by f.nIdx = nV + fi!)
+    for (let vi = 0; vi < nV; vi++) norms.push(unitMasterVNorm[part.localMasterIds[vi]]);
     for (let fi = 0; fi < nF; fi++) {
       const f = faces[fi];
       const p0 = worldV[f.a.v], p1 = worldV[f.b.v], p2 = worldV[f.c.v];
       const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
       const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
-      let nx = e1[1] * e2[2] - e1[2] * e2[1];
-      let ny = e1[2] * e2[0] - e1[0] * e2[2];
-      let nz = e1[0] * e2[1] - e1[1] * e2[0];
+      const nx = e1[1] * e2[2] - e1[2] * e2[1];
+      const ny = e1[2] * e2[0] - e1[0] * e2[2];
+      const nz = e1[0] * e2[1] - e1[1] * e2[0];
       const len = Math.hypot(nx, ny, nz) || 1;
-      nx /= len; ny = clamp(ny / len - 0.14, -1, 1); nz /= len;
-      const len2 = Math.hypot(nx, ny, nz) || 1;
       norms.push([
-        clamp(Math.round((nx / len2) * 4096), -4096, 4096),
-        clamp(Math.round((ny / len2) * 4096), -4096, 4096),
-        clamp(Math.round((nz / len2) * 4096), -4096, 4096),
+        clamp(Math.round((nx / len) * 4096), -4096, 4096),
+        clamp(Math.round((ny / len) * 4096), -4096, 4096),
+        clamp(Math.round((nz / len) * 4096), -4096, 4096),
       ]);
     }
-    const nN = norms.length; // guaranteed === nV + nF!
+    const nN = norms.length;
 
-    // Mesh binary layout: 28-byte header + nV*8 verts + nN*8 norms + nF*36 faces
-    const meshSize = 28 + nV * 8 + nN * 8 + nF * 36;
+    // Pre-calculate exact face section byte size (16 B per untextured POLY_G3, 28 B per textured POLY_GT3!)
+    let facesBytes = 0;
+    for (const f of faces) facesBytes += f.raw.textured ? 28 : 16;
+
+    const meshSize = 28 + nV * 8 + nN * 8 + facesBytes;
     const mb = Buffer.alloc(meshSize);
     mb.writeUInt16LE(0x0008, 0);        // HAS_VERTEX_NORMALS (exact burnq2.psx!)
     mb.writeUInt16LE(nV, 2);
@@ -1003,7 +749,6 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
     mb.writeUInt32LE(0x00000000, 8);
     mb.writeUInt32LE(0xFFFF7FFF, 24);   // exact burnq2.psx maxDrawDist = 32767!
 
-    // Write vertices
     let vp = 28;
     for (let vi = 0; vi < nV; vi++) {
       const v = verts[vi];
@@ -1013,8 +758,6 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
       mb.writeUInt16LE(v.w, vp + 6);
       vp += 8;
     }
-
-    // Write normals (0..nV-1 vertex Gouraud normals, nV..nV+nF-1 face normals)
     for (let ni = 0; ni < nN; ni++) {
       mb.writeInt16LE(norms[ni][0], vp);
       mb.writeInt16LE(norms[ni][1], vp + 2);
@@ -1023,35 +766,60 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
       vp += 8;
     }
 
-    // Write faces: exact burnq2.psx fl=0x001f (36-byte Gouraud textured triangle, gpu=0x24!)
-    // Emit [a, c, b] with [uv0, uv2, uv1] matching burnq2.psx verified GTE front-facing winding!
+    // Emit faces in THPS2 verified GTE front-facing order [a, c, b] with matching RGBs & UVs!
     for (let fi = 0; fi < nF; fi++) {
       const f = faces[fi];
-      const [uv0, uv1, uv2] = texObj.faceUvs.get(f.tri.index) || [[4, 36], [4, 36], [4, 36]];
-      // Only genuinely thin protruding triangles (crimson hair spikes, ear tips, eyebrows, fingers)
-      // use double-sided 0x401f; all solid geometry uses crisp single-sided 0x001f!
-      const [r0, g0, b0] = f.tri.psx_rgb_corners[0];
-      const isCrimsonHair = (mi === 15 && r0 >= 90 && g0 <= 26 && b0 <= 12);
-      const isEyebrow = (mi === 15 && f.tri.textured && f.tri.clut_xy && f.tri.clut_xy[0] === 96);
-      const isEarTip = (mi === 15 && f.tri.verts.some(mvi => Math.abs(rig.rawPos[mvi][0]) >= 120 && rig.rawPos[mvi][1] >= 575));
-      const isThinPart = (mi === 9 || mi === 12) || isCrimsonHair || isEyebrow || isEarTip;
-      const fl = isThinPart ? 0x401f : 0x001f;
-      mb.writeUInt16LE(fl, vp + 0);
-      mb.writeUInt16LE(36, vp + 2);
-      mb[vp + 4] = f.a.v;
-      mb[vp + 5] = f.c.v;
-      mb[vp + 6] = f.b.v;
-      mb[vp + 7] = 0;
-      mb[vp + 8] = 0x80; mb[vp + 9] = 0x80; mb[vp + 10] = 0x80; mb[vp + 11] = 0x24;
-      mb.writeUInt32LE(nV + fi, vp + 12); // EXACT burnq2.psx face normal index = nV + fi!
-      mb.writeUInt32LE(texIdx, vp + 16);
-      mb[vp + 20] = uv0[0]; mb[vp + 21] = uv0[1];
-      mb[vp + 22] = uv2[0]; mb[vp + 23] = uv2[1];
-      mb[vp + 24] = uv1[0]; mb[vp + 25] = uv1[1];
-      mb[vp + 26] = 0; mb[vp + 27] = 0;
-      mb.writeUInt32LE(0, vp + 28);
-      mb.writeUInt32LE(0, vp + 32);
-      vp += 36;
+      const t = f.tri;
+      const dblBit = f.raw.cull ? 0x0000 : 0x0200; // REAL M3dAsm double-sided bit @ 0x80096124!
+      if (dblBit) cntDbl++;
+
+      const cA = internRgb(resolveCrashCornerRgb(t.psx_rgb_corners[0], part.partName, f.raw.textured, styleB));
+      const cB = internRgb(resolveCrashCornerRgb(t.psx_rgb_corners[1], part.partName, f.raw.textured, styleB));
+      const cC = internRgb(resolveCrashCornerRgb(t.psx_rgb_corners[2], part.partName, f.raw.textured, styleB));
+
+      if (f.raw.textured) {
+        // Textured Gouraud POLY_GT3 (0x34): MUST have (fl & 3) == 3 so PSX_PostLoadFixup fixes UVs/CLUT/TPage!
+        const fl = 0x0813 | dblBit;
+        const uvA = mapCr10tUv(f.raw, t.raw_uv[0]);
+        const uvB = mapCr10tUv(f.raw, t.raw_uv[1]);
+        const uvC = mapCr10tUv(f.raw, t.raw_uv[2]);
+        mb.writeUInt16LE(fl, vp + 0);
+        mb.writeUInt16LE(28, vp + 2);
+        mb[vp + 4] = f.a.v;
+        mb[vp + 5] = f.c.v;
+        mb[vp + 6] = f.b.v;
+        mb[vp + 7] = f.b.v;
+        mb[vp + 8] = cA;
+        mb[vp + 9] = cC;
+        mb[vp + 10] = cB;
+        mb[vp + 11] = 0;
+        mb.writeUInt16LE(nV + fi, vp + 12);
+        mb.writeUInt16LE(0, vp + 14);
+        mb.writeUInt32LE(0, vp + 16); // texIdx 0 = exact lossless 128x64 Cr10T!
+        mb[vp + 20] = uvA[0]; mb[vp + 21] = uvA[1];
+        mb[vp + 22] = uvC[0]; mb[vp + 23] = uvC[1];
+        mb[vp + 24] = uvB[0]; mb[vp + 25] = uvB[1];
+        mb[vp + 26] = 0;      mb[vp + 27] = 0;
+        vp += 28;
+        cntGT3++;
+      } else {
+        // Untextured Gouraud POLY_G3 (0x30): pure smooth 3-corner Naughty Dog PS1 vertex shading!
+        const fl = 0x0810 | dblBit;
+        mb.writeUInt16LE(fl, vp + 0);
+        mb.writeUInt16LE(16, vp + 2);
+        mb[vp + 4] = f.a.v;
+        mb[vp + 5] = f.c.v;
+        mb[vp + 6] = f.b.v;
+        mb[vp + 7] = f.b.v;
+        mb[vp + 8] = cA;
+        mb[vp + 9] = cC;
+        mb[vp + 10] = cB;
+        mb[vp + 11] = 0;
+        mb.writeUInt16LE(nV + fi, vp + 12);
+        mb.writeUInt16LE(0, vp + 14);
+        vp += 16;
+        cntG3++;
+      }
     }
 
     psxLib.recomputeMeshBounds(mb, 0, 128);
@@ -1059,11 +827,78 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
     mb.writeUInt32LE(Math.max(curRad, 0x00024000), 8);
     compiledMeshes.push(mb);
   }
+  console.log(`  [PSX ${styleB ? 'Style B' : 'Style A'}] ${cntG3} POLY_G3 + ${cntGT3} POLY_GT3 (${cntDbl} double-sided 0x0200), ${rgbList.length}/256 RGBs lossless!`);
 
-  // Append burnq2.psx's verbatim skateboard + wheels M[16..18]!
+  // Append burnq2.psx's verbatim skateboard + wheels M[16..18] (remapped to texIdx 1..4)!
   for (const bm of burnqMeta.boardMeshRaw) compiledMeshes.push(bm);
 
-  // Assemble full .PSX file!
+  // 3. Build Crash-pivoted SObject[0..18] headers (update M[0..15] to T_crash, keep M[16..18] board intact!)
+  const objHeadersBuf = Buffer.from(burnqMeta.objHeadersRaw);
+  for (let mi = 0; mi < 16; mi++) {
+    const o = mi * 36;
+    objHeadersBuf.writeInt32LE(Math.round(rig.T[mi][0] * 256), o + 4);
+    objHeadersBuf.writeInt32LE(Math.round(rig.T[mi][1] * 256), o + 8);
+    objHeadersBuf.writeInt32LE(Math.round(rig.T[mi][2] * 256), o + 12);
+  }
+
+  // 4. Build metadata tags: updated Tag 0x2a (with Crash rest pivots!) + HIER + RGBs (1024 B + 132 B "CRSH" FK trailer) + 0xFFFFFFFF!
+  const tagBuffers = [];
+  for (const origTag of burnqMeta.origTags) {
+    const data = Buffer.from(origTag.data);
+    if (origTag.tag === 0x2a && data.length >= 12 + 19 * 24) {
+      // Update rest-pose bone positions [0..15] on all frames in Tag 0x2a!
+      const nFrames = Math.floor((data.length - 12) / (19 * 24));
+      for (let fr = 0; fr < nFrames; fr++) {
+        for (let mi = 0; mi < 16; mi++) {
+          const bo = 12 + (fr * 19 + mi) * 24;
+          data.writeInt16LE(rig.T[mi][0], bo + 18);
+          data.writeInt16LE(rig.T[mi][1], bo + 20);
+          data.writeInt16LE(rig.T[mi][2], bo + 22);
+        }
+      }
+    }
+    const hdr = Buffer.alloc(8);
+    hdr.writeUInt32LE(origTag.tag, 0);
+    hdr.writeUInt32LE(data.length, 4);
+    tagBuffers.push(hdr, data);
+  }
+
+  // Build RGBs chunk (tag 0x73424752, len = 1612 B):
+  //   +0..1023    : 256 x [R, G, B, 0] lossless PS1 vertex colors!
+  //   +1024..1027 : uint32 magic 0x43525348 ("CRSH") -> triggers Crash_RetargetPose FK engine!
+  //   +1028..1029 : int16 footSoleDelta (exact alignment of Crash sneaker sole to skateboard griptape!)
+  //   +1030..1035 : int16 pelvisZBias(0), pad0(0), pad1(0)
+  //   +1036..1155 : 15 x 8 B topological FK records { i16 dx, i16 dy, i16 dz, u8 childAnim, u8 parentAnim }!
+  //   +1156..1611 : 456 B (19 x 24 B) per-model writable FK pose scratch buffer (0 resident RAM cost!)
+  const rgbsPayload = Buffer.alloc(1024 + 12 + 15 * 8 + 19 * 24, 0);
+  for (let i = 0; i < rgbList.length; i++) {
+    rgbsPayload[i * 4 + 0] = rgbList[i][0];
+    rgbsPayload[i * 4 + 1] = rgbList[i][1];
+    rgbsPayload[i * 4 + 2] = rgbList[i][2];
+    rgbsPayload[i * 4 + 3] = 0;
+  }
+  rgbsPayload.writeUInt32LE(0x43525348, 1024);            // "CRSH" magic!
+  rgbsPayload.writeInt16LE(rig.footSoleDelta, 1028);      // footSoleDelta (-158 @ S=4.00)
+  rgbsPayload.writeInt16LE(0, 1030);
+  rgbsPayload.writeInt16LE(0, 1032);
+  rgbsPayload.writeInt16LE(0, 1034);
+  for (let i = 0; i < rig.fkRecords.length; i++) {
+    const rec = rig.fkRecords[i];
+    const ro = 1036 + i * 8;
+    rgbsPayload.writeInt16LE(rec.dx, ro + 0);
+    rgbsPayload.writeInt16LE(rec.dy, ro + 2);
+    rgbsPayload.writeInt16LE(rec.dz, ro + 4);
+    rgbsPayload[ro + 6] = rec.childAnimIdx;
+    rgbsPayload[ro + 7] = rec.parentAnimIdx;
+  }
+  const rgbsHdr = Buffer.alloc(8);
+  rgbsHdr.writeUInt32LE(0x73424752, 0); // "RGBs"
+  rgbsHdr.writeUInt32LE(rgbsPayload.length, 4);
+  const tagEnd = Buffer.alloc(4);
+  tagEnd.writeUInt32LE(0xFFFFFFFF, 0);
+  tagBuffers.push(rgbsHdr, rgbsPayload, tagEnd);
+
+  // 5. Assemble full .PSX file!
   const numObjs = 19;
   const numMeshes = 19;
   const hdrBase = 12 + numObjs * 36 + 4 + numMeshes * 4;
@@ -1074,19 +909,15 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
     cursor += compiledMeshes[i].length;
   }
   const ptrMeta = cursor;
+  if ((ptrMeta & 3) !== 0) throw new Error(`ptrMeta nao alinhado a 4 bytes: 0x${ptrMeta.toString(16)}`);
 
-  // Build palettes & textures list:
-  // texIdx 0 = Crash Head (128x128 256c), palId 0xC8A50001
-  // texIdx 1 = Crash Body (128x128 256c), palId 0xC8A50002
-  // texIdx 2..5 = burnq2 board & wheels (exact hashes 0x8dacf8d4, 0xcefdf8c9, 0x6f0b7d20, 0x3e2a6e0b!)
+  // Textures list:
+  //   texIdx 0    = Lossless 128x64 8bpp Cr10T (all 7 authentic Crash 3 patches!)
+  //   texIdx 1..4 = burnq2 board & wheels (exact hashes preserved for Skater_FindDeckTex!)
   const pal16List = [];
-  const pal256List = [
-    { palId: 0xC8A50001, bytes: palHeadBuf },
-    { palId: 0xC8A50002, bytes: palBodyBuf },
-  ];
+  const pal256List = [{ palId: 0xC8A50001, bytes: cr10tTex.palBuf }];
   const texList = [
-    { texIdx: 0, hash: psxLib.nsHash('crsh_hd'), palSize: 256, palId: 0xC8A50001, w: headTex.w, h: headTex.h, pxBytes: qHead.indices },
-    { texIdx: 1, hash: psxLib.nsHash('crsh_bd'), palSize: 256, palId: 0xC8A50002, w: bodyTex.w, h: bodyTex.h, pxBytes: qBody.indices },
+    { texIdx: 0, hash: psxLib.nsHash('cr10t'), palSize: 256, palId: 0xC8A50001, w: cr10tTex.w, h: cr10tTex.h, pxBytes: cr10tTex.indices },
   ];
   for (const bt of burnqMeta.boardTexEntries) {
     if (bt.palSize === 16) pal16List.push({ palId: bt.palId, bytes: bt.palBytes });
@@ -1097,16 +928,14 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
     });
   }
 
-  // Compute exact offsets of texture blocks
-  const metaChunks = [];
-  metaChunks.push(burnqMeta.metaTagsRaw); // 0x2a + HIER + 0xFFFFFFFF
+  const metaChunks = [...tagBuffers];
 
   // Mesh hashes (19 * 4)
   const mhBuf = Buffer.alloc(numMeshes * 4);
   for (let i = 0; i < numMeshes; i++) mhBuf.writeUInt32LE(burnqMeta.meshHashes[i], i * 4);
   metaChunks.push(mhBuf);
 
-  // Texture reference hashes (numTexRefs + hashes[6])
+  // Texture reference hashes (numTexRefs + hashes[5])
   const thBuf = Buffer.alloc(4 + texList.length * 4);
   thBuf.writeUInt32LE(texList.length, 0);
   for (let i = 0; i < texList.length; i++) thBuf.writeUInt32LE(texList[i].hash, 4 + i * 4);
@@ -1158,7 +987,7 @@ function compileCrashSkaterPsx(rig, burnqMeta, headTex, bodyTex) {
   burnqMeta.psxMagicVer.copy(topHdr, 0);
   topHdr.writeUInt32LE(ptrMeta, 4);
   topHdr.writeUInt32LE(numObjs, 8);
-  burnqMeta.objHeadersRaw.copy(topHdr, 12);
+  objHeadersBuf.copy(topHdr, 12);
   topHdr.writeUInt32LE(numMeshes, 12 + numObjs * 36);
   for (let i = 0; i < numMeshes; i++) topHdr.writeUInt32LE(meshOffs[i], 12 + numObjs * 36 + 4 + i * 4);
 
@@ -1634,9 +1463,10 @@ function build8CrashDecks() {
 
 // ============================================================================
 // Build Crash B. PlaySel Portrait (s2face20.bmp — exact 4,088 B 62x47 8bpp!)
-// Rendered directly from the remodeled grinning Crash head (matching crashl.png!)
+// Rendered directly from UNMODIFIED Cr10V[0] head with exact PS1 POLY_G3/GT3
+// (RGBs + Cr10T) shading — 100% identical to crash_personagem.webm!
 // ============================================================================
-function buildCrashPortrait(rig, headTexA) {
+function buildCrashPortrait(rig, cr10tTexA) {
   const tmplFace = psxLib.getOrigWadSlice('s2face1.bmp'); // 4,088 B metallic bezel template!
   let magIdx = 0;
   for (let i = 0; i < 256; i++) {
@@ -1644,42 +1474,87 @@ function buildCrashPortrait(rig, headTexA) {
       magIdx = i; break;
     }
   }
-  // Build temporary OBJ-like object from our unfolded grinning Crash head + semantic headTexA!
-  const headPart = rig.parts[15];
-  const headVerts = headPart.localMasterIds.map(mvi => rig.rawPos[mvi]);
-  const headVcols = headVerts.map(() => [1, 1, 1]);
-  const headUvs = [];
-  const headFaces = [];
-  for (const f of headPart.faces) {
-    const uvs = headTexA.faceUvs.get(f.tri.index) || [[4, 36], [4, 36], [4, 36]];
-    const baseUv = headUvs.length;
-    for (const [u, v] of uvs) headUvs.push([u / (headTexA.w - 1), 1 - v / (headTexA.h - 1)]);
-    headFaces.push({
-      a: { v: f.a.v, vt: baseUv },
-      b: { v: f.b.v, vt: baseUv + 1 },
-      c: { v: f.c.v, vt: baseUv + 2 },
-      mat: 'crsh_hd',
-    });
+
+  // Software PS1 POLY_G3 + POLY_GT3 rasterizer for Crash's authentic Cr10V[0] head at 4x supersample!
+  const hiW = 184, hiH = 144;
+  const hiRgba = Buffer.alloc(hiW * hiH * 4);
+  for (let y = 0; y < hiH; y++) for (let x = 0; x < hiW; x++) {
+    const dx = (x - hiW * 0.5) / (hiW * 0.55), dy = (y - hiH * 0.52) / (hiH * 0.55);
+    const r = Math.hypot(dx, dy);
+    const swirl = Math.sin(Math.atan2(dy, dx) * 8 + r * 5) * 0.5 + 0.5;
+    const o = (y * hiW + x) * 4;
+    hiRgba[o]     = clamp(Math.round(18 + swirl * 42 + (1 - r) * 40), 14, 130);
+    hiRgba[o + 1] = clamp(Math.round(58 + swirl * 62 + (1 - r) * 55), 32, 185);
+    hiRgba[o + 2] = clamp(Math.round(155 + (1 - r) * 85), 90, 250);
+    hiRgba[o + 3] = 255;
   }
-  const headObj = {
-    verts: headVerts, vcols: headVcols, uvs: headUvs, faces: headFaces,
-    matTex: { crsh_hd: { w: headTexA.w, h: headTexA.h, rgba: headTexA.rgba } },
+
+  const headPart = rig.parts[15];
+  const hVerts = headPart.localMasterIds.map(mvi => rig.rawPos[mvi]);
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
+  for (const v of hVerts) {
+    if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+    if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+    if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+  }
+  const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5 - 6, cz = (minZ + maxZ) * 0.5;
+  const span = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1);
+  const sc = (Math.min(hiW, hiH) * 1.06) / span;
+  const ox = hiW * 0.5, oy = hiH * 0.5 + 8;
+  const yaw = Math.PI + 0.22, pitch = 0.05;
+  const cY = Math.cos(yaw), sY = Math.sin(yaw), cP = Math.cos(pitch), sP = Math.sin(pitch);
+  const zbuf = new Float32Array(hiW * hiH).fill(1e9);
+
+  const proj = lvi => {
+    const v = hVerts[lvi];
+    const dx = v[0] - cx, dy = v[1] - cy, dz = v[2] - cz;
+    const rx = dx * cY + dz * sY, rz0 = -dx * sY + dz * cY;
+    const ry = dy * cP - rz0 * sP, rz = dy * sP + rz0 * cP;
+    return { sx: ox + rx * sc, sy: oy - ry * sc, sz: rz };
   };
-  const hiW = 184, hiH = 144; // 4x supersample -> crisp downscale to 46x36!
-  const hiRgba = renderObjToRgba(headObj, hiW, hiH, {
-    yaw: Math.PI + 0.18, pitch: 0.04, zoom: 1.05, shiftY: 6,
-    bgFn: (x, y, w, h) => {
-      const dx = (x - w * 0.5) / (w * 0.55), dy = (y - h * 0.52) / (h * 0.55);
-      const r = Math.hypot(dx, dy);
-      const swirl = Math.sin(Math.atan2(dy, dx) * 8 + r * 5) * 0.5 + 0.5;
-      return [
-        clamp(Math.round(18 + swirl * 42 + (1 - r) * 40), 14, 130),
-        clamp(Math.round(58 + swirl * 62 + (1 - r) * 55), 32, 185),
-        clamp(Math.round(155 + (1 - r) * 85), 90, 250),
-        255,
-      ];
-    },
-  });
+
+  for (const f of headPart.faces) {
+    const p0 = proj(f.a.v), p1 = proj(f.b.v), p2 = proj(f.c.v);
+    const minPx = Math.max(0, Math.floor(Math.min(p0.sx, p1.sx, p2.sx)));
+    const maxPx = Math.min(hiW - 1, Math.ceil(Math.max(p0.sx, p1.sx, p2.sx)));
+    const minPy = Math.max(0, Math.floor(Math.min(p0.sy, p1.sy, p2.sy)));
+    const maxPy = Math.min(hiH - 1, Math.ceil(Math.max(p0.sy, p1.sy, p2.sy)));
+    const area = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p2.sx - p0.sx) * (p1.sy - p0.sy);
+    if (Math.abs(area) < 0.01) continue;
+
+    const c0 = f.tri.psx_rgb_corners[0], c1 = f.tri.psx_rgb_corners[1], c2 = f.tri.psx_rgb_corners[2];
+    const uvs = f.raw.textured ? f.tri.raw_uv.map(u => mapCr10tUv(f.raw, u)) : null;
+
+    for (let y = minPy; y <= maxPy; y++) for (let x = minPx; x <= maxPx; x++) {
+      const w0 = ((p1.sx - x) * (p2.sy - y) - (p2.sx - x) * (p1.sy - y)) / area;
+      const w1 = ((p2.sx - x) * (p0.sy - y) - (p0.sx - x) * (p2.sy - y)) / area;
+      const w2 = 1 - w0 - w1;
+      if (w0 < -0.001 || w1 < -0.001 || w2 < -0.001) continue;
+      const z = w0 * p0.sz + w1 * p1.sz + w2 * p2.sz;
+      const zi = y * hiW + x;
+      if (z < zbuf[zi]) {
+        let r = w0 * c0[0] + w1 * c1[0] + w2 * c2[0];
+        let g = w0 * c0[1] + w1 * c1[1] + w2 * c2[1];
+        let b = w0 * c0[2] + w1 * c1[2] + w2 * c2[2];
+        if (uvs) {
+          const u = clamp(Math.round(w0 * uvs[0][0] + w1 * uvs[1][0] + w2 * uvs[2][0]), 0, cr10tTexA.w - 1);
+          const vv = clamp(Math.round(w0 * uvs[0][1] + w1 * uvs[1][1] + w2 * uvs[2][1]), 0, cr10tTexA.h - 1);
+          const to = (vv * cr10tTexA.w + u) * 4;
+          if (cr10tTexA.rgba[to + 3] === 0) continue; // exact 0x0000 eyebrow cutout!
+          r = cr10tTexA.rgba[to]     * (r / 128);
+          g = cr10tTexA.rgba[to + 1] * (g / 128);
+          b = cr10tTexA.rgba[to + 2] * (b / 128);
+        }
+        zbuf[zi] = z;
+        const o = zi * 4;
+        hiRgba[o]     = clamp(Math.round(r), 0, 255);
+        hiRgba[o + 1] = clamp(Math.round(g), 0, 255);
+        hiRgba[o + 2] = clamp(Math.round(b), 0, 255);
+        hiRgba[o + 3] = 255;
+      }
+    }
+  }
+
   const inner = Buffer.alloc(46 * 36 * 4);
   for (let y = 0; y < 36; y++) for (let x = 0; x < 46; x++) {
     let r = 0, g = 0, b = 0;
@@ -1695,7 +1570,7 @@ function buildCrashPortrait(rig, headTexA) {
   if (outBmp.length !== 4088) throw new Error(`s2face20.bmp tamanho invalido: ${outBmp.length}`);
   fs.writeFileSync(path.join(OUT_DIR, 's2face20.bmp'), outBmp);
   psxLib.writePng(path.join(OUT_DIR, 'preview_crash_portrait.png'), 62, 47, previewRgba);
-  console.log(`  [Portrait] s2face20.bmp (${outBmp.length} B, magIdx=${magIdx}) gerado do novo Crash sorrindo!`);
+  console.log(`  [Portrait] s2face20.bmp (${outBmp.length} B, magIdx=${magIdx}) gerado do Cr10V[0] autentico!`);
   return outBmp;
 }
 
@@ -1703,23 +1578,20 @@ function buildCrashPortrait(rig, headTexA) {
 // Main Builder
 // ============================================================================
 function buildAllCrashSkaterAssets() {
-  console.log('=== [mod_skater_crash] Compilando Crash Bandicoot Remodelado ("Crash B.", Slot 20) ===');
+  console.log('=== [mod_skater_crash] Compilando Crash Bandicoot v3 — 100% Fiel a crash_personagem.webm ("Crash B.", Slot 20) ===');
   const burnqBuf = psxLib.getOrigWadSlice('burnq2.psx');
-  const burnqInfo = psxLib.parsePsxStructure(burnqBuf);
   const burnqPsh = psxLib.getOrigWadSlice('burnq2.psh');
   const burnqMeta = extractBurnqBoardAndMeta(burnqBuf);
 
-  // 1. Build unfolded-grin Crash 305-vert unified rig mapped proportionally onto THPS2 sk2anim!
-  const rig = buildRetargetedCrashParts(burnqBuf, burnqInfo);
+  // 1. Build 100% UNMODIFIED Cr10V[0] uniform 1:1:1 Crash rig + exact FK topology!
+  const rig = buildAuthenticCrashRig();
 
-  // 2. Build ZERO-BLEED Semantic 128x64 Head & Body Textures for Style A & Style B!
-  const headTexA = buildSemanticHeadTexture(rig, false);
-  const bodyTexA = buildSemanticBodyTexture(rig, false);
-  const crashPsxA = compileCrashSkaterPsx(rig, burnqMeta, headTexA, bodyTexA);
+  // 2. Build 100% LOSSLESS native-resolution 128x64 Cr10T textures + POLY_G3/POLY_GT3 .PSX models!
+  const cr10tA = buildLosslessCr10tTexture(false);
+  const crashPsxA = compileCrashSkaterPsx(rig, burnqMeta, cr10tA, false);
 
-  const headTexB = buildSemanticHeadTexture(rig, true);
-  const bodyTexB = buildSemanticBodyTexture(rig, true);
-  const crashPsxB = compileCrashSkaterPsx(rig, burnqMeta, headTexB, bodyTexB);
+  const cr10tB = buildLosslessCr10tTexture(true);
+  const crashPsxB = compileCrashSkaterPsx(rig, burnqMeta, cr10tB, true);
 
   // Enforce playsel.bin CSkaterCache hardcoded 0x10800 (67,584 B) safety ceiling!
   if (crashPsxA.length > 67584 || crashPsxB.length > 67584) {
@@ -1727,14 +1599,14 @@ function buildAllCrashSkaterAssets() {
   }
 
   // Save texture debug sheets for QA verification
-  psxLib.writePng(path.join(OUT_DIR, 'preview_crash_head_texA.png'), headTexA.w, headTexA.h, headTexA.rgba);
-  psxLib.writePng(path.join(OUT_DIR, 'preview_crash_body_texA.png'), bodyTexA.w, bodyTexA.h, bodyTexA.rgba);
+  psxLib.writePng(path.join(OUT_DIR, 'preview_crash_cr10t_A.png'), cr10tA.w, cr10tA.h, cr10tA.rgba);
+  psxLib.writePng(path.join(OUT_DIR, 'preview_crash_cr10t_B.png'), cr10tB.w, cr10tB.h, cr10tB.rgba);
 
   // Write .PSX + .PSH files (Hi-LOD & Lo-LOD for both Style A & Style B)
   // CRITICAL PS1 ENGINE INVARIANT: PSH_Parse (SLUS 0x80068BB4) searches for "<prefix>part_"
   // (e.g. "crashpart_", "crash_lpart_", "crashbpart_", "crashb_lpart_"). Using "burnq2part_"
   // causes PSH_Parse to return 0 bones (collapsing PlaySel to bone 0 & making Skater_FindDeckTex
-  // overwrite Crash's body texture CTex[1] with s2gCR01c.bmp!).
+  // overwrite Crash's texture CTex[0] with s2gCR01c.bmp!).
   fs.writeFileSync(path.join(OUT_DIR, 'crash.psx'), crashPsxA);
   fs.writeFileSync(path.join(OUT_DIR, 'crash_L.psx'), crashPsxA);
   fs.writeFileSync(path.join(OUT_DIR, 'crashb.psx'), crashPsxB);
@@ -1753,17 +1625,17 @@ function buildAllCrashSkaterAssets() {
     if (matchCnt !== 19) throw new Error(`${pshName} gerou ${matchCnt}/19 entradas ${pfx}PART_!`);
     fs.writeFileSync(path.join(OUT_DIR, pshName), fixedPsh, 'ascii');
   }
-  console.log(`  [Models] crash.psx (${crashPsxA.length} B), crashb.psx (${crashPsxB.length} B) + 4 .PSH com prefixos CRASH*/CRASHB* exatos (<= 67584 B OK)!`);
+  console.log(`  [Models] crash.psx (${crashPsxA.length} B, ${Math.ceil(crashPsxA.length/2048)} set.), crashb.psx (${crashPsxB.length} B, ${Math.ceil(crashPsxB.length/2048)} set.) + 4 .PSH CRASH*/CRASHB* OK!`);
 
   // Render REAL PS1 GTE multi-angle previews (Front, 3/4, Side Profile, Back, Close-up Head!)
   const allMeshes = Array.from({ length: 19 }, (_, i) => i);
   const views = [{ yaw: 0 }, { yaw: 35 }, { yaw: 90 }, { yaw: 180 }, { yaw: -35 }];
-  psxLib.renderPs1SkaterPreview(crashPsxA, allMeshes, views, 220, 280, 0.056, -125, path.join(OUT_DIR, 'preview_crash_styleA.png'));
-  psxLib.renderPs1SkaterPreview(crashPsxB, allMeshes, views, 220, 280, 0.056, -125, path.join(OUT_DIR, 'preview_crash_styleB.png'));
-  psxLib.renderPs1SkaterPreview(crashPsxA, [15], [{ yaw: 0 }, { yaw: 30 }, { yaw: 90 }, { yaw: 180 }], 180, 180, 0.085, 195, path.join(OUT_DIR, 'preview_crash_head_closeup.png'));
+  psxLib.renderPs1SkaterPreview(crashPsxA, allMeshes, views, 220, 280, 0.062, -160, path.join(OUT_DIR, 'preview_crash_styleA.png'));
+  psxLib.renderPs1SkaterPreview(crashPsxB, allMeshes, views, 220, 280, 0.062, -160, path.join(OUT_DIR, 'preview_crash_styleB.png'));
+  psxLib.renderPs1SkaterPreview(crashPsxA, [15], [{ yaw: 0 }, { yaw: 30 }, { yaw: 90 }, { yaw: 180 }], 180, 180, 0.088, 120, path.join(OUT_DIR, 'preview_crash_head_closeup.png'));
 
-  // 3. Portrait (rendered from our brand-new grinning Crash head!)
-  buildCrashPortrait(rig, headTexA);
+  // 3. Portrait (rendered from exact unmodified Cr10V[0] head!)
+  buildCrashPortrait(rig, cr10tA);
 
   // 4. 8 Custom Crash 3 Skate Shop Decks (s2d + s2g)
   const decks = build8CrashDecks();

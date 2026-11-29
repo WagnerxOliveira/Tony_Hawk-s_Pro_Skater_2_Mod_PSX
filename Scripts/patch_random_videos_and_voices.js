@@ -813,7 +813,7 @@ function assembleBailHookCode() {
     [2528,   0,  38], // player2.pre + s2win1.bmp + s2face0.bmp + anims_fe.psx (if opened via player2.pre!)
     [2537,   0,  29], // s2win1.bmp + s2face0.bmp + anims_fe.psx (opened right after sec=2095 -> 3 files in 1 single CdRead!)
     [4484,   0,  15], // s2font1..s2tricks
-    [4499,   0,  33], // Crash B. in-place CD.WAD[460]: crash.psh + crash.psx + s2face20.bmp!
+    [4499,   0,  24], // Crash B. in-place CD.WAD[460]: crash.psh (1s) + crash.psx (21s) + s2face20.bmp (2s)!
     [4569,   0,  12], // s2win4 + s2medal1..3
     [4591,   0,   2], // s2arrow9 + s2arrow8 (LevelSel arrows in 1 single CdRead!)
     [4593,   0,   7], // s2icon1..7

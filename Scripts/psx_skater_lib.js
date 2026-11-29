@@ -239,10 +239,15 @@ function parsePsxStructure(buf) {
   const numMeshes = buf.readUInt32LE(12 + numObjs * 36);
   const meshOffs = Array.from({ length: numMeshes }, (_, i) => buf.readUInt32LE(12 + numObjs * 36 + 4 + i * 4));
   let mpos = ptrMeta;
+  let rgbs = null;
   while (mpos + 4 <= buf.length) {
     const tag = buf.readUInt32LE(mpos); mpos += 4;
     if (tag === 0xFFFFFFFF) break;
-    mpos += 4 + buf.readUInt32LE(mpos);
+    const len = buf.readUInt32LE(mpos); mpos += 4;
+    if (tag === 0x73424752 && len >= 1024) {
+      rgbs = Array.from({ length: 256 }, (_, i) => [buf[mpos + i * 4], buf[mpos + i * 4 + 1], buf[mpos + i * 4 + 2]]);
+    }
+    mpos += len;
   }
   const meshHashes = Array.from({ length: numMeshes }, (_, i) => buf.readUInt32LE(mpos + i * 4));
   mpos += numMeshes * 4;
@@ -266,7 +271,7 @@ function parsePsxStructure(buf) {
       palInfo: palSize === 16 ? pal16.get(palId) : pal256.get(palId),
     });
   }
-  return { ptrMeta, objs, numMeshes, meshOffs, meshHashes, textures };
+  return { ptrMeta, objs, numMeshes, meshOffs, meshHashes, textures, rgbs };
 }
 
 function writeTextureIntoPsx(buf, tex, rgba, preserveAlpha = false) {
@@ -569,15 +574,18 @@ function renderPs1SkaterPreview(psxBuf, meshIndices, views, cellW, cellH, sc, yS
       const fl = psxBuf.readUInt16LE(fp), fLen = psxBuf.readUInt16LE(fp + 2);
       if (fLen < 12 || fp + fLen > mEnd) break;
       const rv = [psxBuf[fp+4], psxBuf[fp+5], psxBuf[fp+6], psxBuf[fp+7]];
-      const gpu = psxBuf[fp+11], quad = (gpu & 8) !== 0;
-      const textured = (fl & 1) !== 0 || (gpu & 4) !== 0;
+      const hasRgbs = (fl & 0x0800) !== 0 && !!info.rgbs;
+      const gpu = hasRgbs ? 0 : psxBuf[fp+11];
+      const quad = hasRgbs ? ((fl & 0x0010) === 0) : ((gpu & 8) !== 0);
+      const textured = (fl & 1) !== 0 || (!hasRgbs && (gpu & 4) !== 0);
+      const rgbIdx = hasRgbs ? [psxBuf[fp+8], psxBuf[fp+9], psxBuf[fp+10], psxBuf[fp+11]] : null;
       let texId = -1, uvs = [];
       if (textured && fLen >= 28) {
         texId = psxBuf.readUInt32LE(fp + 16);
         uvs = [[psxBuf[fp+20],psxBuf[fp+21]],[psxBuf[fp+22],psxBuf[fp+23]],[psxBuf[fp+24],psxBuf[fp+25]]];
         if (quad) uvs.push([psxBuf[fp+26],psxBuf[fp+27]]);
       }
-      faces.push({ rv, quad, textured, texId, uvs });
+      faces.push({ rv, quad, textured, hasRgbs, rgbIdx, texId, uvs });
       fp += fLen;
     }
     meshes.push({ mi, verts, faces });
@@ -609,7 +617,7 @@ function renderPs1SkaterPreview(psxBuf, meshIndices, views, cellW, cellH, sc, yS
       const rz = -dx * sY + dz * cY;
       return { sx: ox - rx * sc, sy: oy + dy * sc, sz: rz };
     };
-    const drawTri = (p0, p1, p2, uv0, uv1, uv2, tex, shade) => {
+    const drawTri = (p0, p1, p2, uv0, uv1, uv2, tex, shade, c0 = null, c1 = null, c2 = null) => {
       const minX = Math.max(vi * cellW, Math.floor(Math.min(p0.sx, p1.sx, p2.sx)));
       const maxX = Math.min((vi + 1) * cellW - 1, Math.ceil(Math.max(p0.sx, p1.sx, p2.sx)));
       const minY = Math.max(0, Math.floor(Math.min(p0.sy, p1.sy, p2.sy)));
@@ -624,14 +632,38 @@ function renderPs1SkaterPreview(psxBuf, meshIndices, views, cellW, cellH, sc, yS
         const z = w0 * p0.sz + w1 * p1.sz + w2 * p2.sz;
         const zi = y * cellW + (x - vi * cellW);
         if (z < zbuf[zi]) {
-          zbuf[zi] = z;
           let r = 180, g = 180, b = 180;
+          if (c0 && c1 && c2) {
+            const cr = w0 * c0[0] + w1 * c1[0] + w2 * c2[0];
+            const cg = w0 * c0[1] + w1 * c1[1] + w2 * c2[1];
+            const cb = w0 * c0[2] + w1 * c1[2] + w2 * c2[2];
+            if (tex && uv0) {
+              const u = clamp(Math.round(w0 * uv0[0] + w1 * uv1[0] + w2 * uv2[0]) & (tex.w - 1), 0, tex.w - 1);
+              const vv = clamp(Math.round(w0 * uv0[1] + w1 * uv1[1] + w2 * uv2[1]), 0, tex.h - 1);
+              const to = (vv * tex.w + u) * 4;
+              if (tex.rgba[to + 3] === 0) continue; // PS1 GPU transparent 0x0000 cutout!
+              r = tex.rgba[to] * (cr / 128);
+              g = tex.rgba[to + 1] * (cg / 128);
+              b = tex.rgba[to + 2] * (cb / 128);
+            } else {
+              r = cr; g = cg; b = cb;
+            }
+            zbuf[zi] = z;
+            const o = (y * W + x) * 4;
+            img[o] = clamp(Math.round(r), 0, 255);
+            img[o + 1] = clamp(Math.round(g), 0, 255);
+            img[o + 2] = clamp(Math.round(b), 0, 255);
+            img[o + 3] = 255;
+            continue;
+          }
           if (tex && uv0) {
             const u = clamp(Math.round(w0 * uv0[0] + w1 * uv1[0] + w2 * uv2[0]) & (tex.w - 1), 0, tex.w - 1);
             const vv = clamp(Math.round(w0 * uv0[1] + w1 * uv1[1] + w2 * uv2[1]), 0, tex.h - 1);
             const to = (vv * tex.w + u) * 4;
+            if (tex.rgba[to + 3] === 0) continue;
             r = tex.rgba[to]; g = tex.rgba[to + 1]; b = tex.rgba[to + 2];
           }
+          zbuf[zi] = z;
           const o = (y * W + x) * 4;
           img[o] = Math.min(255, Math.round(r * shade));
           img[o + 1] = Math.min(255, Math.round(g * shade));
@@ -643,19 +675,23 @@ function renderPs1SkaterPreview(psxBuf, meshIndices, views, cellW, cellH, sc, yS
     for (const m of targetMeshes) {
       const wvs = resolve(m);
       for (const f of m.faces) {
-        if (!f.textured || f.uvs.length < 3) continue;
+        if (!f.hasRgbs && (!f.textured || f.uvs.length < 3)) continue;
         const p0 = proj(wvs[f.rv[0]]), p1 = proj(wvs[f.rv[1]]), p2 = proj(wvs[f.rv[2]]);
         const p3 = f.quad ? proj(wvs[f.rv[3]]) : null;
-        const tex = texByIdx.get(f.texId);
+        const tex = f.textured ? texByIdx.get(f.texId) : null;
+        const c0 = f.hasRgbs ? info.rgbs[f.rgbIdx[0]] : null;
+        const c1 = f.hasRgbs ? info.rgbs[f.rgbIdx[1]] : null;
+        const c2 = f.hasRgbs ? info.rgbs[f.rgbIdx[2]] : null;
+        const c3 = (f.hasRgbs && f.quad) ? info.rgbs[f.rgbIdx[3]] : null;
         const e1x = p1.sx - p0.sx, e1y = p1.sy - p0.sy, e1z = p1.sz - p0.sz;
         const e2x = p2.sx - p0.sx, e2y = p2.sy - p0.sy, e2z = p2.sz - p0.sz;
         const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
         const shade = 0.72 + 0.28 * Math.abs(nz / (Math.hypot(nx, ny, nz) || 1));
         if (f.quad && p3) {
-          drawTri(p0, p1, p2, f.uvs[0], f.uvs[1], f.uvs[2], tex, shade);
-          drawTri(p1, p3, p2, f.uvs[1], f.uvs[3], f.uvs[2], tex, shade);
+          drawTri(p0, p1, p2, f.uvs[0], f.uvs[1], f.uvs[2], tex, shade, c0, c1, c2);
+          drawTri(p1, p3, p2, f.uvs[1], f.uvs[3], f.uvs[2], tex, shade, c1, c3, c2);
         } else {
-          drawTri(p0, p1, p2, f.uvs[0], f.uvs[1], f.uvs[2], tex, shade);
+          drawTri(p0, p1, p2, f.uvs[0], f.uvs[1], f.uvs[2], tex, shade, c0, c1, c2);
         }
       }
     }

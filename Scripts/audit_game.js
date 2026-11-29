@@ -1403,6 +1403,19 @@ try {
               crErr++; break;
             }
           }
+          // Verify native RGBs + "CRSH" FK rig trailer (1612 B = 1024 B RGBs + 132 B FK + 456 B pose scratch)!
+          let cp = raw.readUInt32LE(4), hasCrshRig = false;
+          while (cp + 4 <= raw.length) {
+            const ctag = raw.readUInt32LE(cp); cp += 4;
+            if (ctag === 0xFFFFFFFF) break;
+            const clen = raw.readUInt32LE(cp); cp += 4;
+            if (ctag === 0x73424752 && clen === 1612 && raw.readUInt32LE(cp + 1024) === 0x43525348) hasCrshRig = true;
+            cp += clen;
+          }
+          if (!hasCrshRig) {
+            fail('CRASH20', `${cName} sem chunk RGBs + rig FK "CRSH" (1612 B) valido!`);
+            crErr++;
+          }
         }
       }
       if (/^crash.*\.psh$/i.test(cName)) {

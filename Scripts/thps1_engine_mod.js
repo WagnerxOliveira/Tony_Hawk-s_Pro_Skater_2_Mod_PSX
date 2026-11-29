@@ -104,7 +104,10 @@ const THPS1_ADDR = {
   g_LevelSelState:   0x800EB2C0, // 32 B -> 0x800EB2E0: +0 RendSpr, +4 MapSpr, +8 Mode, +12 LoadedMask, +16 SpecialMode, +20 SavedNormLv, +24 PromptState, +28 SavedSpecLv!
   g_TurboState:      0x800EB2E0, // 32 B -> 0x800EB300: LastBarFrame(+0), LastPadFrame(+4), BurstBuf(+8), StartSec(+12), EndSec(+16), XaSaved(+20)
   LevelSelPromptCfg: 0x800EB300, // 24 B -> 0x800EB318: 3 x { u16 x, u16 y, u32 strPtr } for Entry_LevelSelUpdatePrompt!
-  Thps1StringsSpill2:0x800EB318, // 1,256 B secondary overflow string pool -> 0x800EB800!
+  Thps1StringsSpill2:0x800EB318, // 488 B secondary overflow string pool -> 0x800EB500!
+  CrashFkBase:                0x800EB500, // 768 B -> 0x800EB800: Native PS1 GTE Forward Kinematics Engine for Crash B. 1:1:1 rig!
+  Entry_CrashRetargetPose1:   0x800EB500, // Hooks AnimRender #1 @ SLUS 0x80092DFC (PlaySel + Gameplay 1P/2P)
+  Entry_CrashRetargetPose2:   0x800EB520, // Hooks AnimRender #2 @ SLUS 0x800935A4 (PlaySel + Gameplay 1P/2P)
   Entry_CdWadFallback:        0x800EA000,
   Entry_CareerCountMedals:    0x800EA008,
   Entry_CareerLevelIsOpenIn:  0x800EA010,
@@ -534,6 +537,10 @@ class MipsAsm {
   sb(rt, imm, rs) { this.i(0x28, rs, rt, imm); }
   sh(rt, imm, rs) { this.i(0x29, rs, rt, imm); }
   sw(rt, imm, rs) { this.i(0x2B, rs, rt, imm); }
+  ctc2(rt, cr) { this.word((0x48C00000 | ((rt & 31) << 16) | ((cr & 31) << 11)) >>> 0); }
+  mtc2(rt, dr) { this.word((0x48800000 | ((rt & 31) << 16) | ((dr & 31) << 11)) >>> 0); }
+  mfc2(rt, dr) { this.word((0x48000000 | ((rt & 31) << 16) | ((dr & 31) << 11)) >>> 0); }
+  cop2(cmd)    { this.word(cmd >>> 0); }
   li(rt, val) {
     const u = val >>> 0;
     if (u <= 0xFFFF) { this.ori(rt, R.zero, u); }
@@ -601,7 +608,7 @@ function buildThps1ResidentBlock() {
     } else if (strSpillCursor + len <= THPS1_ADDR.Thps1Strings) {
       addr = strSpillCursor;
       strSpillCursor += len;
-    } else if (strSpill2Cursor + len <= THPS1_ADDR.Base + THPS1_ADDR.TotalBytes) {
+    } else if (strSpill2Cursor + len <= THPS1_ADDR.CrashFkBase) {
       addr = strSpill2Cursor;
       strSpill2Cursor += len;
     } else {
@@ -805,14 +812,16 @@ function buildThps1ResidentBlock() {
   putAt(THPS1_ADDR.TurboBurstBase, assembleTurboBurstCode());
   putAt(THPS1_ADDR.TurboAuxBase,   assembleTurboAuxCode());
 
-  // --- F. Assemble THPS1_CODE @ 0x800EA000 (4,096 B) ---
+  // --- F. Assemble THPS1_CODE @ 0x800EA000 (4,096 B) & CRASH_FK @ 0x800EB500 (768 B) ---
   const codeBuf = assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1Comp1, strT1Comp2);
   putAt(THPS1_ADDR.CodeBase, codeBuf);
+  putAt(THPS1_ADDR.CrashFkBase, assembleCrashRetargetPoseCode());
 
   const primaryUsed = strCursor - THPS1_ADDR.Thps1Strings;
   const spillUsed = strSpillCursor - THPS1_ADDR.Thps1StringsSpill;
   const spill2Used = strSpill2Cursor - THPS1_ADDR.Thps1StringsSpill2;
-  console.log(`  [THPS1] StringPool: primary=${primaryUsed}/1760B + spill1=${spillUsed}/856B + spill2=${spill2Used}/1256B (total ${primaryUsed + spillUsed + spill2Used} B)`);
+  const spill2Cap = THPS1_ADDR.CrashFkBase - THPS1_ADDR.Thps1StringsSpill2;
+  console.log(`  [THPS1] StringPool: primary=${primaryUsed}/1760B + spill1=${spillUsed}/856B + spill2=${spill2Used}/${spill2Cap}B (total ${primaryUsed + spillUsed + spill2Used} B)`);
   console.log(`  [THPS1] GapTable  : ${THPS1_GAPS.length} gaps + sentinel @ 0x${THPS1_ADDR.Thps1GapList.toString(16)} (${(THPS1_GAPS.length + 1) * 12} B)`);
   console.log(`  [THPS1] THPS1.HED : ${manifest.entries.length} arquivos indexados em 0x${THPS1_ADDR.Thps1Hed.toString(16)} (max 54)`);
   return { block, manifest, specialPromptStrs: { strSpecialDown, strSpecialUp, strCapSelect } };
@@ -3363,6 +3372,211 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
 }
 
 // ============================================================================
+// 2G. Native PS1 GTE Forward Kinematics Engine (CRASH_FK @ 0x800EB500..0x800EB7FF)
+//     Retargets THPS2's tall human sk2anim/anims_fe poses onto Crash B.'s exact
+//     uniform 1:1:1 Cr10V[0] proportions (ZERO Slenderman vertical stretching,
+//     ZERO Heap cost — 456 B pose scratch buffer lives inside crash.psx RGBs+1156!)
+//     100% LEAF (preserves $a3, $t0, $t9, $s0..$s7, $fp, $sp, $gp; 7-cycle fast
+//     exit for all non-Crash models!).
+// ============================================================================
+function assembleCrashRetargetPoseCode() {
+  const a = new MipsAsm(THPS1_ADDR.CrashFkBase);
+
+  // Entry #1 @ 0x800EB500 (hooked from AnimRender #1 @ SLUS 0x80092DFC: jal + move a0, s0)
+  a.padTo(THPS1_ADDR.Entry_CrashRetargetPose1);
+  a.move(R.t9, R.ra);
+  a.lw(R.t8, 328, R.s3);           // 0 if internal Tag 0x2a (already Crash rest pose!)
+  a.lbu(R.v1, 27, R.s3);           // model->psxSlot
+  a.jal('Crash_RetargetPose');
+  a.lw(R.a3, 60, R.s3);            // delay slot: displaced `lw a3, 60(s3)`!
+  a.move(R.s0, R.v0);
+  a.jr(R.t9);
+  a.sw(R.v0, 160, R.sp);
+
+  // Entry #2 @ 0x800EB520 (hooked from AnimRender #2 @ SLUS 0x800935A4: jal + move a0, s1)
+  a.padTo(THPS1_ADDR.Entry_CrashRetargetPose2);
+  a.move(R.t9, R.ra);
+  a.lw(R.t8, 328, R.s2);           // 0 if internal Tag 0x2a
+  a.lbu(R.v1, 27, R.s2);           // model->psxSlot
+  a.jal('Crash_RetargetPose');
+  a.lw(R.t0, 60, R.s2);            // delay slot: displaced `lw t0, 60(s2)`!
+  a.move(R.s1, R.v0);
+  a.jr(R.t9);
+  a.sw(R.v0, 164, R.sp);
+
+  // Shared 100% Leaf GTE FK Retargeter: (a0=poseIn, v1=psxSlot, t8=hasExtAnim) -> v0=poseOut
+  a.label('Crash_RetargetPose');
+  a.move(R.v0, R.a0);              // default: untouched poseIn!
+  a.beq(R.t8, R.zero, 'cr_ret');
+  a.sll(R.v1, R.v1, 6);            // delay slot: psxSlot * 64
+  a.la(R.t1, 0x800BF434);          // g_PsxSlots base
+  a.addu(R.t1, R.t1, R.v1);
+  a.lw(R.t1, 36, R.t1);            // t1 = g_PsxSlots[slot].rgbPtr
+  a.nop();                         // R3000A load delay for t1
+  a.beq(R.t1, R.zero, 'cr_ret');
+  a.nop();
+  a.lw(R.t2, 1024, R.t1);          // magic at rgbPtr + 1024
+  a.li(R.t3, 0x43525348);          // "CRSH" (2 ops fill load delay for t2!)
+  a.bne(R.t2, R.t3, 'cr_ret');
+  a.nop();
+
+  // Copy all 19 bones (456 B) from poseIn (a0) -> per-model scratch buffer out (a1 = rgbPtr + 1156)
+  a.addiu(R.a1, R.t1, 1156);
+  a.move(R.t2, R.a1);
+  a.move(R.t3, R.a0);
+  a.addiu(R.t4, R.a1, 456);
+  a.label('cr_cp');
+  a.lw(R.t5, 0, R.t3);
+  a.addiu(R.t3, R.t3, 4);          // fills load delay for t5!
+  a.sw(R.t5, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);
+  a.bne(R.t2, R.t4, 'cr_cp');
+  a.nop();
+
+  // Root bone 0 (pelvis) starts at local (0, 0, 0) before foot-anchored shift
+  a.sh(R.zero, 18, R.a1);
+  a.sh(R.zero, 20, R.a1);
+  a.sh(R.zero, 22, R.a1);
+
+  // Topological FK loop over 15 records at rgbPtr + 1036..1155:
+  //   { i16 dx(+0), i16 dy(+2), i16 dz(+4), u8 childAnim(+6), u8 parentAnim(+7) }
+  a.addiu(R.t2, R.t1, 1036);
+  a.addiu(R.t3, R.t1, 1156);
+  a.label('cr_fk');
+  a.lbu(R.t4, 7, R.t2);            // parentAnimIdx
+  a.lbu(R.t5, 6, R.t2);            // childAnimIdx
+  a.lw(R.t6, 0, R.t2);             // [dx, dy] packed for GTE VXY0!
+  a.lh(R.t7, 4, R.t2);             // dz for GTE VZ0!
+  // t4 = &out[parent]
+  a.sll(R.v1, R.t4, 1);
+  a.addu(R.v1, R.v1, R.t4);
+  a.sll(R.v1, R.v1, 3);
+  a.addu(R.t4, R.a1, R.v1);
+  // t5 = &out[child]
+  a.sll(R.v1, R.t5, 1);
+  a.addu(R.v1, R.v1, R.t5);
+  a.sll(R.v1, R.v1, 3);
+  a.addu(R.t5, R.a1, R.v1);
+  // Load V0 = (dx, dy, dz) and RT = out[parent].rot (0..17)
+  a.mtc2(R.t6, 0);                 // VXY0
+  a.mtc2(R.t7, 1);                 // VZ0
+  a.lw(R.t6, 0, R.t4);
+  a.lw(R.t7, 4, R.t4);
+  a.lw(R.t8, 8, R.t4);
+  a.ctc2(R.t6, 0);                 // RT11..12
+  a.ctc2(R.t7, 1);                 // RT13..21
+  a.ctc2(R.t8, 2);                 // RT22..23
+  a.lw(R.t6, 12, R.t4);
+  a.lhu(R.t7, 16, R.t4);
+  a.nop();                         // load delay for t7!
+  a.ctc2(R.t6, 3);                 // RT31..32
+  a.ctc2(R.t7, 4);                 // RT33
+  a.lh(R.t6, 18, R.t4);            // parent.tx (1st cycle of GTE ctc2 delay!)
+  a.lh(R.t7, 20, R.t4);            // parent.ty (2nd cycle of GTE ctc2 delay!)
+  a.cop2(0x4A486012);              // MVMVA(sf=1 >>12, mx=RT, v=V0, cv=none, lm=0)
+  a.lh(R.t8, 22, R.t4);            // parent.tz
+  a.mfc2(R.v1, 9);                 // IR1 = rot_dx
+  a.mfc2(R.a2, 10);                // IR2 = rot_dy
+  a.mfc2(R.v0, 11);                // IR3 = rot_dz
+  a.addu(R.t6, R.t6, R.v1);        // child.tx (2 cycles after mfc2 v1!)
+  a.addu(R.t7, R.t7, R.a2);        // child.ty (2 cycles after mfc2 a2!)
+  a.addu(R.t8, R.t8, R.v0);        // child.tz (2 cycles after mfc2 v0!)
+  a.sh(R.t6, 18, R.t5);
+  a.sh(R.t7, 20, R.t5);
+  a.sh(R.t8, 22, R.t5);
+  a.addiu(R.t2, R.t2, 8);
+  a.bne(R.t2, R.t3, 'cr_fk');
+  a.nop();
+
+  // 3D Foot-Anchored Sole Alignment: soleOff = out[2].rot * (0, footSoleDelta, 0)
+  // Locks Crash's sneakers flush on skateboard griptape across PlaySel, riding, crouch, ollie & 360 flips!
+  a.lh(R.t2, 1028, R.t1);          // footSoleDelta (-158 @ S=4.00)
+  a.addiu(R.t4, R.a1, 48);         // &out[2] (foot_r) — fills load delay for t2!
+  a.sll(R.t2, R.t2, 16);           // VXY0 = [0, footSoleDelta]
+  a.mtc2(R.t2, 0);
+  a.mtc2(R.zero, 1);
+  a.lw(R.t5, 0, R.t4);
+  a.lw(R.t6, 4, R.t4);
+  a.lw(R.t7, 8, R.t4);
+  a.ctc2(R.t5, 0);
+  a.ctc2(R.t6, 1);
+  a.ctc2(R.t7, 2);
+  a.lw(R.t5, 12, R.t4);
+  a.lhu(R.t6, 16, R.t4);
+  a.nop();
+  a.ctc2(R.t5, 3);
+  a.ctc2(R.t6, 4);
+  a.lh(R.t2, 66, R.a0);            // poseIn[2].tx (1st ctc2 delay!)
+  a.lh(R.t3, 138, R.a0);           // poseIn[5].tx (2nd ctc2 delay!)
+  a.cop2(0x4A486012);              // MVMVA: IR1..3 = soleOff (x, y, z)
+
+  // shiftX (t2) = avgFootX_hum - avgFootX_out + soleX
+  a.addu(R.t2, R.t2, R.t3);
+  a.lh(R.t4, 66, R.a1);
+  a.lh(R.t7, 138, R.a1);
+  a.sra(R.t2, R.t2, 1);
+  a.addu(R.t4, R.t4, R.t7);
+  a.sra(R.t4, R.t4, 1);
+  a.mfc2(R.t8, 9);
+  a.subu(R.t2, R.t2, R.t4);        // fills mfc2 load delay!
+  a.addu(R.t2, R.t2, R.t8);
+
+  // shiftY (t5) = avgFootY_hum - avgFootY_out + soleY
+  a.lh(R.t5, 68, R.a0);
+  a.lh(R.t3, 140, R.a0);
+  a.lh(R.t4, 68, R.a1);
+  a.lh(R.t7, 140, R.a1);
+  a.addu(R.t5, R.t5, R.t3);
+  a.sra(R.t5, R.t5, 1);
+  a.addu(R.t4, R.t4, R.t7);
+  a.sra(R.t4, R.t4, 1);
+  a.mfc2(R.t8, 10);
+  a.subu(R.t5, R.t5, R.t4);        // fills mfc2 load delay!
+  a.addu(R.t5, R.t5, R.t8);
+
+  // shiftZ (t6) = avgFootZ_hum - avgFootZ_out + soleZ
+  a.lh(R.t6, 70, R.a0);
+  a.lh(R.t3, 142, R.a0);
+  a.lh(R.t4, 70, R.a1);
+  a.lh(R.t7, 142, R.a1);
+  a.addu(R.t6, R.t6, R.t3);
+  a.sra(R.t6, R.t6, 1);
+  a.addu(R.t4, R.t4, R.t7);
+  a.sra(R.t4, R.t4, 1);
+  a.mfc2(R.t8, 11);
+  a.subu(R.t6, R.t6, R.t4);        // fills mfc2 load delay!
+  a.addu(R.t6, R.t6, R.t8);
+
+  // Apply (shiftX=t2, shiftY=t5, shiftZ=t6) to Crash body bones 0..15 (board/wheels 16..18 untouched!)
+  a.move(R.t3, R.a1);
+  a.addiu(R.t4, R.a1, 384);        // 16 * 24 = 384
+  a.label('cr_sh');
+  a.lh(R.v1, 18, R.t3);
+  a.lh(R.a2, 20, R.t3);
+  a.lh(R.t8, 22, R.t3);
+  a.addu(R.v1, R.v1, R.t2);
+  a.addu(R.a2, R.a2, R.t5);
+  a.addu(R.t8, R.t8, R.t6);
+  a.sh(R.v1, 18, R.t3);
+  a.sh(R.a2, 20, R.t3);
+  a.sh(R.t8, 22, R.t3);
+  a.addiu(R.t3, R.t3, 24);
+  a.bne(R.t3, R.t4, 'cr_sh');
+  a.nop();
+
+  a.move(R.v0, R.a1);              // return &out[0] (rgbPtr + 1156)!
+  a.label('cr_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  const used = a.pc() - THPS1_ADDR.CrashFkBase;
+  const maxSz = (THPS1_ADDR.Base + THPS1_ADDR.TotalBytes) - THPS1_ADDR.CrashFkBase; // 768 B
+  if (used > maxSz) throw new Error(`CRASH_FK exceeds ${maxSz} B (${used} B)!`);
+  console.log(`  [ASM] CRASH_FK    : 0x${THPS1_ADDR.CrashFkBase.toString(16)}..0x${a.pc().toString(16)} (${used} B / ${maxSz} B, livre: ${maxSz - used} B)`);
+  return a.emit();
+}
+
+// ============================================================================
 // 3. Patch Helper with Strict Verification + .REL Guard
 // ============================================================================
 function jalW(tgt) { return (0x0C000000 | ((tgt >>> 2) & 0x03FFFFFF)) >>> 0; }
@@ -3629,6 +3843,14 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   // AND PowerUp_Collect Secret Tape @ 0x800367E4 -> Entry_SecretGemCollect (0x800E2FB4 -> Crash 3 Gem Fanfare SFX #02 GSh2A!)
   patchExact(slusBuf, r2f(0x80035E34), 0x0C0199EF, jalW(THPS1_ADDR.Entry_SecretGemSpawn),      'PowerUp_Spawn Secret Green Gem @ 0x80035E34');
   patchExact(slusBuf, r2f(0x800367E4), 0x0C009149, jalW(0x800E2FB4),                            'PowerUp_Collect Secret Green Gem SFX @ 0x800367E4');
+
+  // Native PS1 GTE Forward Kinematics Retargeter for Crash B. 1:1:1 Cr10V[0] Rig (PlaySel + Gameplay 1P/2P!):
+  //   - AnimRender #1 @ 0x80092DFC: jal Entry_CrashRetargetPose1; move a0, s0
+  //   - AnimRender #2 @ 0x800935A4: jal Entry_CrashRetargetPose2; move a0, s1
+  patchExact(slusBuf, r2f(0x80092DFC), 0x8E67003C, jalW(THPS1_ADDR.Entry_CrashRetargetPose1),   'AnimRender #1 Crash FK Retarget jal @ 0x80092DFC');
+  patchExact(slusBuf, r2f(0x80092E00), 0x00000000, 0x02002021,                                  'AnimRender #1 Crash FK delay move a0,s0 @ 0x80092E00');
+  patchExact(slusBuf, r2f(0x800935A4), 0x8E48003C, jalW(THPS1_ADDR.Entry_CrashRetargetPose2),   'AnimRender #2 Crash FK Retarget jal @ 0x800935A4');
+  patchExact(slusBuf, r2f(0x800935A8), 0x00000000, 0x02202021,                                  'AnimRender #2 Crash FK delay move a0,s1 @ 0x800935A8');
 
   // Switch g_GapList (0x800D70A8) to g_Thps1GapList (0x800E7E60) on THPS1 levels 11..19 & guard 11-level Gap Checklist!
   patchExact(slusBuf, r2f(0x80083848), 0x3C02800C, jalW(THPS1_ADDR.Entry_SetGapList),          'Game_StartLevel SetGapList jal @ 0x80083848');
