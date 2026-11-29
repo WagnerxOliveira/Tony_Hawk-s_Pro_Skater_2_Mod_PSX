@@ -33,7 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildVoicesBank } = require('./build_skater_voices');
-const { THPS1_ADDR, buildThps1ResidentBlock, applyThps1EnginePatches } = require('./thps1_engine_mod');
+const { THPS1_ADDR, buildThps1ResidentBlock, assembleFastMenuCode, applyThps1EnginePatches } = require('./thps1_engine_mod');
 const { CRASH_ADDR, applyCrashEnginePatches } = require('./mod_crash_engine');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -69,6 +69,8 @@ const SYM = {
   SFX_FindGlobal:         0x80053A04,
   Mem_Alloc:              0x8005515C,
   Mem_Free:               0x800551A8,
+  PreMgr_Load:            0x8005A87C,
+  PreMgr_IsLoaded:        0x8005AB8C,
   CDWAD_WaitIdle:         0x800544C4,
   XA_SetMode:             0x800387A8,
   XA_UpdateVolume:        0x80038804,
@@ -77,6 +79,8 @@ const SYM = {
   CdMix:                  0x800A0C80,
   CdPosToInt:             0x800A179C,
   CdIntToPos:             0x800A1698,
+  CdSyncCallback:         0x800A089C,
+  CdReadyCallback:        0x800A08B0,
   CdControl:              0x800A08C4,
   CdRead:                 0x800A5B30,
   CdReadSync:             0x800A5CCC,
@@ -97,11 +101,11 @@ const SYM = {
   g_Career:               0x800C2958,
 };
 
-// Fixed Mod RAM Addresses (reserved below heap 0x800ED000 = 21 resident sectors from VOICES.DAT!)
+// Fixed Mod RAM Addresses (reserved below heap 0x800ED800 = 22 resident sectors from VOICES.DAT!)
 const ADDR = {
   HeapStartPtr:        0x800E2674,
-  NewHeapStart:        0x800ED000,
-  CashArtBase:         0x800EB800, // Sectors 18..20 of VOICES.DAT (6,144 B boot-resident Lulao cash bills!)
+  NewHeapStart:        0x800ED800,
+  CashArtBase:         0x800EB800, // Sectors 18..21 of VOICES.DAT (CASHART 4,640 B + FAST_MENU/ASYNC_VOICE 3,552 B!)
   Mod_BootInit:        0x800E2680,
   Tramp_BootMovie:     0x800E2734,
   Tramp_PlaySelScroll: 0x800E2744,
@@ -121,7 +125,12 @@ const ADDR = {
   Entry_PlaySelScroll: 0x800E2808,
   Entry_PlaySelConfirm:0x800E2810,
   Entry_RunPlaySel:    0x800E2818,
+  Entry_AsyncVoiceTick:  0x800E2820,
+  Entry_AsyncVoiceAbort: 0x800E2828,
+  Entry_VoiceCdCancel:   0x800E2830,
+  g_VaStateAddr:         0x800E2F40, // 40 B fixed AsyncVoice state inside MODCODE tail (0x800E2F40..0x800E2F67)
   VoiceTblBase:        0x800E3000, // Sector 1 of VOICES.DAT (0x800E3000..0x800E33DF = VOICETBL up to 61 clips!)
+  g_VoiceAsyncState:   0x800E33E0, // uint32 async menu voice state: 0=Idle, 1=Waiting/Debouncing, 2=Active CdRead
   CrashMenuCountAddr:  0x800E33E8, // uint32 crashMenuCount (Slot 20: Crash B.)
   g_CrashMenuClipIdx:  0x800E33EC, // uint32 runtime round-robin clip index for Crash B. (Slot 20)
   SilvioCountAddr:     0x800E33F0, // uint32 silvioCount (Slot 1)
@@ -395,8 +404,8 @@ function assembleSlusTailCompact() {
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
 
-  // CdRead(21 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART (Sec18..20)
-  a.addiu(R.a0, R.zero, 21);
+  // CdRead(22 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART+FAST_MENU+ASYNC_VOICE (Sec18..21)
+  a.addiu(R.a0, R.zero, 22);
   a.addiu(R.a1, R.s0, ADDR.ModCodeBase & 0xffff);
   a.jal(SYM.CdRead);
   a.addiu(R.a2, R.zero, 0x80);
@@ -629,44 +638,46 @@ function assembleBailHookCode() {
   console.log(`  [ASM] Hook_BailSfx: 0x${ADDR.Hook_BailSfx.toString(16)}..0x${a.pc().toString(16)} (${bailUsed} B / 320 B, livre: ${320 - bailUsed} B)`);
 
   // --------------------------------------------------------------------------
-  // Entry_BurstXaResume() @ 0x800E3540 (192 B slot):
-  //   Deferred single-resume of XA background music on Frame 1 after TURBO_BURST / FastMap!
-  //   Eliminates ALL mid-load XA<->WAD laser ping-pong while resuming music cleanly when idle!
+  // Entry_BurstXaResume() @ 0x800E3540 (152 B slot — tail-jumped every 60 Hz frame from VSync_Wait @ 0x8004E820):
+  //   1. Polls non-blocking MenuPreloadTick (0x800ECA60) & AsyncVoiceTick (0x800E2820) (7-cycle fast return when idle!).
+  //   2. Defers XA music resume until BOTH CDWAD AND background async preload/voice DMA are 100% idle!
   // --------------------------------------------------------------------------
   a.padTo(ADDR.Entry_BurstXaResume);
   a.label('Entry_BurstXaResume');
-  a.la(R.t0, THPS1_ADDR.g_TurboState);
-  a.lw(R.t1, 20, R.t0);                  // g_BurstXaSaved
-  a.lw(R.t2, 18928, R.gp);               // g_CdState (must be idle == 0)
-  a.beq(R.t1, R.zero, 'bxr_fast_ret');
-  a.lw(R.t3, 18936, R.gp);               // delay slot: g_FileOpen (must be 0 = no active CDWAD file!)
-  a.bne(R.t2, R.zero, 'bxr_fast_ret');
-  a.nop();
-  a.bne(R.t3, R.zero, 'bxr_fast_ret');   // wait until async CDWAD transfer finishes!
-  a.nop();
-  a.sw(R.zero, 20, R.t0);                // clear g_BurstXaSaved
-  a.lw(R.t1, 14704, R.gp);               // xaActive
-  a.lw(R.t2, 14712, R.gp);               // xaPaused
-  a.nop();
-  a.beq(R.t1, R.zero, 'bxr_fast_ret');
-  a.nop();
-  a.beq(R.t2, R.zero, 'bxr_fast_ret');
-  a.nop();
   a.addiu(R.sp, R.sp, -24);
   a.sw(R.ra, 20, R.sp);
+  a.jal(THPS1_ADDR.Entry_MenuPreloadTick); // returns $v0 = (g_PreloadState == 2)
+  a.nop();
+  a.jal(ADDR.Entry_AsyncVoiceTick);        // returns $v0 = (g_VoiceAsyncState == 2)
+  a.sw(R.v0, 16, R.sp);                    // delay slot: save preloadBusy
+  a.lw(R.t4, 16, R.sp);                    // t4 = preloadBusy
+  a.la(R.t0, THPS1_ADDR.g_TurboState);     // fills lw delay!
+  a.or(R.t4, R.t4, R.v0);                  // preloadBusy | voiceBusy
+  a.bne(R.t4, R.zero, 'bxr_ret');          // keep XA paused while async DMA active!
+  a.lw(R.t1, 20, R.t0);                    // delay slot: g_BurstXaSaved
+  a.lw(R.t2, 18928, R.gp);                 // g_CdState (fills lw t1 delay!)
+  a.beq(R.t1, R.zero, 'bxr_ret');
+  a.lw(R.t3, 18936, R.gp);                 // delay slot: g_FileOpen
+  a.lw(R.t1, 14704, R.gp);                 // xaActive (fills lw t3 delay!)
+  a.or(R.t2, R.t2, R.t3);                  // g_CdState | g_FileOpen
+  a.bne(R.t2, R.zero, 'bxr_ret');          // wait until CDWAD idle!
+  a.lw(R.t2, 14712, R.gp);                 // delay slot: xaPaused
+  a.sw(R.zero, 20, R.t0);                  // clear g_BurstXaSaved (fills lw t2 delay!)
+  a.beq(R.t1, R.zero, 'bxr_ret');
+  a.nop();
+  a.beq(R.t2, R.zero, 'bxr_ret');
+  a.nop();
   a.jal(SYM.XA_SetMode);
   a.nop();
   a.jal(SYM.XA_Pause);
   a.move(R.a0, R.zero);
   a.jal(SYM.XA_UpdateVolume);
   a.nop();
+  a.label('bxr_ret');
   a.lw(R.ra, 20, R.sp);
   a.nop();
   a.jr(R.ra);
   a.addiu(R.sp, R.sp, 24);
-  a.label('bxr_fast_ret');
-  a.jr(R.ra);
-  a.nop();
   const bxrUsed = a.pc() - ADDR.Entry_BurstXaResume;
   if (bxrUsed > 152) throw new Error(`Entry_BurstXaResume excede 152 B (${bxrUsed} B)!`);
   console.log(`  [ASM] BurstXaRes:   0x${ADDR.Entry_BurstXaResume.toString(16)}..0x${a.pc().toString(16)} (${bxrUsed} B / 152 B, livre: ${152 - bxrUsed} B)`);
@@ -796,9 +807,10 @@ function assembleBailHookCode() {
     [1872,   0,  83], // carsel.bin + .rel + carsel.pre (166 KB in 1 single CdRead!)
     [1955,   0,  10], // statedit.bin + .rel
     [2239,   0,  15], // tricksel.bin + .rel
-    [2510,   0,  18], // playsel.bin + .rel (Player Select — zero eviction!)
+    [2510, -110, 137], // player.pre + playsel.bin + playsel.rel + player2.pre (274 KB in 1 single contiguous stream!)
     [2566,   0,  28], // creedit.bin + .rel
     // PlaySel & LevelSel Shared Menu Asset Clusters (zero wasted evictions!)
+    [2528,   0,  38], // player2.pre + s2win1.bmp + s2face0.bmp + anims_fe.psx (if opened via player2.pre!)
     [2537,   0,  29], // s2win1.bmp + s2face0.bmp + anims_fe.psx (opened right after sec=2095 -> 3 files in 1 single CdRead!)
     [4484,   0,  15], // s2font1..s2tricks
     [4499,   0,  33], // Crash B. in-place CD.WAD[460]: crash.psh + crash.psx + s2face20.bmp!
@@ -847,10 +859,13 @@ function assembleModCode() {
   const a = new MipsAsm(ADDR.ModCodeBase);
 
   // Fixed Entry Jump Table @ 0x800E2800
-  a.j('BootRand_PlaySlot');    a.nop(); // 0x800E2800
-  a.j('Hook_PlaySel_Scroll');  a.nop(); // 0x800E2808
-  a.j('Hook_PlaySel_Confirm'); a.nop(); // 0x800E2810
-  a.j('Hook_RunPlaySel');      a.nop(); // 0x800E2818
+  a.j('BootRand_PlaySlot');          a.nop(); // 0x800E2800
+  a.j('Hook_PlaySel_Scroll');        a.nop(); // 0x800E2808
+  a.j('Hook_PlaySel_Confirm');       a.nop(); // 0x800E2810
+  a.j('Hook_RunPlaySel');            a.nop(); // 0x800E2818
+  a.j(THPS1_ADDR.AsyncVoiceTickBase);a.nop(); // 0x800E2820 -> AsyncVoice_Tick @ 0x800ED400!
+  a.j('AsyncVoice_Abort');           a.nop(); // 0x800E2828
+  a.j('VoiceCdCancel');              a.nop(); // 0x800E2830
 
   // --------------------------------------------------------------------------
   // Helper: XorShift32(seed in $a0) -> returns new seed in $v0 (non-zero)
@@ -1173,206 +1188,62 @@ function assembleModCode() {
   a.addiu(R.sp, R.sp, 24);
 
   // --------------------------------------------------------------------------
-  // 3. SkaterVoice_Play(int skaterIdx)  [Slots 1 Silvio, 2 Lulao, 3 Bolsonaro, 20 Crash B.]
-  //    Streams CD-ROM -> SPU RAM (0x58000) in fixed 16 KB (8-sector) chunks:
-  //      - Peak Main RAM = 16 KB (9.4x lower than 150 KB -> ZERO PlaySel OOM even after
-  //        caching multiple 3D skaters + Silvio's 148 KB / Bolsonaro's 128 KB / Lulao's 108 KB clips!)
+  // 2B. VoiceCdCancel() [@ 0x800E2830] — Clean < 1 ms PsyQ CdRead abort (shared by AsyncVoice & MenuPreload!)
   // --------------------------------------------------------------------------
-  a.label('SkaterVoice_Play');
-  a.addiu(R.sp, R.sp, -64);
-  a.sw(R.ra, 56, R.sp);
-  a.sw(R.s0, 52, R.sp);
-  a.sw(R.s1, 48, R.sp);
-  a.sw(R.s2, 44, R.sp);
-  a.sw(R.s3, 40, R.sp);
-  a.sw(R.s5, 36, R.sp);
-  a.sw(R.s6, 32, R.sp);
-  a.sw(R.s7, 28, R.sp);
-  a.sw(R.fp, 24, R.sp);
-
-  a.jal('SkaterVoice_Stop');
-  a.move(R.s0, R.a0);
-
-  // Resolve (count -> $v0, baseEntry -> $v1, &clipIdx -> $a1) for Silvio (1), Lulao (2), Bolsonaro (3), Crash B. (20)!
-  a.jal(ADDR.VoiceSelect_Lookup);
-  a.move(R.a0, R.s0);
-  a.beq(R.v0, R.zero, 'vp_done');
-  a.move(R.t3, R.v0);                   // count (> 0)
-  a.move(R.t4, R.v1);                   // baseEntry
-  a.move(R.t5, R.a1);                   // &g_SkaterClipIdx
-
-  a.lw(R.t1, 0, R.t5);
-  a.nop();
-  a.sltu(R.t2, R.t1, R.t3);
-  a.bne(R.t2, R.zero, 'vp_idx_ok');
-  a.nop();
-  a.move(R.t1, R.zero);
-  a.label('vp_idx_ok');
-  a.addu(R.s3, R.t4, R.t1);             // tableEntryIdx = baseEntry + clipIdx
-  a.addiu(R.t1, R.t1, 1);
-  a.bne(R.t1, R.t3, 'vp_idx_st');
-  a.nop();
-  a.move(R.t1, R.zero);
-  a.label('vp_idx_st');
-  a.sw(R.t1, 0, R.t5);
-
-  a.sll(R.t0, R.s3, 4);
-  a.la(R.t1, ADDR.VoiceTblBase + 0x10);
-  a.addu(R.s1, R.t1, R.t0);
-  a.lw(R.s2, 0, R.s1);                  // s2 = curSec
-  a.lw(R.s3, 4, R.s1);                  // s3 = remSec
-  a.lw(R.fp, 8, R.s1);                  // fp = remBytes (totalBytes)
-  a.nop();
-  a.beq(R.s3, R.zero, 'vp_done');
-  a.nop();
-
-  // Reclaim any lingering TurboBurst buffer (64..166 KB in Heap[1]) and allocate ONLY a tiny 16 KB chunk buffer!
-  a.jal(ADDR.Entry_BurstFree);
-  a.nop();
-
-  a.ori(R.a0, R.zero, 16384);           // 8 sectors = 16 KB max Main RAM (ZERO PlaySel OOM!)
-  a.addiu(R.a1, R.zero, 1);             // top-down in Heap[1]
-  a.addiu(R.a2, R.zero, 1);
-  a.jal(SYM.Mem_Alloc);
-  a.move(R.a3, R.zero);
-  a.beq(R.v0, R.zero, 'vp_done');
-  a.move(R.s6, R.v0);                   // s6 = buf16k
-
-  a.jal(SYM.CDWAD_WaitIdle);
-  a.sw(R.zero, 20, R.sp);               // delay slot: xaPausedFlag = 0
-
-  // Pause background XA music once around the contiguous chunk loop (save flag at 20(sp))
-  a.lw(R.t0, 14704, R.gp);
-  a.lw(R.t1, 14712, R.gp);
-  a.addiu(R.t2, R.zero, 1);             // fills lw delay slot!
-  a.beq(R.t0, R.zero, 'vp_chunks_init');
-  a.nop();
-  a.bne(R.t1, R.zero, 'vp_chunks_init');
-  a.nop();
-  a.sw(R.t2, 20, R.sp);
-  a.jal(SYM.XA_Pause);
-  a.addiu(R.a0, R.zero, 1);
-
-  a.label('vp_chunks_init');
-  a.li(R.s7, ADDR.SpuVoiceBuf);         // s7 = curSpuAddr (0x58000 -> ends at 0x58000 + totalBytes!)
-
-  a.label('vp_chunk_lp');
-  a.sltiu(R.t0, R.s3, 9);               // s5 = min(remSec, 8)
-  a.bne(R.t0, R.zero, 'vp_csec_ok');
-  a.move(R.s5, R.s3);                   // delay slot: remSec <= 8
-  a.addiu(R.s5, R.zero, 8);
-  a.label('vp_csec_ok');
-
-  a.lwSym(R.t0, ADDR.g_VoicesBaseLba);
-  a.nop();
-  a.addu(R.a0, R.t0, R.s2);
-  a.jal(SYM.CdIntToPos);
-  a.addiu(R.a1, R.sp, 16);
-
-  a.addiu(R.a0, R.zero, 2);
-  a.addiu(R.a1, R.sp, 16);
+  a.label('VoiceCdCancel');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.jal(SYM.CdReadyCallback);
+  a.move(R.a0, R.zero);
+  a.jal(SYM.CdSyncCallback);
+  a.move(R.a0, R.zero);
+  a.lui(R.t0, 0x800D);
+  a.sw(R.zero, 0x16A4, R.t0);            // CdRead_busy = 0 (0x800D16A4)
+  a.sw(R.zero, 0x1694, R.t0);            // CdRead_remSec = 0 (0x800D1694)
+  a.addiu(R.a0, R.zero, 9);              // CdlPause
+  a.move(R.a1, R.zero);
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
-
-  a.move(R.a0, R.s5);
-  a.move(R.a1, R.s6);
-  a.jal(SYM.CdRead);
-  a.addiu(R.a2, R.zero, 0x80);
-
-  a.move(R.a0, R.zero);                 // blocking CdReadSync(0, 0)
-  a.jal(SYM.CdReadSync);
-  a.move(R.a1, R.zero);
-
-  a.jal(SYM.SpuSetTransferStartAddr);
-  a.move(R.a0, R.s7);
-
-  // a1 = chunkBytes = min(remBytes, s5 * 2048); advance curSpuAddr & remBytes
-  a.sll(R.t0, R.s5, 11);
-  a.sltu(R.t1, R.fp, R.t0);
-  a.bne(R.t1, R.zero, 'vp_cb_ok');
-  a.move(R.a1, R.fp);                   // delay slot: remBytes < s5*2048
-  a.move(R.a1, R.t0);
-  a.label('vp_cb_ok');
-  a.subu(R.fp, R.fp, R.a1);
-  a.move(R.a0, R.s6);
-  a.jal(SYM.SpuWrite);
-  a.addu(R.s7, R.s7, R.a1);             // delay slot: curSpuAddr += chunkBytes (preserves a1!)
-
-  a.jal(SYM.SpuIsTransferCompleted);
-  a.addiu(R.a0, R.zero, 1);
-
-  a.addu(R.s2, R.s2, R.s5);
-  a.subu(R.s3, R.s3, R.s5);
-  a.bgtz(R.s3, 'vp_chunk_lp');
-  a.nop();
-
-  // Resume background XA music if it was playing (kept ducked -12 dB via Hook_CdMix!)
-  a.lw(R.t0, 20, R.sp);
-  a.nop();
-  a.beq(R.t0, R.zero, 'vp_free_buf');
-  a.nop();
-  a.jal(SYM.XA_SetMode);
-  a.nop();
-  a.jal(SYM.XA_Pause);
-  a.move(R.a0, R.zero);
-  a.jal(SYM.XA_UpdateVolume);
-  a.nop();
-
-  a.label('vp_free_buf');
-  a.jal(SYM.Mem_Free);
-  a.move(R.a0, R.s6);
-
-  // Program PS1 SPU Hardware Voice 23 registers directly @ 0x1F801D70
-  a.lui(R.t0, 0x1F80);
-  a.lhu(R.t1, 0x1D92, R.t0);
-  a.lhu(R.t2, 0x1D96, R.t0);
-  a.lhu(R.t3, 0x1D9A, R.t0);
-  a.andi(R.t1, R.t1, 0xFF7F);
-  a.andi(R.t2, R.t2, 0xFF7F);
-  a.andi(R.t3, R.t3, 0xFF7F);
-  a.sh(R.t1, 0x1D92, R.t0);
-  a.sh(R.t2, 0x1D96, R.t0);
-  a.sh(R.t3, 0x1D9A, R.t0);
-
-  a.addiu(R.t1, R.zero, 0x3FFF);
-  a.sh(R.t1, 0x1D70, R.t0);
-  a.sh(R.t1, 0x1D72, R.t0);
-
-  a.lw(R.t2, 12, R.s1);
-  a.li(R.t3, ADDR.SpuVoiceBuf >>> 3);
-  a.sh(R.t2, 0x1D74, R.t0);
-  a.sh(R.t3, 0x1D76, R.t0);
-
-  a.addiu(R.t1, R.zero, 0x00FF);
-  a.sh(R.t1, 0x1D78, R.t0);
-  a.addiu(R.t1, R.zero, 0x1FC0);
-  a.sh(R.t1, 0x1D7A, R.t0);
-
-  // s7 == ADDR.SpuVoiceBuf + totalBytes at end of chunk loop -> repeatAddr = (s7 - 16) >> 3!
-  a.addiu(R.t2, R.s7, -16);
-  a.srl(R.t2, R.t2, 3);
-  a.sh(R.t2, 0x1D7E, R.t0);
-
-  a.addiu(R.a0, R.zero, 1);
-  a.jal(SYM.SpuSetKey);
-  a.lui(R.a1, 0x0080);
-
-  a.label('vp_done');
-  a.lw(R.fp, 24, R.sp);
-  a.lw(R.s7, 28, R.sp);
-  a.lw(R.s6, 32, R.sp);
-  a.lw(R.s5, 36, R.sp);
-  a.lw(R.s3, 40, R.sp);
-  a.lw(R.s2, 44, R.sp);
-  a.lw(R.s1, 48, R.sp);
-  a.lw(R.s0, 52, R.sp);
-  a.lw(R.ra, 56, R.sp);
+  a.lw(R.ra, 20, R.sp);
   a.nop();
   a.jr(R.ra);
-  a.addiu(R.sp, R.sp, 64);
+  a.addiu(R.sp, R.sp, 24);
+
+  // --------------------------------------------------------------------------
+  // 2C. AsyncVoice_Abort() [@ 0x800E2828] — Cancels pending/active async menu voice, frees chunkBuf, returns v0=0
+  // --------------------------------------------------------------------------
+  a.label('AsyncVoice_Abort');
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+  a.addiu(R.t2, R.zero, 2);              // fills lw delay!
+  a.sw(R.zero, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+  a.beq(R.t1, R.t2, 'ava_cancel_cd');
+  a.move(R.v0, R.zero);
+  a.jr(R.ra);
+  a.nop();
+  a.label('ava_cancel_cd');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.jal('VoiceCdCancel');
+  a.nop();
+  a.la(R.t0, ADDR.g_VaStateAddr);
+  a.lw(R.a0, 28, R.t0);                  // chunkBuf
+  a.sw(R.zero, 28, R.t0);                // fills lw delay!
+  a.beq(R.a0, R.zero, 'ava_ret');
+  a.nop();
+  a.jal(SYM.Mem_Free);
+  a.nop();
+  a.label('ava_ret');
+  a.lw(R.ra, 20, R.sp);
+  a.move(R.v0, R.zero);                  // fills lw delay!
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  // (AsyncVoice_Tick lives cleanly @ 0x800ED400..0x800ED7B7 inside assembleAsyncVoiceTick()!)
 
   // --------------------------------------------------------------------------
   // 4. Hook_PlaySel_Scroll(void* g_Career)  [playsel.bin +0x3388]
+  //    INSTANT 0.0001s return! Arms 100% non-blocking AsyncVoice_Tick (ZERO scroll freeze!).
   // --------------------------------------------------------------------------
   a.label('Hook_PlaySel_Scroll');
   a.addiu(R.sp, R.sp, -32);
@@ -1381,19 +1252,24 @@ function assembleModCode() {
   a.jal(SYM.GetSelectedSkaterIdx);
   a.nop();
   a.move(R.s0, R.v0);
-
-  a.jal(ADDR.VoiceSelect_Lookup);
-  a.move(R.a0, R.s0);
-  a.bne(R.v0, R.zero, 'hs_play');
-  a.nop();
   a.jal('SkaterVoice_Stop');
   a.nop();
-  a.j('hs_ret');
+  a.jal('AsyncVoice_Abort');
   a.nop();
-
-  a.label('hs_play');
-  a.jal('SkaterVoice_Play');
+  a.jal(ADDR.VoiceSelect_Lookup);
   a.move(R.a0, R.s0);
+  a.beq(R.v0, R.zero, 'hs_ret');
+  a.nop();
+  // Skater has menu voices (Silvio 1, Lulao 2, Bolsonaro 3, Crash B. 20) -> arm non-blocking State 1!
+  a.la(R.t0, ADDR.g_VaStateAddr);
+  a.lui(R.t1, 0x800D);
+  a.lw(R.t1, 28872, R.t1);               // g_FrameCounter
+  a.sw(R.s0, 0, R.t0);                   // skaterIdx (fills lw delay!)
+  a.addiu(R.t1, R.t1, 20);               // 20-frame (0.33s) debounce so brisk scrolling skips Min 71 seeks!
+  a.sw(R.t1, 4, R.t0);                   // debounceFrame
+  a.lui(R.t2, 0x800E);
+  a.addiu(R.t3, R.zero, 1);
+  a.sw(R.t3, ADDR.g_VoiceAsyncState & 0xffff, R.t2);
 
   a.label('hs_ret');
   a.move(R.v0, R.s0);
@@ -1405,17 +1281,27 @@ function assembleModCode() {
 
   // --------------------------------------------------------------------------
   // 5. Hook_PlaySel_Confirm(sfxId, vol, pan)  [playsel.bin +0x100C]
-  //    Instant tail-jump to SFX_Play (ZERO blocking 318k-sector CD seek when
-  //    confirming Skater Select — skater already spoke on Hook_PlaySel_Scroll!).
+  //    On entry: $s1 = CPlayerSelect*! Arms silent levelsel.pre preload while submenu is open!
   // --------------------------------------------------------------------------
   a.label('Hook_PlaySel_Confirm');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.a0, 16, R.sp);
+  a.sw(R.a1, 12, R.sp);
+  a.sw(R.a2, 8, R.sp);
+  a.jal(THPS1_ADDR.Entry_PlaySelSubmenuEnter);
+  a.move(R.a0, R.s1);                    // CPlayerSelect*
+  a.lw(R.a2, 8, R.sp);
+  a.lw(R.a1, 12, R.sp);
+  a.lw(R.a0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
   a.j(SYM.SFX_Play);
-  a.nop();
+  a.addiu(R.sp, R.sp, 24);
 
   // --------------------------------------------------------------------------
   // 6. Hook_RunPlaySel(a0, a1, a2, a3)  [SLUS_010.66 @ 0x80082B80]
-  //    Lowers background music immediately on entering Skater Select (25% / -12 dB)
-  //    and restores 100% full music volume + stops Voice 23 upon exiting!
+  //    - Pre-mounts player.pre (0.00s RAM hit from 2400..2536 burst!) BEFORE Overlay_Run("playsel")!
+  //    - Manages music ducking (-12 dB), AsyncVoice abort, & MenuPreloadFinish/Abort on exit!
   // --------------------------------------------------------------------------
   a.label('Hook_RunPlaySel');
   a.addiu(R.sp, R.sp, -40);
@@ -1429,7 +1315,20 @@ function assembleModCode() {
   a.move(R.s2, R.a2);
   a.move(R.s3, R.a3);
 
-  // Set bit 0 of g_InPlaySel (0x800E27DC) -> lowers music to 25% (-12 dB)!
+  // Pre-load player.pre BEFORE Overlay_Run("playsel") while g_BurstBuf (2400..2536) is still hot in RAM!
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 29968, R.t0);               // g_PreMgr (0x800D7510)
+  a.la(R.a1, 'Str_PlayerPre');           // fills lw delay!
+  a.jal(SYM.PreMgr_IsLoaded);
+  a.nop();
+  a.bne(R.v0, R.zero, 'hrp_duck');
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 29968, R.t0);
+  a.la(R.a1, 'Str_PlayerPre');
+  a.jal(SYM.PreMgr_Load);                // 0.00s RAM memcpy from g_BurstBuf (2400..2536)!
+  a.addiu(R.a2, R.zero, 1);
+
+  a.label('hrp_duck');
   a.lui(R.t0, 0x800E);
   a.lw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.nop();
@@ -1444,18 +1343,38 @@ function assembleModCode() {
   a.move(R.a3, R.s3);
   a.move(R.s0, R.v0);
 
-  // Leaving Skater Select -> clear bit 0 of g_InPlaySel, stop Voice 23, restore music & sync Lulao Career strings!
   a.lui(R.t0, 0x800E);
   a.lw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.nop();
   a.andi(R.t1, R.t1, 0xFFFE);
-  a.jal('SkaterVoice_Stop');
+  a.jal('AsyncVoice_Abort');
   a.sw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
+  a.jal('SkaterVoice_Stop');
+  a.nop();
   a.jal(SYM.XA_UpdateVolume);
   a.nop();
   a.jal(ADDR.Entry_LulaoSync);
   a.nop();
 
+  // If heading to LevelSel (s0 == 0 && *(0x800D8394) == 2), finish levelsel.pre preload & keep ls_x.pre!
+  a.bne(R.s0, R.zero, 'hrp_abort_pre');
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, -31852, R.t0);              // g_NextMenuState (0x800D8394)
+  a.addiu(R.t2, R.zero, 2);              // 2 = LevelSel
+  a.bne(R.t1, R.t2, 'hrp_abort_pre');
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_MenuPreloadFinish);
+  a.nop();
+  a.j('hrp_done');
+  a.nop();
+
+  a.label('hrp_abort_pre');
+  a.jal(THPS1_ADDR.Entry_MenuPreloadAbortAll);
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_FreeLsExtraPre);
+  a.nop();
+
+  a.label('hrp_done');
   a.move(R.v0, R.s0);
   a.lw(R.s3, 16, R.sp);
   a.lw(R.s2, 20, R.sp);
@@ -1467,11 +1386,12 @@ function assembleModCode() {
   a.addiu(R.sp, R.sp, 40);
 
   // --------------------------------------------------------------------------
-  // Resident Mod Data & State Variables (inside 0x800E2800..0x800E2FFF)
+  // Resident Mod Data & State Variables (inside 0x800E2800..0x800E2F7F)
   // --------------------------------------------------------------------------
   a.align(4);
   a.label('g_BootPicked');   a.word(0);
   a.label('g_BootSlots');    a.bytes(Buffer.from([2, 17, 18, 0]));
+  a.label('Str_PlayerPre');  a.bytes(Buffer.from('player.pre\0\0', 'ascii'));
 
   // All 20 custom full-screen videos on disc: INTRO.STR (2) + all 19 X\*.STR (16..34)
   a.label('g_MoviePool');
@@ -1479,6 +1399,10 @@ function assembleModCode() {
     2, 16, 17, 18, 19, 20, 21, 22, 23, 24,
     25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
   ]));
+
+  // Fixed 40 B AsyncVoice State @ 0x800E2F40..0x800E2F67 (shared with AsyncVoice_Tick @ 0x800ED400!)
+  a.padTo(ADDR.g_VaStateAddr);
+  for (let i = 0; i < 10; i++) a.word(0);
 
   // Fixed Entry @ 0x800E2F80 (52 B): Secret Crash 3 Emerald Green Gem Spawn Hook (SLUS 0x80035E34)!
   // Delay slot @ 0x80035E38 already ran `ori a0, a0, 0x2C4A` -> a0 = 0x7C1B2C4A.
@@ -1518,6 +1442,283 @@ function assembleModCode() {
   console.log(`  [ASM] MODCODE: 0x${ADDR.ModCodeBase.toString(16)}..0x${a.pc().toString(16)} (${usedBytes} B / 2048 B, livre: ${2048 - usedBytes} B)`);
 
   a.padTo(ADDR.ModCodeBase + 2048);
+  return a.emit();
+}
+
+// ============================================================================
+// 2A. Assemble 100% Non-Blocking 60 Hz Async Skater Select Voice Streamer
+//     @ 0x800ED400..0x800ED7B7 (952 B right after FAST_MENU inside VOICES.DAT Sectors 18..21!)
+//     - Eliminates ALL 2.65s..4.52s scroll freezes on Silvio (1), Lulao (2), Bolsonaro (3), Crash B. (20)!
+//     - Shares Fast_Heap1LargestFree & Fast_CdKick with FAST_MENU; returns $v0 = (state == 2)!
+// ============================================================================
+function assembleAsyncVoiceTick() {
+  const a = new MipsAsm(THPS1_ADDR.AsyncVoiceTickBase);
+  const MAX_BYTES = THPS1_ADDR.AsyncVoiceTickEnd - THPS1_ADDR.AsyncVoiceTickBase; // 952 B
+
+  a.label('AsyncVoice_Tick');
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+  a.lw(R.t2, ADDR.g_InPlaySel & 0xffff, R.t0);
+  a.beq(R.t1, R.zero, 'avt_fast0');      // State 0 -> 5-cycle instant return!
+  a.andi(R.t2, R.t2, 1);                 // delay slot: bit 0 = InPlaySel
+  a.beq(R.t2, R.zero, 'avt_do_abort');   // Left PlaySel -> abort & free cleanly!
+  a.addiu(R.t3, R.zero, 2);
+  a.beq(R.t1, R.t3, 'avt_poll');
+  a.nop();
+
+  // ---- State 1 (Waiting / Debouncing): yield CD to FileIO / CDWAD / MenuPreload! ----
+  a.lw(R.t2, 18928, R.gp);               // g_CdState
+  a.lw(R.t3, 18936, R.gp);               // g_FileOpen
+  a.lui(R.t4, 0x800D);
+  a.or(R.t2, R.t2, R.t3);
+  a.lw(R.t3, 29184, R.t4);               // 0x800D7200 (FileIO busy)
+  a.lw(R.t5, 29924, R.t4);               // 0x800D74E4 (g_FileIOMgr)
+  a.or(R.t2, R.t2, R.t3);
+  a.bne(R.t2, R.zero, 'avt_bump');
+  a.nop();
+  a.beq(R.t5, R.zero, 'avt_chk_pre');
+  a.nop();
+  a.lw(R.t2, 2572, R.t5);                // g_FileIOMgr->active
+  a.nop();
+  a.bne(R.t2, R.zero, 'avt_bump');
+  a.nop();
+
+  a.label('avt_chk_pre');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.la(R.s0, ADDR.g_VaStateAddr);
+  a.jal(THPS1_ADDR.Entry_MenuPreloadBusy);
+  a.nop();
+  a.bne(R.v0, R.zero, 'avt_s1_bump');
+  a.lui(R.t4, 0x800D);
+  a.lw(R.t2, 28872, R.t4);               // g_FrameCounter
+  a.lw(R.t3, 4, R.s0);                   // debounceFrame
+  a.nop();
+  a.subu(R.t2, R.t2, R.t3);
+  a.bltz(R.t2, 'avt_ret0');
+  a.nop();
+
+  // Debounce elapsed & CD 100% idle -> resolve clip, advance round-robin, alloc 32/16 KB chunk & kick CdRead!
+  a.jal(ADDR.VoiceSelect_Lookup);
+  a.lw(R.a0, 0, R.s0);                   // delay slot: skaterIdx
+  a.beq(R.v0, R.zero, 'avt_giveup');
+  a.move(R.t3, R.v0);
+  a.lw(R.t1, 0, R.a1);
+  a.nop();
+  a.sltu(R.t2, R.t1, R.t3);
+  a.bne(R.t2, R.zero, 'avt_iok');
+  a.nop();
+  a.move(R.t1, R.zero);
+  a.label('avt_iok');
+  a.addu(R.s1, R.v1, R.t1);
+  a.addiu(R.t1, R.t1, 1);
+  a.bne(R.t1, R.t3, 'avt_ist');
+  a.nop();
+  a.move(R.t1, R.zero);
+  a.label('avt_ist');
+  a.sw(R.t1, 0, R.a1);
+
+  a.sll(R.s1, R.s1, 4);
+  a.la(R.t1, ADDR.VoiceTblBase + 0x10);
+  a.addu(R.s1, R.t1, R.s1);
+  a.lw(R.t0, 0, R.s1);                   // startSec
+  a.lw(R.t1, 4, R.s1);                   // totalSec
+  a.lw(R.t2, 8, R.s1);                   // totalBytes
+  a.lw(R.t3, 12, R.s1);                  // spuPitch
+  a.beq(R.t1, R.zero, 'avt_giveup');
+  a.sw(R.t0, 8, R.s0);
+  a.sw(R.t1, 12, R.s0);
+  a.sw(R.t2, 16, R.s0);
+  a.sw(R.t3, 24, R.s0);
+  a.li(R.t0, ADDR.SpuVoiceBuf);
+  a.sw(R.t0, 20, R.s0);
+
+  a.jal(ADDR.Entry_BurstFree);
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_FastHeap1LargestFree);
+  a.nop();
+  a.li(R.t1, 81920);
+  a.sltu(R.t2, R.v0, R.t1);
+  a.beq(R.t2, R.zero, 'avt_sz_ok');
+  a.addiu(R.s2, R.zero, 16);             // 16s = 32 KB chunk when >=80 KB free!
+  a.ori(R.t1, R.zero, 32768);
+  a.sltu(R.t2, R.v0, R.t1);
+  a.bne(R.t2, R.zero, 'avt_giveup');     // <32 KB -> skip gracefully!
+  a.addiu(R.s2, R.zero, 8);              // 8s = 16 KB chunk!
+
+  a.label('avt_sz_ok');
+  a.sw(R.s2, 36, R.s0);
+  a.sll(R.a0, R.s2, 11);
+  a.addiu(R.a1, R.zero, 1);
+  a.addiu(R.a2, R.zero, 1);
+  a.jal(SYM.Mem_Alloc);
+  a.move(R.a3, R.zero);
+  a.beq(R.v0, R.zero, 'avt_giveup');
+  a.sw(R.v0, 28, R.s0);
+
+  a.lui(R.t0, 0x800E);
+  a.addiu(R.t1, R.zero, 2);
+  a.sw(R.t1, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+  a.jal('avt_kick');
+  a.nop();
+  a.j('avt_ret1');
+  a.nop();
+
+  a.label('avt_s1_bump');
+  a.lui(R.t4, 0x800D);
+  a.lw(R.t2, 28872, R.t4);
+  a.nop();
+  a.addiu(R.t2, R.t2, 4);
+  a.j('avt_ret0');
+  a.sw(R.t2, 4, R.s0);
+
+  a.label('avt_giveup');
+  a.lui(R.t0, 0x800E);
+  a.j('avt_ret0');
+  a.sw(R.zero, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+
+  a.label('avt_bump');
+  a.lw(R.t2, 28872, R.t4);
+  a.la(R.t3, ADDR.g_VaStateAddr);
+  a.addiu(R.t2, R.t2, 4);
+  a.sw(R.t2, 4, R.t3);
+  a.label('avt_fast0');
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+
+  a.label('avt_do_abort');
+  a.j(ADDR.Entry_AsyncVoiceAbort);
+  a.nop();
+
+  // ---- State 2 (Polling Non-Blocking CdRead): 0% CPU freeze, DMA chunk -> SPU RAM! ----
+  a.label('avt_poll');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.la(R.s0, ADDR.g_VaStateAddr);
+
+  a.addiu(R.a0, R.zero, 1);
+  a.jal(SYM.CdReadSync);
+  a.move(R.a1, R.zero);
+  a.bgtz(R.v0, 'avt_ret1');
+  a.nop();
+
+  a.lw(R.s1, 20, R.s0);                  // curSpuAddr
+  a.nop();
+  a.jal(SYM.SpuSetTransferStartAddr);
+  a.move(R.a0, R.s1);
+
+  a.lw(R.t0, 32, R.s0);                  // chunkSec
+  a.lw(R.t1, 16, R.s0);                  // remBytes
+  a.lw(R.a0, 28, R.s0);                  // chunkBuf
+  a.sll(R.t0, R.t0, 11);
+  a.sltu(R.t2, R.t1, R.t0);
+  a.bne(R.t2, R.zero, 'avt_cb');
+  a.move(R.s2, R.t1);
+  a.move(R.s2, R.t0);
+  a.label('avt_cb');
+  a.subu(R.t1, R.t1, R.s2);
+  a.sw(R.t1, 16, R.s0);
+  a.addu(R.s1, R.s1, R.s2);
+  a.sw(R.s1, 20, R.s0);
+  a.jal(SYM.SpuWrite);
+  a.move(R.a1, R.s2);
+  a.jal(SYM.SpuIsTransferCompleted);
+  a.addiu(R.a0, R.zero, 1);
+
+  a.lw(R.t0, 8, R.s0);
+  a.lw(R.t1, 12, R.s0);
+  a.lw(R.t2, 32, R.s0);
+  a.nop();
+  a.addu(R.t0, R.t0, R.t2);
+  a.subu(R.t1, R.t1, R.t2);
+  a.sw(R.t0, 8, R.s0);
+  a.sw(R.t1, 12, R.s0);
+  a.blez(R.t1, 'avt_play');
+  a.nop();
+  a.jal('avt_kick');
+  a.nop();
+  a.j('avt_ret1');
+  a.nop();
+
+  a.label('avt_play');
+  a.lui(R.t0, 0x800E);
+  a.sw(R.zero, ADDR.g_VoiceAsyncState & 0xffff, R.t0);
+  a.lw(R.a0, 28, R.s0);
+  a.sw(R.zero, 28, R.s0);
+  a.beq(R.a0, R.zero, 'avt_spu');
+  a.nop();
+  a.jal(SYM.Mem_Free);
+  a.nop();
+
+  a.label('avt_spu');
+  a.lui(R.t0, 0x1F80);
+  a.lhu(R.t1, 0x1D92, R.t0);
+  a.lhu(R.t2, 0x1D96, R.t0);
+  a.lhu(R.t3, 0x1D9A, R.t0);
+  a.andi(R.t1, R.t1, 0xFF7F);
+  a.andi(R.t2, R.t2, 0xFF7F);
+  a.andi(R.t3, R.t3, 0xFF7F);
+  a.sh(R.t1, 0x1D92, R.t0);
+  a.sh(R.t2, 0x1D96, R.t0);
+  a.sh(R.t3, 0x1D9A, R.t0);
+  a.addiu(R.t1, R.zero, 0x3FFF);
+  a.sh(R.t1, 0x1D70, R.t0);
+  a.sh(R.t1, 0x1D72, R.t0);
+  a.lw(R.t2, 24, R.s0);
+  a.li(R.t3, ADDR.SpuVoiceBuf >>> 3);
+  a.sh(R.t2, 0x1D74, R.t0);
+  a.sh(R.t3, 0x1D76, R.t0);
+  a.addiu(R.t1, R.zero, 0x00FF);
+  a.sh(R.t1, 0x1D78, R.t0);
+  a.addiu(R.t1, R.zero, 0x1FC0);
+  a.sh(R.t1, 0x1D7A, R.t0);
+  a.addiu(R.t2, R.s1, -16);
+  a.srl(R.t2, R.t2, 3);
+  a.sh(R.t2, 0x1D7E, R.t0);
+  a.addiu(R.a0, R.zero, 1);
+  a.jal(SYM.SpuSetKey);
+  a.lui(R.a1, 0x0080);
+
+  a.label('avt_ret0');
+  a.j('avt_epi');
+  a.move(R.v0, R.zero);
+  a.label('avt_ret1');
+  a.addiu(R.v0, R.zero, 1);
+  a.label('avt_epi');
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  // Internal helper: avt_kick($s0 = &g_VaState) -> calls shared Fast_CdKick(absLba, chunkSec, chunkBuf)!
+  a.label('avt_kick');
+  a.lw(R.t0, 12, R.s0);                  // remSec
+  a.lw(R.t1, 36, R.s0);                  // maxChunkSec
+  a.lw(R.t2, 8, R.s0);                   // curSec
+  a.sltu(R.t3, R.t0, R.t1);
+  a.bne(R.t3, R.zero, 'avk_ok');
+  a.move(R.a1, R.t0);
+  a.move(R.a1, R.t1);
+  a.label('avk_ok');
+  a.sw(R.a1, 32, R.s0);                  // chunkSec
+  a.lui(R.t3, 0x800E);
+  a.lw(R.t3, ADDR.g_VoicesBaseLba & 0xffff, R.t3);
+  a.lw(R.a2, 28, R.s0);                  // chunkBuf (fills lw delay!)
+  a.j(THPS1_ADDR.Entry_FastCdKick);      // tail-call Fast_CdKick(absLba, chunkSec, chunkBuf)!
+  a.addu(R.a0, R.t3, R.t2);              // delay slot: absLba = g_VoicesBaseLba + curSec!
+
+  const avUsed = a.pc() - THPS1_ADDR.AsyncVoiceTickBase;
+  if (avUsed > MAX_BYTES) throw new Error(`ASYNC_VOICE excede ${MAX_BYTES} B (${avUsed} B)!`);
+  console.log(`  [ASM] ASYNC_VOICE : 0x${THPS1_ADDR.AsyncVoiceTickBase.toString(16)}..0x${a.pc().toString(16)} (${avUsed} B / ${MAX_BYTES} B, livre: ${MAX_BYTES - avUsed} B)`);
   return a.emit();
 }
 
@@ -3773,13 +3974,15 @@ function applyAll() {
     }
   }
 
-  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx & THPS1 Engine Block (20 KB)
+  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx, THPS1 Engine Block (22 KB), ASYNC_VOICE & FAST_MENU (3,552 B!)
   const slusTail = assembleSlusTailCompact();
   const modCode = assembleModCode();
   const bailHookCode = assembleBailHookCode();
   const { block: thps1Block, manifest: thps1Manifest, specialPromptStrs } = buildThps1ResidentBlock();
+  const asyncVoiceBuf = assembleAsyncVoiceTick();
+  const fastMenuCode = assembleFastMenuCode(asyncVoiceBuf);
 
-  // 2. Build/update VOICES.DAT (41 menu clips @ 11025 Hz + ring-doubled LULAO_GPBANK @ 6890.625 Hz)
+  // 2. Build/update VOICES.DAT (53 menu clips @ 11025 Hz + ring-doubled LULAO/BOLSO/CRASH GP banks)
   //    and assemble LULAO_CODE + LULAO_STRDATA with the exact finalized GPBANK startSector & ring tables!
   console.log('');
   let lulaoCode = null;
@@ -3796,7 +3999,7 @@ function applyAll() {
     // Embed Crash B. Zero-Stall SFX Code (704 B) into LULAO_STRDATA free slack @ +0xB40..+0xDFF!
     const crashSfxCode = assembleCrashSfxCode(gpMeta, lulaoLabels);
     crashSfxCode.copy(lulaoStrData, 0xB40);
-    return Buffer.concat([lulaoCode, lulaoStrData, thps1Block]); // 34816 B (Sectors 2..18)
+    return { extra: Buffer.concat([lulaoCode, lulaoStrData, thps1Block]), fastMenu: fastMenuCode };
   });
 
   // 3. Patch SLUS_010.66 (exact same file size 864,256 B!)
@@ -3809,9 +4012,9 @@ function applyAll() {
   patchWord(slus, ramToOff(0x800D50F8), 0x74756843, 0x6B63694B,                   'Fix School II G6 "Kick" @ 0x800D50F8');
   patchWord(slus, ramToOff(0x800D50FC), 0x6F686E69, 0x70696C66,                   'Fix School II G6 "flip" @ 0x800D50FC');
 
-  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800]);
+  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800, 0x800ED000]);
   patchWord(slus, ramToOff(0x800A294C), 0x3C04800E, 0x3C04800F,                   'InitHeap lui @ 0x800A294C');
-  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484D000,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800]);
+  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484D800,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800, 0x2484D000]);
   patchWord(slus, ramToOff(0x80053690), 0x28620018, 0x28620017,                   'Reserve SPU Voice 23 @ 0x80053690');
   patchWord(slus, ramToOff(0x800527B8), jalWord(SYM.SFX_FindGlobal),      jalWord(ADDR.Tramp_BailSfx),        'Hook SFX_Play Bail Round-Robin @ 0x800527B8');
   patchWord(slus, ramToOff(0x8006CAD4), jalWord(SYM.Movies_Init),         jalWord(ADDR.Mod_BootInit),         'Hook Movies_Init @ 0x8006CAD4');
@@ -3860,10 +4063,21 @@ function applyAll() {
     throw new Error(`CD.HED[61] nao e playsel.bin esperado: hash=0x${playselHash.toString(16)}, sz=${playselSz}`);
   }
   const wad = fs.readFileSync(wadPath);
-  patchWord(wad, playselOff + 0x3388, jalWord(SYM.GetSelectedSkaterIdx), jalWord(ADDR.Tramp_PlaySelScroll),  'playsel.bin Scroll  +0x3388', [jalWord(0x800E2780)]);
-  patchWord(wad, playselOff + 0x100C, jalWord(SYM.SFX_Play),             jalWord(ADDR.Tramp_PlaySelConfirm), 'playsel.bin Confirm +0x100C', [jalWord(0x800E27A8)]);
-  patchWord(wad, playselOff + 0x415C, 0x240400EC,                        0x240400EC,                         'playsel.bin Restore Fade arg +0x415C', [0x2404001C, 0x24040070]);
-  patchWord(wad, playselOff + 0x4160, 0x0C0138C7,                        0x00000000,                         'playsel.bin NOP Fade_Start(PlaySel->LevelSel) -> ZERO black screen +0x4160');
+  patchWord(wad, playselOff + 0x095C, 0x0C016A5A,                        jalWord(THPS1_ADDR.Entry_BuildLsExtraPre),     'playsel.bin Build ls_x.pre (27KB RAM) +0x095C');
+  patchWord(wad, playselOff + 0x09E8, 0x0C014606,                        0x00000000,                                    'playsel.bin NOP 29f VRAM_RebuildFreeList exit +0x09E8');
+  patchWord(wad, playselOff + 0x100C, jalWord(SYM.SFX_Play),             jalWord(ADDR.Tramp_PlaySelConfirm),            'playsel.bin Confirm + Submenu Preload +0x100C', [jalWord(0x800E27A8)]);
+  patchWord(wad, playselOff + 0x12D4, 0x0C0149AD,                        jalWord(THPS1_ADDR.Entry_PlaySelSubmenuCancel),'playsel.bin Submenu Cancel (Triangle) +0x12D4');
+  patchWord(wad, playselOff + 0x3388, jalWord(SYM.GetSelectedSkaterIdx), jalWord(ADDR.Tramp_PlaySelScroll),             'playsel.bin Scroll (Async Voice) +0x3388', [jalWord(0x800E2780)]);
+  patchWord(wad, playselOff + 0x3FAC, 0x0C0146DC,                        jalWord(THPS1_ADDR.Entry_VramFullResetWrap),   'playsel.bin VramFullResetWrap (init) +0x3FAC');
+  patchWord(wad, playselOff + 0x4124, 0x0C01D2FC,                        jalWord(THPS1_ADDR.Entry_PlaySelExitStart),    'playsel.bin PlaySelExitStart (skip coalesce) +0x4124');
+  patchWord(wad, playselOff + 0x415C, 0x240400EC,                        0x240400EC,                                    'playsel.bin Restore Fade arg +0x415C', [0x2404001C, 0x24040070]);
+  patchWord(wad, playselOff + 0x4160, 0x0C0138C7,                        0x00000000,                                    'playsel.bin NOP Fade_Start(PlaySel->LevelSel) +0x4160');
+  patchWord(wad, playselOff + 0x428C, 0x0C0146DC,                        jalWord(THPS1_ADDR.Entry_VramFullResetWrap),   'playsel.bin VramFullResetWrap (exit) +0x428C');
+  patchWord(wad, playselOff + 0x45A8, 0x0C014606,                        jalWord(THPS1_ADDR.Entry_FastVramCoalesce),    'playsel.bin FastVramCoalesce (<0.5ms scroll) +0x45A8');
+  patchWord(wad, playselOff + 0x4C1C, 0x28420007,                        0x28420004,                                    'playsel.bin CSkaterCache evict threshold 7->4 +0x4C1C');
+  patchWord(wad, playselOff + 0x4C28, 0x24120007,                        0x24120003,                                    'playsel.bin CSkaterCache evict start idx 7->3 +0x4C28');
+  patchWord(wad, playselOff + 0x4C30, 0x27B10034,                        0x27B10024,                                    'playsel.bin CSkaterCache evict stack ptr 52->36 +0x4C30');
+  patchWord(wad, playselOff + 0x4D9C, 0x28820006,                        0x28820003,                                    'playsel.bin CSkaterCache prefetch window 6->3 +0x4D9C');
 
   // 5. Apply Complete THPS1-in-THPS2 Interleaved 19-Level + Special Levels Engine Patches (SLUS_010.66 + levelsel.bin + levelsel.pre + options.bin + frontend overlays)
   applyThps1EnginePatches(slus, wad, hed, specialPromptStrs);

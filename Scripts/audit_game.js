@@ -135,11 +135,22 @@ try {
   const wadThps1Ref = Buffer.from(origWadForRef);
   const hedThps1Ref = Buffer.from(origHedForRef);
   {
-    // Pre-apply playsel.bin's 3 voice/fade hooks before THPS1+Crash engine patches (matching patch_random_videos_and_voices.js order!)
+    // Pre-apply playsel.bin's voice/fade/Turbo Menu v2 hooks before THPS1+Crash engine patches (matching patch_random_videos_and_voices.js order!)
     const psRefOff = hedThps1Ref.readUInt32LE(61 * 12 + 4);
-    wadThps1Ref.writeUInt32LE(jalWord(ADDR.Tramp_PlaySelScroll),  psRefOff + 0x3388);
-    wadThps1Ref.writeUInt32LE(jalWord(ADDR.Tramp_PlaySelConfirm), psRefOff + 0x100C);
-    wadThps1Ref.writeUInt32LE(0x00000000,                         psRefOff + 0x4160);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_BuildLsExtraPre),      psRefOff + 0x095C);
+    wadThps1Ref.writeUInt32LE(0x00000000,                                     psRefOff + 0x09E8);
+    wadThps1Ref.writeUInt32LE(jalWord(ADDR.Tramp_PlaySelConfirm),             psRefOff + 0x100C);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_PlaySelSubmenuCancel), psRefOff + 0x12D4);
+    wadThps1Ref.writeUInt32LE(jalWord(ADDR.Tramp_PlaySelScroll),              psRefOff + 0x3388);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_VramFullResetWrap),    psRefOff + 0x3FAC);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_PlaySelExitStart),     psRefOff + 0x4124);
+    wadThps1Ref.writeUInt32LE(0x00000000,                                     psRefOff + 0x4160);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_VramFullResetWrap),    psRefOff + 0x428C);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_FastVramCoalesce),     psRefOff + 0x45A8);
+    wadThps1Ref.writeUInt32LE(0x28420004,                                     psRefOff + 0x4C1C);
+    wadThps1Ref.writeUInt32LE(0x24120003,                                     psRefOff + 0x4C28);
+    wadThps1Ref.writeUInt32LE(0x27B10024,                                     psRefOff + 0x4C30);
+    wadThps1Ref.writeUInt32LE(0x28820003,                                     psRefOff + 0x4D9C);
     const savedLog = console.log;
     console.log = () => {};
     try {
@@ -193,9 +204,9 @@ try {
     [0x80082EF0, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082F70, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082FD4, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
-    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x3000 = 0x800ED000)
-    [0x800A2950, 0x2484D000],                          // InitHeap start -> 0x800ED000 (above boot-resident CASHART @ 0x800EB800!)
-    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800ED000
+    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x2800 = 0x800ED800)
+    [0x800A2950, 0x2484D800],                          // InitHeap start -> 0x800ED800 (above boot-resident CASHART+FAST_MENU+ASYNC_VOICE!)
+    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800ED800
   ]);
   const isTextPool = (off) => (off >= 0x059BC0 && off < 0x05BC00) || (off >= 0x0A0000 && off < 0x0D2E74);
   const isModTail = (ram) => ram >= 0x800E2680 && ram < 0x800E2800;
@@ -1053,7 +1064,7 @@ try {
         if (!gotThps1Blk.equals(expThps1Blk)) {
           fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 21 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART 6KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 22 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART + FAST_MENU + ASYNC_VOICE 8KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
         }
       }
     }

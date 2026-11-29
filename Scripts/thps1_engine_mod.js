@@ -55,7 +55,7 @@ const SLUS_HDR = 0x800;
 const THPS1_ADDR = {
   Base:              0x800E6000,
   TotalBytes:        11 * 2048, // 22,528 B (0x800E6000..0x800EB7FF = VOICES.DAT Sectors 7..17!)
-  NewHeapStart:      0x800ED000, // Heap begins right after boot-resident CASHART (0x800EB800..0x800ECFFF)
+  NewHeapStart:      0x800ED800, // Heap begins right after boot-resident CASHART + FAST_MENU + ASYNC_VOICE (0x800EB800..0x800ED7FF)
 
   ExtLevelTable:     0x800E6000, // 22 * 0x174 = 8,184 B -> 0x800E7FF8 (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egypt, 21 Flaming Passion Arabia!)
 
@@ -73,8 +73,8 @@ const THPS1_ADDR = {
   Thps1GapList:      0x800E8898, // 32+1 * 12 B = 396 B -> 0x800E8A24 (live THPS1 + Egypt + Flaming Passion G6/G7 gap table!)
   CareerResetAux:    0x800E8A24, // 68 B -> 0x800E8A68: Entry_CareerResetAux (zeroes ExtCareer 2000B + SpecialCareer 504B!)
   Thps1Hed:          0x800B873C, // Relocated into freed SLUS g_LevelTable RAM (54 * 12 + 4 = 652 B, 48 used!)
-  TurboBurstBase:    0x800E8A68, // 576 B -> 0x800E8CA8: Entry_BurstCdOpen (572 B used, contiguous CD-ROM streaming cache!)
-  Thps1StringsSpill: 0x800E8CA8, // 856 B overflow string pool -> 0x800E9000
+  TurboBurstBase:    0x800E8A68, // 608 B -> 0x800E8CC8: Entry_BurstCdOpen (contiguous CD-ROM streaming cache + 24KB PlaySel margin!)
+  Thps1StringsSpill: 0x800E8CC8, // 824 B overflow string pool -> 0x800E9000
 
   Thps1Strings:      0x800E9000, // 1,760 B primary string pool -> 0x800E96E0
   g_Thps1BaseLba:    0x800E96E0,
@@ -142,6 +142,40 @@ const THPS1_ADDR = {
   Entry_LevelSelFastMap:      0x800EA110,
   Entry_SetGapList:           0x800EA118,
   Entry_GapChecklistGuard:    0x800EA120,
+
+  // Boot-Resident Turbo Menu Engine v2 @ 0x800ECA20..0x800ED7FF (3,552 B contiguous right after CASHART 4,640 B!):
+  //   - 0x800ECA20..0x800ED3FF (2,528 B): FAST_MENU (VRAM accelerator, CarSel/PlaySel async preloader, ls_x.pre RAM builder, shared helpers)
+  //   - 0x800ED400..0x800ED7B7 (  952 B): ASYNC_VOICE (60 Hz non-blocking Skater Select voice streamer)
+  //   - 0x800ED7B8..0x800ED7FF (   72 B): Fixed FastMenuState (44 B) + "ls_x.pre" (12 B) + "carsel.pre" (12 B)
+  FastMenuBase:               0x800ECA20,
+  FastMenuCodeEnd:            0x800ED430, // 2,576 B for FAST_MENU code
+  AsyncVoiceTickBase:         0x800ED430, //   900 B for AsyncVoice_Tick -> 0x800ED7B4
+  AsyncVoiceTickEnd:          0x800ED7B4,
+  FastMenuHoldXaFrame:        0x800ED7B4, //     4 B: self-healing XA hold target frame across CarSel->PlaySel & PlaySel->LevelSel!
+  FastMenuState:              0x800ED7B8, //    44 B fixed state (+0..+40) -> 0x800ED7E3
+  FastMenuStrLsExtra:         0x800ED7E4, // "ls_x.pre\0\0\0\0" (12 B)
+  FastMenuStrCarSel:          0x800ED7F0, // "carsel.pre\0\0" (12 B)
+  FastMenuTotalBytes:         3552,       // 0x800ECA20..0x800ED7FF
+
+  Entry_FastVramCoalesce:     0x800ECA20, // <0.5ms coalesce loop (replaces 29f VRAM_RebuildFreeList on PlaySel skater scroll!)
+  Entry_VramCoalesceGuard:    0x800ECA28, // Skips 12f Font_Unload VRAM_Coalesce right before VRAM_FullReset on PlaySel exit!
+  Entry_PlaySelExitStart:     0x800ECA30, // Hooks playsel +0x4124: aborts async voice & sets g_SkipVramCoalesce = 1
+  Entry_VramFullResetWrap:    0x800ECA38, // Hooks playsel +0x3fac / +0x428c: clears g_SkipVramCoalesce = 0 & calls VRAM_FullReset
+  Entry_HookRunCarSel:        0x800ECA40, // Hooks SLUS 0x80082B18: non-blocking CarSel idle preload of 2400..2536 (274 KB)!
+  Entry_HookLevelSelPre:      0x800ECA48, // Hooks SLUS 0x80082C10: PreMgr_Load("levelsel.pre") + mounts 27 KB ls_x.pre in slot 1!
+  Entry_HookLevelSelUnload:   0x800ECA50, // Hooks SLUS 0x80082C50: defensively unloads ls_x.pre + PreMgr_Unload("levelsel.pre")
+  Entry_LevelSelInitDone:     0x800ECA58, // Hooks levelsel +0x0154: unloads 27 KB ls_x.pre BEFORE Frame 1 / preview FMV!
+  Entry_MenuPreloadTick:      0x800ECA60, // 60 Hz non-blocking preloader ticker (CarSel 2400..2536 & PlaySel Submenu 1568..1705)
+  Entry_MenuPreloadAbortCd:   0x800ECA68, // 7-cycle fast-path CDWAD_Open guard: aborts in-flight background CdRead in <1ms!
+  Entry_MenuPreloadAbortAll:  0x800ECA70, // Full cancel (aborts armed/in-flight/committed preload + frees buffer)
+  Entry_MenuPreloadFinish:    0x800ECA78, // Drains remaining sectors of in-flight preload & commits g_BurstBuf!
+  Entry_PlaySelSubmenuEnter:  0x800ECA80, // Aborts pending voice, arms PlaySel Submenu levelsel.pre preload & evicts off-screen neighbors!
+  Entry_PlaySelSubmenuCancel: 0x800ECA88, // Hooks playsel +0x12d4: cancels levelsel.pre preload on Triangle & tail-jumps SFX_Play!
+  Entry_BuildLsExtraPre:      0x800ECA90, // Hooks playsel +0x095c: copies 27 KB (s2font3 + s2win4 + s2medal1..3) from player.pre in RAM!
+  Entry_FreeLsExtraPre:       0x800ECA98, // Frees g_LsExtraPreBuf if PlaySel exited to non-LevelSel screen!
+  Entry_MenuPreloadBusy:      0x800ECAA0, // Leaf: returns v0 = 1 if MenuPreload CdRead is currently in flight (state == 2), else 0
+  Entry_FastHeap1LargestFree: 0x800ECAA8, // Shared leaf helper: returns $v0 = largest contiguous free block in Heap[1]
+  Entry_FastCdKick:           0x800ECAB0, // Shared helper: ($a0=absLba, $a1=nSec, $a2=buf) pauses XA if active + kicks non-blocking CdRead!
 };
 
 // Normal Carousel Display/Progression Order (20 normal slots: THPS2 <-> THPS1 strictly interleaved 0..18 + Custom Park 10 at slot 19).
@@ -2190,8 +2224,15 @@ function assembleTurboBurstCode() {
   a.addu(R.t4, R.s5, R.t3);        // burstStartSec = fileSec + startDelta
   a.sw(R.t4, 24, R.sp);            // persist burstStartSec across Mem_Alloc / CdRead!
   a.sll(R.t5, R.s6, 11);           // allocBytes = nSec * 2048
-  a.lui(R.t2, 0x0001);             // 65,536 B (64 KB) untouched safety margin (100% OOM-proof!)
-  a.addu(R.t5, R.t5, R.t2);        // minFree = allocBytes + 64 KB (allows cab/Lulao & 147s level-core bursts!)
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t0, 0x27DC, R.t0);        // g_InPlaySel (bit 0 = inside Skater Select)
+  a.lui(R.t2, 0x0001);             // default 65,536 B (64 KB) gameplay safety margin (fills lw delay!)
+  a.andi(R.t0, R.t0, 1);
+  a.beq(R.t0, R.zero, 'bco_m_ok');
+  a.nop();
+  a.ori(R.t2, R.zero, 24576);      // PlaySel menu: 24 KB margin -> ALL 21 skaters hit single-read burst even with 3 cached!
+  a.label('bco_m_ok');
+  a.addu(R.t5, R.t5, R.t2);        // minFree = allocBytes + safetyMargin
 
   a.label('bco_alloc');
   // Walk Heap[1] freeList @ 19112(gp) -> t6 = largestFree (100% OOM-proof!)
@@ -2560,6 +2601,768 @@ function assembleLevelSelSpecialCode() {
 }
 
 // ============================================================================
+// 2F. Assemble Boot-Resident Turbo Menu Engine v2 @ 0x800ECA20..0x800ED7FF (3,552 B contiguous right after CASHART!)
+//       - 0x800ECA20..0x800ED3FF (2,528 B): FAST_MENU (VRAM accelerator, CarSel/PlaySel async preloader, ls_x.pre RAM builder, shared helpers)
+//       - 0x800ED400..0x800ED7B7 (  952 B): ASYNC_VOICE (injected via optional asyncVoiceBuf parameter)
+//       - 0x800ED7B8..0x800ED7FF (   72 B): Fixed FastMenuState (44 B) + "ls_x.pre" (12 B) + "carsel.pre" (12 B)
+// ============================================================================
+function assembleFastMenuCode(asyncVoiceBuf = null) {
+  const a = new MipsAsm(THPS1_ADDR.FastMenuBase);
+  const FMS_OFF = -10312; // 0x800F0000 - 10312 = 0x800ED7B8 (THPS1_ADDR.FastMenuState)
+
+  // Fixed Entry Jump Table @ 0x800ECA20 (19 entries x 8 B = 152 B)
+  a.j('FastVramCoalesce');      a.nop(); // 0x800ECA20
+  a.j('VramCoalesceGuard');     a.nop(); // 0x800ECA28
+  a.j('PlaySelExitStart');      a.nop(); // 0x800ECA30
+  a.j('VramFullResetWrap');     a.nop(); // 0x800ECA38
+  a.j('HookRunCarSel');         a.nop(); // 0x800ECA40
+  a.j('HookLevelSelPre');       a.nop(); // 0x800ECA48
+  a.j('HookLevelSelUnload');    a.nop(); // 0x800ECA50
+  a.j('LevelSelInitDone');      a.nop(); // 0x800ECA58
+  a.j('MenuPreloadTick');       a.nop(); // 0x800ECA60
+  a.j('MenuPreloadAbortCd');    a.nop(); // 0x800ECA68
+  a.j('MenuPreloadAbortAll');   a.nop(); // 0x800ECA70
+  a.j('MenuPreloadFinish');     a.nop(); // 0x800ECA78
+  a.j('PlaySelSubmenuEnter');   a.nop(); // 0x800ECA80
+  a.j('PlaySelSubmenuCancel');  a.nop(); // 0x800ECA88
+  a.j('BuildLsExtraPre');       a.nop(); // 0x800ECA90
+  a.j('FreeLsExtraPre');        a.nop(); // 0x800ECA98
+  a.j('MenuPreloadBusy');       a.nop(); // 0x800ECAA0
+  a.j('Fast_Heap1LargestFree'); a.nop(); // 0x800ECAA8
+  a.j('Fast_CdKick');           a.nop(); // 0x800ECAB0
+
+  // ---- Shared Helper A: Fast_Heap1LargestFree() -> $v0 = largest contiguous free block in Heap[1] ----
+  a.label('Fast_Heap1LargestFree');
+  a.lw(R.t0, 19112, R.gp);
+  a.move(R.v0, R.zero);
+  a.label('fhlf_lp');
+  a.beq(R.t0, R.zero, 'fhlf_r');
+  a.nop();
+  a.lw(R.t1, 0, R.t0);
+  a.lw(R.t0, 4, R.t0);
+  a.srl(R.t1, R.t1, 4);
+  a.sltu(R.t2, R.v0, R.t1);
+  a.beq(R.t2, R.zero, 'fhlf_lp');
+  a.nop();
+  a.j('fhlf_lp');
+  a.move(R.v0, R.t1);
+  a.label('fhlf_r');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Shared Helper B: Fast_CdKick($a0=absLba, $a1=nSec, $a2=buf) ----
+  a.label('Fast_CdKick');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.move(R.s0, R.a0);
+  a.move(R.s1, R.a1);
+  a.move(R.s2, R.a2);
+  a.lw(R.t0, 14704, R.gp);
+  a.lw(R.t1, 14712, R.gp);
+  a.addiu(R.t2, R.zero, 1);
+  a.beq(R.t0, R.zero, 'fck_cd');
+  a.nop();
+  a.bne(R.t1, R.zero, 'fck_cd');
+  a.lui(R.t3, 0x800F);             // 0x800EB2E0 = 0x800F0000 - 19744 (1-insn!)
+  a.sw(R.t2, -19724, R.t3);        // g_BurstXaSaved (0x800EB2F4 = 0x800F0000 - 19724)!
+  a.jal(0x80038D60);
+  a.addiu(R.a0, R.zero, 1);
+  a.label('fck_cd');
+  a.move(R.a0, R.s0);
+  a.jal(0x800A1698);               // CdIntToPos(absLba, sp+16)
+  a.addiu(R.a1, R.sp, 16);
+  a.addiu(R.a0, R.zero, 2);        // CdlSetloc
+  a.addiu(R.a1, R.sp, 16);
+  a.jal(0x800A08C4);               // CdControl
+  a.move(R.a2, R.zero);
+  a.move(R.a0, R.s1);
+  a.move(R.a1, R.s2);
+  a.jal(0x800A5B30);               // CdRead(nSec, buf, 0x80)
+  a.addiu(R.a2, R.zero, 0x80);
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  // ---- Internal Helper C & D: Preload_CancelActive / Preload_CommitBuf ($s0 = &FastMenuState) ----
+  a.label('Preload_CancelActive');
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.jal(0x800E2830);               // Entry_VoiceCdCancel
+  a.sw(R.zero, 8, R.s0);
+  a.lw(R.a0, 20, R.s0);
+  a.sw(R.zero, 20, R.s0);
+  a.beq(R.a0, R.zero, 'pca_r');
+  a.nop();
+  a.jal(0x800551A8);
+  a.nop();
+  a.label('pca_r');
+  a.lw(R.ra, 12, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 16);
+
+  a.label('Preload_CommitBuf');
+  a.lui(R.t0, 0x800F);             // g_TurboState = 0x800EB2E0 = 0x800F0000 - 19744!
+  a.lw(R.t1, 20, R.s0);
+  a.lw(R.t2, 24, R.s0);
+  a.lw(R.t3, 28, R.s0);
+  a.sw(R.zero, 20, R.s0);
+  a.sw(R.t1, -19736, R.t0);        // +8 g_BurstBuf
+  a.sw(R.t2, -19732, R.t0);        // +12 g_BurstStartSec
+  a.addu(R.t3, R.t2, R.t3);
+  a.jr(R.ra);
+  a.sw(R.t3, -19728, R.t0);        // +16 g_BurstEndSec
+
+  // ---- 1..4. VRAM Accelerator: FastVramCoalesce / VramCoalesceGuard / PlaySelExitStart / VramFullResetWrap ----
+  a.label('FastVramCoalesce');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s1, 16, R.sp);
+  a.sw(R.s0, 12, R.sp);
+  a.label('fvc_out');
+  a.lw(R.s0, 18768, R.gp);
+  a.move(R.s1, R.zero);
+  a.beq(R.s0, R.zero, 'fvc_dn');
+  a.nop();
+  a.label('fvc_in');
+  a.jal(0x800514DC);               // VRAM_Coalesce(s0)
+  a.move(R.a0, R.s0);
+  a.lw(R.s0, 8, R.s0);
+  a.or(R.s1, R.s1, R.v0);
+  a.bne(R.s0, R.zero, 'fvc_in');
+  a.nop();
+  a.bne(R.s1, R.zero, 'fvc_out');
+  a.nop();
+  a.label('fvc_dn');
+  a.lw(R.s0, 12, R.sp);
+  a.lw(R.s1, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('VramCoalesceGuard');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF, R.t0);       // g_SkipVramCoalesce
+  a.nop();
+  a.beq(R.t1, R.zero, 'vcg_go');
+  a.nop();
+  a.jr(R.ra);
+  a.nop();
+  a.label('vcg_go');
+  a.j(0x800514DC);
+  a.nop();
+
+  a.label('PlaySelExitStart');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.a0, 16, R.sp);
+  a.lui(R.t0, 0x800F);
+  a.addiu(R.t1, R.zero, 1);
+  a.jal(0x800E2828);               // Entry_AsyncVoiceAbort
+  a.sw(R.t1, FMS_OFF, R.t0);       // g_SkipVramCoalesce = 1
+  a.lw(R.a0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x80074BF0);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('VramFullResetWrap');
+  a.lui(R.t0, 0x800F);
+  a.j(0x80051B70);
+  a.sw(R.zero, FMS_OFF, R.t0);     // g_SkipVramCoalesce = 0
+
+  // ---- 5. HookRunCarSel (SLUS 0x80082B18) ----
+  a.label('HookRunCarSel');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a3);
+  a.lui(R.t0, 0x800F);
+  a.lui(R.t1, 0x800D);
+  a.lw(R.t1, 28872, R.t1);
+  a.addiu(R.t2, R.zero, 1);
+  a.addiu(R.t1, R.t1, 6);
+  a.sw(R.t2, FMS_OFF + 8, R.t0);   // state = 1
+  a.sw(R.t2, FMS_OFF + 12, R.t0);  // kind = 1 (CarSel)
+  a.sw(R.t1, FMS_OFF + 16, R.t0);  // readyFrame
+  a.addiu(R.t2, R.zero, 2400);
+  a.sw(R.t2, FMS_OFF + 24, R.t0);  // startSec = 2400
+  a.addiu(R.t2, R.zero, 137);
+  a.jal(0x80023418);               // Overlay_Run("carsel", 0, 0, &exitCode)
+  a.sw(R.t2, FMS_OFF + 28, R.t0);  // nSec = 137
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, 0, R.s0);             // exitCode
+  a.addiu(R.t2, R.zero, -1);
+  a.sw(R.zero, FMS_OFF, R.t0);
+  a.beq(R.t1, R.t2, 'hrc_ab');
+  a.nop();
+  a.jal('MenuPreloadFinish');
+  a.nop();
+  a.j('mpac_r');
+  a.nop();
+  a.label('hrc_ab');
+  a.jal('MenuPreloadAbortAll');
+  a.nop();
+  a.j('mpac_r');
+  a.nop();
+
+  // ---- 6..9. Zero-CDRead RAM ls_x.pre (27 KB: s2font3 + s2win4 + s2medal1..3) ----
+  a.label('BuildLsExtraPre');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.ra, 28, R.sp);
+  a.sw(R.s0, 24, R.sp);
+  a.sw(R.s1, 20, R.sp);
+  a.sw(R.s2, 16, R.sp);
+  a.move(R.s0, R.a0);
+  a.move(R.s1, R.a1);
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 4, R.t0);
+  a.addiu(R.t2, R.s0, 4);
+  a.bne(R.t1, R.zero, 'blep_u');
+  a.addiu(R.t3, R.zero, 16);
+  a.addiu(R.t5, R.zero, 33);       // player.pre has exactly 33 files
+  a.label('blep_f');
+  a.lw(R.s2, 0, R.t2);
+  a.nop();
+  a.beq(R.s2, R.zero, 'blep_nx');
+  a.nop();
+  a.lw(R.t4, 0, R.s2);
+  a.nop();
+  a.beq(R.t4, R.t5, 'blep_ok');
+  a.label('blep_nx');
+  a.addiu(R.t3, R.t3, -1);
+  a.bne(R.t3, R.zero, 'blep_f');
+  a.addiu(R.t2, R.t2, 4);
+  a.j('blep_u');
+  a.nop();
+  a.label('blep_ok');
+  a.ori(R.a0, R.zero, 27000);      // 4 + 3440 + 23552 = 26,996 B
+  a.addiu(R.a1, R.zero, 1);
+  a.addiu(R.a2, R.zero, 1);
+  a.jal(0x8005515C);
+  a.move(R.a3, R.zero);
+  a.beq(R.v0, R.zero, 'blep_u');
+  a.lui(R.t0, 0x800F);
+  a.sw(R.v0, FMS_OFF + 4, R.t0);
+  a.addiu(R.t1, R.zero, 5);
+  a.sw(R.t1, 0, R.v0);
+  a.addiu(R.t2, R.s2, 0x359C);     // [3] s2font3.fnt: 3,440 B
+  a.addiu(R.t3, R.v0, 4);
+  a.jal('blep_cp');
+  a.addiu(R.t4, R.t3, 0x0D70);
+  a.li(R.t1, 0x0002C38C);          // [15..18] s2win4 + s2medal1..3: 23,552 B
+  a.addu(R.t2, R.s2, R.t1);
+  a.jal('blep_cp');
+  a.addiu(R.t4, R.t3, 0x5C00);
+  a.label('blep_u');
+  a.move(R.a0, R.s0);
+  a.move(R.a1, R.s1);
+  a.lw(R.s2, 16, R.sp);
+  a.lw(R.s1, 20, R.sp);
+  a.lw(R.s0, 24, R.sp);
+  a.lw(R.ra, 28, R.sp);
+  a.j(0x8005A968);                 // tail-call PreMgr_Unload(g_PreMgr, "player.pre")
+  a.addiu(R.sp, R.sp, 32);
+  a.label('blep_cp');
+  a.lw(R.t5, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);
+  a.sw(R.t5, 0, R.t3);
+  a.addiu(R.t3, R.t3, 4);
+  a.bne(R.t3, R.t4, 'blep_cp');
+  a.nop();
+  a.jr(R.ra);
+  a.nop();
+
+  a.label('FreeLsExtraPre');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.a0, FMS_OFF + 4, R.t0);
+  a.nop();
+  a.beq(R.a0, R.zero, 'flep_r');
+  a.sw(R.zero, FMS_OFF + 4, R.t0);
+  a.j(0x800551A8);
+  a.nop();
+  a.label('flep_r');
+  a.jr(R.ra);
+  a.nop();
+
+  // Helper: PreMgr_MountBuf($s0=g_PreMgr, $a0=bufPtr, $a1=nameStr) — zero-copy mount into first free PreMgr slot!
+  a.label('PreMgr_MountBuf');
+  a.move(R.t2, R.zero);
+  a.addiu(R.t3, R.s0, 4);
+  a.label('pmm_lp');
+  a.lw(R.t4, 0, R.t3);
+  a.addiu(R.t3, R.t3, 4);          // fills lw delay!
+  a.beq(R.t4, R.zero, 'pmm_put');
+  a.addiu(R.t2, R.t2, 1);
+  a.sltiu(R.t4, R.t2, 16);
+  a.bne(R.t4, R.zero, 'pmm_lp');
+  a.nop();
+  a.jr(R.ra);
+  a.nop();
+  a.label('pmm_put');
+  a.sw(R.a0, -4, R.t3);            // g_PreMgr->ptrs[slot] = bufPtr
+  a.addiu(R.t2, R.t2, -1);         // undo post-inc
+  a.sll(R.t2, R.t2, 4);
+  a.addu(R.t2, R.s0, R.t2);
+  a.addiu(R.t2, R.t2, 68);         // &g_PreMgr->names[slot][0]
+  a.label('pmm_cp');
+  a.lbu(R.t4, 0, R.a1);
+  a.addiu(R.a1, R.a1, 1);
+  a.sb(R.t4, 0, R.t2);
+  a.bne(R.t4, R.zero, 'pmm_cp');
+  a.addiu(R.t2, R.t2, 1);
+  a.jr(R.ra);
+  a.nop();
+
+  a.label('HookLevelSelPre');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a0);
+  // ZERO-COPY FAST PATH: if g_BurstBuf holds levelsel.pre (startSec == 1568), transfer DIRECTLY into PreMgr slot 0!
+  a.lui(R.t0, 0x800F);             // g_TurboState = 0x800EB2E0 = 0x800F0000 - 19744!
+  a.lw(R.t1, -19736, R.t0);        // g_BurstBuf
+  a.lw(R.t2, -19732, R.t0);        // g_BurstStartSec
+  a.addiu(R.t4, R.zero, 1568);
+  a.beq(R.t1, R.zero, 'hlsp_fb');
+  a.nop();
+  a.bne(R.t2, R.t4, 'hlsp_fb');
+  a.nop();
+  a.sw(R.zero, -19736, R.t0);
+  a.sw(R.zero, -19732, R.t0);
+  a.sw(R.zero, -19728, R.t0);
+  a.jal('PreMgr_MountBuf');
+  a.move(R.a0, R.t1);
+  a.j('hlsp_lsx');
+  a.nop();
+  a.label('hlsp_fb');
+  a.jal(0x8005A87C);
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_BurstFree);
+  a.nop();
+  a.label('hlsp_lsx');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.a0, FMS_OFF + 4, R.t0);
+  a.nop();
+  a.beq(R.a0, R.zero, 'mpac_r');
+  a.sw(R.zero, FMS_OFF + 4, R.t0);
+  a.jal('PreMgr_MountBuf');
+  a.addiu(R.a1, R.t0, FMS_OFF + 44);
+  a.j('mpac_r');
+  a.nop();
+
+  a.label('HookLevelSelUnload');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.sw(R.s1, 12, R.sp);
+  a.move(R.s0, R.a0);
+  a.move(R.s1, R.a1);
+  a.lui(R.a1, 0x800F);
+  a.jal(0x8005A968);               // PreMgr_Unload(g_PreMgr, "ls_x.pre")
+  a.addiu(R.a1, R.a1, FMS_OFF + 44);
+  a.move(R.a0, R.s0);
+  a.move(R.a1, R.s1);
+  a.lw(R.s1, 12, R.sp);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x8005A968);                 // tail-call PreMgr_Unload(g_PreMgr, "levelsel.pre")
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('LevelSelInitDone');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a0);
+  a.lui(R.a1, 0x800F);
+  a.sw(R.zero, FMS_OFF - 4, R.a1); // Release XA transition hold right before LevelSel Frame 1!
+  a.lui(R.a0, 0x800D);
+  a.lw(R.a0, 29968, R.a0);
+  a.nop();
+  a.jal(0x8005A968);               // Free 27 KB ls_x.pre BEFORE Frame 1 / preview FMV!
+  a.addiu(R.a1, R.a1, FMS_OFF + 44);
+  a.move(R.a0, R.s0);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x8006B398);                 // tail-call Pad_Clear
+  a.addiu(R.sp, R.sp, 24);
+
+  // ---- 10..11. PlaySelSubmenuEnter / Cancel & MenuPreloadBusy ----
+  a.label('PlaySelSubmenuEnter');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.jal(0x800E2828);               // Entry_AsyncVoiceAbort
+  a.move(R.s0, R.a0);
+  a.lui(R.t0, 0x800F);
+  a.sw(R.zero, FMS_OFF + 32, R.t0);
+  a.beq(R.s0, R.zero, 'psse_a');
+  a.nop();
+  a.lw(R.t1, 1192, R.s0);          // CSkaterPreview*
+  a.nop();
+  a.beq(R.t1, R.zero, 'psse_a');
+  a.addiu(R.t1, R.t1, 5216);       // CSkaterCache*
+  a.sw(R.t1, FMS_OFF + 32, R.t0);
+  a.label('psse_a');
+  a.lui(R.t1, 0x800D);
+  a.lw(R.t1, 28872, R.t1);
+  a.addiu(R.t2, R.zero, 1);
+  a.addiu(R.t1, R.t1, 2);
+  a.sw(R.t2, FMS_OFF + 8, R.t0);   // state = 1
+  a.addiu(R.t2, R.zero, 2);
+  a.sw(R.t2, FMS_OFF + 12, R.t0);  // kind = 2
+  a.sw(R.t1, FMS_OFF + 16, R.t0);
+  a.addiu(R.t2, R.zero, 1568);
+  a.sw(R.t2, FMS_OFF + 24, R.t0);  // startSec = 1568
+  a.addiu(R.t2, R.zero, 138);
+  a.j('mpac_r');
+  a.sw(R.t2, FMS_OFF + 28, R.t0);  // nSec = 138
+
+  a.label('PlaySelSubmenuCancel');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.a0, 16, R.sp);
+  a.sw(R.a1, 12, R.sp);
+  a.sw(R.a2, 8, R.sp);
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 36, R.t0);
+  a.lw(R.t2, FMS_OFF + 40, R.t0);
+  a.sw(R.zero, FMS_OFF + 36, R.t0);
+  a.beq(R.t1, R.zero, 'pssc_ab');
+  a.addiu(R.t3, R.t1, 1696);
+  a.addiu(R.t4, R.zero, 21);
+  a.label('pssc_lp');
+  a.andi(R.t5, R.t2, 1);
+  a.bne(R.t5, R.zero, 'pssc_nx');
+  a.srl(R.t2, R.t2, 1);
+  a.sw(R.zero, 0, R.t3);
+  a.label('pssc_nx');
+  a.addiu(R.t4, R.t4, -1);
+  a.bne(R.t4, R.zero, 'pssc_lp');
+  a.addiu(R.t3, R.t3, 4);
+  a.label('pssc_ab');
+  a.jal('MenuPreloadAbortAll');
+  a.nop();
+  a.lw(R.a2, 8, R.sp);
+  a.lw(R.a1, 12, R.sp);
+  a.lw(R.a0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x800526B4);                 // tail-call SFX_Play
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('MenuPreloadBusy');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 8, R.t0);
+  a.nop();
+  a.xori(R.t1, R.t1, 2);
+  a.jr(R.ra);
+  a.sltiu(R.v0, R.t1, 1);
+
+  // ---- 12..14. MenuPreloadAbortCd / MenuPreloadAbortAll / MenuPreloadFinish ----
+  a.label('MenuPreloadAbortCd');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 8, R.t0);
+  a.lui(R.t3, 0x800E);
+  a.lw(R.t2, 0x33E0, R.t3);
+  a.addiu(R.t4, R.zero, 2);
+  a.beq(R.t1, R.t4, 'mpac_sl');
+  a.nop();
+  a.beq(R.t2, R.t4, 'mpac_sl');
+  a.nop();
+  a.jr(R.ra);
+  a.nop();
+  a.label('mpac_sl');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.addiu(R.s0, R.t0, FMS_OFF);
+  a.bne(R.t1, R.t4, 'mpac_v');
+  a.nop();
+  a.jal('Preload_CancelActive');
+  a.nop();
+  a.label('mpac_v');
+  a.lui(R.t3, 0x800E);
+  a.lw(R.t2, 0x33E0, R.t3);
+  a.addiu(R.t4, R.zero, 2);
+  a.bne(R.t2, R.t4, 'mpac_r');
+  a.nop();
+  a.jal(0x800E2828);
+  a.nop();
+  a.label('mpac_r');
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('MenuPreloadAbortAll');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.lui(R.s0, 0x800F);
+  a.addiu(R.s0, R.s0, FMS_OFF);
+  a.lw(R.t1, 8, R.s0);
+  a.sw(R.zero, -4, R.s0);          // release g_HoldXaUntilFrame
+  a.sw(R.zero, 32, R.s0);
+  a.sw(R.zero, 36, R.s0);
+  a.addiu(R.t2, R.zero, 2);
+  a.beq(R.t1, R.t2, 'mpaa_rd');
+  a.sw(R.zero, 8, R.s0);
+  a.addiu(R.t2, R.zero, 3);
+  a.bne(R.t1, R.t2, 'mpac_r');
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_BurstFree);
+  a.nop();
+  a.j('mpac_r');
+  a.nop();
+  a.label('mpaa_rd');
+  a.jal('Preload_CancelActive');
+  a.nop();
+  a.j('mpac_r');
+  a.nop();
+
+  a.label('MenuPreloadFinish');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 8, R.t0);
+  a.lui(R.t3, 0x800D);
+  a.lw(R.t3, 28872, R.t3);         // g_FrameCounter
+  a.sw(R.zero, FMS_OFF + 32, R.t0);
+  a.sw(R.zero, FMS_OFF + 36, R.t0);
+  a.addiu(R.t3, R.t3, 90);         // Hold XA paused up to 90f (1.5s max failsafe) -> ZERO COMPILED.XA seek mid-transition!
+  a.sw(R.t3, FMS_OFF - 4, R.t0);
+  a.addiu(R.t2, R.zero, 2);
+  a.beq(R.t1, R.t2, 'mpf_dr');
+  a.sw(R.zero, FMS_OFF + 8, R.t0);
+  a.jr(R.ra);
+  a.nop();
+  a.label('mpf_dr');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.addiu(R.s0, R.t0, FMS_OFF);
+  a.move(R.a0, R.zero);
+  a.jal(0x800A5CCC);
+  a.move(R.a1, R.zero);
+  a.jal('Preload_CommitBuf');
+  a.nop();
+  a.j('mpac_r');
+  a.sw(R.zero, 8, R.s0);
+
+  // ---- 15. MenuPreloadTick (60 Hz non-blocking preloader, returns v0 = (state == 2 || XA transition hold active)) ----
+  a.label('MenuPreloadTick');
+  a.lui(R.t0, 0x800F);
+  a.lw(R.t1, FMS_OFF + 8, R.t0);
+  a.addiu(R.t2, R.zero, 1);
+  a.beq(R.t1, R.t2, 'mpt_arm');
+  a.addiu(R.t2, R.zero, 2);
+  a.beq(R.t1, R.t2, 'mpt_pol');
+  a.lw(R.t3, FMS_OFF - 4, R.t0);   // delay slot: g_HoldXaUntilFrame
+  a.lui(R.t4, 0x800D);             // fills lw delay!
+  a.beq(R.t3, R.zero, 'mpt_no');
+  a.lw(R.t4, 28872, R.t4);         // g_FrameCounter
+  a.nop();
+  a.subu(R.t4, R.t4, R.t3);
+  a.bltz(R.t4, 'mpt_hold');        // Keep XA paused across CarSel->PlaySel & PlaySel->LevelSel load!
+  a.nop();
+  a.sw(R.zero, FMS_OFF - 4, R.t0); // Failsafe expired -> release XA!
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+  a.label('mpt_hold');
+  a.jr(R.ra);
+  a.addiu(R.v0, R.zero, 1);
+
+  a.label('mpt_pol');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.addiu(R.s0, R.t0, FMS_OFF);
+  a.addiu(R.a0, R.zero, 1);
+  a.jal(0x800A5CCC);
+  a.move(R.a1, R.zero);
+  a.bgtz(R.v0, 'mpt_pb');
+  a.nop();
+  a.jal('Preload_CommitBuf');
+  a.nop();
+  a.addiu(R.t1, R.zero, 3);
+  a.sw(R.t1, 8, R.s0);
+  a.j('mpac_r');
+  a.move(R.v0, R.zero);
+  a.label('mpt_pb');
+  a.j('mpac_r');
+  a.addiu(R.v0, R.zero, 1);
+
+  a.label('mpt_arm');
+  a.lw(R.t2, 18928, R.gp);
+  a.lw(R.t3, 18936, R.gp);
+  a.lui(R.t4, 0x800E);
+  a.or(R.t2, R.t2, R.t3);
+  a.lw(R.t3, 0x33E0, R.t4);
+  a.lui(R.t4, 0x800D);
+  a.or(R.t2, R.t2, R.t3);
+  a.lw(R.t3, 29184, R.t4);
+  a.lw(R.t5, 29924, R.t4);
+  a.or(R.t2, R.t2, R.t3);
+  a.bne(R.t2, R.zero, 'mpt_no');
+  a.nop();
+  a.beq(R.t5, R.zero, 'mpt_cf');
+  a.nop();
+  a.lw(R.t2, 2572, R.t5);
+  a.nop();
+  a.bne(R.t2, R.zero, 'mpt_no');
+  a.label('mpt_cf');
+  a.lw(R.t2, 28872, R.t4);
+  a.lw(R.t3, FMS_OFF + 16, R.t0);
+  a.nop();
+  a.subu(R.t2, R.t2, R.t3);
+  a.bltz(R.t2, 'mpt_no');
+  a.nop();
+
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.sw(R.s3, 20, R.sp);
+  a.sw(R.s4, 16, R.sp);
+  a.addiu(R.s0, R.t0, FMS_OFF);
+  a.lw(R.t1, 12, R.s0);
+  a.addiu(R.t2, R.zero, 1);
+  a.bne(R.t1, R.t2, 'mpt_k2');
+  a.nop();
+
+  // Kind 1 (CarSel): wait until carsel.pre unloaded!
+  a.lui(R.a0, 0x800D);
+  a.lw(R.a0, 29968, R.a0);
+  a.addiu(R.a1, R.s0, 56);         // "carsel.pre"
+  a.jal(0x8005AB8C);
+  a.nop();
+  a.bne(R.v0, R.zero, 'mpt_rt');
+  a.nop();
+  a.j('mpt_al');
+  a.nop();
+
+  // Kind 2 (PlaySel Submenu): free off-screen neighbor psxBuf[i] & pause QueueNext via isLoaded[0..20]=1!
+  a.label('mpt_k2');
+  a.lui(R.t1, 0x800E);
+  a.lw(R.t1, 0x27DC, R.t1);
+  a.lw(R.s2, 32, R.s0);
+  a.andi(R.t1, R.t1, 1);
+  a.beq(R.t1, R.zero, 'mpt_gu');
+  a.nop();
+  a.beq(R.s2, R.zero, 'mpt_al');
+  a.sw(R.zero, 32, R.s0);
+  a.la(R.a0, 0x800C2958);
+  a.jal(0x8008A3A8);
+  a.nop();
+  a.move(R.s4, R.v0);
+  a.sw(R.s2, 36, R.s0);
+  a.sw(R.zero, 40, R.s0);
+  a.move(R.s3, R.zero);
+  a.label('mpt_ev');
+  a.sll(R.t1, R.s3, 2);
+  a.addu(R.s1, R.s2, R.t1);
+  a.lw(R.t2, 1696, R.s1);
+  a.addiu(R.t3, R.zero, 1);
+  a.sw(R.t3, 1696, R.s1);
+  a.beq(R.s3, R.s4, 'mpt_ek');
+  a.lw(R.a0, 0, R.s1);             // delay slot (safe on both branches!)
+  a.nop();
+  a.beq(R.a0, R.zero, 'mpt_ek');
+  a.nop();
+  a.jal(0x800551A8);
+  a.sw(R.zero, 0, R.s1);           // delay slot!
+  a.j('mpt_en');
+  a.nop();
+  a.label('mpt_ek');
+  a.beq(R.t2, R.zero, 'mpt_en');
+  a.addiu(R.t3, R.zero, 1);
+  a.sllv(R.t3, R.t3, R.s3);
+  a.lw(R.t4, 40, R.s0);
+  a.nop();
+  a.or(R.t4, R.t4, R.t3);
+  a.sw(R.t4, 40, R.s0);
+  a.label('mpt_en');
+  a.addiu(R.s3, R.s3, 1);
+  a.sltiu(R.t0, R.s3, 21);
+  a.bne(R.t0, R.zero, 'mpt_ev');
+  a.nop();
+
+  a.label('mpt_al');
+  a.jal(THPS1_ADDR.Entry_BurstFree);
+  a.nop();
+  a.jal('Fast_Heap1LargestFree');
+  a.nop();
+  a.lw(R.s1, 28, R.s0);            // nSec
+  a.ori(R.t1, R.zero, 4096);       // +4 KB safety margin (588 KB total free across other blocks -> 100% OOM-proof!)
+  a.sll(R.s2, R.s1, 11);           // allocBytes
+  a.addu(R.t1, R.s2, R.t1);
+  a.sltu(R.t2, R.v0, R.t1);
+  a.bne(R.t2, R.zero, 'mpt_gu');
+  a.move(R.a0, R.s2);
+  a.addiu(R.a1, R.zero, 1);
+  a.addiu(R.a2, R.zero, 1);
+  a.jal(0x8005515C);
+  a.move(R.a3, R.zero);
+  a.beq(R.v0, R.zero, 'mpt_gu');
+  a.move(R.s3, R.v0);
+  a.lw(R.t0, 24440, R.gp);
+  a.lw(R.t1, 24, R.s0);
+  a.move(R.a1, R.s1);
+  a.addu(R.a0, R.t0, R.t1);
+  a.jal('Fast_CdKick');
+  a.move(R.a2, R.s3);
+  a.sw(R.s3, 20, R.s0);
+  a.addiu(R.t1, R.zero, 2);
+  a.j('mpt_rt');
+  a.sw(R.t1, 8, R.s0);
+
+  a.label('mpt_gu');
+  a.sw(R.zero, 8, R.s0);
+  a.label('mpt_rt');
+  a.lw(R.t1, 8, R.s0);
+  a.lw(R.s4, 16, R.sp);
+  a.lw(R.s3, 20, R.sp);
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.xori(R.t1, R.t1, 2);
+  a.sltiu(R.v0, R.t1, 1);
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  a.label('mpt_no');
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+
+  const codeUsed = a.pc() - THPS1_ADDR.FastMenuBase;
+  const codeMax = THPS1_ADDR.FastMenuCodeEnd - THPS1_ADDR.FastMenuBase; // 2,528 B
+  if (codeUsed > codeMax) throw new Error(`FAST_MENU code exceeds ${codeMax} B (${codeUsed} B)!`);
+  console.log(`  [ASM] FAST_MENU   : 0x${THPS1_ADDR.FastMenuBase.toString(16)}..0x${a.pc().toString(16)} (${codeUsed} B / ${codeMax} B, livre: ${codeMax - codeUsed} B)`);
+
+  // Embed AsyncVoice_Tick @ 0x800ED400..0x800ED7B7 (952 B) + Fixed State & Strings @ 0x800ED7B8..0x800ED7FF (72 B)
+  a.padTo(THPS1_ADDR.AsyncVoiceTickBase);
+  if (asyncVoiceBuf) {
+    const maxAv = THPS1_ADDR.AsyncVoiceTickEnd - THPS1_ADDR.AsyncVoiceTickBase;
+    if (asyncVoiceBuf.length > maxAv) throw new Error(`asyncVoiceBuf (${asyncVoiceBuf.length} B) exceeds ${maxAv} B!`);
+    a.bytes(asyncVoiceBuf);
+  }
+  a.padTo(THPS1_ADDR.FastMenuState);
+  for (let i = 0; i < 11; i++) a.word(0);             // +0..+40 (44 B @ 0x800ED7B8)
+  a.bytes(Buffer.from('ls_x.pre\0\0\0\0', 'ascii'));  // 0x800ED7E4
+  a.bytes(Buffer.from('carsel.pre\0\0', 'ascii'));    // 0x800ED7F0
+  a.padTo(THPS1_ADDR.FastMenuBase + THPS1_ADDR.FastMenuTotalBytes);
+  return a.emit();
+}
+
+// ============================================================================
 // 3. Patch Helper with Strict Verification + .REL Guard
 // ============================================================================
 function jalW(tgt) { return (0x0C000000 | ((tgt >>> 2) & 0x03FFFFFF)) >>> 0; }
@@ -2766,6 +3569,12 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchExact(slusBuf, r2f(0x80022AAC), 0x3C02800D, jW(THPS1_ADDR.Entry_LoadingBarThrottle), 'LoadingBar_Draw 60Hz throttle j @ 0x80022AAC');
   patchExact(slusBuf, r2f(0x80022AB0), 0x8C42576C, 0x00000000,                           'LoadingBar_Draw 60Hz throttle nop @ 0x80022AB0');
   patchExact(slusBuf, r2f(0x800543DC), 0x0C01AE5E, jalW(THPS1_ADDR.Entry_CdPollPadThrottle), 'CDWAD_Poll Pad_Update 60Hz throttle @ 0x800543DC');
+
+  // FAST_MENU ENGINE (Zero-Stall CarSel -> PlaySel -> LevelSel: Async Preload + VRAM Coalesce Guard + 27 KB ls_x.pre!):
+  patchExact(slusBuf, r2f(0x80051298), 0x0C014537, jalW(THPS1_ADDR.Entry_VramCoalesceGuard),  'VRAM_FreeRect SkipCoalesce guard @ 0x80051298');
+  patchExact(slusBuf, r2f(0x80082B18), 0x0C008D06, jalW(THPS1_ADDR.Entry_HookRunCarSel),      'CarSel Async Preload (2400..2536) @ 0x80082B18');
+  patchExact(slusBuf, r2f(0x80082C10), 0x0C016A1F, jalW(THPS1_ADDR.Entry_HookLevelSelPre),    'LevelSel PreMgr_Load + ls_x.pre @ 0x80082C10');
+  patchExact(slusBuf, r2f(0x80082C50), 0x0C016A5A, jalW(THPS1_ADDR.Entry_HookLevelSelUnload), 'LevelSel PreMgr_Unload + ls_x.pre @ 0x80082C50');
 
   // Pause Menu "View Goals" button visibility for THPS1 levels @ 0x8002D900 (jal in nop slot; nop @ 0x8002D904; original bne @ 0x8002D908 untouched!)
   patchExact(slusBuf, r2f(0x8002D900), 0x00000000, jalW(THPS1_ADDR.Entry_ShowGoalsBtn),        'PauseMenu ShowGoalsBtn jal @ 0x8002D900');
@@ -2982,6 +3791,8 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   //    (< 150.8 KB contiguous free Heap[1]) -> real looping bottom preview videos play smoothly on ALL THPS2 levels
   //    with ZERO OOM, while THPS1 levels (videoSlot == 0) display their instant static t1rend BMP cleanly!
   patchLs(0x2F7C, 0x10800010, 0x10800010, 'CLevelRend bottom preview FMV ENABLED (ringSec=20)');
+  // 9. Unload 27 KB ls_x.pre (s2font3 + s2win4 + s2medal1..3) right after CLevelSelect::ctor finishes (BEFORE Frame 1 & preview FMV!)
+  patchLs(0x0154, 0x0C01ACE6, jalW(THPS1_ADDR.Entry_LevelSelInitDone), 'LevelSel post-init unload 27KB ls_x.pre @ +0x0154');
 
   // Write patched levelsel.bin to BOTH WAD[33] AND levelsel.pre (WAD[47] + 0x18)!
   // Also append s2arrow8.bmp (248 B) & s2arrow9.bmp (248 B) into levelsel.pre's 1,400 B free slack (281,224 -> 281,760 B,
@@ -3056,5 +3867,6 @@ module.exports = {
   THPS1_DEFS,
   THPS1_GAPS,
   buildThps1ResidentBlock,
+  assembleFastMenuCode,
   applyThps1EnginePatches,
 };

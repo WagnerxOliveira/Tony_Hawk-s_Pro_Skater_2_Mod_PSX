@@ -315,6 +315,11 @@ function assembleCrashCode() {
   a.label('Hook_CdWadCrashIntercept');
   a.addiu(R.sp, R.sp, -16);
   a.sw(R.ra, 12, R.sp);
+  a.sw(R.a0, 8, R.sp);
+  a.jal(0x800ECA68);                // Entry_MenuPreloadAbortCd (fast 6-cycle leaf when idle; cancels active background MenuPreload/AsyncVoice CdRead in <1ms!)
+  a.nop();
+  a.lw(R.a0, 8, R.sp);
+  a.nop();
   a.jal(0x80053F00);
   a.nop();
 

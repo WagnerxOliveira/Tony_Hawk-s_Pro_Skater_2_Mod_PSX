@@ -687,13 +687,13 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     if (prev.length >= 2048) prev.copy(sec0, 0, 0, 2048);
   }
 
-  // Resident Sectors 2..20 (38912 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [22528 B] + BOOT-RESIDENT CASHART [6144 B]!)
-  const RESIDENT_EXTRA_SECTORS = 19;
+  // Resident Sectors 2..21 (40960 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [22528 B] + CASHART+FAST_MENU+ASYNC_VOICE [8192 B]!)
+  const RESIDENT_EXTRA_SECTORS = 20;
   const RESIDENT_EXTRA_BYTES = RESIDENT_EXTRA_SECTORS * 2048;
 
   const allEntries = [];
   const payloads = [];
-  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..17=THPS1_ENGINE, 18..20=CASHART
+  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..17=THPS1_ENGINE, 18..21=CASHART+FAST_MENU
 
   const groups = [
     { skater: 'Lulao',         skaterIdx: 2, dir: lulaoDir,  files: lulaoFiles,  prefix: 'lulao' },
@@ -847,13 +847,22 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     ? extraResidentSectors(gpMeta)
     : extraResidentSectors;
   if (resolvedExtra) {
-    if (resolvedExtra.length === (RESIDENT_EXTRA_SECTORS - 3) * 2048) {
-      resolvedExtra.copy(secExtra, 0);
-      cashArtBuf.copy(secExtra, resolvedExtra.length);
-    } else if (resolvedExtra.length === RESIDENT_EXTRA_BYTES) {
-      resolvedExtra.copy(secExtra, 0);
+    const extraBuf = Buffer.isBuffer(resolvedExtra) ? resolvedExtra : resolvedExtra.extra;
+    const fastMenuBuf = Buffer.isBuffer(resolvedExtra) ? null : resolvedExtra.fastMenu;
+    if (extraBuf.length === (RESIDENT_EXTRA_SECTORS - 4) * 2048) {
+      extraBuf.copy(secExtra, 0);
+      for (let k = 0x1220; k < cashArtBuf.length; k++) {
+        if (cashArtBuf[k] !== 0) throw new Error(`cashArtBuf non-zero byte @ +0x${k.toString(16)} overlaps FAST_MENU @ +0x1220!`);
+      }
+      cashArtBuf.copy(secExtra, extraBuf.length, 0, 0x1220);
+      if (fastMenuBuf) {
+        if (fastMenuBuf.length > 3552) throw new Error(`fastMenuBuf (${fastMenuBuf.length} B) exceeds 3552 B!`);
+        fastMenuBuf.copy(secExtra, extraBuf.length + 0x1220);
+      }
+    } else if (extraBuf.length === RESIDENT_EXTRA_BYTES) {
+      extraBuf.copy(secExtra, 0);
     } else {
-      throw new Error(`extraResidentSectors tamanho invalido: ${resolvedExtra.length} != ${RESIDENT_EXTRA_BYTES}`);
+      throw new Error(`extraResidentSectors tamanho invalido: ${extraBuf.length} != ${RESIDENT_EXTRA_BYTES}`);
     }
   } else if (fs.existsSync(voicesDatPath)) {
     const prev = fs.readFileSync(voicesDatPath);
