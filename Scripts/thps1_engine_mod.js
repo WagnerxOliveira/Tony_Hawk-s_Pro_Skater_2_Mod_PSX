@@ -190,10 +190,10 @@ const THPS1_ADDR = {
   CrashMusTotalBytes:         2048,
   Entry_LevelSelResetThps2:   0x800B92C8, // Direct leaf in SLUS @ 0x800B92C8: forces Category 0 (THPS2) on every LevelSel open!
   Entry_LevelSelUpDown3:      0x800ED800, // 3-tier vertical D-pad handler (THPS1 <-> THPS2 <-> FASES ESPECIAIS)!
-  Entry_CrashMusEnterSpecial: 0x800ED808, // Saves THPS2 XA, picks random Crash 3 track (0..27 != last), arms CD-XA stream!
-  Entry_CrashMusLeaveSpecial: 0x800ED810, // Stops CRASHMUS.XA, restores THPS2 XA filter/LBA & resumes cleanly!
+  Entry_CrashMusEnterSpecial: 0x800ED808, // Stops THPS2 menu music (shell.vab #157) + COMPILED.XA, picks random Crash 3 track (0..27 != last), arms CD-XA!
+  Entry_CrashMusLeaveSpecial: 0x800ED810, // Stops CRASHMUS.XA; if $a0!=0 restores THPS2 menu music (#157) + COMPILED.XA cleanly!
   Entry_CrashMusTick:         0x800ED818, // 60 Hz ticker (Entry_BurstXaResume): streams, polls CdlGetlocP & loops 28 tracks!
-  g_CrashMusTable:            0x800EDE28, // 28 x 8 B = 224 B -> 0x800EDF07 ({ u16 startOff, u16 endOff, u8 ch, u8[3] 0 })
+  g_CrashMusTable:            0x800EDE98, // 28 x 4 B = 112 B -> 0x800EDF07 (packed u32: [ch:4@22 | endAudioSec:11@11 | startAudioSec:11@0])
   g_CrashMusState:            0x800EDF08, //  64 B -> 0x800EDF47
   g_LevelSelCatState:         0x800EDF48, //  32 B -> 0x800EDF67
   LevelSelPromptCfg3:         0x800EDF68, //  32 B -> 0x800EDF87 (4 x { u16 x, u16 y, u32 strPtr })
@@ -2962,8 +2962,11 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
   a.sw(R.s0, 16, R.sp);
   a.sw(R.s1, 12, R.sp);
   a.move(R.s0, R.a0);
-  a.jal(THPS1_ADDR.Entry_CrashMusLeaveSpecial); // Stop CRASHMUS.XA & restore THPS2 XA cleanly on EVERY LevelSel exit!
-  a.move(R.s1, R.a1);
+  a.lw(R.a0, 80, R.sp);            // caller's outSelectedLevel (56 + 24): -1 on TRIANGLE (frontend), >=0 on X (launch level!)
+  a.move(R.s1, R.a1);              // fills lw a0 load delay!
+  a.addiu(R.a0, R.a0, 1);          // -1 -> 0, >=0 -> >=1
+  a.jal(THPS1_ADDR.Entry_CrashMusLeaveSpecial); // Stop CRASHMUS.XA; restore THPS2 menu music ONLY when returning to frontend ($a0=1)!
+  a.sltiu(R.a0, R.a0, 1);          // delay slot: $a0 = (outSelectedLevel == -1)
   a.move(R.a0, R.s0);
   a.lui(R.a1, 0x800F);
   a.jal(0x8005A968);               // PreMgr_Unload(g_PreMgr, "ls_x.pre")
@@ -3094,9 +3097,8 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
   a.jal(0x800E2828);
   a.nop();
   a.label('mpac_r');
-  a.lw(R.s0, 16, R.sp);
   a.lw(R.ra, 20, R.sp);
-  a.nop();
+  a.lw(R.s0, 16, R.sp);            // fills lw ra load delay!
   a.jr(R.ra);
   a.addiu(R.sp, R.sp, 24);
 
@@ -3639,18 +3641,21 @@ function assembleCrashMusicAndLevelSel3Code() {
 
   const a = new MipsAsm(THPS1_ADDR.CrashMusBase);
   const SYM = {
-    XA_SetMode:      0x800387A8,
-    XA_UpdateVolume: 0x80038804,
-    XA_Pause:        0x80038D60,
-    SFX_Play:        0x800526B4,
-    Movie_Stop:      0x8007AFE4,
-    CdControl:       0x800A08C4,
-    CdControlF:      0x800A0A00,
-    CdControlB:      0x800A0B34,
-    CdSearchFile:    0x800A0D28,
-    CdIntToPos:      0x800A1698,
-    CdPosToInt:      0x800A179C,
-    VSync:           0x800A38C4,
+    XA_SetMode:              0x800387A8,
+    XA_UpdateVolume:         0x80038804,
+    XA_Pause:                0x80038D60,
+    SFX_Play:                0x800526B4,
+    SFX_SetVoiceVol:         0x80052EA0, // (voiceMask, volL, volR) -> instant SPU voice volume!
+    SFX_StopVoiceMask:       0x8005311C, // (voiceMask) -> leaf SPU voice key-off & mask clear!
+    Movie_Stop:              0x8007AFE4,
+    FrontEnd_StartMenuMusic: 0x800839C0, // Starts shell.vab SFX #157 respecting g_MusicVolume -> 23108($gp)!
+    CdControl:               0x800A08C4,
+    CdControlF:              0x800A0A00,
+    CdControlB:              0x800A0B34,
+    CdSearchFile:            0x800A0D28,
+    CdIntToPos:              0x800A1698,
+    CdPosToInt:              0x800A179C,
+    VSync:                   0x800A38C4,
   };
 
   // Fixed 8-byte Entry Jump Table @ 0x800ED800..0x800ED81F (32 B)
@@ -3769,7 +3774,7 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.bne(R.t7, R.t2, 'ud3_sfx');
   a.nop();
   a.jal('CrashMusLeaveSpecial');
-  a.nop();
+  a.addiu(R.a0, R.zero, 1);        // delay slot: restoreMenuMusic = 1 (staying in LevelSel -> THPS2!)
   a.j('ud3_sfx');
   a.nop();
   a.label('ud3_mus_ent');
@@ -3795,44 +3800,65 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.lbu(R.v0, 49, R.v1);
 
   // --------------------------------------------------------------------------
-  // 2. CrashMusEnterSpecial() — Saves THPS2 XA, picks random Crash 3 track (0..27 != last), arms stream!
+  // 2. CrashMusEnterSpecial() — IMMEDIATELY stops THPS2 frontend menu music (shell.vab SFX #157)
+  //    AND any preview FMV / COMPILED.XA, picks random Crash 3 track (0..27 != last), arms CD-XA!
   // --------------------------------------------------------------------------
   a.label('CrashMusEnterSpecial');
   a.addiu(R.sp, R.sp, -32);
   a.sw(R.ra, 28, R.sp);
   a.sw(R.s0, 24, R.sp);
+  a.sw(R.s1, 20, R.sp);
   a.la(R.s0, THPS1_ADDR.g_CrashMusState);
   a.lw(R.t0, 0, R.s0);             // active
-  a.lw(R.t1, 21852, R.gp);         // g_MovieActive (fills lw t0 delay!)
+  a.move(R.s1, R.zero);            // savedFlags: bit 0 = savedXaPlaying, bit 1 = savedMenuMusic (fills lw delay!)
   a.bne(R.t0, R.zero, 'cme_pick');
-  a.lw(R.t2, 14704, R.gp);         // g_XaPlaying (fills lw t1 delay!)
-  a.beq(R.t1, R.zero, 'cme_chk_xa');
-  a.lw(R.t3, 14712, R.gp);         // g_XaPaused (safe delay slot!)
-  a.jal(SYM.Movie_Stop);
-  a.nop();
-  a.j('cme_save_xa');
+  a.lw(R.a0, 23108, R.gp);         // delay slot: g_MenuMusicVoiceMask (0x800D8230, shell.vab SFX #157)
+
+  // Step A: Stop THPS2 Frontend Menu Music (shell.vab VAG[1] / SFX #157) IMMEDIATELY (zero bleed / zero pop)!
+  a.addiu(R.t1, R.zero, -1);       // fills lw a0 load delay!
+  a.beq(R.a0, R.t1, 'cme_chk_mov');
+  a.sw(R.zero, 23456, R.gp);       // delay slot: g_MenuMusicFadeCur = 0
+  a.sw(R.zero, 23460, R.gp);       // g_MenuMusicFadeTarget = 0
+  a.sw(R.t1, 23108, R.gp);         // g_MenuMusicVoiceMask = -1 (levelsel +0x3C90 skips voice!)
+  a.sw(R.a0, 16, R.sp);            // preserve vMask across SFX_SetVoiceVol
+  a.move(R.a1, R.zero);
+  a.jal(SYM.SFX_SetVoiceVol);      // Instant hardware SPU vol = 0 (ZERO ADSR tail bleed!)
+  a.move(R.a2, R.zero);
+  a.lw(R.a0, 16, R.sp);
+  a.ori(R.s1, R.s1, 2);            // bit 1 = savedMenuMusic (fills lw a0 delay!)
+  a.jal(SYM.SFX_StopVoiceMask);    // Key-off + release SPU voice on next VBlank!
   a.nop();
 
-  a.label('cme_chk_xa');
-  a.beq(R.t2, R.zero, 'cme_save_xa');
+  // Step B: Stop any active LevelSel preview FMV (Movie_Stop itself early-exits when 21852(gp)==0!) & pause/clear COMPILED.XA!
+  a.label('cme_chk_mov');
+  a.jal(SYM.Movie_Stop);
   a.nop();
+  a.lw(R.t0, 14704, R.gp);         // g_XaPlaying
+  a.lw(R.t1, 14728, R.gp);         // g_XaRetry
+  a.lw(R.t2, 14732, R.gp);         // g_XaSeeking
+  a.lw(R.t3, 14712, R.gp);         // g_XaPaused
+  a.or(R.t4, R.t0, R.t1);
+  a.or(R.t4, R.t4, R.t2);          // any COMPILED.XA active/pending/seeking?
+  a.beq(R.t4, R.zero, 'cme_save_xa');
+  a.sw(R.zero, 14728, R.gp);       // delay slot: clear g_XaRetry
+  a.ori(R.s1, R.s1, 1);            // bit 0 = savedXaPlaying = 1
   a.bne(R.t3, R.zero, 'cme_save_xa');
-  a.nop();
+  a.sw(R.zero, 14732, R.gp);       // delay slot: clear g_XaSeeking
   a.jal(SYM.XA_Pause);             // cleanly mutes, pauses & records exact COMPILED.XA curLba @ 14764(gp)!
   a.addiu(R.a0, R.zero, 1);
 
   a.label('cme_save_xa');
-  a.lw(R.t0, 14704, R.gp);
-  a.lw(R.t1, 14724, R.gp);
-  a.lw(R.t2, 14764, R.gp);
+  a.lw(R.t1, 14724, R.gp);         // savedXaChan
+  a.lw(R.t2, 14764, R.gp);         // savedXaCurLba
   a.la(R.t3, THPS1_ADDR.g_TurboState);
-  a.sw(R.t0, 40, R.s0);
+  a.sw(R.s1, 40, R.s0);            // savedFlags (bit 0 = savedXaPlaying, bit 1 = savedMenuMusic)
   a.sw(R.t1, 44, R.s0);
   a.sw(R.t2, 48, R.s0);
   a.sw(R.zero, 20, R.t3);          // g_BurstXaSaved = 0
-  a.sw(R.zero, 14704, R.gp);
+  a.sw(R.zero, 14704, R.gp);       // g_XaPlaying = 0
+  a.sw(R.zero, 14732, R.gp);       // g_XaSeeking = 0 (safe on both branches!)
   a.addiu(R.t3, R.zero, 1);
-  a.sw(R.t3, 14712, R.gp);
+  a.sw(R.t3, 14712, R.gp);         // g_XaPaused = 1
 
   a.label('cme_pick');
   a.jal(SYM.VSync);
@@ -3850,7 +3876,7 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.xor(R.t4, R.t4, R.t3);
   a.bne(R.t4, R.zero, 'cme_xs');
   a.nop();
-  a.li(R.t4, 0xC3A54303);
+  a.addiu(R.t4, R.zero, 0x4303);   // non-zero fallback seed
   a.label('cme_xs');
   a.sll(R.t5, R.t4, 13); a.xor(R.t4, R.t4, R.t5);
   a.srl(R.t5, R.t4, 17); a.xor(R.t4, R.t4, R.t5);
@@ -3874,29 +3900,29 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.addiu(R.t1, R.zero, 1);
   a.sw(R.t1, 0, R.s0);             // active = 1
   a.sw(R.t1, 4, R.s0);             // state = 1 (armed!)
-  a.lw(R.s0, 24, R.sp);
   a.lw(R.ra, 28, R.sp);
-  a.nop();
+  a.lw(R.s0, 24, R.sp);
+  a.lw(R.s1, 20, R.sp);            // fills lw ra load delay!
   a.jr(R.ra);
   a.addiu(R.sp, R.sp, 32);
 
   // --------------------------------------------------------------------------
-  // 3. CrashMusLeaveSpecial() — Stops CRASHMUS.XA, restores THPS2 XA filter/LBA & schedules resume!
+  // 3. CrashMusLeaveSpecial(int restoreMenuMusic in $a0)
+  //    Stops CRASHMUS.XA; restores THPS2 shell.vab menu music (if $a0!=0) & COMPILED.XA cleanly!
   // --------------------------------------------------------------------------
   a.label('CrashMusLeaveSpecial');
   a.la(R.t0, THPS1_ADDR.g_CrashMusState);
   a.lw(R.t1, 0, R.t0);
   a.nop();
-  a.bne(R.t1, R.zero, 'cml_do');
-  a.nop();
-  a.jr(R.ra);
+  a.beq(R.t1, R.zero, 'cmt_ret0'); // shared `jr ra; move v0, zero`!
   a.nop();
 
-  a.label('cml_do');
   a.addiu(R.sp, R.sp, -40);
   a.sw(R.ra, 36, R.sp);
   a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
   a.move(R.s0, R.t0);
+  a.move(R.s1, R.a0);              // s1 = restoreMenuMusic (1 on UP / TRIANGLE, 0 on X launch level!)
   a.sw(R.zero, 0, R.s0);
   a.sw(R.zero, 4, R.s0);
   a.addiu(R.a0, R.zero, 11);       // CdlMute
@@ -3906,17 +3932,34 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.move(R.a1, R.zero);
   a.jal(SYM.CdControlB);
   a.move(R.a2, R.zero);
-  a.lw(R.t1, 40, R.s0);            // savedXaPlaying
+
+  // Restore THPS2 Frontend Menu Music (shell.vab SFX #157) ONLY when staying in frontend ($s1 != 0)!
+  a.lw(R.t1, 40, R.s0);            // savedFlags
+  a.beq(R.s1, R.zero, 'cml_xa');   // entering level via X -> DO NOT restart menu music!
+  a.andi(R.t2, R.t1, 2);           // delay slot: bit 1 = savedMenuMusic
+  a.beq(R.t2, R.zero, 'cml_xa');
+  a.lw(R.t3, 23108, R.gp);         // delay slot: g_MenuMusicVoiceMask
+  a.addiu(R.t4, R.zero, -1);       // fills lw t3 delay!
+  a.bne(R.t3, R.t4, 'cml_xa');     // already active -> skip!
+  a.addiu(R.t4, R.zero, 16383);
+  a.sw(R.zero, 23456, R.gp);       // fadeCur = 0 (zero-pop smooth fade-in!)
+  a.sw(R.t4, 23460, R.gp);         // fadeTarget = 16383
+  a.jal(SYM.FrontEnd_StartMenuMusic); // 0x800839C0 -> plays SFX #157 respecting g_MusicVolume!
+  a.nop();
+
+  // Restore THPS2 COMPILED.XA if it had been active before entering Special Levels
+  a.label('cml_xa');
+  a.lw(R.t1, 40, R.s0);            // savedFlags
   a.lw(R.t2, 44, R.s0);            // savedXaChan
   a.lw(R.t3, 48, R.s0);            // savedXaCurLba
+  a.andi(R.t1, R.t1, 1);           // bit 0 = savedXaPlaying
+  a.beq(R.t1, R.zero, 'cml_ret');
   a.addiu(R.t4, R.zero, 1);
   a.sw(R.t1, 14704, R.gp);
   a.sw(R.zero, 14708, R.gp);
   a.sw(R.t4, 14712, R.gp);
   a.sw(R.t2, 14724, R.gp);
   a.sw(R.t3, 14764, R.gp);
-  a.beq(R.t1, R.zero, 'cml_ret');
-  a.nop();
   a.jal(SYM.XA_SetMode);
   a.nop();
   a.lw(R.t2, 44, R.s0);
@@ -3931,9 +3974,9 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.addiu(R.t4, R.zero, 1);
   a.sw(R.t4, 20, R.t3);            // g_BurstXaSaved = 1
   a.label('cml_ret');
-  a.lw(R.s0, 32, R.sp);
   a.lw(R.ra, 36, R.sp);
-  a.nop();
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.s1, 28, R.sp);            // fills lw ra load delay!
   a.jr(R.ra);
   a.addiu(R.sp, R.sp, 40);
 
@@ -3946,6 +3989,7 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.lw(R.t2, 18928, R.gp);         // g_CdState (fills lw t1 delay!)
   a.bne(R.t1, R.zero, 'cmt_act');
   a.lw(R.t3, 18936, R.gp);         // g_FileOpen
+  a.label('cmt_ret0');
   a.jr(R.ra);
   a.move(R.v0, R.zero);
 
@@ -3973,7 +4017,7 @@ function assembleCrashMusicAndLevelSel3Code() {
 
   a.bne(R.t3, R.zero, 'cmt_have_lba');
   a.nop();
-  a.la(R.a1, strAddrs.path);
+  a.addiu(R.a1, R.s0, strAddrs.path - THPS1_ADDR.g_CrashMusState); // "\CRASHMUS.XA;1" relative to s0!
   a.jal(SYM.CdSearchFile);
   a.addiu(R.a0, R.sp, 16);
   a.beq(R.v0, R.zero, 'cmt_ret1');
@@ -3984,13 +4028,18 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.move(R.t3, R.v0);
 
   a.label('cmt_have_lba');
-  a.lw(R.t4, 8, R.s0);
-  a.la(R.t5, THPS1_ADDR.g_CrashMusTable);
-  a.sll(R.t4, R.t4, 3);
+  a.lw(R.t4, 8, R.s0);             // trackIdx (0..27)
+  a.addiu(R.t5, R.s0, THPS1_ADDR.g_CrashMusTable - THPS1_ADDR.g_CrashMusState); // g_CrashMusTable relative to s0!
+  a.sll(R.t4, R.t4, 2);            // trackIdx * 4 (packed uint32!)
   a.addu(R.t5, R.t5, R.t4);
-  a.lhu(R.t6, 0, R.t5);
-  a.lhu(R.t7, 2, R.t5);
-  a.lbu(R.t8, 4, R.t5);
+  a.lw(R.t4, 0, R.t5);             // [ch:4@22 | endAudioSec:11@11 | startAudioSec:11@0]
+  a.nop();                         // R3000A load delay for t4!
+  a.andi(R.t6, R.t4, 0x7FF);       // startAudioSec
+  a.sll(R.t6, R.t6, 4);            // startOff = startAudioSec * 16
+  a.srl(R.t7, R.t4, 11);
+  a.andi(R.t7, R.t7, 0x7FF);       // endAudioSec
+  a.sll(R.t7, R.t7, 4);            // endOff = endAudioSec * 16
+  a.srl(R.t8, R.t4, 22);           // ch (0..15)
   a.addu(R.t6, R.t3, R.t6);
   a.addu(R.t7, R.t3, R.t7);
   a.sw(R.t6, 20, R.s0);
@@ -4116,17 +4165,16 @@ function assembleCrashMusicAndLevelSel3Code() {
   }
   console.log(`  [ASM] CRASH_MUS3  : 0x${THPS1_ADDR.CrashMusBase.toString(16)}..0x${a.pc().toString(16)} (${codeUsed} B / ${codeMax} B, livre: ${codeMax - codeUsed} B)`);
 
-  // --- Fixed Table 1: g_CrashMusTable[28] @ 0x800EDE28 (28 x 8 B = 224 B) ---
+  // --- Fixed Table 1: g_CrashMusTable[28] @ 0x800EDE98 (28 x 4 B = 112 B, packed uint32!) ---
   a.padTo(THPS1_ADDR.g_CrashMusTable);
-  const tblBuf = Buffer.alloc(28 * 8, 0);
+  const tblBuf = Buffer.alloc(28 * 4, 0);
   for (let i = 0; i < 28; i++) {
     const tr = cmMan.tracks[i];
-    if (tr.id !== i || tr.startOff > 0xFFFF || tr.endOff > 0xFFFF || tr.ch > 15) {
+    const s = tr.startOff >> 4, e = tr.endOff >> 4, c = tr.ch;
+    if (tr.id !== i || (s << 4) !== tr.startOff || (e << 4) !== tr.endOff || s >= 2048 || e >= 2048 || c > 15) {
       throw new Error(`Invalid Crash 3 track manifest entry #${i}: ${JSON.stringify(tr)}`);
     }
-    tblBuf.writeUInt16LE(tr.startOff & 0xFFFF, i * 8 + 0);
-    tblBuf.writeUInt16LE(tr.endOff   & 0xFFFF, i * 8 + 2);
-    tblBuf.writeUInt8(tr.ch & 0xFF,            i * 8 + 4);
+    tblBuf.writeUInt32LE((((c & 0xF) << 22) | ((e & 0x7FF) << 11) | (s & 0x7FF)) >>> 0, i * 4);
   }
   a.bytes(tblBuf);
 
