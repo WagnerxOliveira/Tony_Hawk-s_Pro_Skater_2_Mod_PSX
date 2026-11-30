@@ -1,0 +1,13 @@
+name = "thps2-drive-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ROM_FILENAME = "THPS2_MOD.chd"
+ALLOWED_ORIGINS = "https://thps2-psx-mod.vercel.app,http://127.0.0.1:8765,http://localhost:8765"
+
+# IMPORTANT: Never commit your private GDRIVE_FILE_ID to Git!
+# Configure it exclusively as an encrypted Cloudflare Worker Secret:
+#   node tools/configure_thps2_drive_worker.js "<GOOGLE_DRIVE_SHARE_URL_OR_ID>"
+# Or directly:
+#   cd tools/cloudflare_drive_worker && wrangler secret put GDRIVE_FILE_ID

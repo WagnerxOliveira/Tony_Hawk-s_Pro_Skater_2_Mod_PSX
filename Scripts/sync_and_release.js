@@ -121,6 +121,7 @@ const scriptsToSync = [
   'verify_web_data.js',
   'verify_web_audio.js',
   'verify_web_media.js',
+  'configure_thps2_drive_worker.js',
   'ghidra_apply_symbols.py',
   'thps2_build.xml',
   'sync_and_release.js',
@@ -142,6 +143,19 @@ if (fs.existsSync(webPortalToolsSrc)) {
     if (f.endsWith('.js')) {
       fs.copyFileSync(path.join(webPortalToolsSrc, f), path.join(webPortalToolsDst, f));
       console.log(`  [sync] Scripts/web_portal/${f}`);
+    }
+  }
+}
+// Sync tools/cloudflare_drive_worker/ (open-source template, ZERO secrets!)
+const cfWorkerSrc = path.join(rootDir, 'tools', 'cloudflare_drive_worker');
+const cfWorkerDst = path.join(repoScriptsDir, 'cloudflare_drive_worker');
+if (fs.existsSync(cfWorkerSrc)) {
+  fs.mkdirSync(cfWorkerDst, { recursive: true });
+  for (const f of ['worker.js', 'wrangler.toml']) {
+    const sp = path.join(cfWorkerSrc, f);
+    if (fs.existsSync(sp)) {
+      fs.copyFileSync(sp, path.join(cfWorkerDst, f));
+      console.log(`  [sync] Scripts/cloudflare_drive_worker/${f}`);
     }
   }
 }

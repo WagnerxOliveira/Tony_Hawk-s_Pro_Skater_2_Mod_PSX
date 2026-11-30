@@ -153,12 +153,24 @@
         <!-- Persistent OPFS Vault Banner -->
         <div class="vault-banner" id="emuVaultBanner">
           <div style="min-width:0;flex:1 1 260px;">
-            <strong style="color:#fcd34d;display:block;">&#128190; Disco Salvo no Cofre do Navegador (OPFS / Zero-Copy)</strong>
+            <strong style="color:#fcd34d;display:block;">&#128190; Disco Salvo no Cofre do Navegador (OPFS / Offline Instantâneo)</strong>
             <span class="mono" id="emuVaultText" style="font-size:0.77rem;color:var(--text-1);"></span>
           </div>
           <div style="display:flex;gap:0.45rem;">
             <button class="btn btn-green btn-sm" id="emuVaultPlayBtn">&#9654; Iniciar do Cofre</button>
             <button class="btn btn-sm btn-rose" id="emuVaultClearBtn">Limpar Cofre</button>
+          </div>
+        </div>
+
+        <!-- Private Cloud Backup Banner (Google Drive + Cloudflare Worker / ?romUrl=...) -->
+        <div class="local-banner" id="emuRemoteBanner" style="background:linear-gradient(135deg,rgba(6,182,212,0.16),rgba(168,85,247,0.14));border-color:rgba(6,182,212,0.48);">
+          <div style="min-width:0;flex:1 1 260px;">
+            <strong style="color:#67e8f9;display:block;">&#9729; Backup Privado na Nuvem Pronto (Google Drive + Cloudflare Worker)</strong>
+            <span class="mono" id="emuRemoteBannerText" style="font-size:0.77rem;color:var(--text-1);"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+            <button class="btn btn-primary btn-sm" id="emuRemoteBannerBootBtn">&#9654; Jogar THPS2 da Nuvem</button>
+            <button class="btn btn-sm btn-rose" id="emuRemoteBannerClearBtn">Remover Link</button>
           </div>
         </div>
 
@@ -217,8 +229,22 @@
               <button class="btn btn-sm btn-cyan" id="emuFsPickerBtn">Abrir Zero-Copy (Chrome/Edge)</button>
             </div>
             <label style="font-size:0.78rem;color:var(--text-1);display:inline-flex;align-items:center;gap:0.35rem;">
-              <input type="checkbox" id="emuSaveVaultCheck" /> Lembrar disco no Cofre Local (OPFS)
+              <input type="checkbox" id="emuSaveVaultCheck" checked /> Salvar no Cofre OPFS (abre instantâneo offline depois)
             </label>
+            <details id="emuRemoteDetails" style="margin-top:0.85rem;text-align:left;background:rgba(8,12,20,0.72);border:1px solid var(--border);border-radius:10px;padding:0.65rem 0.75rem;">
+              <summary style="cursor:pointer;font-size:0.8rem;font-weight:700;color:var(--cyan);">&#9729; Carregar da Nuvem Privada (Google Drive + Cloudflare Worker / URL HTTPS)</summary>
+              <div style="display:flex;flex-direction:column;gap:0.45rem;margin-top:0.6rem;">
+                <input type="url" class="input mono" id="emuRemoteRomInput" placeholder="https://thps2-drive-proxy.SEU-SUBDOMINIO.workers.dev/THPS2_MOD.chd" style="width:100%;font-size:0.75rem;" />
+                <input type="url" class="input mono" id="emuRemoteBiosInput" placeholder="(Opcional) URL HTTPS da BIOS Retail 512 KiB — vazio usa OpenBIOS MIT" style="width:100%;font-size:0.74rem;" />
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+                  <button class="btn btn-xs btn-primary" id="emuRemoteLoadBtn">&#9654; Streaming &amp; Jogar</button>
+                  <button class="btn btn-xs btn-cyan" id="emuCopyRemoteLinkBtn">&#128279; Copiar Link 1-Clique</button>
+                </div>
+                <span style="font-size:0.71rem;color:var(--text-2);">
+                  Sua URL privada fica salva apenas no seu navegador (zero exposição no GitHub). Na 1ª abertura grava direto no Cofre OPFS.
+                </span>
+              </div>
+            </details>
           </div>
 
           <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:0.55rem;">

@@ -328,9 +328,117 @@
     return out;
   }
 
+  const REMOTE_CFG_KEY = "thps2_psx_remote_cfg_v1";
+
+  function getRemoteConfig() {
+    try {
+      const raw = root.localStorage ? root.localStorage.getItem(REMOTE_CFG_KEY) : null;
+      if (!raw) return { romUrl: "", biosUrl: "" };
+      const parsed = JSON.parse(raw);
+      return { romUrl: String(parsed.romUrl || ""), biosUrl: String(parsed.biosUrl || "") };
+    } catch (_) {
+      return { romUrl: "", biosUrl: "" };
+    }
+  }
+
+  function setRemoteConfig(romUrl, biosUrl = "") {
+    try {
+      if (!root.localStorage) return;
+      const cleanRom = String(romUrl || "").trim();
+      const cleanBios = String(biosUrl || "").trim();
+      if (!cleanRom && !cleanBios) root.localStorage.removeItem(REMOTE_CFG_KEY);
+      else root.localStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ romUrl: cleanRom, biosUrl: cleanBios }));
+    } catch (_) {}
+  }
+
+  /**
+   * Streams a large HTTP Response (e.g., 494.75 MiB THPS2_MOD.chd from Cloudflare Worker)
+   * directly into OPFS disk storage chunk-by-chunk with ZERO double-buffering in JS RAM,
+   * validating binary magic ("MComprHD" for .chd / rejecting HTML) on the very first bytes.
+   */
+  async function streamResponseToOpfsDisc(resp, fileName, meta = {}, onProgress = null) {
+    const useOpfs = await hasOpfsWritable();
+    if (!useOpfs || !resp.body || typeof resp.body.getReader !== "function") return null;
+
+    const total = Number(resp.headers.get("Content-Length") || 0);
+    const est = await getStorageEstimate();
+    if (total > 0 && est.quota > 0 && est.available < total + 24 * 1024 * 1024) {
+      throw new Error(`Espaço insuficiente no Cofre OPFS: necessário ${(total / 1048576).toFixed(1)} MiB, disponível ${(est.available / 1048576).toFixed(1)} MiB.`);
+    }
+
+    await clearDisc();
+    const dir = await getOpfsVaultDir();
+    const safeKey = `disc_0_${String(fileName || "THPS2_MOD.chd").replace(/[^a-zA-Z0-9._\- ()]/g, "_")}`;
+    const fh = await dir.getFileHandle(safeKey, { create: true });
+    const writable = await fh.createWritable();
+
+    const reader = resp.body.getReader();
+    const t0 = performance.now();
+    let received = 0;
+    let lastPaint = 0;
+    let headerChecked = false;
+    const headBuf = new Uint8Array(64);
+    let headLen = 0;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value || !value.byteLength) continue;
+
+        if (!headerChecked) {
+          const take = Math.min(headBuf.length - headLen, value.byteLength);
+          headBuf.set(value.subarray(0, take), headLen);
+          headLen += take;
+          if (headLen >= 16) {
+            headerChecked = true;
+            const headAscii = new TextDecoder("ascii").decode(headBuf.subarray(0, headLen)).trimStart().toLowerCase();
+            if (headAscii.startsWith("<!doctype") || headAscii.startsWith("<html") || headAscii.startsWith("{")) {
+              throw new Error("A URL remota retornou HTML/JSON em vez do binário .chd (verifique o compartilhamento do Google Drive e o secret GDRIVE_FILE_ID no Worker).");
+            }
+            if (/\.chd$/i.test(fileName)) {
+              const magic = new TextDecoder("ascii").decode(headBuf.subarray(0, 8));
+              if (magic !== "MComprHD") {
+                throw new Error(`Cabeçalho CHD inválido ("${magic}" != "MComprHD"). Verifique o arquivo no Google Drive.`);
+              }
+            }
+          }
+        }
+
+        await writable.write(value);
+        received += value.byteLength;
+        const now = performance.now();
+        if (onProgress && (now - lastPaint >= 120 || (total > 0 && received >= total))) {
+          lastPaint = now;
+          const pct = total > 0 ? Math.min(100, (received / total) * 100) : 50;
+          const mbps = (received / 1048576) / Math.max(0.05, (now - t0) / 1000);
+          onProgress(pct, received, total, mbps);
+        }
+      }
+      await writable.close();
+    } catch (err) {
+      try { await reader.cancel(); } catch (_) {}
+      try { await writable.abort(); } catch (_) {}
+      await clearDisc().catch(() => {});
+      throw err;
+    }
+
+    const fileObj = await fh.getFile();
+    await idbPut("meta", "disc", {
+      backend: "opfs",
+      savedAt: Date.now(),
+      totalBytes: fileObj.size,
+      files: [{ fileName, opfsName: safeKey, size: fileObj.size }],
+      summary: meta.summary || `${fileName} (${(fileObj.size / 1048576).toFixed(2)} MiB · Cofre OPFS)`,
+      mode: meta.mode || "chd",
+    });
+    return { fileName, blob: fileObj, totalBytes: fileObj.size, backend: "opfs-stream" };
+  }
+
   root.PSXStorageVault = {
     MEMCARD_SIZE, getStorageEstimate, hasOpfsWritable,
-    saveDiscFiles, saveDiscFileHandles, getDiscMeta, loadDiscFiles, clearDisc,
+    saveDiscFiles, saveDiscFileHandles, streamResponseToOpfsDisc, getDiscMeta, loadDiscFiles, clearDisc,
+    getRemoteConfig, setRemoteConfig,
     saveBios, loadBios, clearBios,
     saveMemcard, loadMemcard, clearMemcard,
     saveStateSlot, loadStateSlot, listStateSlots,
