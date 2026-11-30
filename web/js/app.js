@@ -139,7 +139,7 @@
       </div>
       <div class="hero-caption">
         <span>Modo Online (Vercel) — 100% open-source &amp; legal (Console WASM + Docs + Mapas .TRG + Offsets)</span>
-        <a href="#console-ps1">&#9654; Jogar no Console PS1 &rarr;</a>
+        <a href="#console-ps1" data-psx-quickplay="1">&#9654; Jogar no Console PS1 &rarr;</a>
       </div>`;
   }
 
@@ -1203,6 +1203,19 @@
       document.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", closeAllModals));
       document.querySelectorAll(".modal-backdrop").forEach((bd) => {
         bd.addEventListener("click", (e) => { if (e.target === bd) closeAllModals(); });
+      });
+
+      // Quick-Play 1-Click handler for Hero/Topbar/Drawer "Jogar THPS2" buttons
+      document.addEventListener("click", (e) => {
+        const qp = e.target.closest("[data-psx-quickplay]");
+        if (!qp) return;
+        e.preventDefault();
+        drawer?.classList.remove("open");
+        if (root.PSXEmulatorBridge && typeof root.PSXEmulatorBridge.quickPlay === "function") {
+          root.PSXEmulatorBridge.quickPlay({ scroll: true });
+        } else {
+          document.getElementById("console-ps1")?.scrollIntoView({ behavior: "smooth" });
+        }
       });
 
       // Global Search Ctrl+K

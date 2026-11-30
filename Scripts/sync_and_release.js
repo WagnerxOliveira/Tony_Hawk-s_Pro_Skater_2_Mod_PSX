@@ -199,7 +199,7 @@ for (const f of fs.readdirSync(path.join(repoDir, 'Docs'))) {
 
 // 5. Git commit & push on main
 console.log('\n=== 5. Git commit & push para GitHub (origin/main) ===');
-run('git', ['-C', repoDir, 'add', '.gitignore', '.gitattributes', '.vercelignore', 'vercel.json', 'README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md', 'Docs', 'Scripts', 'web', 'ABRIR_PORTAL_THPS2.bat']);
+run('git', ['-C', repoDir, 'add', '.gitignore', '.gitattributes', '.vercelignore', 'vercel.json', 'api', 'README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md', 'Docs', 'Scripts', 'web', 'ABRIR_PORTAL_THPS2.bat']);
 const statusRes = spawnSync('git', ['-C', repoDir, 'status', '--porcelain'], { encoding: 'utf8' });
 if (statusRes.stdout.trim().length > 0) {
   run('git', ['-C', repoDir, 'commit', '-m', commitMsg]);

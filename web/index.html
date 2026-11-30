@@ -20,7 +20,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#console-ps1" class="nav-play-pill">&#9654; Jogar PS1</a>
+        <a href="#console-ps1" class="nav-play-pill" data-psx-quickplay="1">&#9654; Jogar PS1</a>
         <a href="#historia-timeline">História</a>
         <a href="#personagens">Personagens</a>
         <a href="#fases-jogo">Fases</a>
@@ -49,7 +49,7 @@
   <nav class="mobile-drawer" id="mobileNavDrawer" aria-label="Menu mobile">
     <div class="mobile-drawer-links">
       <a href="#visao-geral">01 · Visão Geral &amp; Hardware PS1</a>
-      <a href="#console-ps1" style="border-color:var(--amber);color:#fcd34d;">02 · &#9654; Jogar THPS2 (Console PS1 WASM)</a>
+      <a href="#console-ps1" data-psx-quickplay="1" style="border-color:var(--amber);color:#fcd34d;">02 · &#9654; Jogar THPS2 (Console PS1 WASM)</a>
       <a href="#historia-timeline">03 · História Original &amp; 29 Capítulos</a>
       <a href="#personagens">04 · Todos os 21 Personagens</a>
       <a href="#fases-jogo">05 · Todas as 22 Fases &amp; Mapas .TRG</a>
@@ -83,7 +83,7 @@
             <strong>Console PlayStation 1 Real em WebAssembly</strong> para jogar direto no navegador.
           </p>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#console-ps1">&#9654; Jogar THPS2 no Navegador</a>
+            <a class="btn btn-primary" href="#console-ps1" data-psx-quickplay="1">&#9654; Jogar THPS2 no Navegador</a>
             <a class="btn btn-cyan" href="#central-audio">Ouvir / Baixar 983 Áudios</a>
             <a class="btn" href="#fases-jogo">Atlas 22 Fases &amp; .TRG</a>
             <a class="btn" href="#biblioteca-md">Ler Todos os 29 .MD</a>
@@ -126,7 +126,7 @@
           <div style="min-width:0;flex:1 1 280px;">
             <div class="emu-telemetry" id="emuTelemetryBar"></div>
             <div class="mono emu-status-line" id="emuStatusText" aria-live="polite">
-              Pronto: clique em "Jogar THPS2 Mod v2.0" (servidor local) ou selecione seu .chd / .cue+.bin abaixo.
+              Verificando console PlayStation 1 (OpenBIOS MIT + nuvem/cofre OPFS)...
             </div>
           </div>
           <div class="emu-controls-bar">

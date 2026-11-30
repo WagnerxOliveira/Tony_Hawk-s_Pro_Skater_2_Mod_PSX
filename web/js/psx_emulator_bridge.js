@@ -56,6 +56,10 @@
 
   let els = {};
   let localInfo = null;
+  let cloudRomInfo = null;
+  let localProbePromise = null;
+  let cloudProbePromise = null;
+  let userClearedRemote = false;
   let nostalInstance = null;
   let activeCanvas = null;
   let activeGameName = "THPS2_MOD";
@@ -782,6 +786,85 @@
     }
   }
 
+  async function probeCloudRomConfig() {
+    try {
+      const resp = await fetch("/api/cloud-rom", { cache: "no-store" });
+      if (!resp.ok) return null;
+      const info = await resp.json();
+      if (info && info.available && info.romUrl) {
+        cloudRomInfo = info;
+        if (!userClearedRemote && els.remoteRomInput && !String(els.remoteRomInput.value || "").trim()) {
+          els.remoteRomInput.value = info.romUrl;
+          if (els.remoteBiosInput && info.biosUrl && !String(els.remoteBiosInput.value || "").trim()) {
+            els.remoteBiosInput.value = info.biosUrl;
+          }
+        }
+        refreshRemoteBanner();
+        if (!nostalInstance && !isBooting && (!localInfo || !localInfo.available)) {
+          setStatus("Pronto! Clique em '▶ Jogar THPS2 da Nuvem' (ou '▶ Jogar THPS2 no Navegador') — salva no Cofre OPFS na 1ª vez.", "ok");
+        }
+        return info;
+      }
+    } catch (_) {}
+    if (!nostalInstance && !isBooting && (!localInfo || !localInfo.available)) {
+      const hasUrl = Boolean(String(els.remoteRomInput?.value || "").trim());
+      if (!hasUrl) {
+        setStatus("Pronto: selecione ou arraste seu .chd / .cue+.bin abaixo (OpenBIOS MIT embarcada).", "info");
+      }
+    }
+    return null;
+  }
+
+  async function quickPlay(opts = {}) {
+    const shouldScroll = opts.scroll !== false;
+    if (shouldScroll) {
+      const sec = document.getElementById("console-ps1");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (nostalInstance || isBooting) {
+      if (activeCanvas) try { activeCanvas.focus({ preventScroll: true }); } catch (_) {}
+      return;
+    }
+
+    // Ensure initial local/cloud discovery probes have settled before picking best source
+    try {
+      await Promise.all([
+        localProbePromise ? localProbePromise.catch(() => null) : Promise.resolve(null),
+        cloudProbePromise ? cloudProbePromise.catch(() => null) : Promise.resolve(null),
+      ]);
+    } catch (_) {}
+
+    // 1. Local server (fastest loopback speed)
+    if (localInfo && localInfo.available && localInfo.slots && localInfo.slots.mod) {
+      await bootFromLocalSlot("mod");
+      return;
+    }
+
+    // 2. OPFS / IndexedDB Vault (instant offline boot on 2nd+ visit)
+    if (Vault()) {
+      const discMeta = await Vault().getDiscMeta().catch(() => null);
+      if (discMeta && discMeta.files && discMeta.files.length) {
+        await bootFromVault();
+        return;
+      }
+    }
+
+    // 3. Cloud Worker URL (from ?romUrl=, saved localStorage, or Vercel /api/cloud-rom)
+    const remoteUrl = String(els.remoteRomInput?.value || (!userClearedRemote && cloudRomInfo?.romUrl) || "").trim();
+    const remoteBios = String(els.remoteBiosInput?.value || (!userClearedRemote && cloudRomInfo?.biosUrl) || "").trim();
+    if (remoteUrl) {
+      await bootFromRemoteUrl(remoteUrl, remoteBios);
+      return;
+    }
+
+    // 4. Fallback: invite user to drop/select local disc
+    setStatus("Selecione ou arraste seu arquivo .chd / .cue+.bin abaixo para jogar no PlayStation 1.", "info");
+    if (els.dropzone) {
+      els.dropzone.classList.add("drag-over");
+      setTimeout(() => els.dropzone && els.dropzone.classList.remove("drag-over"), 1400);
+    }
+  }
+
   async function probeLocalServer() {
     if (!els.localBanner) return;
     if (root.__THPS2_ENV && root.__THPS2_ENV.hasLocalDiscs === false) {
@@ -960,6 +1043,7 @@
     if (els.remoteBannerBootBtn) els.remoteBannerBootBtn.addEventListener("click", triggerRemoteBoot);
     if (els.remoteBannerClearBtn) {
       els.remoteBannerClearBtn.addEventListener("click", () => {
+        userClearedRemote = true;
         if (els.remoteRomInput) els.remoteRomInput.value = "";
         if (els.remoteBiosInput) els.remoteBiosInput.value = "";
         if (Vault()) Vault().setRemoteConfig("", "");
@@ -1087,7 +1171,8 @@
     updateToolbarState(false);
     updateTelemetryHud();
     applyStageVisualSettings();
-    probeLocalServer();
+    localProbePromise = probeLocalServer();
+    cloudProbePromise = probeCloudRomConfig();
     refreshVaultBanner();
     refreshRemoteBanner();
     refreshMemcardBadge();
@@ -1095,7 +1180,7 @@
   }
 
   root.PSXEmulatorBridge = {
-    mount, shutdown, bootFromLocalSlot, bootFromVault, bootFromRemoteUrl, buildShareableRemoteLink, handleSelectedFiles, syncMemcardToVault,
+    mount, shutdown, quickPlay, bootFromLocalSlot, bootFromVault, bootFromRemoteUrl, buildShareableRemoteLink, handleSelectedFiles, syncMemcardToVault,
     saveStateToSlot, loadStateFromSlot,
     getStatus: () => ({
       running: Boolean(nostalInstance), paused: isPaused, booting: isBooting,

@@ -251,6 +251,18 @@ function startServer(opts = {}) {
       return;
     }
 
+    // 0B. Cloud ROM config endpoint stub on local server (keeps local mode zero-404)
+    if (pathname === '/api/cloud-rom') {
+      const body = JSON.stringify({ available: false, romUrl: '', biosUrl: '', fileName: 'THPS2_MOD.chd' });
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Length': Buffer.byteLength(body),
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+
     // 1. Local ROM API (strict whitelist)
     if (pathname === '/local-rom/status') {
       const { status } = buildLocalRomRegistry();
