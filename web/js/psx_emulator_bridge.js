@@ -15,7 +15,7 @@
   const CDN_NOSTALGIST = "https://cdn.jsdelivr.net/npm/nostalgist@0.17.1/dist/nostalgist.umd.js";
   const CDN_CORE_BASE = "https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.0/retroarch";
   const LOCAL_RUNTIME_BASE = "assets/psx_runtime";
-  const BUNDLED_OPENBIOS_URL = "assets/bios/openbios.bin";
+  const BUNDLED_OPENBIOS_URL = "assets/bios/openbios.bin?v=512k";
 
   const KEY_PRESETS = {
     arrows: {
@@ -255,13 +255,15 @@
       } catch (_) {}
     }
     try {
-      const obResp = await fetch(BUNDLED_OPENBIOS_URL);
-      if (obResp.ok) {
-        const obBlob = await obResp.blob();
-        if (obBlob.size === 524288) {
-          activeBiosLabel = "OpenBIOS (PCSX-Redux · MIT)";
-          return { biosArray: [{ fileName: "scph5501.bin", fileContent: obBlob }], coreBiosMode: "auto", label: activeBiosLabel };
-        }
+      let obResp = await fetch(BUNDLED_OPENBIOS_URL);
+      let obBlob = obResp.ok ? await obResp.blob() : null;
+      if (!obBlob || obBlob.size !== 524288) {
+        obResp = await fetch(`${BUNDLED_OPENBIOS_URL}&t=${Date.now()}`, { cache: "reload" });
+        obBlob = obResp.ok ? await obResp.blob() : null;
+      }
+      if (obBlob && obBlob.size === 524288) {
+        activeBiosLabel = "OpenBIOS (PCSX-Redux · MIT)";
+        return { biosArray: [{ fileName: "scph5501.bin", fileContent: obBlob }], coreBiosMode: "auto", label: activeBiosLabel };
       }
     } catch (_) {}
     activeBiosLabel = "HLE BIOS Embutida";
