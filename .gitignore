@@ -18,6 +18,14 @@
 *.SRT
 *.wav
 *.mp3
+*.mp4
+*.state
+
+# ==============================================================================
+# PORTAL WEB LOCAL: NUNCA SUBIR MIDIAS EXTRAIDAS DO JOGO (APENAS CODIGO + OPENBIOS MIT)
+# ==============================================================================
+web/media_local/
+!web/assets/bios/openbios.bin
 
 # ==============================================================================
 # ARQUIVOS DE EMULAÇÃO E LOGS DE SISTEMA (Dados Locais e Temporários)

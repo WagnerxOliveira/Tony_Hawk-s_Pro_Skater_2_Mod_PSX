@@ -116,6 +116,11 @@ const scriptsToSync = [
   'audit_game.js',
   'generate_all_docs.js',
   'generate_thps1_docs.js',
+  'build_web_portal.js',
+  'serve_web.js',
+  'verify_web_data.js',
+  'verify_web_audio.js',
+  'verify_web_media.js',
   'ghidra_apply_symbols.py',
   'thps2_build.xml',
   'sync_and_release.js',
@@ -127,6 +132,40 @@ for (const f of scriptsToSync) {
     fs.copyFileSync(src, path.join(repoScriptsDir, f));
     console.log(`  [sync] Scripts/${f}`);
   }
+}
+// Sync tools/web_portal/*.js open-source extractors
+const webPortalToolsSrc = path.join(rootDir, 'tools', 'web_portal');
+const webPortalToolsDst = path.join(repoScriptsDir, 'web_portal');
+if (fs.existsSync(webPortalToolsSrc)) {
+  fs.mkdirSync(webPortalToolsDst, { recursive: true });
+  for (const f of fs.readdirSync(webPortalToolsSrc)) {
+    if (f.endsWith('.js')) {
+      fs.copyFileSync(path.join(webPortalToolsSrc, f), path.join(webPortalToolsDst, f));
+      console.log(`  [sync] Scripts/web_portal/${f}`);
+    }
+  }
+}
+// Sync open-source Web Portal + Offline WASM Runtime + OpenBIOS MIT (STRICTLY EXCLUDING web/media_local!)
+function copyTreeExcluding(srcDir, dstDir, excludeNames) {
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (excludeNames.has(entry.name)) continue;
+    const s = path.join(srcDir, entry.name);
+    const d = path.join(dstDir, entry.name);
+    if (entry.isDirectory()) copyTreeExcluding(s, d, excludeNames);
+    else fs.copyFileSync(s, d);
+  }
+}
+const webSrcDir = path.join(rootDir, 'web');
+const webDstDir = path.join(repoDir, 'web');
+if (fs.existsSync(webSrcDir)) {
+  fs.rmSync(webDstDir, { recursive: true, force: true });
+  copyTreeExcluding(webSrcDir, webDstDir, new Set(['media_local']));
+  console.log('  [sync] web/ (codigo open-source, runtime WASM, OpenBIOS MIT e metadados — media_local/ excluido)');
+}
+if (fs.existsSync(path.join(rootDir, 'ABRIR_PORTAL_THPS2.bat'))) {
+  fs.copyFileSync(path.join(rootDir, 'ABRIR_PORTAL_THPS2.bat'), path.join(repoDir, 'ABRIR_PORTAL_THPS2.bat'));
+  console.log('  [sync] ABRIR_PORTAL_THPS2.bat');
 }
 fs.copyFileSync(path.join(repoDir, 'README.md'), path.join(rootDir, 'README.md'));
 if (fs.existsSync(path.join(repoDir, 'CHANGELOG.md'))) {
@@ -146,7 +185,7 @@ for (const f of fs.readdirSync(path.join(repoDir, 'Docs'))) {
 
 // 5. Git commit & push on main
 console.log('\n=== 5. Git commit & push para GitHub (origin/main) ===');
-run('git', ['-C', repoDir, 'add', '.gitignore', 'README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md', 'Docs', 'Scripts']);
+run('git', ['-C', repoDir, 'add', '.gitignore', 'README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md', 'Docs', 'Scripts', 'web', 'ABRIR_PORTAL_THPS2.bat']);
 const statusRes = spawnSync('git', ['-C', repoDir, 'status', '--porcelain'], { encoding: 'utf8' });
 if (statusRes.stdout.trim().length > 0) {
   run('git', ['-C', repoDir, 'commit', '-m', commitMsg]);

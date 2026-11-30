@@ -1,0 +1,328 @@
+{
+  "generatedAt": "2026-11-30T17:50:55.274Z",
+  "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
+  "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
+  "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
+  "kpis": {
+    "isoFiles": 51,
+    "isoSectors": 350293,
+    "isoBytes": 823889136,
+    "chdBytes": 518787274,
+    "cdHedEntries": 1531,
+    "skatersTotal": 21,
+    "skatersCustom": 7,
+    "skatersBrandNew": 1,
+    "levelsTotal": 22,
+    "residentSectors": 23,
+    "newHeapStart": "0x800EE000",
+    "crash3Songs": 28,
+    "playSelVoices": 53,
+    "docsCount": 29,
+    "auditScore": "10/10 PASSED"
+  },
+  "patchManifest": {
+    "generatedAt": "2026-11-30T16:50:15.934Z",
+    "targetGame": "Tony Hawk's Pro Skater 2 (USA) [SLUS-01066]",
+    "originalBin": {
+      "file": "Tony Hawk's Pro Skater 2.bin",
+      "sizeBytes": 748037136,
+      "sectors": 318043,
+      "md5": "AC85AE22723EAF944B0F899AA53244DD",
+      "sha1": "F5CB80A7D55AACED7FCC9C5A82A6C28B89DC489A"
+    },
+    "patchedBin": {
+      "file": "THPS2_MOD.bin",
+      "sizeBytes": 823889136,
+      "sectors": 350293,
+      "sha256": "9243556D19226FFAEBDAB95FCDDC5A8AA000FF931F9BEFEEDCC960AE1DF39097"
+    },
+    "patch": {
+      "file": "THPS2_MOD_NTSC-U.xdelta",
+      "sizeBytes": 442118858,
+      "sizeMB": 421.64,
+      "sha256": "FFB1A75E8BE2A11359D989CFDBC84C379961ACFA65C034B6132FD91C54EEF323",
+      "roundTripVerified": true
+    }
+  },
+  "auditStages": [
+    {
+      "stage": 1,
+      "target": "SLUS_010.66 (Header & MIPS)",
+      "detail": "864.256 B, assinatura NTSC-U +0x4C, 1.344/1.344 palavras cirúrgicas, 0 diffs inesperados, ausência de 0x0000FFF8 em 0x8005F320."
+    },
+    {
+      "stage": 2,
+      "target": "Strings, printf & s2bio.fnt",
+      "detail": "Todas as strings modificadas dentro dos slots NUL, especificadores printf idênticos e glifos PT-BR 4bpp validados."
+    },
+    {
+      "stage": 3,
+      "target": "CD.HED & CD.WAD (1.531 entradas)",
+      "detail": "1.472/1.472 itens THPS2 com 0 deslocamento, zona fechada THPS1 [1127..1185], 12/12 overlays & tricks.bin/.PRE bit-a-bit."
+    },
+    {
+      "stage": 4,
+      "target": "Retratos s2face*.bmp & options.pre",
+      "detail": "Validação cruzada dinâmica contra SLUS_010.66 + proteção de s2face7.bmp (Bucky Lasek) 100% Redump."
+    },
+    {
+      "stage": 5,
+      "target": "28+ Modelos 3D .PSX & Mundo 3D",
+      "detail": "7 skatistas customizados + Crash B. v3 + items.psx + crash_it.psx + objetos esculpidos THPS2/THPS1/Egito/Arábia."
+    },
+    {
+      "stage": 6,
+      "target": "ISO-9660, VOICES.DAT, THPS1.WAD & CRASHMUS.XA",
+      "detail": "48/48 Redump + 49º VOICES.DAT (23 set. residentes) + 50º THPS1.WAD (20 arqs) + 51º CRASHMUS.XA (28 músicas 16 ch)."
+    },
+    {
+      "stage": 7,
+      "target": "Licença NTSC-U & .CUE",
+      "detail": "16/16 setores de licença (LBA 0..15) idênticos ao Redump + cue sheet MODE2/2352 válido."
+    },
+    {
+      "stage": 8,
+      "target": "20 Vídeos .STR (MDEC + XA)",
+      "detail": "320×240 MDEC v2, File=1 Channel=1, taxa XA original (37800 Stereo / 18900 Mono), 0 EOF prematuras."
+    },
+    {
+      "stage": 9,
+      "target": "COMPILED.XA (105.952 setores)",
+      "detail": "Varredura integral de 8 canais × 13.244 setores ADPCM com 0 cabeçalhos corrompidos."
+    },
+    {
+      "stage": 10,
+      "target": "Todos os 350.293 Setores da ISO",
+      "detail": "Sync 00 FF..FF 00, endereçamento MSF, Mode 2, Subheaders e EDC Form 1/Form 2 em 785,7 MiB."
+    }
+  ],
+  "toolScripts": [
+    {
+      "name": "audit_game.js",
+      "bytes": 111589
+    },
+    {
+      "name": "build_crash3_music_xa.js",
+      "bytes": 28325
+    },
+    {
+      "name": "build_iso.js",
+      "bytes": 3608
+    },
+    {
+      "name": "build_skater_voices.js",
+      "bytes": 46627
+    },
+    {
+      "name": "build_web_portal.js",
+      "bytes": 3694
+    },
+    {
+      "name": "create_patch.js",
+      "bytes": 5649
+    },
+    {
+      "name": "extract_flaming_passion.js",
+      "bytes": 12614
+    },
+    {
+      "name": "extract_thps1.js",
+      "bytes": 9805
+    },
+    {
+      "name": "fix_game_errors.js",
+      "bytes": 8223
+    },
+    {
+      "name": "generate_all_docs.js",
+      "bytes": 62712
+    },
+    {
+      "name": "generate_thps1_docs.js",
+      "bytes": 43681
+    },
+    {
+      "name": "ghidra_apply_symbols.py",
+      "bytes": 3720
+    },
+    {
+      "name": "mod_bail_screams.js",
+      "bytes": 14549
+    },
+    {
+      "name": "mod_collectibles_haddad_dilma.js",
+      "bytes": 49779
+    },
+    {
+      "name": "mod_crash_collectibles.js",
+      "bytes": 79529
+    },
+    {
+      "name": "mod_crash_engine.js",
+      "bytes": 45226
+    },
+    {
+      "name": "mod_egypt_level.js",
+      "bytes": 164645
+    },
+    {
+      "name": "mod_flaming_passion_level.js",
+      "bytes": 141515
+    },
+    {
+      "name": "mod_hangar_walls.js",
+      "bytes": 15816
+    },
+    {
+      "name": "mod_lulao_collectibles_v2.js",
+      "bytes": 104124
+    },
+    {
+      "name": "mod_lulao_world_assets.js",
+      "bytes": 60131
+    },
+    {
+      "name": "mod_skater_bios.js",
+      "bytes": 17858
+    },
+    {
+      "name": "mod_skater_bolsonaro.js",
+      "bytes": 68309
+    },
+    {
+      "name": "mod_skater_crash.js",
+      "bytes": 76491
+    },
+    {
+      "name": "mod_skater_francis.js",
+      "bytes": 24878
+    },
+    {
+      "name": "mod_skater_lulao.js",
+      "bytes": 70096
+    },
+    {
+      "name": "mod_skater_natan.js",
+      "bytes": 23946
+    },
+    {
+      "name": "mod_skater_silvio.js",
+      "bytes": 76963
+    },
+    {
+      "name": "mod_skater_valter.js",
+      "bytes": 26314
+    },
+    {
+      "name": "mod_skater_wagner.js",
+      "bytes": 25896
+    },
+    {
+      "name": "mod_thps1_custom_objects.js",
+      "bytes": 61843
+    },
+    {
+      "name": "patch_random_videos_and_voices.js",
+      "bytes": 164145
+    },
+    {
+      "name": "port_thps1_levels.js",
+      "bytes": 49734
+    },
+    {
+      "name": "psx_media.js",
+      "bytes": 15299
+    },
+    {
+      "name": "psx_skater_lib.js",
+      "bytes": 34661
+    },
+    {
+      "name": "replace_videos.js",
+      "bytes": 11873
+    },
+    {
+      "name": "sync_and_release.js",
+      "bytes": 24030
+    },
+    {
+      "name": "thps1_engine_mod.js",
+      "bytes": 218175
+    },
+    {
+      "name": "thps2_build.xml",
+      "bytes": 5901
+    },
+    {
+      "name": "thps2_wad.js",
+      "bytes": 17073
+    }
+  ],
+  "ps1Hardware": [
+    {
+      "component": "CPU (MIPS R3000A)",
+      "spec": "33,8688 MHz · 32-bit Little-Endian · sem FPU",
+      "impact": "Matemática 3D inteira em ponto fixo (4096 = 1.0). Cada instrução MIPS ocupa 4 bytes."
+    },
+    {
+      "component": "Main RAM",
+      "spec": "2 MB (0x80000000..0x801FFFFF)",
+      "impact": "SLUS_010.66 + 23 setores residentes (0x800E2800..0x800EDFFF) + Heap 1.096 KB (0x800EE000+)."
+    },
+    {
+      "component": "GPU + GTE + VRAM",
+      "spec": "1 MB VRAM (1024×512 16-bit) · Sem Z-Buffer",
+      "impact": "Texturas 4-bit (16c) / 8-bit (256c) BGR555 + Ordering Table manual (motivo de PGXP=false no DuckStation)."
+    },
+    {
+      "component": "SPU (Chip de Som)",
+      "spec": "512 KB SPU RAM · 24 Vozes ADPCM 4-bit",
+      "impact": "Bancos .VAB chegam a 516,9 KB / 520,2 KB úteis! Vozes 0..22 = SFX/Gritos; Voz 23 = Streamer dedicado do Mod."
+    },
+    {
+      "component": "CD-ROM 2× + CD-XA",
+      "spec": "150 setores/s · 2048 B (Form 1) / 2336 B (Form 2)",
+      "impact": "Streaming simultâneo de áudio XA (COMPILED.XA 8 ch / CRASHMUS.XA 16 ch) e vídeo MDEC (.STR) sem travar a CPU."
+    }
+  ],
+  "originalGameHistory": {
+    "releaseYear": 2000,
+    "developer": "Neversoft Entertainment",
+    "publisher": "Activision",
+    "sdk": "Sony Psy-Q SDK (PlayStation 1 — NTSC-U SLUS-01066)",
+    "metacritic": "98/100 (um dos jogos mais bem avaliados da história dos videogames)",
+    "overview": [
+      "Lançado em setembro de 2000 para o PlayStation 1, Tony Hawk's Pro Skater 2 consolidou e elevou em todos os aspectos a fórmula criada pela Neversoft apenas um ano antes em THPS1 (SLUS-00860). Em menos de 12 meses de ciclo, o estúdio extraiu o limite absoluto do MIPS R3000A de 33,8 MHz e dos 2 MB de RAM do console.",
+      "A grande revolução de jogabilidade foi a introdução do Manual (↑↓ / ↓↑), permitindo conectar sequências de vert, street e grinds em combos praticamente infinitos — mudando para sempre o gênero de esportes radicais. Somaram-se a isso o sistema de economia em dinheiro ($Cash) para evoluir os 10 atributos físicos, comprar manobras e desbloquear shapes, o modo Create-A-Skater, o completo Park Editor (com 50 pistas pré-fabricadas em park0..49.prk) e a expansão para 10 objetivos por fase.",
+      "Do ponto de vista de engenharia de software PS1, a Neversoft construiu uma arquitetura brilhante: empacotou 1.531 arquivos sem nomes legíveis em CD.HED/CD.WAD indexados por hash proprietário (0x80053F10), particionou todas as telas de menu em 15 overlays MIPS relocáveis (.BIN/.REL) para preservar a preciosa Heap de Gameplay, criou a linguagem de triggers _TRG v2.0 para rails/gaps/coletáveis, escreveu o rasterizador em assembly M3dAsm (subdividindo polígonos próximos na CPU para conter a distorção afim do PS1) e ainda acomodou no mesmo CD de 748 MB uma demo jogável completa de Mat Hoffman's Pro BMX (pasta BMX\\).",
+      "Sua trilha sonora de 15 faixas em CD-XA 37.800 Hz Estéreo — reunindo Rage Against the Machine, Millencolin, Bad Religion, Papa Roach, Lagwagon, Anthrax & Chuck D, Powerman 5000, Fu Manchu, Dub Pistols e Mos Def — tornou-se um marco cultural da geração PlayStation, acompanhada pelos vídeos reais em MDEC v2 (X\\*.STR) de cada skatista profissional e pelos icônicos convidados secretos Spider-Man, Officer Dick e Private Carrera."
+    ],
+    "milestones": [
+      {
+        "year": "1999",
+        "title": "THPS1 (SLUS-00860)",
+        "desc": "Neversoft lança o primeiro título com 9 fases clássicas (Warehouse a Roswell), todas hoje integradas e jogáveis dentro do nosso THPS2 Mod v2.0!"
+      },
+      {
+        "year": "2000",
+        "title": "Lançamento THPS2 (SLUS-01066)",
+        "desc": "Manual, Cash, Park Editor, Create-A-Skater, 15 músicas em COMPILED.XA, 20 slots de skatistas e demo de Mat Hoffman's Pro BMX."
+      },
+      {
+        "year": "v1.0",
+        "title": "Engenharia Reversa Completa do Cofre",
+        "desc": "Descoberta de Neversoft_HashFilename @ 0x80053F10, mapeamento dos 1.531 itens CD.HED/CD.WAD, 14 .PRE e criação dos mapas técnicos."
+      },
+      {
+        "year": "v1.1–v1.2",
+        "title": "Bugfix Forense & Cinema Brasileiro",
+        "desc": "Restauração de 8 opcodes corrompidos em SLUS_010.66, pipeline cirúrgico de 20 vídeos .STR e auditoria de 10 estágios + patch legal .xdelta."
+      },
+      {
+        "year": "v2.0",
+        "title": "Engine Residente MIPS, 21 Skatistas, 22 Fases & 28 Músicas Crash 3",
+        "desc": "7 skatistas customizados em 3D + 21º slot Crash B. v3 (Zero-Heap) + 9 fases THPS1 + 2 fases especiais Crash 3 (Tomb Time v4 & Flaming Passion v2) + Turbo Menu Engine v2 + LevelSel em 3 camadas + CRASHMUS.XA."
+      }
+    ]
+  }
+}

@@ -1,0 +1,2662 @@
+{
+  "totalLevels": 22,
+  "layers": [
+    {
+      "id": "thps2",
+      "label": "Camada 1 — THPS2 Padrão (0..10)",
+      "count": 11
+    },
+    {
+      "id": "thps1",
+      "label": "Camada 2 — ▲ THPS1 Integradas (11..19)",
+      "count": 9
+    },
+    {
+      "id": "special",
+      "label": "Camada 3 — ▼ Fases Especiais Crash 3 (20..21)",
+      "count": 2
+    }
+  ],
+  "totalVanillaGaps": 0,
+  "totalExtendedGaps": 32,
+  "extendedGaps": [
+    {
+      "idx": 0,
+      "name": "[TRILHAO DA TAXA]",
+      "ram": "0x800E8898"
+    },
+    {
+      "idx": 1,
+      "name": "[CANAL DA JANJA]",
+      "ram": "0x800E88A4"
+    },
+    {
+      "idx": 2,
+      "name": "[RAMPA DO ICMS]",
+      "ram": "0x800E88B0"
+    },
+    {
+      "idx": 3,
+      "name": "[PULO DO HALFPIPE]",
+      "ram": "0x800E88BC"
+    },
+    {
+      "idx": 4,
+      "name": "[CANTEIRO DO L]",
+      "ram": "0x800E88C8"
+    },
+    {
+      "idx": 5,
+      "name": "[MINI SALTO DO MEC]",
+      "ram": "0x800E88D4"
+    },
+    {
+      "idx": 6,
+      "name": "[RAMPA DO ENEM]",
+      "ram": "0x800E88E0"
+    },
+    {
+      "idx": 7,
+      "name": "[CORRIMAO DA GREVE]",
+      "ram": "0x800E88EC"
+    },
+    {
+      "idx": 8,
+      "name": "[ATRIO DO BNDES]",
+      "ram": "0x800E88F8"
+    },
+    {
+      "idx": 9,
+      "name": "[VOO DA ALFANDEGA]",
+      "ram": "0x800E8904"
+    },
+    {
+      "idx": 10,
+      "name": "[JARDIM DO IMPOSTO]",
+      "ram": "0x800E8910"
+    },
+    {
+      "idx": 11,
+      "name": "[FONTE DA PROPINA]",
+      "ram": "0x800E891C"
+    },
+    {
+      "idx": 12,
+      "name": "[BORDA DO INSS]",
+      "ram": "0x800E8928"
+    },
+    {
+      "idx": 13,
+      "name": "[RAMPA SINDICATO]",
+      "ram": "0x800E8934"
+    },
+    {
+      "idx": 14,
+      "name": "[PULO NO TAXI DO L]",
+      "ram": "0x800E8940"
+    },
+    {
+      "idx": 15,
+      "name": "[SALTO ESCRITORIO]",
+      "ram": "0x800E894C"
+    },
+    {
+      "idx": 16,
+      "name": "[LAGO DE ATIBAIA]",
+      "ram": "0x800E8958"
+    },
+    {
+      "idx": 17,
+      "name": "[INFLACAO 25%]",
+      "ram": "0x800E8964"
+    },
+    {
+      "idx": 18,
+      "name": "[INFLACAO 50%]",
+      "ram": "0x800E8970"
+    },
+    {
+      "idx": 19,
+      "name": "[INFLACAO 100%]",
+      "ram": "0x800E897C"
+    },
+    {
+      "idx": 20,
+      "name": "[HUBBA DA PF]",
+      "ram": "0x800E8988"
+    },
+    {
+      "idx": 21,
+      "name": "[CANTEIRO DA FUGA]",
+      "ram": "0x800E8994"
+    },
+    {
+      "idx": 22,
+      "name": "[RAMPA DO HABEAS]",
+      "ram": "0x800E89A0"
+    },
+    {
+      "idx": 23,
+      "name": "[KICKER DO INDULTO]",
+      "ram": "0x800E89AC"
+    },
+    {
+      "idx": 24,
+      "name": "[GRIND DO FARAO]",
+      "ram": "0x800E89B8"
+    },
+    {
+      "idx": 25,
+      "name": "[VOO DO HALFPIPE]",
+      "ram": "0x800E89C4"
+    },
+    {
+      "idx": 26,
+      "name": "[VOO DA ESFINGE]",
+      "ram": "0x800E89D0"
+    },
+    {
+      "idx": 27,
+      "name": "[SALTO DA TUMBA]",
+      "ram": "0x800E89DC"
+    },
+    {
+      "idx": 28,
+      "name": "[VOO TAPETE MAGICO]",
+      "ram": "0x800E89E8"
+    },
+    {
+      "idx": 29,
+      "name": "[TRILHO DO SULTAO]",
+      "ram": "0x800E89F4"
+    },
+    {
+      "idx": 30,
+      "name": "[TRILHO DO GENIO]",
+      "ram": "0x800E8A00"
+    },
+    {
+      "idx": 31,
+      "name": "[TRILHO DE AGRABAH]",
+      "ram": "0x800E8A0C"
+    }
+  ],
+  "parks": [
+    {
+      "idx": 1221,
+      "name": "park0.prk",
+      "hashHex": "0xE2669074",
+      "offsetHex": "0x02EE9800",
+      "size": 2560
+    },
+    {
+      "idx": 1222,
+      "name": "park1.prk",
+      "hashHex": "0xA1DAA9F9",
+      "offsetHex": "0x02EEA800",
+      "size": 5120
+    },
+    {
+      "idx": 1223,
+      "name": "park2.prk",
+      "hashHex": "0xDD383086",
+      "offsetHex": "0x02EEC000",
+      "size": 5120
+    },
+    {
+      "idx": 1224,
+      "name": "park3.prk",
+      "hashHex": "0x9E84090B",
+      "offsetHex": "0x02EED800",
+      "size": 5120
+    },
+    {
+      "idx": 1225,
+      "name": "park4.prk",
+      "hashHex": "0xFB498651",
+      "offsetHex": "0x02EEF000",
+      "size": 3328
+    },
+    {
+      "idx": 1226,
+      "name": "park5.prk",
+      "hashHex": "0xB8F5BFDC",
+      "offsetHex": "0x02EF0000",
+      "size": 2560
+    },
+    {
+      "idx": 1227,
+      "name": "park6.prk",
+      "hashHex": "0xC41726A3",
+      "offsetHex": "0x02EF1000",
+      "size": 5120
+    },
+    {
+      "idx": 1228,
+      "name": "park7.prk",
+      "hashHex": "0x87AB1F2E",
+      "offsetHex": "0x02EF2800",
+      "size": 5120
+    },
+    {
+      "idx": 1229,
+      "name": "park8.prk",
+      "hashHex": "0xC6CA3115",
+      "offsetHex": "0x02EF4000",
+      "size": 4864
+    },
+    {
+      "idx": 1230,
+      "name": "park9.prk",
+      "hashHex": "0x85760898",
+      "offsetHex": "0x02EF5800",
+      "size": 7680
+    },
+    {
+      "idx": 1231,
+      "name": "park10.prk",
+      "hashHex": "0xC43903EC",
+      "offsetHex": "0x02EF7800",
+      "size": 3328
+    },
+    {
+      "idx": 1232,
+      "name": "park11.prk",
+      "hashHex": "0x87853A61",
+      "offsetHex": "0x02EF8800",
+      "size": 2560
+    },
+    {
+      "idx": 1233,
+      "name": "park12.prk",
+      "hashHex": "0xFB67A31E",
+      "offsetHex": "0x02EF9800",
+      "size": 5120
+    },
+    {
+      "idx": 1234,
+      "name": "park13.prk",
+      "hashHex": "0xB8DB9A93",
+      "offsetHex": "0x02EFB000",
+      "size": 5120
+    },
+    {
+      "idx": 1235,
+      "name": "park14.prk",
+      "hashHex": "0xDD1615C9",
+      "offsetHex": "0x02EFC800",
+      "size": 4864
+    },
+    {
+      "idx": 1236,
+      "name": "park15.prk",
+      "hashHex": "0x9EAA2C44",
+      "offsetHex": "0x02EFE000",
+      "size": 3328
+    },
+    {
+      "idx": 1237,
+      "name": "park16.prk",
+      "hashHex": "0xE248B53B",
+      "offsetHex": "0x02EFF000",
+      "size": 2560
+    },
+    {
+      "idx": 1238,
+      "name": "park17.prk",
+      "hashHex": "0xA1F48CB6",
+      "offsetHex": "0x02F00000",
+      "size": 2560
+    },
+    {
+      "idx": 1239,
+      "name": "park18.prk",
+      "hashHex": "0xE095A28D",
+      "offsetHex": "0x02F01000",
+      "size": 2560
+    },
+    {
+      "idx": 1240,
+      "name": "park19.prk",
+      "hashHex": "0xA3299B00",
+      "offsetHex": "0x02F02000",
+      "size": 2560
+    },
+    {
+      "idx": 1241,
+      "name": "park20.prk",
+      "hashHex": "0xF80E610B",
+      "offsetHex": "0x02F03000",
+      "size": 2560
+    },
+    {
+      "idx": 1242,
+      "name": "park21.prk",
+      "hashHex": "0xBBB25886",
+      "offsetHex": "0x02F04000",
+      "size": 2560
+    },
+    {
+      "idx": 1243,
+      "name": "park22.prk",
+      "hashHex": "0xC750C1F9",
+      "offsetHex": "0x02F05000",
+      "size": 5120
+    },
+    {
+      "idx": 1244,
+      "name": "park23.prk",
+      "hashHex": "0x84ECF874",
+      "offsetHex": "0x02F06800",
+      "size": 5120
+    },
+    {
+      "idx": 1245,
+      "name": "park24.prk",
+      "hashHex": "0xE121772E",
+      "offsetHex": "0x02F08000",
+      "size": 5120
+    },
+    {
+      "idx": 1246,
+      "name": "park25.prk",
+      "hashHex": "0xA29D4EA3",
+      "offsetHex": "0x02F09800",
+      "size": 5120
+    },
+    {
+      "idx": 1247,
+      "name": "park26.prk",
+      "hashHex": "0xDE7FD7DC",
+      "offsetHex": "0x02F0B000",
+      "size": 5120
+    },
+    {
+      "idx": 1248,
+      "name": "park27.prk",
+      "hashHex": "0x9DC3EE51",
+      "offsetHex": "0x02F0C800",
+      "size": 5120
+    },
+    {
+      "idx": 1249,
+      "name": "park28.prk",
+      "hashHex": "0xDCA2C06A",
+      "offsetHex": "0x02F0E000",
+      "size": 5120
+    },
+    {
+      "idx": 1250,
+      "name": "park29.prk",
+      "hashHex": "0x9F1EF9E7",
+      "offsetHex": "0x02F0F800",
+      "size": 5120
+    },
+    {
+      "idx": 1251,
+      "name": "park30.prk",
+      "hashHex": "0x1956A90D",
+      "offsetHex": "0x02F11000",
+      "size": 5120
+    },
+    {
+      "idx": 1252,
+      "name": "park31.prk",
+      "hashHex": "0x5AEA9080",
+      "offsetHex": "0x02F12800",
+      "size": 5120
+    },
+    {
+      "idx": 1253,
+      "name": "park32.prk",
+      "hashHex": "0x260809FF",
+      "offsetHex": "0x02F14000",
+      "size": 5120
+    },
+    {
+      "idx": 1254,
+      "name": "park33.prk",
+      "hashHex": "0x65B43072",
+      "offsetHex": "0x02F15800",
+      "size": 5120
+    },
+    {
+      "idx": 1255,
+      "name": "park34.prk",
+      "hashHex": "0x0079BF28",
+      "offsetHex": "0x02F17000",
+      "size": 5120
+    },
+    {
+      "idx": 1256,
+      "name": "park35.prk",
+      "hashHex": "0x43C586A5",
+      "offsetHex": "0x02F18800",
+      "size": 5120
+    },
+    {
+      "idx": 1257,
+      "name": "park36.prk",
+      "hashHex": "0x3F271FDA",
+      "offsetHex": "0x02F1A000",
+      "size": 5120
+    },
+    {
+      "idx": 1258,
+      "name": "park37.prk",
+      "hashHex": "0x7C9B2657",
+      "offsetHex": "0x02F1B800",
+      "size": 5120
+    },
+    {
+      "idx": 1259,
+      "name": "park38.prk",
+      "hashHex": "0x3DFA086C",
+      "offsetHex": "0x02F1D000",
+      "size": 5120
+    },
+    {
+      "idx": 1260,
+      "name": "park39.prk",
+      "hashHex": "0x7E4631E1",
+      "offsetHex": "0x02F1E800",
+      "size": 7680
+    },
+    {
+      "idx": 1261,
+      "name": "park40.prk",
+      "hashHex": "0xD7C4161B",
+      "offsetHex": "0x02F20800",
+      "size": 4864
+    },
+    {
+      "idx": 1262,
+      "name": "park41.prk",
+      "hashHex": "0x94782F96",
+      "offsetHex": "0x02F22000",
+      "size": 4864
+    },
+    {
+      "idx": 1263,
+      "name": "park42.prk",
+      "hashHex": "0xE89AB6E9",
+      "offsetHex": "0x02F23800",
+      "size": 4864
+    },
+    {
+      "idx": 1264,
+      "name": "park43.prk",
+      "hashHex": "0xAB268F64",
+      "offsetHex": "0x02F25000",
+      "size": 5120
+    },
+    {
+      "idx": 1265,
+      "name": "park44.prk",
+      "hashHex": "0xCEEB003E",
+      "offsetHex": "0x02F26800",
+      "size": 5120
+    },
+    {
+      "idx": 1266,
+      "name": "park45.prk",
+      "hashHex": "0x8D5739B3",
+      "offsetHex": "0x02F28000",
+      "size": 3328
+    },
+    {
+      "idx": 1267,
+      "name": "park46.prk",
+      "hashHex": "0xF1B5A0CC",
+      "offsetHex": "0x02F29000",
+      "size": 3328
+    },
+    {
+      "idx": 1268,
+      "name": "park47.prk",
+      "hashHex": "0xB2099941",
+      "offsetHex": "0x02F2A000",
+      "size": 3328
+    },
+    {
+      "idx": 1269,
+      "name": "park48.prk",
+      "hashHex": "0xF368B77A",
+      "offsetHex": "0x02F2B000",
+      "size": 3328
+    },
+    {
+      "idx": 1270,
+      "name": "park49.prk",
+      "hashHex": "0xB0D48EF7",
+      "offsetHex": "0x02F2C000",
+      "size": 3328
+    }
+  ],
+  "levels": [
+    {
+      "id": 0,
+      "name": "The Hangar",
+      "location": "Mullet Falls MT",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "hangar",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "hangar.vab",
+      "images": {
+        "levlBmp": "s2levl0.bmp",
+        "rendBmp": "s2rend0.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800AFE60",
+          "text": "Auge do Lixo 10,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800AFE74",
+          "text": "Quase bom - 25,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800AFE88",
+          "text": "Rei Noob!!! - 75,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800AFEA0",
+          "text": "Forme o S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800D5054",
+          "text": "BARRELS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800D505C",
+          "text": "Barrel Hunt"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800D5068",
+          "text": "PILOT WINGS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800AFEB4",
+          "text": "Collect 5 Pilot Wings"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800D5074",
+          "text": "NOSEGRIND"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800AFECC",
+          "text": "Nosegrind Over The Pipe"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800D5080",
+          "text": "Hangtime Gaps"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800AFEE4",
+          "text": "Hit 3 Hangtime Gaps"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800AFEF8",
+          "text": "Acho a Porra da Fita"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800AFF10",
+          "text": "100% Grana de Noob!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Haddads 3D (skhan_o/o2 M[8])",
+        "Barris Pirassununga 51 + Cara do Lulao Atrás (M[9])",
+        "Garrafa 3D de 51 + Aura Dourada (Fita Secreta)",
+        "Letras T-A-X-A-S (Lulão) / C-R-A-S-H (Crash B.)",
+        "Caixas TNT 2×2 chanfradas no piso (Crash B.)"
+      ],
+      "trg": {
+        "fileName": "skhan_t.trg",
+        "container": "CD.WAD[12]",
+        "offsetHex": "0x00156800",
+        "isoLba": 1140,
+        "sizeBytes": 23680,
+        "numNodes": 713,
+        "restartsCount": 9,
+        "powerupsCount": 17,
+        "baddiesCount": 37,
+        "railsCount": 181,
+        "railSegmentsCount": 128,
+        "triggersCount": 188,
+        "autoexecMeshes": [
+          "SkHan_l",
+          "SkHan_O",
+          "SkHan_l2",
+          "SkHan_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_00.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6000",
+        "origLevelTableRam": "0x800B8444",
+        "origLevelTableSlus": "0x0A8C44",
+        "lightTableRam": "0x800E8000",
+        "shadowTableRam": "0x800E8478",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 1,
+      "name": "School II",
+      "location": "Southern Cali",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "school2",
+      "isCompetition": false,
+      "previewStr": "SCHOOL.STR",
+      "vabBank": "school2.vab",
+      "images": {
+        "levlBmp": "s2levl1.bmp",
+        "rendBmp": "s2rend1.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800AFF24",
+          "text": "Level lixo - 15,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800AFF38",
+          "text": "Noob faz  - 40,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800AFF4C",
+          "text": "Zezao fez - 100,000  "
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800AFEA0",
+          "text": "Forme o S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800D50DC",
+          "text": "School Bells"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800AFF64",
+          "text": "Wallride 5 Bells"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800D50EC",
+          "text": "Hall Passes"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800AFF78",
+          "text": "Collect 5 Hall Passes"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800D50F8",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800AFF90",
+          "text": "Kickflip TC's Roof Gap"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800D5104",
+          "text": "Roll Call Rails"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800AFFA8",
+          "text": "Grind 3 Roll Call Rails"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800AFFC0",
+          "text": "Acho a Porra da Fita"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800AFF10",
+          "text": "100% Grana de Noob!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Dilmas no Barril 3D (sksl2_o M[5])",
+        "5 Pacotes Vento Estocado 3D (sksl2_o M[4])",
+        "Carrinho de Golfe pilotado pelo Bolsonaro Doidão 3D (c_kart.psx + BOLSO_GPBANK)",
+        "Garrafa 3D de 51 + Aura Dourada"
+      ],
+      "trg": {
+        "fileName": "sksl2_t.trg",
+        "container": "CD.WAD[1093]",
+        "offsetHex": "0x01E19000",
+        "isoLba": 15865,
+        "sizeBytes": 27452,
+        "numNodes": 920,
+        "restartsCount": 5,
+        "powerupsCount": 19,
+        "baddiesCount": 15,
+        "railsCount": 502,
+        "railSegmentsCount": 375,
+        "triggersCount": 179,
+        "autoexecMeshes": [
+          "Skate",
+          "C_Kart",
+          "SkSl2_L",
+          "SkSl2_O",
+          "SkSl2_L2",
+          "SkSl2_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_01.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6174",
+        "origLevelTableRam": "0x800B85B8",
+        "origLevelTableSlus": "0x0A8DB8",
+        "lightTableRam": "0x800E8034",
+        "shadowTableRam": "0x800E8488",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Marseille",
+      "location": "France",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "mar",
+      "isCompetition": true,
+      "previewStr": "MAR.STR",
+      "vabBank": "mar.vab",
+      "images": {
+        "levlBmp": "s2levl2.bmp",
+        "rendBmp": "s2rend2.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800D5154",
+          "text": "Temp Score"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição 3 baterias (Medalhas Bronze/Prata/Ouro)",
+        "Área secreta subterrânea (derrubar poste de madeira)",
+        "Notas de dinheiro dinâmicas (Lulão / Wumpa-Cristal-Diamante Crash B.)"
+      ],
+      "trg": {
+        "fileName": "skmar_t.trg",
+        "container": "CD.WAD[1063]",
+        "offsetHex": "0x0197C800",
+        "isoLba": 13504,
+        "sizeBytes": 22378,
+        "numNodes": 682,
+        "restartsCount": 4,
+        "powerupsCount": 6,
+        "baddiesCount": 9,
+        "railsCount": 288,
+        "railSegmentsCount": 244,
+        "triggersCount": 175,
+        "autoexecMeshes": [
+          "Skate",
+          "SkMar_L",
+          "SkMar_O",
+          "C_Mar",
+          "SkMar_L2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_02.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E62E8",
+        "origLevelTableRam": "0x800B872C",
+        "origLevelTableSlus": "0x0A8F2C",
+        "lightTableRam": "0x800E8068",
+        "shadowTableRam": "0x800E8498",
+        "gapPtrRam": "0x800BA1A0"
+      }
+    },
+    {
+      "id": 3,
+      "name": "NY City",
+      "location": "New York",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "ny",
+      "isCompetition": false,
+      "previewStr": "NY.STR",
+      "vabBank": "ny.vab",
+      "images": {
+        "levlBmp": "s2levl3.bmp",
+        "rendBmp": "s2rend3.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800AFFD8",
+          "text": "High Score - 20,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800AFFEC",
+          "text": "Pro Score - 50,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800B0000",
+          "text": "SICK Score! - 150,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800AFEA0",
+          "text": "Forme o S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800D51A0",
+          "text": "HYDRANTS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800B0018",
+          "text": "Ollie the Hydrants"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800D51AC",
+          "text": "SUBWAY TOKENS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800D51BC",
+          "text": "5 Subway Tokens"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800D51CC",
+          "text": "50-50"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800B002C",
+          "text": "50-50 Joey's Sculpture"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800B0044",
+          "text": "Grind the Subway Rails"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800AFEF8",
+          "text": "Acho a Porra da Fita"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800AFF10",
+          "text": "100% Grana de Noob!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Fichas de Metrô",
+        "Joey's Sculpture & Banks",
+        "Garrafa 3D de 51 / Cristal Secreto"
+      ],
+      "trg": {
+        "fileName": "skny_t.trg",
+        "container": "CD.WAD[1078]",
+        "offsetHex": "0x01BB4000",
+        "isoLba": 14639,
+        "sizeBytes": 29156,
+        "numNodes": 1015,
+        "restartsCount": 11,
+        "powerupsCount": 16,
+        "baddiesCount": 21,
+        "railsCount": 388,
+        "railSegmentsCount": 272,
+        "triggersCount": 234,
+        "autoexecMeshes": [
+          "SkNY_l2",
+          "SkNY_O2",
+          "C_Taxi",
+          "C_Cable",
+          "SkNY_O",
+          "SkNY_l"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_03.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E645C",
+        "origLevelTableRam": "0x800B88A0",
+        "origLevelTableSlus": "0x0A90A0",
+        "lightTableRam": "0x800E809C",
+        "shadowTableRam": "0x800E84A8",
+        "gapPtrRam": "0x800BA1F8"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Venice Beach",
+      "location": "California",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "venice",
+      "isCompetition": false,
+      "previewStr": "VENICE.STR",
+      "vabBank": "venice.vab",
+      "images": {
+        "levlBmp": "s2levl4.bmp",
+        "rendBmp": "s2rend4.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800B005C",
+          "text": "High Score - 40,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800B0070",
+          "text": "Pro Score - 100,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800B0084",
+          "text": "SICK Score! - 200,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800AFEA0",
+          "text": "Forme o S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800D5220",
+          "text": "Bums"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800B009C",
+          "text": "Pule o Bebum 5x       "
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800D5228",
+          "text": "Spray Cans"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800B00B4",
+          "text": "Collect 5 Spray Cans"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800D5234",
+          "text": "Tailslide"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800B00CC",
+          "text": "Tailslide Venice Ledge"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800D5240",
+          "text": "VB Transfers"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800B00E4",
+          "text": "Hit 4 VB Transfers"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800AFFC0",
+          "text": "Acho a Porra da Fita"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800AFF10",
+          "text": "100% Grana de Noob!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Garrafas 3D esculpidas de PITÚ (no lugar das latas de spray!)",
+        "Ollie the Magic Bum 5×",
+        "Garrafa 3D de 51 / Cristal Secreto"
+      ],
+      "trg": {
+        "fileName": "skven_t.trg",
+        "container": "CD.WAD[1101]",
+        "offsetHex": "0x01F62800",
+        "isoLba": 16524,
+        "sizeBytes": 29640,
+        "numNodes": 997,
+        "restartsCount": 10,
+        "powerupsCount": 22,
+        "baddiesCount": 12,
+        "railsCount": 427,
+        "railSegmentsCount": 334,
+        "triggersCount": 299,
+        "autoexecMeshes": [
+          "Skate",
+          "SkVen_L",
+          "SkVen_O",
+          "SkVen_L2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_04.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E65D0",
+        "origLevelTableRam": "0x800B8A14",
+        "origLevelTableSlus": "0x0A9214",
+        "lightTableRam": "0x800E80D0",
+        "shadowTableRam": "0x800E84B8",
+        "gapPtrRam": "0x800BA1B8"
+      }
+    },
+    {
+      "id": 5,
+      "name": "SkateStreet",
+      "location": "Ventura",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "ss",
+      "isCompetition": true,
+      "previewStr": "SS.STR",
+      "vabBank": "ss.vab",
+      "images": {
+        "levlBmp": "s2levl5.bmp",
+        "rendBmp": "s2rend5.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800D5290",
+          "text": "NOOB BRONZE "
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800D52A0",
+          "text": "NOOB PRATA  "
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800D52B0",
+          "text": "NOOB OURO "
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800B00F8",
+          "text": "Almost a Million!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição Indoor (SkateStreet Ventura)",
+        "Área externa Van Secret Area & Bowl secreto"
+      ],
+      "trg": {
+        "fileName": "skss_t.trg",
+        "container": "CD.WAD[1071]",
+        "offsetHex": "0x01A93000",
+        "isoLba": 14061,
+        "sizeBytes": 24270,
+        "numNodes": 842,
+        "restartsCount": 9,
+        "powerupsCount": 7,
+        "baddiesCount": 16,
+        "railsCount": 328,
+        "railSegmentsCount": 246,
+        "triggersCount": 149,
+        "autoexecMeshes": [
+          "SkSS_l",
+          "SkSS_O",
+          "SkSS_l2",
+          "SkSS_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_05.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6744",
+        "origLevelTableRam": "0x800B8B88",
+        "origLevelTableSlus": "0x0A9388",
+        "lightTableRam": "0x800E8104",
+        "shadowTableRam": "0x800E84C8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Philadelphia",
+      "location": "Pennsylvania",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "philly",
+      "isCompetition": false,
+      "previewStr": "PHILLY.STR",
+      "vabBank": "philly.vab",
+      "images": {
+        "levlBmp": "s2levl6.bmp",
+        "rendBmp": "s2rend6.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800B010C",
+          "text": "High Score - 50,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800B0120",
+          "text": "Pro Score - 125,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800B0134",
+          "text": "SICK Score! - 250,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800AFEA0",
+          "text": "Forme o S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800D530C",
+          "text": "FOUNTAIN"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800B014C",
+          "text": "Seco a fonte, Noob"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800D5318",
+          "text": "LIBERTY BELLS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800D5328",
+          "text": "Collect 5 Bells"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800D5338",
+          "text": "Blunt"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800B0160",
+          "text": "Bluntslide the Awning"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800D5340",
+          "text": "Phillyside Lips"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800B0178",
+          "text": "Liptrick 4 Skatepark Lips"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800AFEF8",
+          "text": "Acho a Porra da Fita"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800AFF10",
+          "text": "100% Grana de Noob!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "LOVE Park & Phillyside secreto (derrubar fios de telefone)",
+        "5 Sinos da Liberdade (Bells)",
+        "Garrafa 3D de 51 / Cristal Secreto"
+      ],
+      "trg": {
+        "fileName": "skph_t.trg",
+        "container": "CD.WAD[1085]",
+        "offsetHex": "0x01CE3000",
+        "isoLba": 15245,
+        "sizeBytes": 32116,
+        "numNodes": 1145,
+        "restartsCount": 7,
+        "powerupsCount": 20,
+        "baddiesCount": 26,
+        "railsCount": 570,
+        "railSegmentsCount": 450,
+        "triggersCount": 223,
+        "autoexecMeshes": [
+          "SkPH_l",
+          "SkPH_O",
+          "C_Bus",
+          "SkPH_l2",
+          "SkPH_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_06.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E68B8",
+        "origLevelTableRam": "0x800B8CFC",
+        "origLevelTableSlus": "0x0A94FC",
+        "lightTableRam": "0x800E8138",
+        "shadowTableRam": "0x800E84D8",
+        "gapPtrRam": "0x800BA1D4"
+      }
+    },
+    {
+      "id": 7,
+      "name": "The Bullring",
+      "location": "Mexico",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "bullring",
+      "isCompetition": true,
+      "previewStr": "BULLRING.STR",
+      "vabBank": "bullring.vab",
+      "images": {
+        "levlBmp": "s2levl7.bmp",
+        "rendBmp": "s2rend7.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800D539C",
+          "text": "High Score A"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800D53AC",
+          "text": "Ten Million!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição Final (Arena de Tourada com Touro dinâmico)",
+        "Loop central & anéis superiores"
+      ],
+      "trg": {
+        "fileName": "skbul_t.trg",
+        "container": "CD.WAD[1111]",
+        "offsetHex": "0x02139000",
+        "isoLba": 17465,
+        "sizeBytes": 40838,
+        "numNodes": 1500,
+        "restartsCount": 6,
+        "powerupsCount": 8,
+        "baddiesCount": 44,
+        "railsCount": 673,
+        "railSegmentsCount": 573,
+        "triggersCount": 354,
+        "autoexecMeshes": [
+          "Skate",
+          "C_Bull",
+          "SkBul_L",
+          "SkBul_O",
+          "SkBul_L2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_07.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6A2C",
+        "origLevelTableRam": "0x800B8E70",
+        "origLevelTableSlus": "0x0A9670",
+        "lightTableRam": "0x800E816C",
+        "shadowTableRam": "0x800E84E8",
+        "gapPtrRam": "0x800BA218"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Chopper Drop",
+      "location": "Hawaii",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "b1",
+      "isCompetition": false,
+      "previewStr": "B1.STR",
+      "vabBank": "b1.vab",
+      "images": {
+        "levlBmp": "s2levl8.bmp",
+        "rendBmp": "s2rend8.bmp",
+        "compBmp": null
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Secreta #1 — Porta-Aviões (Half-Pipe gigante + Helicóptero dinâmico)"
+      ],
+      "trg": {
+        "fileName": "skb1_t.trg",
+        "container": "CD.WAD[1054]",
+        "offsetHex": "0x01885000",
+        "isoLba": 13009,
+        "sizeBytes": 5614,
+        "numNodes": 164,
+        "restartsCount": 5,
+        "powerupsCount": 0,
+        "baddiesCount": 19,
+        "railsCount": 66,
+        "railSegmentsCount": 46,
+        "triggersCount": 23,
+        "autoexecMeshes": [
+          "Skate",
+          "SkB1_O"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_08.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6BA0",
+        "origLevelTableRam": "0x800B8FE4",
+        "origLevelTableSlus": "0x0A97E4",
+        "lightTableRam": "0x800E81A0",
+        "shadowTableRam": "0x800E84F8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Skate Heaven",
+      "location": "Céu do Skate",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "heaven",
+      "isCompetition": false,
+      "previewStr": "HEAVEN.STR",
+      "vabBank": "heaven.vab",
+      "images": {
+        "levlBmp": "s2levl9.bmp",
+        "rendBmp": "s2rend9.bmp",
+        "compBmp": null
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Secreta #2 — Paraíso do Skate (Vulcão secreto + Animal Chin Ramp + Feed the Volcano)"
+      ],
+      "trg": {
+        "fileName": "skhvn_t.trg",
+        "container": "CD.WAD[1120]",
+        "offsetHex": "0x02288000",
+        "isoLba": 18135,
+        "sizeBytes": 39110,
+        "numNodes": 1289,
+        "restartsCount": 15,
+        "powerupsCount": 0,
+        "baddiesCount": 8,
+        "railsCount": 758,
+        "railSegmentsCount": 616,
+        "triggersCount": 191,
+        "autoexecMeshes": [
+          "Skate",
+          "SkHvn_L",
+          "SkHvn_O",
+          "SkHvn_L2",
+          "SkHvn_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_09.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6D14",
+        "origLevelTableRam": "0x800B9158",
+        "origLevelTableSlus": "0x0A9958",
+        "lightTableRam": "0x800E81D4",
+        "shadowTableRam": "0x800E8508",
+        "gapPtrRam": "0x800BA22C"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Park Editor (Custom Park)",
+      "location": "Editor de Pistas",
+      "layer": "thps2",
+      "layerLabel": "THPS2 Padrão",
+      "prefix": "sked",
+      "isCompetition": false,
+      "previewStr": "EDITOR.STR",
+      "vabBank": "sked.vab",
+      "images": {
+        "levlBmp": "s2levl10.bmp",
+        "rendBmp": "s2rend10.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800D539C",
+          "text": "High Score A"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800D53AC",
+          "text": "Ten Million!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "50 Parques Pré-Fabricados (park0.prk..park49.prk, 2.560 B cada em CD.WAD)"
+      ],
+      "trg": {
+        "fileName": "sked_t.trg",
+        "container": "CD.WAD[1187]",
+        "offsetHex": "0x02C90000",
+        "isoLba": 23271,
+        "sizeBytes": 2944,
+        "numNodes": 91,
+        "restartsCount": 2,
+        "powerupsCount": 0,
+        "baddiesCount": 0,
+        "railsCount": 0,
+        "railSegmentsCount": 0,
+        "triggersCount": 0,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_10.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6E88",
+        "origLevelTableRam": "0x800B92CC",
+        "origLevelTableSlus": "0x0A9ACC",
+        "lightTableRam": "0x800E8208",
+        "shadowTableRam": "0x800E8518",
+        "gapPtrRam": "0x800BA188"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Warehouse",
+      "location": "Woodland Hills",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "hangar",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "hangar.vab",
+      "images": {
+        "levlBmp": "t1levl00.bmp",
+        "rendBmp": "t1rend00.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E9083",
+          "text": "Nota Baixa - 5,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E9096",
+          "text": "Nota Pro - 15,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E90A8",
+          "text": "Nota Lula - 35,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E90CC",
+          "text": "CAIXAS TAXA"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E90D8",
+          "text": "Quebrar 5 Caixas Taxa"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E90EE",
+          "text": "MANDIOCAS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E90F8",
+          "text": "5 Mandiocas da Dilma"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E910D",
+          "text": "50-50"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E9113",
+          "text": "50-50 Trilhao da Taxa"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E9129",
+          "text": "VOOS JANJA"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E9134",
+          "text": "3 Voos Canal da Janja"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E915B",
+          "text": "100% Bolsa Mandioca!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Mandiocas da Dilma 3D (G5 subtype 33)",
+        "24 Caixas Taxa destrutíveis (SFX/Shatter remapeado)",
+        "6 Notas $100 (convertidas das moedas THPS1)",
+        "Aku Aku 256c (Crash B. em cr_ware.psx)"
+      ],
+      "trg": {
+        "fileName": "skware_t.trg",
+        "container": "CD.WAD[1127]",
+        "offsetHex": "0x0239B800",
+        "isoLba": 18686,
+        "sizeBytes": 10226,
+        "numNodes": 318,
+        "restartsCount": 7,
+        "powerupsCount": 7,
+        "baddiesCount": 11,
+        "railsCount": 60,
+        "railSegmentsCount": 45,
+        "triggersCount": 64,
+        "autoexecMeshes": [
+          "Skate",
+          "SkWare_L",
+          "SkWare_O"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_11.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E6FFC",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E823C",
+        "shadowTableRam": "0x800E8528",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 12,
+      "name": "School",
+      "location": "Miami",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "school2",
+      "isCompetition": false,
+      "previewStr": "SCHOOL.STR",
+      "vabBank": "school2.vab",
+      "images": {
+        "levlBmp": "t1levl01.bmp",
+        "rendBmp": "t1rend01.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E91A8",
+          "text": "Merenda - 7,500"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E91B8",
+          "text": "Nota MEC - 25,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E91CA",
+          "text": "Sem Diploma - 55,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E91DF",
+          "text": "MESAS MERENDA"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E91ED",
+          "text": "Grind 5 Mesas do MEC"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E9202",
+          "text": "TRIPLEX"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E920A",
+          "text": "5 Triplex do Guaruja"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E9228",
+          "text": "Kickflip Canteiro L"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E923C",
+          "text": "SALTOS MEC"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E9247",
+          "text": "3 Saltos Sem-Diploma"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E925C",
+          "text": "100% Triplex Quitado!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Triplex do Guarujá 3D (G5 subtype 33 + som simultâneo caixa+voz zero-stall)",
+        "Notas $100 convertidas",
+        "Uka Uka 256c (Crash B. em cr_schl.psx)"
+      ],
+      "trg": {
+        "fileName": "skschl_t.trg",
+        "container": "CD.WAD[1136]",
+        "offsetHex": "0x0241B000",
+        "isoLba": 18941,
+        "sizeBytes": 25172,
+        "numNodes": 970,
+        "restartsCount": 2,
+        "powerupsCount": 11,
+        "baddiesCount": 9,
+        "railsCount": 342,
+        "railSegmentsCount": 220,
+        "triggersCount": 234,
+        "autoexecMeshes": [
+          "SkSchl_o"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_12.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7170",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E8270",
+        "shadowTableRam": "0x800E8538",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 13,
+      "name": "Mall",
+      "location": "New York",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "ny",
+      "isCompetition": false,
+      "previewStr": "NY.STR",
+      "vabBank": "ny.vab",
+      "images": {
+        "levlBmp": "t1levl02.bmp",
+        "rendBmp": "t1rend02.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E92A6",
+          "text": "Shopee - 10,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E92B6",
+          "text": "Shein Pro - 30,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E92C9",
+          "text": "Taxa 92% - 65,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E92DB",
+          "text": "PLACAS TAXA"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E92E7",
+          "text": "Quebrar 5 Placas Taxa"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E92FD",
+          "text": "MALAS $$$"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E9307",
+          "text": "5 Malas do Mensalao"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E931B",
+          "text": "Grind"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E9321",
+          "text": "Grind Atrio do BNDES"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E9336",
+          "text": "SALTOS MALL"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E9342",
+          "text": "3 Saltos Isencao Zero"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E9358",
+          "text": "100% Mensalao Pago!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Malas do Mensalão 3D (G5 subtype 33 — Malas #3/#4 auditadas em espaço aberto!)",
+        "Relíquia de Ouro + Safira (Crash B. em cr_mall.psx)"
+      ],
+      "trg": {
+        "fileName": "skmall_t.trg",
+        "container": "CD.WAD[1149]",
+        "offsetHex": "0x025EE800",
+        "isoLba": 19876,
+        "sizeBytes": 26392,
+        "numNodes": 770,
+        "restartsCount": 7,
+        "powerupsCount": 12,
+        "baddiesCount": 18,
+        "railsCount": 235,
+        "railSegmentsCount": 161,
+        "triggersCount": 162,
+        "autoexecMeshes": [
+          "SkMall_l",
+          "SkMall_o",
+          "SkMallo2",
+          "SkMallL2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_13.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E72E4",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E82A4",
+        "shadowTableRam": "0x800E8548",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 14,
+      "name": "Skate Park",
+      "location": "Chicago",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "ss",
+      "isCompetition": true,
+      "previewStr": "SS.STR",
+      "vabBank": "ss.vab",
+      "images": {
+        "levlBmp": "t1levl03.bmp",
+        "rendBmp": "t1rend03.bmp",
+        "compBmp": "t1comp0.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição THPS1 — Skate Park Chicago + Tela Oficial t1comp0.bmp (512×240)"
+      ],
+      "trg": {
+        "fileName": "skvans_t.trg",
+        "container": "CD.WAD[1165]",
+        "offsetHex": "0x029D9000",
+        "isoLba": 21881,
+        "sizeBytes": 6900,
+        "numNodes": 248,
+        "restartsCount": 3,
+        "powerupsCount": 0,
+        "baddiesCount": 0,
+        "railsCount": 123,
+        "railSegmentsCount": 92,
+        "triggersCount": 41,
+        "autoexecMeshes": [
+          "Skate",
+          "SkVans_L",
+          "SkVans_O"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_14.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7458",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E82D8",
+        "shadowTableRam": "0x800E8558",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 15,
+      "name": "Downtown",
+      "location": "Minneapolis",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "ny",
+      "isCompetition": false,
+      "previewStr": "NY.STR",
+      "vabBank": "ny.vab",
+      "images": {
+        "levlBmp": "t1levl04.bmp",
+        "rendBmp": "t1rend04.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E93DD",
+          "text": "Taxa INSS - 15,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E93F0",
+          "text": "Sigilo 100 - 40,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E9404",
+          "text": "Pro INSS - 85,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E9416",
+          "text": "PLACAS SIGILO"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E9424",
+          "text": "5 Placas do Sigilo"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E9437",
+          "text": "COFRES INSS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E9443",
+          "text": "5 Cofres Roubo INSS"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E9457",
+          "text": "Tailslide"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E9461",
+          "text": "Tailslide Borda INSS"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E9476",
+          "text": "PULO CENTRO"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E9482",
+          "text": "3 Saltos do Desconto"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E9497",
+          "text": "100% INSS na Conta!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Cofres do Escândalo INSS 3D (G5 subtype 33)",
+        "Gema Warp Esmeralda (Crash B. em cr_down.psx)"
+      ],
+      "trg": {
+        "fileName": "skdown_t.trg",
+        "container": "CD.WAD[1157]",
+        "offsetHex": "0x0288F000",
+        "isoLba": 21221,
+        "sizeBytes": 29516,
+        "numNodes": 1011,
+        "restartsCount": 9,
+        "powerupsCount": 10,
+        "baddiesCount": 15,
+        "railsCount": 415,
+        "railSegmentsCount": 268,
+        "triggersCount": 155,
+        "autoexecMeshes": [
+          "Skate",
+          "SkDown_L",
+          "SkDown_O",
+          "C_Taxi",
+          "SkDownL2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_15.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E75CC",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E830C",
+        "shadowTableRam": "0x800E8568",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 16,
+      "name": "Downhill Jam",
+      "location": "Phoenix",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "venice",
+      "isCompetition": false,
+      "previewStr": "VENICE.STR",
+      "vabBank": "venice.vab",
+      "images": {
+        "levlBmp": "t1levl05.bmp",
+        "rendBmp": "t1rend05.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E94E9",
+          "text": "Represa - 20,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E94FA",
+          "text": "Sitio Pro - 45,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E950D",
+          "text": "Atibaia - 95,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E951E",
+          "text": "TORNEIRAS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E9528",
+          "text": "5 Torneiras Petrolao"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E953D",
+          "text": "PEDALINHOS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E9548",
+          "text": "5 Pedalinhos Atibaia"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E955D",
+          "text": "Heelflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E9566",
+          "text": "Heelflip Lago Sitio"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E957A",
+          "text": "VOOS REPRESA"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E9587",
+          "text": "3 Voos da Inflacao"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E959A",
+          "text": "100% Sitio de Amigo!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Pedalinhos de Atibaia 3D (G5 subtype 33)",
+        "Descida contínua de canyon com válvulas de água"
+      ],
+      "trg": {
+        "fileName": "skjam_t.trg",
+        "container": "CD.WAD[1150]",
+        "offsetHex": "0x0273C800",
+        "isoLba": 20544,
+        "sizeBytes": 17860,
+        "numNodes": 611,
+        "restartsCount": 6,
+        "powerupsCount": 14,
+        "baddiesCount": 17,
+        "railsCount": 100,
+        "railSegmentsCount": 60,
+        "triggersCount": 146,
+        "autoexecMeshes": [
+          "skjam_l",
+          "skjam_o",
+          "skjaml2",
+          "skjamo2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_16.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7740",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E8340",
+        "shadowTableRam": "0x800E8578",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 17,
+      "name": "Burnside",
+      "location": "Portland",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "mar",
+      "isCompetition": true,
+      "previewStr": "MAR.STR",
+      "vabBank": "mar.vab",
+      "images": {
+        "levlBmp": "t1levl06.bmp",
+        "rendBmp": "t1rend06.bmp",
+        "compBmp": "t1comp1.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição THPS1 — Burnside Portland + Tela Oficial t1comp1.bmp (512×240)"
+      ],
+      "trg": {
+        "fileName": "skburn_t.trg",
+        "container": "CD.WAD[1138]",
+        "offsetHex": "0x0255B000",
+        "isoLba": 19581,
+        "sizeBytes": 9112,
+        "numNodes": 333,
+        "restartsCount": 3,
+        "powerupsCount": 0,
+        "baddiesCount": 1,
+        "railsCount": 164,
+        "railSegmentsCount": 132,
+        "triggersCount": 17,
+        "autoexecMeshes": [
+          "Skate",
+          "SkBurn_L",
+          "SkBurn_O"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_17.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E78B4",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E8374",
+        "shadowTableRam": "0x800E8588",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 18,
+      "name": "Streets",
+      "location": "San Francisco",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "philly",
+      "isCompetition": false,
+      "previewStr": "PHILLY.STR",
+      "vabBank": "philly.vab",
+      "images": {
+        "levlBmp": "t1levl07.bmp",
+        "rendBmp": "t1rend07.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E9626",
+          "text": "Abobora - 25,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E9637",
+          "text": "Picanha - 55,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E9648",
+          "text": "Churrasco - 110,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E90BB",
+          "text": "Formar T-A-X-A-S"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E965C",
+          "text": "VIATURAS PF"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E9668",
+          "text": "Pular 5 Viaturas PF"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E967C",
+          "text": "PICANHAS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E9685",
+          "text": "5 Picanhas Promessa"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E9699",
+          "text": "Nosegrind"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E96A3",
+          "text": "Nosegrind Hubba PF"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E96B6",
+          "text": "FUGAS DA PF"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E96C2",
+          "text": "3 Fugas da PF"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E914A",
+          "text": "Pinga 51 Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E8CC8",
+          "text": "100% Picanha e 51!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "5 Picanhas da Promessa 3D (G5 subtype 33)",
+        "Bonde Dinâmico de San Francisco (c_cabl1.psx, 11 texturas em THPS1.WAD!)"
+      ],
+      "trg": {
+        "fileName": "sksf_t.trg",
+        "container": "CD.WAD[1177]",
+        "offsetHex": "0x02B4D800",
+        "isoLba": 22626,
+        "sizeBytes": 31496,
+        "numNodes": 1005,
+        "restartsCount": 17,
+        "powerupsCount": 6,
+        "baddiesCount": 12,
+        "railsCount": 449,
+        "railSegmentsCount": 308,
+        "triggersCount": 163,
+        "autoexecMeshes": [
+          "Skate",
+          "C_Cabl1",
+          "SkSF_L",
+          "SkSF_O",
+          "C_Van",
+          "SkSF_L2",
+          "SkSF_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_18.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7A28",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E83A8",
+        "shadowTableRam": "0x800E8598",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 19,
+      "name": "Roswell",
+      "location": "New Mexico",
+      "layer": "thps1",
+      "layerLabel": "▲ THPS1 Integradas",
+      "prefix": "bullring",
+      "isCompetition": true,
+      "previewStr": "BULLRING.STR",
+      "vabBank": "bullring.vab",
+      "images": {
+        "levlBmp": "t1levl08.bmp",
+        "rendBmp": "t1rend08.bmp",
+        "compBmp": "t1comp2.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Competição Final THPS1 — Área 51 / Roswell + Alien Tanque + Tela Oficial t1comp2.bmp"
+      ],
+      "trg": {
+        "fileName": "skros_t.trg",
+        "container": "CD.WAD[1170]",
+        "offsetHex": "0x02A7C000",
+        "isoLba": 22207,
+        "sizeBytes": 11960,
+        "numNodes": 324,
+        "restartsCount": 6,
+        "powerupsCount": 0,
+        "baddiesCount": 14,
+        "railsCount": 87,
+        "railSegmentsCount": 54,
+        "triggersCount": 58,
+        "autoexecMeshes": [
+          "Skate",
+          "SkRos_L",
+          "SkRos_O",
+          "SkRosO2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_19.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7B9C",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E83DC",
+        "shadowTableRam": "0x800E85A8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 20,
+      "name": "Tomb Time",
+      "location": "Egito - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "hangar",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "hangar.vab",
+      "images": {
+        "levlBmp": "t1levl09.bmp",
+        "rendBmp": "t1rend09.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E8D46",
+          "text": "Tumba - 15,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E8D55",
+          "text": "Farao Pro - 45,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E8D68",
+          "text": "Insano - 95,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D78",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E8D89",
+          "text": "VASOS FARAO"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E8D95",
+          "text": "Quebrar 5 Vasos Farao"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E8DAB",
+          "text": "ESCARAVELHOS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E8DB8",
+          "text": "5 Escaravelhos Reais"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E8DCD",
+          "text": "Kickflip Grind Farao"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE2",
+          "text": "GAPS TUMBA"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E8DED",
+          "text": "3 Gaps da Tumba"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E8DFD",
+          "text": "Gema Verde Secreta"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E8E10",
+          "text": "100% Rei do Egito!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #1 — Tomb Time v4 (Egito, 1P + 2P, 15 correções forenses)",
+        "Parede Falsa (SF_DECO) → Tumba Secreta 12.000×12.000 com curvas côncavas reais (1 - sin a)",
+        "2 Piscinas Vazias, 2 Grand Half-Pipes, Spine, QP Norte da Esfinge, Arco 360° passável",
+        "Gema Verde Secreta do Crash 3 (Ge10G 0x5120A108 + SFX #02 GSh2A via Entry_SecretGemCollect @ 0x800E2FB4)",
+        "Estátuas reais do Crash 3 (Anúbis / Faraó / Esfinge) encostadas nos muros"
+      ],
+      "trg": {
+        "fileName": "skegyp_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00065000",
+        "isoLba": 319425,
+        "sizeBytes": 24820,
+        "numNodes": 758,
+        "restartsCount": 9,
+        "powerupsCount": 17,
+        "baddiesCount": 37,
+        "railsCount": 226,
+        "railSegmentsCount": 162,
+        "triggersCount": 188,
+        "autoexecMeshes": [
+          "SkEgyp_l",
+          "SkEgyp_O"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_20.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7D10",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E8410",
+        "shadowTableRam": "0x800E85B8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 21,
+      "name": "Flaming Passion",
+      "location": "Arabia - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "school2",
+      "isCompetition": false,
+      "previewStr": "SCHOOL.STR",
+      "vabBank": "school2.vab",
+      "images": {
+        "levlBmp": "t1levl10.bmp",
+        "rendBmp": "t1rend10.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E8E66",
+          "text": "Arabia - 20,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E8E76",
+          "text": "Sultao Pro - 55,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E8E8A",
+          "text": "Genio Insano - 120k"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D78",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E8E9E",
+          "text": "SINOS ARABES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E8EAB",
+          "text": "Tocar 5 Sinos Arabes"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E8EC0",
+          "text": "RELIQUIAS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E8ECA",
+          "text": "5 Reliquias da Arabia"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800E8EE0",
+          "text": "Kickflip Tapete Magico"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8EF7",
+          "text": "TRILHOS SULTAO"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800E8F06",
+          "text": "3 Trilhos do Sultao"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800E8F1A",
+          "text": "Fita Secreta + Portal"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E8F30",
+          "text": "100% Sultao da Arabia!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #2 — Flaming Passion v2 (Arábia, extraída de S0000022 — 422 entries NSF)",
+        "Estrutura School II 100% preservada lossless + Céu Noturno Estrelado Puro 360°",
+        "2 Portais Árabes nos jardins da Secret Tape → Reino Árabe Gigante 12.000×16.000 (49 setores)",
+        "Piscina Oásis Turquesa 3.000×4.000, Twin Half-Pipes, Linha Aérea de Grind Tapete Mágico 4.200 u, QP Leste + 3 Minaretes",
+        "Relíquia Dourada 3D real do Crash 3 (Rel1G em skflm_o.psx o[4]) + 13 props 3D reais Crash 3 (Pl8mG/TN1mG/FFimG/GuamG/VA1mG/BalmG)"
+      ],
+      "trg": {
+        "fileName": "skflm_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x0016A800",
+        "isoLba": 319948,
+        "sizeBytes": 28736,
+        "numNodes": 971,
+        "restartsCount": 5,
+        "powerupsCount": 29,
+        "baddiesCount": 15,
+        "railsCount": 543,
+        "railSegmentsCount": 405,
+        "triggersCount": 179,
+        "autoexecMeshes": [
+          "Skate",
+          "C_Kart",
+          "SkFlm_L",
+          "SkFlm_O",
+          "SkFlm_L2",
+          "SkFlm_O2"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_21.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800E7E84",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E8444",
+        "shadowTableRam": "0x800E85C8",
+        "gapPtrRam": "0x800BA174"
+      }
+    }
+  ]
+}

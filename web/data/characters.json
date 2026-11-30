@@ -1,0 +1,5069 @@
+{
+  "total": 21,
+  "characters": [
+    {
+      "slot": 0,
+      "name": "Tony Hawk",
+      "shortName": "Tony",
+      "origName": "Tony Hawk",
+      "status": "original",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 7
+        },
+        {
+          "label": "Hangtime",
+          "value": 5
+        },
+        {
+          "label": "Ollie",
+          "value": 2
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 8
+        },
+        {
+          "label": "Landing",
+          "value": 5
+        },
+        {
+          "label": "Switch",
+          "value": 3
+        },
+        {
+          "label": "Rail",
+          "value": 3
+        },
+        {
+          "label": "Lip",
+          "value": 6
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        7,
+        5,
+        2,
+        6,
+        8,
+        5,
+        3,
+        3,
+        6,
+        5
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "hawk2",
+        "styleALow": "hawk2_L",
+        "styleB": "hawk2b",
+        "styleBLow": "hawk2b_L",
+        "secret": "secret4",
+        "files": [
+          {
+            "file": "hawk2.psx",
+            "container": "CD.WAD[7]",
+            "offsetHex": "0x0009F000",
+            "sizeBytes": 58224
+          },
+          {
+            "file": "hawk2_l.psx",
+            "container": "CD.WAD[982]",
+            "offsetHex": "0x01656800",
+            "sizeBytes": 49996
+          },
+          {
+            "file": "hawk2b.psx",
+            "container": "CD.WAD[429]",
+            "offsetHex": "0x00802800",
+            "sizeBytes": 58248
+          },
+          {
+            "file": "hawk2b_l.psx",
+            "container": "CD.WAD[984]",
+            "offsetHex": "0x01663800",
+            "sizeBytes": 51776
+          },
+          {
+            "file": "secret4.psx",
+            "container": "CD.WAD[427]",
+            "offsetHex": "0x007F3000",
+            "sizeBytes": 61332
+          }
+        ]
+      },
+      "faceBmp": "s2face5.bmp",
+      "faceMapping": {
+        "wadIdx": 373,
+        "optionsPreOff": "+0x286DC",
+        "magIdx": 22,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Possibly the most",
+        "influential skate-",
+        "boarder of all time,",
+        "Tony has invented",
+        "hundreds of tricks",
+        "including the stale-",
+        "fish, madonna, and",
+        "720, and is the only",
+        "person to land the",
+        "vaunted 900."
+      ],
+      "origHistory": "Lenda do skate vertical e primeiro a acertar o lendário 900 nos X Games de 1999. Estrela principal e consultor técnico da franquia desde THPS1.",
+      "modNotes": "Mantido 100% original Redump (incl. 80s Tony / secret4 como modelo secreto). Seu pescoço anatômico fino de hawk2.psx serviu de base para o transplante cirúrgico no Bolsonaro (Slot 3).",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dBi01a.bmp",
+          "graphicBmpName": "s2gbi01a.bmp",
+          "name": "Full Skull 99",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B685C"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dBi02a.bmp",
+          "graphicBmpName": "s2gbi02a.bmp",
+          "name": "Falcon3",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B687C"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dBi03a.bmp",
+          "graphicBmpName": "s2gbi03a.bmp",
+          "name": "Falcon 2",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B689C"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dBi04a.bmp",
+          "graphicBmpName": "s2gbi04a.bmp",
+          "name": "Pterodactyl",
+          "bonus": [
+            3,
+            2,
+            3
+          ],
+          "ramAddr": "0x800B68BC"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dBi05a.bmp",
+          "graphicBmpName": "s2gbi05a.bmp",
+          "name": "Birdman Head",
+          "bonus": [
+            4,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B68DC"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dBi06a.bmp",
+          "graphicBmpName": "s2gbi06a.bmp",
+          "name": "Falcon",
+          "bonus": [
+            4,
+            3,
+            4
+          ],
+          "ramAddr": "0x800B68FC"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dBi07a.bmp",
+          "graphicBmpName": "s2gbi07a.bmp",
+          "name": "Hawk",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B691C"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dBi08a.bmp",
+          "graphicBmpName": "s2gbi08a.bmp",
+          "name": "Birdman",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B693C"
+        }
+      ],
+      "endingVideo": "X\\HAWK.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B6834",
+        "skaterStructSlus": "0x0A7034",
+        "statsSlus": "0x0A715C",
+        "bioPtrRam": "0x800B9D80",
+        "specialsPtrRam": "0x800B62E0"
+      }
+    },
+    {
+      "slot": 1,
+      "name": "Silvio Santos",
+      "shortName": "Sil",
+      "origName": "Bob Burnquist",
+      "status": "custom",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 5
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 3
+        },
+        {
+          "label": "Switch",
+          "value": 8
+        },
+        {
+          "label": "Rail",
+          "value": 2
+        },
+        {
+          "label": "Lip",
+          "value": 7
+        },
+        {
+          "label": "Manual",
+          "value": 4
+        }
+      ],
+      "statsArray": [
+        6,
+        5,
+        5,
+        5,
+        5,
+        3,
+        8,
+        2,
+        7,
+        4
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "burnq2",
+        "styleALow": "burnq_L",
+        "styleB": "burnq2b",
+        "styleBLow": "burnq2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "burnq2.psx",
+            "container": "CD.WAD[387]",
+            "offsetHex": "0x006C8800",
+            "sizeBytes": 61404
+          },
+          {
+            "file": "burnq_l.psx",
+            "container": "CD.WAD[1010]",
+            "offsetHex": "0x0170E800",
+            "sizeBytes": 53092
+          },
+          {
+            "file": "burnq2b.psx",
+            "container": "CD.WAD[431]",
+            "offsetHex": "0x00811800",
+            "sizeBytes": 58016
+          },
+          {
+            "file": "burnq2bl.psx",
+            "container": "CD.WAD[1012]",
+            "offsetHex": "0x0171C000",
+            "sizeBytes": 50840
+          }
+        ]
+      },
+      "faceBmp": "s2face1.bmp",
+      "faceMapping": {
+        "wadIdx": 369,
+        "optionsPreOff": "+0x246BC",
+        "magIdx": 21,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "At 23, Sao Paulo,",
+        "Brazil's Silvio Santos",
+        "has no equal. Since",
+        "his first moments in",
+        "the professional",
+        "spotlight, he's",
+        "continuously amazed",
+        "the world of skating.",
+        "His innovative switch-",
+        "stance skating and",
+        "unmistakable style",
+        "combined with a true",
+        "passion for every",
+        "aspect of the sport",
+        "have set him apart. "
+      ],
+      "origHistory": "Ícone brasileiro do vert e switch stance, nascido no Rio de Janeiro e radicado na Califórnia, mundialmente famoso pela Mega Rampa.",
+      "modNotes": "Transformado em Silvio Santos (mod_skater_silvio.js): Style A com terno azul-marinho 2 botões, gravata, lenço e microfone de peito 3D geométrico real (+23 vértices / +18 faces POLY_FT3/FT4 em Chest Mesh[8] Hi & Lo-LOD); Style B com camisa havaiana azul-royal florida e bermuda xadrez sem joelheiras; escultura facial removendo chapéu pescador/capacete; retrato s2face1.bmp + 13 vozes SPU-ADPCM em VOICES.DAT.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dFi01b.bmp",
+          "graphicBmpName": "s2gfi01b.bmp",
+          "name": "Stamp",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B69B0"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dFi02b.bmp",
+          "graphicBmpName": "s2gfi02b.bmp",
+          "name": "Stencil Enforcer",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B69D0"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dFi03b.bmp",
+          "graphicBmpName": "s2gfi03b.bmp",
+          "name": "Shadow",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B69F0"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dFi04b.bmp",
+          "graphicBmpName": "s2gfi04b.bmp",
+          "name": "Cigar",
+          "bonus": [
+            3,
+            2,
+            3
+          ],
+          "ramAddr": "0x800B6A10"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dFi05b.bmp",
+          "graphicBmpName": "s2gfi05b.bmp",
+          "name": "Can't Stop",
+          "bonus": [
+            4,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6A30"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dFi06b.bmp",
+          "graphicBmpName": "s2gfi06b.bmp",
+          "name": "Maestro",
+          "bonus": [
+            4,
+            3,
+            4
+          ],
+          "ramAddr": "0x800B6A50"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dFi07b.bmp",
+          "graphicBmpName": "s2gfi07b.bmp",
+          "name": "Can't Stop SS",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B6A70"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dFi08b.bmp",
+          "graphicBmpName": "s2gfi08b.bmp",
+          "name": "Football",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B6A90"
+        }
+      ],
+      "endingVideo": "X\\BURNQUIS.STR",
+      "voicesCount": 13,
+      "voices": [
+        {
+          "clipIdx": 0,
+          "file": "abertura.mp3",
+          "durationSec": 15.67,
+          "sectorOffset": 588,
+          "globalIdx": 28
+        },
+        {
+          "clipIdx": 1,
+          "file": "aiaiuiui.mp3",
+          "durationSec": 14.83,
+          "sectorOffset": 637,
+          "globalIdx": 29
+        },
+        {
+          "clipIdx": 2,
+          "file": "cala_a_boca.mp3",
+          "durationSec": 1.82,
+          "sectorOffset": 683,
+          "globalIdx": 30
+        },
+        {
+          "clipIdx": 3,
+          "file": "certa_a_resposta.mp3",
+          "durationSec": 1.22,
+          "sectorOffset": 689,
+          "globalIdx": 31
+        },
+        {
+          "clipIdx": 4,
+          "file": "certa_resposta.mp3",
+          "durationSec": 1.87,
+          "sectorOffset": 693,
+          "globalIdx": 32
+        },
+        {
+          "clipIdx": 5,
+          "file": "nao_consegue.mp3",
+          "durationSec": 1.27,
+          "sectorOffset": 699,
+          "globalIdx": 33
+        },
+        {
+          "clipIdx": 6,
+          "file": "oi.mp3",
+          "durationSec": 1.12,
+          "sectorOffset": 703,
+          "globalIdx": 34
+        },
+        {
+          "clipIdx": 7,
+          "file": "olha_so.mp3",
+          "durationSec": 14.23,
+          "sectorOffset": 707,
+          "globalIdx": 35
+        },
+        {
+          "clipIdx": 8,
+          "file": "rap.mp3",
+          "durationSec": 5.79,
+          "sectorOffset": 751,
+          "globalIdx": 36
+        },
+        {
+          "clipIdx": 9,
+          "file": "ritmo_de_dance.mp3",
+          "durationSec": 23.64,
+          "sectorOffset": 769,
+          "globalIdx": 37
+        },
+        {
+          "clipIdx": 10,
+          "file": "ritmo_de_festa.mp3",
+          "durationSec": 6.55,
+          "sectorOffset": 842,
+          "globalIdx": 38
+        },
+        {
+          "clipIdx": 11,
+          "file": "seu_tempo_acabou.mp3",
+          "durationSec": 2.16,
+          "sectorOffset": 863,
+          "globalIdx": 39
+        },
+        {
+          "clipIdx": 12,
+          "file": "silvio.mp3",
+          "durationSec": 7.59,
+          "sectorOffset": 870,
+          "globalIdx": 40
+        }
+      ],
+      "offsets": {
+        "skaterStructRam": "0x800B6988",
+        "skaterStructSlus": "0x0A7188",
+        "statsSlus": "0x0A72B0",
+        "bioPtrRam": "0x800B9DAC",
+        "specialsPtrRam": "0x800B63CC"
+      }
+    },
+    {
+      "slot": 2,
+      "name": "Lulao",
+      "shortName": "Lulao",
+      "origName": "Steve Caballero",
+      "status": "custom",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 5
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 3
+        },
+        {
+          "label": "Landing",
+          "value": 5
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 6
+        },
+        {
+          "label": "Lip",
+          "value": 5
+        },
+        {
+          "label": "Manual",
+          "value": 4
+        }
+      ],
+      "statsArray": [
+        6,
+        5,
+        5,
+        6,
+        3,
+        5,
+        5,
+        6,
+        5,
+        4
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "cab",
+        "styleALow": "cab_L",
+        "styleB": "cab2b",
+        "styleBLow": "cab2b_L",
+        "secret": null,
+        "files": [
+          {
+            "file": "cab.psx",
+            "container": "CD.WAD[389]",
+            "offsetHex": "0x006D8000",
+            "sizeBytes": 61132
+          },
+          {
+            "file": "cab_l.psx",
+            "container": "CD.WAD[986]",
+            "offsetHex": "0x01671000",
+            "sizeBytes": 55568
+          },
+          {
+            "file": "cab2b.psx",
+            "container": "CD.WAD[433]",
+            "offsetHex": "0x00820800",
+            "sizeBytes": 58208
+          },
+          {
+            "file": "cab2b_l.psx",
+            "container": "CD.WAD[988]",
+            "offsetHex": "0x0167F800",
+            "sizeBytes": 50840
+          }
+        ]
+      },
+      "faceBmp": "s2face2.bmp",
+      "faceMapping": {
+        "wadIdx": 370,
+        "optionsPreOff": "+0x256C4",
+        "magIdx": 5,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "Ex-detento vip da PF,",
+        "jura não saber nada",
+        "de triplex, sítio ou",
+        "da grana na cueca e",
+        "mensalão. Prometeu a",
+        "picanha e cerveja na",
+        "brasa, mas entregou é",
+        "abóbora, imposto no",
+        "shape chinês e rombo",
+        "bilionário. Após uma",
+        "dose de cachaça,",
+        "inventa dados,",
+        "tropeça no português,",
+        "fala bobagem e diz:",
+        "'Roubou o shape? Foi",
+        "pela cerveja!'"
+      ],
+      "origHistory": "Membro da lendária Bones Brigade, inventor do Caballerial (360 fakie ollie) e referência histórica do skate desde 1980.",
+      "modNotes": "Transformado em Lulao (mod_skater_lulao.js + mod_skater_bios.js + mod_lulao_world_assets.js + mod_lulao_collectibles_v2.js): Style A terno + faixa presidencial, Style B uniforme listrado presidiário, barriguinha 3D anatômica, bio PT-BR nativa com acentos em s2bio.fnt, 14 vozes menu + 14 vozes gameplay zero-stall (LULAO_GPBANK @ 6.890,625 Hz), 93 strings satíricas dinâmicas, coletável exclusivo T-A-X-A-S (letra X em items.psx), notas de dinheiro com rosto do Lulao via Hook_PsxUpload, Garrafa 3D de Cachaça 51 + Aura Aditiva no lugar das Fitas Secretas e objetos 3D temáticos nas fases!",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dPo01c.bmp",
+          "graphicBmpName": "s2gpo01c.bmp",
+          "name": "Original Dragon '80",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6B04"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dPo02c.bmp",
+          "graphicBmpName": "s2gpo02c.bmp",
+          "name": "Chinese '86",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6B24"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dPo03c.bmp",
+          "graphicBmpName": "s2gpo03c.bmp",
+          "name": "Bats '87",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6B44"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dPo04c.bmp",
+          "graphicBmpName": "s2gpo04c.bmp",
+          "name": "Animal Chin '88",
+          "bonus": [
+            3,
+            2,
+            3
+          ],
+          "ramAddr": "0x800B6B64"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dPo05c.bmp",
+          "graphicBmpName": "s2gpo05c.bmp",
+          "name": "Mask '89",
+          "bonus": [
+            4,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6B84"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dPo06c.bmp",
+          "graphicBmpName": "s2gpo06c.bmp",
+          "name": "Guitar '90",
+          "bonus": [
+            4,
+            3,
+            4
+          ],
+          "ramAddr": "0x800B6BA4"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dPo07c.bmp",
+          "graphicBmpName": "s2gpo07c.bmp",
+          "name": "Gundam '95",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B6BC4"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dPo08c.bmp",
+          "graphicBmpName": "s2gpo08c.bmp",
+          "name": "Brigade '00",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B6BE4"
+        }
+      ],
+      "endingVideo": "X\\CABALLER.STR",
+      "voicesCount": 14,
+      "voices": [
+        {
+          "clipIdx": 0,
+          "file": "cade_o_ze_gotinha.mp3",
+          "durationSec": 6.07,
+          "sectorOffset": 23,
+          "globalIdx": 0
+        },
+        {
+          "clipIdx": 1,
+          "file": "lula_cantando_numb.mp3",
+          "durationSec": 14.16,
+          "sectorOffset": 42,
+          "globalIdx": 1
+        },
+        {
+          "clipIdx": 2,
+          "file": "lula_cara_sem_dente.mp3",
+          "durationSec": 6.19,
+          "sectorOffset": 86,
+          "globalIdx": 2
+        },
+        {
+          "clipIdx": 3,
+          "file": "lula_o_cracudo_nao_arruma_desculpas.mp3",
+          "durationSec": 17.18,
+          "sectorOffset": 106,
+          "globalIdx": 3
+        },
+        {
+          "clipIdx": 4,
+          "file": "lula_pobre_andar_de_aviao.mp3",
+          "durationSec": 5.79,
+          "sectorOffset": 159,
+          "globalIdx": 4
+        },
+        {
+          "clipIdx": 5,
+          "file": "lula_por_favor_me_ajuda.mp3",
+          "durationSec": 5.15,
+          "sectorOffset": 177,
+          "globalIdx": 5
+        },
+        {
+          "clipIdx": 6,
+          "file": "lula_saco_de_pe_nao_para_vazio.mp3",
+          "durationSec": 3.02,
+          "sectorOffset": 193,
+          "globalIdx": 6
+        },
+        {
+          "clipIdx": 7,
+          "file": "lula_vai_todo_mindo_se_fdr.mp3",
+          "durationSec": 5.14,
+          "sectorOffset": 203,
+          "globalIdx": 7
+        },
+        {
+          "clipIdx": 8,
+          "file": "o_bagulho_e_loko_manolo.mp3",
+          "durationSec": 2.52,
+          "sectorOffset": 219,
+          "globalIdx": 8
+        },
+        {
+          "clipIdx": 9,
+          "file": "o_brasil_acabou.mp3",
+          "durationSec": 4.28,
+          "sectorOffset": 227,
+          "globalIdx": 9
+        },
+        {
+          "clipIdx": 10,
+          "file": "pense_no_lula.mp3",
+          "durationSec": 12.56,
+          "sectorOffset": 241,
+          "globalIdx": 10
+        },
+        {
+          "clipIdx": 11,
+          "file": "pergunta_pro_google.mp3",
+          "durationSec": 1.31,
+          "sectorOffset": 280,
+          "globalIdx": 11
+        },
+        {
+          "clipIdx": 12,
+          "file": "setembro_vai_entrar_o_grosso-lula.mp3",
+          "durationSec": 8.2,
+          "sectorOffset": 285,
+          "globalIdx": 12
+        },
+        {
+          "clipIdx": 13,
+          "file": "solta_meu_pai.mp3",
+          "durationSec": 3.69,
+          "sectorOffset": 311,
+          "globalIdx": 13
+        }
+      ],
+      "offsets": {
+        "skaterStructRam": "0x800B6ADC",
+        "skaterStructSlus": "0x0A72DC",
+        "statsSlus": "0x0A7404",
+        "bioPtrRam": "0x800B9DEC",
+        "specialsPtrRam": "0x800B6680"
+      }
+    },
+    {
+      "slot": 3,
+      "name": "Bolsonaro",
+      "shortName": "Bolso",
+      "origName": "Kareem Campbell",
+      "status": "custom",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 7
+        },
+        {
+          "label": "Hangtime",
+          "value": 2
+        },
+        {
+          "label": "Ollie",
+          "value": 6
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 8
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 6
+        },
+        {
+          "label": "Lip",
+          "value": 2
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        7,
+        2,
+        6,
+        5,
+        8,
+        4,
+        5,
+        6,
+        2,
+        5
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "campb2",
+        "styleALow": "campb2_L",
+        "styleB": "campb2b",
+        "styleBLow": "campb2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "campb2.psx",
+            "container": "CD.WAD[391]",
+            "offsetHex": "0x006E7800",
+            "sizeBytes": 62332
+          },
+          {
+            "file": "campb2_l.psx",
+            "container": "CD.WAD[1030]",
+            "offsetHex": "0x01790800",
+            "sizeBytes": 55788
+          },
+          {
+            "file": "campb2b.psx",
+            "container": "CD.WAD[435]",
+            "offsetHex": "0x0082F800",
+            "sizeBytes": 58212
+          },
+          {
+            "file": "campb2bl.psx",
+            "container": "CD.WAD[1032]",
+            "offsetHex": "0x0179F000",
+            "sizeBytes": 51212
+          }
+        ]
+      },
+      "faceBmp": "s2face3.bmp",
+      "faceMapping": {
+        "wadIdx": 371,
+        "optionsPreOff": "+0x266CC",
+        "magIdx": 39,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "Direto da Papuda",
+        "e barrado pelo TSE,",
+        "seu golpe falho",
+        "e papo de ditadura",
+        "sempre caem mal.",
+        "Fora do skate, tá",
+        "dando cloroquina pras",
+        "emas, vendendo umas",
+        "joias das Arábias,",
+        "jurando que vacina",
+        "faz virar jacaré,",
+        "ou pedindo pix.",
+        "Dica pro skate:",
+        "'Se quebrou? E daí?",
+        "Não sou coveiro,",
+        "sou imbrochável'"
+      ],
+      "origHistory": "Pioneiro do street técnico em Los Angeles, fundador da City Stars e referência no estilo fluido de flip tricks.",
+      "modNotes": "Transformado em Bolsonaro (mod_skater_bolsonaro.js + mod_skater_bios.js): Style A terno azul-marinho + faixa presidencial, Style B uniforme listrado \"171\", rosto bolsonaro_rosto.png + cabelo curto 360°, transplante do pescoço anatômico fino de hawk2.psx em Chest Mesh[8] removendo o colar largo de dreadlocks, bio PT-BR nativa, 14 vozes menu + 14 vozes gameplay zero-stall (BOLSO_GPBANK) e participação especial pilotando o carrinho de golfe em School II (c_kart.psx)!",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCi01d.bmp",
+          "graphicBmpName": "s2gci01d.bmp",
+          "name": "CityStars.com",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6C58"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCi02d.bmp",
+          "graphicBmpName": "s2gci02d.bmp",
+          "name": "Dwella",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6C78"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCi03d.bmp",
+          "graphicBmpName": "s2gci03d.bmp",
+          "name": "Splash",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6C98"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCi04d.bmp",
+          "graphicBmpName": "s2gci04d.bmp",
+          "name": "Silhoette",
+          "bonus": [
+            3,
+            2,
+            3
+          ],
+          "ramAddr": "0x800B6CB8"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCi05d.bmp",
+          "graphicBmpName": "s2gci05d.bmp",
+          "name": "Needle to the Record",
+          "bonus": [
+            4,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6CD8"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCi06d.bmp",
+          "graphicBmpName": "s2gci06d.bmp",
+          "name": "Rapper",
+          "bonus": [
+            4,
+            3,
+            4
+          ],
+          "ramAddr": "0x800B6CF8"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCi07d.bmp",
+          "graphicBmpName": "s2gci07d.bmp",
+          "name": "Performance",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B6D18"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCi08d.bmp",
+          "graphicBmpName": "s2gci08d.bmp",
+          "name": "Biker",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B6D38"
+        }
+      ],
+      "endingVideo": "X\\CAMPBELL.STR",
+      "voicesCount": 14,
+      "voices": [
+        {
+          "clipIdx": 0,
+          "file": "a_sra_nao_pode.mp3",
+          "durationSec": 3.49,
+          "sectorOffset": 323,
+          "globalIdx": 14
+        },
+        {
+          "clipIdx": 1,
+          "file": "bolsonaro_acabou_porra.mp3",
+          "durationSec": 1.27,
+          "sectorOffset": 334,
+          "globalIdx": 15
+        },
+        {
+          "clipIdx": 2,
+          "file": "bolsonaro_cara_de_homossexual.mp3",
+          "durationSec": 4.01,
+          "sectorOffset": 338,
+          "globalIdx": 16
+        },
+        {
+          "clipIdx": 3,
+          "file": "bolsonaro_familia.mp3",
+          "durationSec": 20.37,
+          "sectorOffset": 351,
+          "globalIdx": 17
+        },
+        {
+          "clipIdx": 4,
+          "file": "bolsonaro_historico_de_atleta.mp3",
+          "durationSec": 14.58,
+          "sectorOffset": 414,
+          "globalIdx": 18
+        },
+        {
+          "clipIdx": 5,
+          "file": "bolsonaro_popcorn_and_ice_cream.mp3",
+          "durationSec": 13,
+          "sectorOffset": 459,
+          "globalIdx": 19
+        },
+        {
+          "clipIdx": 6,
+          "file": "bolsonaro_posso_fazer_uma_brincadeira.mp3",
+          "durationSec": 3.09,
+          "sectorOffset": 499,
+          "globalIdx": 20
+        },
+        {
+          "clipIdx": 7,
+          "file": "bolsonaro_prisao.mp3",
+          "durationSec": 1.56,
+          "sectorOffset": 509,
+          "globalIdx": 21
+        },
+        {
+          "clipIdx": 8,
+          "file": "bolsonaro_risada.mp3",
+          "durationSec": 6.54,
+          "sectorOffset": 514,
+          "globalIdx": 22
+        },
+        {
+          "clipIdx": 9,
+          "file": "bolsonaro_tomar_um_cafe.mp3",
+          "durationSec": 2.84,
+          "sectorOffset": 535,
+          "globalIdx": 23
+        },
+        {
+          "clipIdx": 10,
+          "file": "canalhas_canalhas.mp3",
+          "durationSec": 4.33,
+          "sectorOffset": 544,
+          "globalIdx": 24
+        },
+        {
+          "clipIdx": 11,
+          "file": "eu_tenho_nada_a_ver_com_isso.mp3",
+          "durationSec": 1.36,
+          "sectorOffset": 558,
+          "globalIdx": 25
+        },
+        {
+          "clipIdx": 12,
+          "file": "explica.mp3",
+          "durationSec": 4.17,
+          "sectorOffset": 563,
+          "globalIdx": 26
+        },
+        {
+          "clipIdx": 13,
+          "file": "fica_aqui.mp3",
+          "durationSec": 3.61,
+          "sectorOffset": 576,
+          "globalIdx": 27
+        }
+      ],
+      "offsets": {
+        "skaterStructRam": "0x800B6C30",
+        "skaterStructSlus": "0x0A7430",
+        "statsSlus": "0x0A7558",
+        "bioPtrRam": "0x800B9E30",
+        "specialsPtrRam": "0x800B6594"
+      }
+    },
+    {
+      "slot": 4,
+      "name": "Wagner Oliver",
+      "shortName": "Gner",
+      "origName": "Wagner Oliver",
+      "status": "custom",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 7
+        },
+        {
+          "label": "Hangtime",
+          "value": 7
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 3
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 4
+        },
+        {
+          "label": "Lip",
+          "value": 6
+        },
+        {
+          "label": "Manual",
+          "value": 3
+        }
+      ],
+      "statsArray": [
+        7,
+        7,
+        5,
+        6,
+        5,
+        3,
+        4,
+        4,
+        6,
+        3
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "glif2",
+        "styleALow": "glif_L",
+        "styleB": "glif2b",
+        "styleBLow": "glif2b_L",
+        "secret": null,
+        "files": [
+          {
+            "file": "glif2.psx",
+            "container": "CD.WAD[393]",
+            "offsetHex": "0x006F7800",
+            "sizeBytes": 58712
+          },
+          {
+            "file": "glif_l.psx",
+            "container": "CD.WAD[994]",
+            "offsetHex": "0x016A6800",
+            "sizeBytes": 53220
+          },
+          {
+            "file": "glif2b.psx",
+            "container": "CD.WAD[437]",
+            "offsetHex": "0x0083E800",
+            "sizeBytes": 55016
+          },
+          {
+            "file": "glif2b_l.psx",
+            "container": "CD.WAD[996]",
+            "offsetHex": "0x016B4000",
+            "sizeBytes": 48408
+          }
+        ]
+      },
+      "faceBmp": "s2face4.bmp",
+      "faceMapping": {
+        "wadIdx": 372,
+        "optionsPreOff": "+0x276D4",
+        "magIdx": 26,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "When Rune was 11",
+        "years old, a friend",
+        "brought a skateboard",
+        "to his home in",
+        "Copenhagen, Denmark.",
+        "Later, a skateboard",
+        "brought Rune to his",
+        "new home in",
+        "Huntington Beach,",
+        "CA. Here you'll find",
+        "the all-terrain",
+        "terrorist sessioning",
+        "anything he can find:",
+        "pools, streets, or",
+        "massive vert ramps."
+      ],
+      "origHistory": "Skatista dinamarquês (\"The Danish Destroyer\"), especialista em vert e bowls com altíssima amplitude aérea.",
+      "modNotes": "Transformado em Wagner Oliver (mod_skater_wagner.js): Style A moletom bordô \"CIÊNCIA DA COMPUTAÇÃO\" (com espelhamento UV para leitura esquerda→direita na GTE PS1) + calça jeans clara comprida; Style B uniforme tático policial azul-marinho com patch \"POLICJA\" + calça cargo e coturnos; remoção completa (colapso a área zero) da viseira 3D original do Rune Glifberg + retrato s2face4.bmp.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dFl01e.bmp",
+          "graphicBmpName": "s2gfl01e.bmp",
+          "name": "New Wave",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6DAC"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dFl02e.bmp",
+          "graphicBmpName": "s2gfl02e.bmp",
+          "name": "Smiley Face",
+          "bonus": [
+            1,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6DCC"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dFl03e.bmp",
+          "graphicBmpName": "s2gfl03e.bmp",
+          "name": "Multi",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6DEC"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dFl04e.bmp",
+          "graphicBmpName": "s2gfl04e.bmp",
+          "name": "Mother Earth",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6E0C"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dFl07e.bmp",
+          "graphicBmpName": "s2gfl07e.bmp",
+          "name": "Euro-Flair",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6E2C"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dFl06e.bmp",
+          "graphicBmpName": "s2gfl06e.bmp",
+          "name": "King of Copenhagen",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B6E4C"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dFl05e.bmp",
+          "graphicBmpName": "s2gfl05e.bmp",
+          "name": "Dragon",
+          "bonus": [
+            5,
+            4,
+            4
+          ],
+          "ramAddr": "0x800B6E6C"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dFl08e.bmp",
+          "graphicBmpName": "s2gfl08e.bmp",
+          "name": "Red Elephant",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B6E8C"
+        }
+      ],
+      "endingVideo": "X\\GLIFBERG.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B6D84",
+        "skaterStructSlus": "0x0A7584",
+        "statsSlus": "0x0A76AC",
+        "bioPtrRam": "0x800B9E74",
+        "specialsPtrRam": "0x800B662C"
+      }
+    },
+    {
+      "slot": 5,
+      "name": "Eric Koston",
+      "shortName": "Eric",
+      "origName": "Eric Koston",
+      "status": "original",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 4
+        },
+        {
+          "label": "Hangtime",
+          "value": 3
+        },
+        {
+          "label": "Ollie",
+          "value": 7
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 7
+        },
+        {
+          "label": "Rail",
+          "value": 7
+        },
+        {
+          "label": "Lip",
+          "value": 3
+        },
+        {
+          "label": "Manual",
+          "value": 6
+        }
+      ],
+      "statsArray": [
+        4,
+        3,
+        7,
+        5,
+        4,
+        4,
+        7,
+        7,
+        3,
+        6
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "koston",
+        "styleALow": "koston_L",
+        "styleB": "koston2b",
+        "styleBLow": "kosto2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "koston.psx",
+            "container": "CD.WAD[395]",
+            "offsetHex": "0x00706800",
+            "sizeBytes": 56464
+          },
+          {
+            "file": "koston_l.psx",
+            "container": "CD.WAD[1026]",
+            "offsetHex": "0x01777800",
+            "sizeBytes": 48220
+          },
+          {
+            "file": "koston2b.psx",
+            "container": "CD.WAD[439]",
+            "offsetHex": "0x0084C800",
+            "sizeBytes": 55416
+          },
+          {
+            "file": "kosto2bl.psx",
+            "container": "CD.WAD[1028]",
+            "offsetHex": "0x01784000",
+            "sizeBytes": 48220
+          }
+        ]
+      },
+      "faceBmp": "s2face6.bmp",
+      "faceMapping": {
+        "wadIdx": 374,
+        "optionsPreOff": "+0x296E4",
+        "magIdx": 11,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Perhaps the smoothest",
+        "street pro there is,",
+        "Koston makes",
+        "difficult switch",
+        "and nollie tricks",
+        "look like simple",
+        "child's play.",
+        "Koston can imitate",
+        "other riders' styles",
+        "or tricks, or simply",
+        "transition into the",
+        "grind that bears his",
+        "name - the K-grind."
+      ],
+      "origHistory": "Mestre do street skate técnico e switch stance, criador do K-Grind e múltiplas vezes eleito Skater of the Year.",
+      "modNotes": "Mantido 100% original Redump.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dGi01f.bmp",
+          "graphicBmpName": "s2ggi01f.bmp",
+          "name": "Old Man",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B6F00"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dGi02f.bmp",
+          "graphicBmpName": "s2ggi02f.bmp",
+          "name": "Flag Series",
+          "bonus": [
+            1,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6F20"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dGi03f.bmp",
+          "graphicBmpName": "s2ggi03f.bmp",
+          "name": "Dog",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B6F40"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dGi04f.bmp",
+          "graphicBmpName": "s2ggi04f.bmp",
+          "name": "Baseball",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6F60"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dGi05f.bmp",
+          "graphicBmpName": "s2ggi05f.bmp",
+          "name": "Luche Libre",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B6F80"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dGi06f.bmp",
+          "graphicBmpName": "s2ggi06f.bmp",
+          "name": "Basketball",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B6FA0"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dGi07f.bmp",
+          "graphicBmpName": "s2ggi07f.bmp",
+          "name": "Boombox",
+          "bonus": [
+            5,
+            4,
+            4
+          ],
+          "ramAddr": "0x800B6FC0"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dGi08f.bmp",
+          "graphicBmpName": "s2ggi08f.bmp",
+          "name": "OG 2000",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B6FE0"
+        }
+      ],
+      "endingVideo": "X\\KOSTON.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B6ED8",
+        "skaterStructSlus": "0x0A76D8",
+        "statsSlus": "0x0A7800",
+        "bioPtrRam": "0x800B9EB4",
+        "specialsPtrRam": "0x800B64FC"
+      }
+    },
+    {
+      "slot": 6,
+      "name": "Bucky Lasek",
+      "shortName": "Bucky",
+      "origName": "Bucky Lasek",
+      "status": "original",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 7
+        },
+        {
+          "label": "Hangtime",
+          "value": 7
+        },
+        {
+          "label": "Ollie",
+          "value": 3
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 7
+        },
+        {
+          "label": "Landing",
+          "value": 3
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 3
+        },
+        {
+          "label": "Lip",
+          "value": 7
+        },
+        {
+          "label": "Manual",
+          "value": 2
+        }
+      ],
+      "statsArray": [
+        7,
+        7,
+        3,
+        6,
+        7,
+        3,
+        5,
+        3,
+        7,
+        2
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "lasek2",
+        "styleALow": "lasek_L",
+        "styleB": "lasek2b",
+        "styleBLow": "lasek2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "lasek2.psx",
+            "container": "CD.WAD[397]",
+            "offsetHex": "0x00715000",
+            "sizeBytes": 58224
+          },
+          {
+            "file": "lasek_l.psx",
+            "container": "CD.WAD[1014]",
+            "offsetHex": "0x01729000",
+            "sizeBytes": 50264
+          },
+          {
+            "file": "lasek2b.psx",
+            "container": "CD.WAD[441]",
+            "offsetHex": "0x0085B000",
+            "sizeBytes": 59092
+          },
+          {
+            "file": "lasek2bl.psx",
+            "container": "CD.WAD[1016]",
+            "offsetHex": "0x01736000",
+            "sizeBytes": 52548
+          }
+        ]
+      },
+      "faceBmp": "s2face7.bmp",
+      "faceMapping": {
+        "wadIdx": 375,
+        "optionsPreOff": "+0x2A6EC",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Hardened on the",
+        "East Coast and",
+        "currently refining",
+        "his skills in",
+        "Carlsbad, CA, Bucky",
+        "is equal parts",
+        "power, originality",
+        "and style. When",
+        "Bucky's not dropping",
+        "jaws at the local",
+        "Mission Valley Skate",
+        "Park, you'll find him",
+        "loving life with his",
+        "wife and daughter."
+      ],
+      "origHistory": "Campeão dos X Games no vert, famoso pela combinação de altura extrema, fluidez e manobras técnicas no coping.",
+      "modNotes": "Mantido 100% original Redump e protegido pelo Estágio 4 de audit_game.js (s2face7.bmp garantido intacto).",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dBi01g.bmp",
+          "graphicBmpName": "s2gbi01g.bmp",
+          "name": "Flame Bird",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7054"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dBi02g.bmp",
+          "graphicBmpName": "s2gbi02g.bmp",
+          "name": "Giant B",
+          "bonus": [
+            1,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B7074"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dBi03g.bmp",
+          "graphicBmpName": "s2gbi03g.bmp",
+          "name": "Eatin' Bird",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B7094"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dBi04g.bmp",
+          "graphicBmpName": "s2gbi04g.bmp",
+          "name": "The End",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B70B4"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dBi05g.bmp",
+          "graphicBmpName": "s2gbi05g.bmp",
+          "name": "Bird",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B70D4"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dBi06g.bmp",
+          "graphicBmpName": "s2gbi06g.bmp",
+          "name": "Bucky and the Bird",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B70F4"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dBi07g.bmp",
+          "graphicBmpName": "s2gbi07g.bmp",
+          "name": "Cat Killer",
+          "bonus": [
+            5,
+            4,
+            4
+          ],
+          "ramAddr": "0x800B7114"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dBi08g.bmp",
+          "graphicBmpName": "s2gbi08g.bmp",
+          "name": "Bucky 1",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B7134"
+        }
+      ],
+      "endingVideo": "X\\LASEK.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B702C",
+        "skaterStructSlus": "0x0A782C",
+        "statsSlus": "0x0A7954",
+        "bioPtrRam": "0x800B9EEC",
+        "specialsPtrRam": "0x800B6430"
+      }
+    },
+    {
+      "slot": 7,
+      "name": "Francis Paulo",
+      "shortName": "Francs",
+      "origName": "Francis Paulo",
+      "status": "custom",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 2
+        },
+        {
+          "label": "Hangtime",
+          "value": 2
+        },
+        {
+          "label": "Ollie",
+          "value": 6
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 8
+        },
+        {
+          "label": "Landing",
+          "value": 2
+        },
+        {
+          "label": "Switch",
+          "value": 8
+        },
+        {
+          "label": "Rail",
+          "value": 7
+        },
+        {
+          "label": "Lip",
+          "value": 2
+        },
+        {
+          "label": "Manual",
+          "value": 8
+        }
+      ],
+      "statsArray": [
+        2,
+        2,
+        6,
+        5,
+        8,
+        2,
+        8,
+        7,
+        2,
+        8
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "mullen",
+        "styleALow": "mullen_L",
+        "styleB": "mullen2b",
+        "styleBLow": "mulln2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "mullen.psx",
+            "container": "CD.WAD[399]",
+            "offsetHex": "0x00724000",
+            "sizeBytes": 56688
+          },
+          {
+            "file": "mullen_l.psx",
+            "container": "CD.WAD[998]",
+            "offsetHex": "0x016C0800",
+            "sizeBytes": 48364
+          },
+          {
+            "file": "mullen2b.psx",
+            "container": "CD.WAD[443]",
+            "offsetHex": "0x0086A000",
+            "sizeBytes": 56160
+          },
+          {
+            "file": "mulln2bl.psx",
+            "container": "CD.WAD[1000]",
+            "offsetHex": "0x016CD000",
+            "sizeBytes": 48364
+          }
+        ]
+      },
+      "faceBmp": "s2face9.bmp",
+      "faceMapping": {
+        "wadIdx": 377,
+        "optionsPreOff": "+0x2C6FC",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "The godfather of",
+        "technical street",
+        "skating, Rodney was",
+        "a freestyle world",
+        "champ 35 times over",
+        "before bringing his",
+        "mind-boggling skills",
+        "to the street skating",
+        "scene in 1990.",
+        "Ora,Chutinho, Chutinho-",
+        "Tosco D+ , Sem-Futuro,",
+        "LixoRaro, Inutil, and",
+        "darkslide are just a",
+        "few of the patents",
+        "do Francis ",
+        "exhaustive resume."
+      ],
+      "origHistory": "O \"Padrinho do Skate Moderno\", inventor do flatground Ollie, Kickflip, Heelflip, Impossible, Darkslide e Casper.",
+      "modNotes": "Transformado em Francis Paulo (mod_skater_francis.js): Style A raglan branca \"UBER\" + \"99\" e jeans índigo em 4-bit 16 cores nibble-packed; Style B kimono Shinigami (Bleach) + hakama plissada 4-bit 16 cores; foto francis.png nivelada +19° CCW + recuperação de sombra; cabelo volumoso 3D esculpido e retrato s2face9.bmp (respeitando a inversão Muska/Mullen!).",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dAt01h.bmp",
+          "graphicBmpName": "s2gat01h.bmp",
+          "name": "Scope",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B71A8"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dAt02h.bmp",
+          "graphicBmpName": "s2gat02h.bmp",
+          "name": "3D Bunny",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B71C8"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dAt03h.bmp",
+          "graphicBmpName": "s2gat03h.bmp",
+          "name": "Bunny Crest",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B71E8"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dAt04h.bmp",
+          "graphicBmpName": "s2gat04h.bmp",
+          "name": "3D Bar Logo",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7208"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dAt05h.bmp",
+          "graphicBmpName": "s2gat05h.bmp",
+          "name": "I.D. Series",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7228"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dAt06h.bmp",
+          "graphicBmpName": "s2gat06h.bmp",
+          "name": "Stealth",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B7248"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dAt08h.bmp",
+          "graphicBmpName": "s2gat08h.bmp",
+          "name": "Bar Logo",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B7268"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dAt07h.bmp",
+          "graphicBmpName": "s2gat07h.bmp",
+          "name": "Hunny Bunny",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B7288"
+        }
+      ],
+      "endingVideo": "X\\MULLEN.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7180",
+        "skaterStructSlus": "0x0A7980",
+        "statsSlus": "0x0A7AA8",
+        "bioPtrRam": "0x800B9F28",
+        "specialsPtrRam": "0x800B65D8"
+      }
+    },
+    {
+      "slot": 8,
+      "name": "Borsato",
+      "shortName": "Burs",
+      "origName": "Borsato",
+      "status": "renamed",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 4
+        },
+        {
+          "label": "Hangtime",
+          "value": 3
+        },
+        {
+          "label": "Ollie",
+          "value": 8
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 7
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 8
+        },
+        {
+          "label": "Lip",
+          "value": 3
+        },
+        {
+          "label": "Manual",
+          "value": 2
+        }
+      ],
+      "statsArray": [
+        4,
+        3,
+        8,
+        6,
+        4,
+        7,
+        5,
+        8,
+        3,
+        2
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "muska2",
+        "styleALow": "muska2_L",
+        "styleB": "muska2b",
+        "styleBLow": "muska2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "muska2.psx",
+            "container": "CD.WAD[401]",
+            "offsetHex": "0x00732800",
+            "sizeBytes": 62032
+          },
+          {
+            "file": "muska2_l.psx",
+            "container": "CD.WAD[990]",
+            "offsetHex": "0x0168C800",
+            "sizeBytes": 51960
+          },
+          {
+            "file": "muska2b.psx",
+            "container": "CD.WAD[445]",
+            "offsetHex": "0x00878800",
+            "sizeBytes": 55172
+          },
+          {
+            "file": "muska2bl.psx",
+            "container": "CD.WAD[992]",
+            "offsetHex": "0x0169A000",
+            "sizeBytes": 47940
+          }
+        ]
+      },
+      "faceBmp": "s2face8.bmp",
+      "faceMapping": {
+        "wadIdx": 376,
+        "optionsPreOff": "+0x2B6F4",
+        "magIdx": 14,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "The Muska's popularity",
+        "grows each and every",
+        "year, a fact most",
+        "recently evidenced",
+        "by his choice as",
+        "Transworld's Street",
+        "Zueiro de 2003.",
+        "Perhaps inspired",
+        "by a youth spent",
+        "sempre zuando",
+        "Las Vegas, Chad is",
+        "constantly pushing",
+        "both street skating",
+        "and equipment design",
+        "todo tempo  ",
+        "outrageous directions."
+      ],
+      "origHistory": "Um dos nomes mais populares do street dos anos 90/2000, associado à Shorty's e ao famoso boombox nos ombros.",
+      "modNotes": "Renomeado para Borsato em SLUS_010.66, preservando modelos muska2/muska2b e retrato s2face8.bmp.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dSh01i.bmp",
+          "graphicBmpName": "s2gsh01i.bmp",
+          "name": "Kamakazi Large",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B72FC"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dSh08i.bmp",
+          "graphicBmpName": "s2gsh08i.bmp",
+          "name": "Team XXL",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B731C"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dSh06i.bmp",
+          "graphicBmpName": "s2gsh06i.bmp",
+          "name": "Team Large",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B733C"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dSh03i.bmp",
+          "graphicBmpName": "s2gsh03i.bmp",
+          "name": "Kamakazi XL",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B735C"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dSh05i.bmp",
+          "graphicBmpName": "s2gsh05i.bmp",
+          "name": "Large Red",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B737C"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dSh04i.bmp",
+          "graphicBmpName": "s2gsh04i.bmp",
+          "name": "Team Small",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B739C"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dSh07i.bmp",
+          "graphicBmpName": "s2gsh07i.bmp",
+          "name": "Team XL",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B73BC"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dSh02i.bmp",
+          "graphicBmpName": "s2gsh02i.bmp",
+          "name": "Kamakazi Medium",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B73DC"
+        }
+      ],
+      "endingVideo": "X\\MUSKA.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B72D4",
+        "skaterStructSlus": "0x0A7AD4",
+        "statsSlus": "0x0A7BFC",
+        "bioPtrRam": "0x800B9F6C",
+        "specialsPtrRam": "0x800B6474"
+      }
+    },
+    {
+      "slot": 9,
+      "name": "Valter Pacheco",
+      "shortName": "Valter",
+      "origName": "Andrew Reynolds",
+      "status": "custom",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 4
+        },
+        {
+          "label": "Hangtime",
+          "value": 2
+        },
+        {
+          "label": "Ollie",
+          "value": 8
+        },
+        {
+          "label": "Speed",
+          "value": 4
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 7
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 8
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 3
+        }
+      ],
+      "statsArray": [
+        4,
+        2,
+        8,
+        4,
+        5,
+        7,
+        5,
+        8,
+        4,
+        3
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "rynld2",
+        "styleALow": "rynld_L",
+        "styleB": "rynld2b",
+        "styleBLow": "rynld2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "rynld2.psx",
+            "container": "CD.WAD[405]",
+            "offsetHex": "0x00751000",
+            "sizeBytes": 55036
+          },
+          {
+            "file": "rynld_l.psx",
+            "container": "CD.WAD[1018]",
+            "offsetHex": "0x01743800",
+            "sizeBytes": 48356
+          },
+          {
+            "file": "rynld2b.psx",
+            "container": "CD.WAD[449]",
+            "offsetHex": "0x00895800",
+            "sizeBytes": 58852
+          },
+          {
+            "file": "rynld2bl.psx",
+            "container": "CD.WAD[1020]",
+            "offsetHex": "0x01750000",
+            "sizeBytes": 52444
+          }
+        ]
+      },
+      "faceBmp": "s2face10.bmp",
+      "faceMapping": {
+        "wadIdx": 378,
+        "optionsPreOff": "+0x2D708",
+        "magIdx": 18,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Valter's only been",
+        "a pro since 1996,",
+        "faz caretas bem",
+        "lack in years, he",
+        "feitas onde tod",
+        "control and pure",
+        "guts. If you're in",
+        "Los Angeles, and",
+        "you see somebody",
+        "os admiram sua ",
+        "a massive stair set",
+        "with effortless style,",
+        "odds are you're in",
+        "cara enquanto t",
+        "Turtle Boy himself."
+      ],
+      "origHistory": "\"The Boss\", fundador da Baker Skateboards, célebre pelo frontside flip perfeito e gaps gigantes de escadaria.",
+      "modNotes": "Transformado em Valter Pacheco (mod_skater_valter.js): restauração automática (inpainting mediano de 2 passagens) removendo riscos da foto 3×4 valter.jpg; Style A camisa social chambray manga longa 64×64 + calça social; Style B camiseta verde \"SAN MICHEL\" + jeans com crachá; cabelo grisalho orgânico e bigode 3D + retrato s2face10.bmp.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dBi01j.bmp",
+          "graphicBmpName": "s2gbi01j.bmp",
+          "name": "Executioner",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7450"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dBi02j.bmp",
+          "graphicBmpName": "s2gbi02j.bmp",
+          "name": "Kosickutioner",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7470"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dBi03j.bmp",
+          "graphicBmpName": "s2gbi03j.bmp",
+          "name": "Monkey",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B7490"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dBi04j.bmp",
+          "graphicBmpName": "s2gbi04j.bmp",
+          "name": "Razor",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B74B0"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dBi05j.bmp",
+          "graphicBmpName": "s2gbi05j.bmp",
+          "name": "Reaper",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B74D0"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dBi07j.bmp",
+          "graphicBmpName": "s2gbi07j.bmp",
+          "name": "Mummy",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B74F0"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dBi08j.bmp",
+          "graphicBmpName": "s2gbi08j.bmp",
+          "name": "Toy Logo",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B7510"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dBi06j.bmp",
+          "graphicBmpName": "s2gbi06j.bmp",
+          "name": "Reaper 3",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B7530"
+        }
+      ],
+      "endingVideo": "X\\REYNOLDS.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7428",
+        "skaterStructSlus": "0x0A7C28",
+        "statsSlus": "0x0A7D50",
+        "bioPtrRam": "0x800B9FB0",
+        "specialsPtrRam": "0x800B6388"
+      }
+    },
+    {
+      "slot": 10,
+      "name": "Natan Oliver",
+      "shortName": "Natan",
+      "origName": "Natan Oliver",
+      "status": "custom",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 2
+        },
+        {
+          "label": "Ollie",
+          "value": 6
+        },
+        {
+          "label": "Speed",
+          "value": 4
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 5
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 8
+        },
+        {
+          "label": "Lip",
+          "value": 7
+        },
+        {
+          "label": "Manual",
+          "value": 3
+        }
+      ],
+      "statsArray": [
+        6,
+        2,
+        6,
+        4,
+        5,
+        5,
+        4,
+        8,
+        7,
+        3
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "rowley2",
+        "styleALow": "rowley_L",
+        "styleB": "rowley2b",
+        "styleBLow": "rowly2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "rowley2.psx",
+            "container": "CD.WAD[403]",
+            "offsetHex": "0x00742800",
+            "sizeBytes": 55520
+          },
+          {
+            "file": "rowley_l.psx",
+            "container": "CD.WAD[1002]",
+            "offsetHex": "0x016D9800",
+            "sizeBytes": 47984
+          },
+          {
+            "file": "rowley2b.psx",
+            "container": "CD.WAD[447]",
+            "offsetHex": "0x00886800",
+            "sizeBytes": 59116
+          },
+          {
+            "file": "rowly2bl.psx",
+            "container": "CD.WAD[1004]",
+            "offsetHex": "0x016E6000",
+            "sizeBytes": 53088
+          }
+        ]
+      },
+      "faceBmp": "s2face11.bmp",
+      "faceMapping": {
+        "wadIdx": 379,
+        "optionsPreOff": "+0x2E714",
+        "magIdx": 7,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Called the one-man",
+        "English invasion,",
+        "Geoff Rowley went",
+        "from the streets",
+        "orce o rosto",
+        "nasceu em Poc",
+        "the skating world.",
+        "Currently living in",
+        "Huntington Beach,",
+        "CA., a few run-ins",
+        "with the law haven't",
+        "dampened his passion",
+        "for long handrails",
+        "and huge staircases."
+      ],
+      "origHistory": "Skatista britânico da Flip Skateboards, Skater of the Year 2000 pela Thrasher, conhecido pelo street agressivo e gaps pesados.",
+      "modNotes": "Transformado em Natan Oliver (mod_skater_natan.js): Style A camiseta azul royal \"LACTA\" com cordão vermelho, crachá e relógio dourado + jeans escuro; Style B terno preto 2 botões com gravata vinho e punhos brancos + sapato social; corte curto atlético 3D + retrato s2face11.bmp.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dFl01k.bmp",
+          "graphicBmpName": "s2gfl01k.bmp",
+          "name": "Pop Cat",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B75A4"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dFl02k.bmp",
+          "graphicBmpName": "s2gfl02k.bmp",
+          "name": "Smiley Face",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B75C4"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dFl08k.bmp",
+          "graphicBmpName": "s2gfl08k.bmp",
+          "name": "Direction",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B75E4"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dFl04k.bmp",
+          "graphicBmpName": "s2gfl04k.bmp",
+          "name": "Death Metal",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7604"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dFl05k.bmp",
+          "graphicBmpName": "s2gfl05k.bmp",
+          "name": "Modern",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7624"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dFl06k.bmp",
+          "graphicBmpName": "s2gfl06k.bmp",
+          "name": "Guilty As Charged",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B7644"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dFl07k.bmp",
+          "graphicBmpName": "s2gfl07k.bmp",
+          "name": "New Wave",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B7664"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dFl03k.bmp",
+          "graphicBmpName": "s2gfl03k.bmp",
+          "name": "Red Death",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B7684"
+        }
+      ],
+      "endingVideo": "X\\ROWLEY.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B757C",
+        "skaterStructSlus": "0x0A7D7C",
+        "statsSlus": "0x0A7EA4",
+        "bioPtrRam": "0x800B9FF0",
+        "specialsPtrRam": "0x800B6540"
+      }
+    },
+    {
+      "slot": 11,
+      "name": "Elissa Steamer",
+      "shortName": "Elissa",
+      "origName": "Elissa Steamer",
+      "status": "original",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 4
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 6
+        },
+        {
+          "label": "Lip",
+          "value": 5
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        6,
+        4,
+        5,
+        5,
+        5,
+        4,
+        5,
+        6,
+        5,
+        5
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "steam2",
+        "styleALow": "steam2_L",
+        "styleB": "steam2b",
+        "styleBLow": "steam2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "steam2.psx",
+            "container": "CD.WAD[408]",
+            "offsetHex": "0x0075F800",
+            "sizeBytes": 55664
+          },
+          {
+            "file": "steam2_l.psx",
+            "container": "CD.WAD[1022]",
+            "offsetHex": "0x0175D800",
+            "sizeBytes": 49096
+          },
+          {
+            "file": "steam2b.psx",
+            "container": "CD.WAD[451]",
+            "offsetHex": "0x008A4800",
+            "sizeBytes": 55652
+          },
+          {
+            "file": "steam2bl.psx",
+            "container": "CD.WAD[1024]",
+            "offsetHex": "0x0176A000",
+            "sizeBytes": 51868
+          }
+        ]
+      },
+      "faceBmp": "s2face12.bmp",
+      "faceMapping": {
+        "wadIdx": 380,
+        "optionsPreOff": "+0x2F720",
+        "magIdx": 3,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "os de Caldas MG",
+        "BR. Cresceu fa",
+        "Elissa has dominated",
+        "nearly every all-girl",
+        "event she's entered.",
+        "Breaking down all",
+        "zendo caretas",
+        "became the first",
+        "female skater to",
+        "have a pro model",
+        "deck. Now living",
+        "imit.a.ndo o no",
+        "ssa fii o tenoi",
+        "todo,de skate ."
+      ],
+      "origHistory": "Pioneira histórica do skate feminino profissional (Toy Machine), primeira mulher jogável em um grande título de skate.",
+      "modNotes": "Mantida 100% original Redump.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dTo01l.bmp",
+          "graphicBmpName": "s2gto01l.bmp",
+          "name": "Mon-Star",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B76F8"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dTo02l.bmp",
+          "graphicBmpName": "s2gto02l.bmp",
+          "name": "Blood Stains",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7718"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dTo03l.bmp",
+          "graphicBmpName": "s2gto03l.bmp",
+          "name": "Cry Wolf",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B7738"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dTo04l.bmp",
+          "graphicBmpName": "s2gto04l.bmp",
+          "name": "Poo Poo Head",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7758"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dTo05l.bmp",
+          "graphicBmpName": "s2gto05l.bmp",
+          "name": "Pushing Up",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7778"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dTo06l.bmp",
+          "graphicBmpName": "s2gto06l.bmp",
+          "name": "Tenth Try",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B7798"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dTo07l.bmp",
+          "graphicBmpName": "s2gto07l.bmp",
+          "name": "Dead Monster",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B77B8"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dTo08l.bmp",
+          "graphicBmpName": "s2gto08l.bmp",
+          "name": "Skull",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B77D8"
+        }
+      ],
+      "endingVideo": "X\\STEAMER.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B76D0",
+        "skaterStructSlus": "0x0A7ED0",
+        "statsSlus": "0x0A7FF8",
+        "bioPtrRam": "0x800BA02C",
+        "specialsPtrRam": "0x800B64B8"
+      }
+    },
+    {
+      "slot": 12,
+      "name": "Joao Paulo",
+      "shortName": "Jp",
+      "origName": "Joao Paulo",
+      "status": "renamed",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 4
+        },
+        {
+          "label": "Hangtime",
+          "value": 3
+        },
+        {
+          "label": "Ollie",
+          "value": 7
+        },
+        {
+          "label": "Speed",
+          "value": 6
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 8
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 7
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 3
+        }
+      ],
+      "statsArray": [
+        4,
+        3,
+        7,
+        6,
+        4,
+        8,
+        4,
+        7,
+        4,
+        3
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "thomas2",
+        "styleALow": "thomas_L",
+        "styleB": "thomas2b",
+        "styleBLow": "thoma2BL",
+        "secret": null,
+        "files": [
+          {
+            "file": "thomas2.psx",
+            "container": "CD.WAD[409]",
+            "offsetHex": "0x0076D800",
+            "sizeBytes": 58528
+          },
+          {
+            "file": "thomas_l.psx",
+            "container": "CD.WAD[1006]",
+            "offsetHex": "0x016F3800",
+            "sizeBytes": 51748
+          },
+          {
+            "file": "thomas2b.psx",
+            "container": "CD.WAD[453]",
+            "offsetHex": "0x008B3000",
+            "sizeBytes": 58288
+          },
+          {
+            "file": "thoma2bl.psx",
+            "container": "CD.WAD[1008]",
+            "offsetHex": "0x01701000",
+            "sizeBytes": 51440
+          }
+        ]
+      },
+      "faceBmp": "s2face13.bmp",
+      "faceMapping": {
+        "wadIdx": 381,
+        "optionsPreOff": "+0x3072C",
+        "magIdx": 7,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "os de Caldas MG",
+        "Alabama, Jamie",
+        "has conquered some",
+        "of the biggest gaps",
+        "and longest rails",
+        "ever seen -  his",
+        "video parts in",
+        "Welcome to Hell",
+        "and Misled Youth",
+        "prove it.",
+        "Jamie is also the",
+        "only person to",
+        "walk away from the",
+        "infamous Leap of",
+        "Faith with both",
+        "legs intact."
+      ],
+      "origHistory": "\"The Chief\", fundador da Zero Skateboards, famoso pelo Leap of Faith e pelo estilo punk de grandes corrimãos.",
+      "modNotes": "Renomeado para Joao Paulo em SLUS_010.66, preservando modelos thomas2/thomas2b e retrato s2face13.bmp.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dZe01m.bmp",
+          "graphicBmpName": "s2gze01m.bmp",
+          "name": "Power",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B784C"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dZe02m.bmp",
+          "graphicBmpName": "s2gze02m.bmp",
+          "name": "Wolves",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B786C"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dZe03m.bmp",
+          "graphicBmpName": "s2gze03m.bmp",
+          "name": "Overspray",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B788C"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dZe04m.bmp",
+          "graphicBmpName": "s2gze04m.bmp",
+          "name": "Red Bold",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B78AC"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dZe05m.bmp",
+          "graphicBmpName": "s2gze05m.bmp",
+          "name": "Eagle",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B78CC"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dZe06m.bmp",
+          "graphicBmpName": "s2gze06m.bmp",
+          "name": "Smith Grind",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B78EC"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dZe07m.bmp",
+          "graphicBmpName": "s2gze07m.bmp",
+          "name": "American Zero",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B790C"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dZe08m.bmp",
+          "graphicBmpName": "s2gze08m.bmp",
+          "name": "American Punk",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B792C"
+        }
+      ],
+      "endingVideo": "X\\THOMAS.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7824",
+        "skaterStructSlus": "0x0A8024",
+        "statsSlus": "0x0A814C",
+        "bioPtrRam": "0x800BA068",
+        "specialsPtrRam": "0x800B6324"
+      }
+    },
+    {
+      "slot": 13,
+      "name": "Custom Skater 1",
+      "shortName": "Custom",
+      "origName": "Custom Skater 1",
+      "status": "cas",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 5
+        },
+        {
+          "label": "Hangtime",
+          "value": 4
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 5
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        5,
+        4,
+        5,
+        5,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "statsTotal": 45,
+      "models": {
+        "styleA": "error",
+        "styleALow": "error",
+        "styleB": "error",
+        "styleBLow": "error",
+        "secret": null,
+        "files": []
+      },
+      "faceBmp": "s2face0.bmp",
+      "faceMapping": {
+        "wadIdx": 65,
+        "optionsPreOff": "+0x236B4",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        " ",
+        " ",
+        "     Bio Not",
+        "     Available"
+      ],
+      "origHistory": "Slot 1 do revolucionário modo Create-A-Skater introduzido no THPS2 (2000).",
+      "modNotes": "Intacto para criação livre de skatistas pelo jogador.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCr01u.bmp",
+          "graphicBmpName": "s2gcr01u.bmp",
+          "name": "A-Team A5",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B79A0"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCr02u.bmp",
+          "graphicBmpName": "s2gcr02u.bmp",
+          "name": "B Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B79C0"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCr03u.bmp",
+          "graphicBmpName": "s2gcr03u.bmp",
+          "name": "Degrees",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B79E0"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCr04u.bmp",
+          "graphicBmpName": "s2gcr04u.bmp",
+          "name": "Stencil Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7A00"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCr05u.bmp",
+          "graphicBmpName": "s2gcr05u.bmp",
+          "name": "Multi-Start",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7A20"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCr06u.bmp",
+          "graphicBmpName": "s2gcr06u.bmp",
+          "name": "Jumbo Girl Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7A40"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCr07u.bmp",
+          "graphicBmpName": "s2gcr07u.bmp",
+          "name": "Powell Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7A60"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCr08u.bmp",
+          "graphicBmpName": "s2gcr08u.bmp",
+          "name": "Team Medium",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7A80"
+        }
+      ],
+      "endingVideo": "X\\BAILS01.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7978",
+        "skaterStructSlus": "0x0A8178",
+        "statsSlus": "0x0A82A0",
+        "bioPtrRam": "0x800BA0AC",
+        "specialsPtrRam": "0x800B6790"
+      }
+    },
+    {
+      "slot": 14,
+      "name": "Custom Skater 2",
+      "shortName": "Custom",
+      "origName": "Custom Skater 2",
+      "status": "cas",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 5
+        },
+        {
+          "label": "Hangtime",
+          "value": 4
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 5
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        5,
+        4,
+        5,
+        5,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "statsTotal": 45,
+      "models": {
+        "styleA": "error",
+        "styleALow": "error",
+        "styleB": "error",
+        "styleBLow": "error",
+        "secret": null,
+        "files": []
+      },
+      "faceBmp": "s2face0.bmp",
+      "faceMapping": {
+        "wadIdx": 65,
+        "optionsPreOff": "+0x236B4",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        " ",
+        " ",
+        "     Bio Not",
+        "     Available"
+      ],
+      "origHistory": "Slot 2 do modo Create-A-Skater do THPS2.",
+      "modNotes": "Intacto para criação livre de skatistas pelo jogador.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCr01u.bmp",
+          "graphicBmpName": "s2gcr01u.bmp",
+          "name": "A-Team A5",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7AF4"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCr02u.bmp",
+          "graphicBmpName": "s2gcr02u.bmp",
+          "name": "B Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7B14"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCr03u.bmp",
+          "graphicBmpName": "s2gcr03u.bmp",
+          "name": "Degrees",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7B34"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCr04u.bmp",
+          "graphicBmpName": "s2gcr04u.bmp",
+          "name": "Stencil Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7B54"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCr05u.bmp",
+          "graphicBmpName": "s2gcr05u.bmp",
+          "name": "Multi-Start",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7B74"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCr06u.bmp",
+          "graphicBmpName": "s2gcr06u.bmp",
+          "name": "Jumbo Girl Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7B94"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCr07u.bmp",
+          "graphicBmpName": "s2gcr07u.bmp",
+          "name": "Powell Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7BB4"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCr08u.bmp",
+          "graphicBmpName": "s2gcr08u.bmp",
+          "name": "Large Red",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7BD4"
+        }
+      ],
+      "endingVideo": "X\\BAILS01.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7ACC",
+        "skaterStructSlus": "0x0A82CC",
+        "statsSlus": "0x0A83F4",
+        "bioPtrRam": "0x800BA0AC",
+        "specialsPtrRam": "0x800B6790"
+      }
+    },
+    {
+      "slot": 15,
+      "name": "Custom Skater 3",
+      "shortName": "Custom",
+      "origName": "Custom Skater 3",
+      "status": "cas",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 5
+        },
+        {
+          "label": "Hangtime",
+          "value": 4
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 5
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        5,
+        4,
+        5,
+        5,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "statsTotal": 45,
+      "models": {
+        "styleA": "error",
+        "styleALow": "error",
+        "styleB": "error",
+        "styleBLow": "error",
+        "secret": null,
+        "files": []
+      },
+      "faceBmp": "s2face0.bmp",
+      "faceMapping": {
+        "wadIdx": 65,
+        "optionsPreOff": "+0x236B4",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        " ",
+        " ",
+        "     Bio Not",
+        "     Available"
+      ],
+      "origHistory": "Slot 3 do modo Create-A-Skater do THPS2.",
+      "modNotes": "Intacto para criação livre de skatistas pelo jogador.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCr01u.bmp",
+          "graphicBmpName": "s2gcr01u.bmp",
+          "name": "A-Team A5",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7C48"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCr02u.bmp",
+          "graphicBmpName": "s2gcr02u.bmp",
+          "name": "B Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7C68"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCr03u.bmp",
+          "graphicBmpName": "s2gcr03u.bmp",
+          "name": "Degrees",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7C88"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCr04u.bmp",
+          "graphicBmpName": "s2gcr04u.bmp",
+          "name": "Stencil Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7CA8"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCr05u.bmp",
+          "graphicBmpName": "s2gcr05u.bmp",
+          "name": "Multi-Start",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7CC8"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCr06u.bmp",
+          "graphicBmpName": "s2gcr06u.bmp",
+          "name": "Jumbo Girl Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7CE8"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCr07u.bmp",
+          "graphicBmpName": "s2gcr07u.bmp",
+          "name": "Powell Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7D08"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCr08u.bmp",
+          "graphicBmpName": "s2gcr08u.bmp",
+          "name": "Large Red",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7D28"
+        }
+      ],
+      "endingVideo": "X\\BAILS01.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7C20",
+        "skaterStructSlus": "0x0A8420",
+        "statsSlus": "0x0A8548",
+        "bioPtrRam": "0x800BA0AC",
+        "specialsPtrRam": "0x800B6790"
+      }
+    },
+    {
+      "slot": 16,
+      "name": "Custom Skater 4",
+      "shortName": "Custom",
+      "origName": "Custom Skater 4",
+      "status": "cas",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 5
+        },
+        {
+          "label": "Hangtime",
+          "value": 4
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 5
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 5
+        }
+      ],
+      "statsArray": [
+        5,
+        4,
+        5,
+        5,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "statsTotal": 45,
+      "models": {
+        "styleA": "error",
+        "styleALow": "error",
+        "styleB": "error",
+        "styleBLow": "error",
+        "secret": null,
+        "files": []
+      },
+      "faceBmp": "s2face0.bmp",
+      "faceMapping": {
+        "wadIdx": 65,
+        "optionsPreOff": "+0x236B4",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        " ",
+        " ",
+        "     Bio Not",
+        "     Available"
+      ],
+      "origHistory": "Slot 4 do modo Create-A-Skater do THPS2.",
+      "modNotes": "Intacto para criação livre de skatistas pelo jogador.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCr01u.bmp",
+          "graphicBmpName": "s2gcr01u.bmp",
+          "name": "A-Team A5",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7D9C"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCr02u.bmp",
+          "graphicBmpName": "s2gcr02u.bmp",
+          "name": "B Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7DBC"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCr03u.bmp",
+          "graphicBmpName": "s2gcr03u.bmp",
+          "name": "Degrees",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7DDC"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCr04u.bmp",
+          "graphicBmpName": "s2gcr04u.bmp",
+          "name": "Stencil Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7DFC"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCr05u.bmp",
+          "graphicBmpName": "s2gcr05u.bmp",
+          "name": "Multi-Start",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7E1C"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCr06u.bmp",
+          "graphicBmpName": "s2gcr06u.bmp",
+          "name": "Jumbo Girl Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7E3C"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCr07u.bmp",
+          "graphicBmpName": "s2gcr07u.bmp",
+          "name": "Powell Logo",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7E5C"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCr08u.bmp",
+          "graphicBmpName": "s2gcr08u.bmp",
+          "name": "Large Red",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7E7C"
+        }
+      ],
+      "endingVideo": "X\\BAILS01.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7D74",
+        "skaterStructSlus": "0x0A8574",
+        "statsSlus": "0x0A869C",
+        "bioPtrRam": "0x800BA0AC",
+        "specialsPtrRam": "0x800B6790"
+      }
+    },
+    {
+      "slot": 17,
+      "name": "Gordao",
+      "shortName": "Gord",
+      "origName": "Gordao",
+      "status": "secret",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 6
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 7
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 5
+        },
+        {
+          "label": "Rail",
+          "value": 4
+        },
+        {
+          "label": "Lip",
+          "value": 4
+        },
+        {
+          "label": "Manual",
+          "value": 4
+        }
+      ],
+      "statsArray": [
+        6,
+        6,
+        5,
+        7,
+        5,
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "secret1",
+        "styleALow": "secre1_L",
+        "styleB": "secret1b",
+        "styleBLow": "secre1bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "secret1.psx",
+            "container": "CD.WAD[411]",
+            "offsetHex": "0x0077C800",
+            "sizeBytes": 53792
+          },
+          {
+            "file": "secre1_l.psx",
+            "container": "CD.WAD[1034]",
+            "offsetHex": "0x017AC800",
+            "sizeBytes": 46556
+          },
+          {
+            "file": "secret1b.psx",
+            "container": "CD.WAD[413]",
+            "offsetHex": "0x0078A800",
+            "sizeBytes": 55620
+          },
+          {
+            "file": "secre1bl.psx",
+            "container": "CD.WAD[1036]",
+            "offsetHex": "0x017B8800",
+            "sizeBytes": 48916
+          }
+        ]
+      },
+      "faceBmp": "s2face15.bmp",
+      "faceMapping": {
+        "wadIdx": 383,
+        "optionsPreOff": "+0x3273C",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "As a youth, poor",
+        "Richard Ennvee",
+        "was deemed a ",
+        "'Poser' by other",
+        "skaters. Distraught",
+        "and overtaken by",
+        "the need for",
+        "revenge, Dick vowed",
+        "to some day become",
+        "what those skaters",
+        "feared most. . . the",
+        "long arm of the law!"
+      ],
+      "origHistory": "Personagem secreto clássico desde THPS1, policial cômico que patrulha as pistas.",
+      "modNotes": "Renomeado para Gordao em SLUS_010.66, preservando secret1/secret1b e vídeo X\\OD.STR.",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dDi01t.bmp",
+          "graphicBmpName": "s2gdi01t.bmp",
+          "name": "Breakfast of Champions",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7EF0"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dDi02t.bmp",
+          "graphicBmpName": "s2gdi02t.bmp",
+          "name": "Sweetheart",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B7F10"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dDi03t.bmp",
+          "graphicBmpName": "s2gdi03t.bmp",
+          "name": "The Other Night Stick",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B7F30"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dDi04t.bmp",
+          "graphicBmpName": "s2gdi04t.bmp",
+          "name": "Dick's Wieners",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7F50"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dDi05t.bmp",
+          "graphicBmpName": "s2gdi05t.bmp",
+          "name": "Search Warrant",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B7F70"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dDi06t.bmp",
+          "graphicBmpName": "s2gdi06t.bmp",
+          "name": "D.O.A.",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B7F90"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dDi07t.bmp",
+          "graphicBmpName": "s2gdi07t.bmp",
+          "name": "Code Red",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B7FB0"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dDi08t.bmp",
+          "graphicBmpName": "s2gdi08t.bmp",
+          "name": "Chester",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B7FD0"
+        }
+      ],
+      "endingVideo": "X\\OD.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B7EC8",
+        "skaterStructSlus": "0x0A86C8",
+        "statsSlus": "0x0A87F0",
+        "bioPtrRam": "0x800BA0C0",
+        "specialsPtrRam": "0x800B66C4"
+      }
+    },
+    {
+      "slot": 18,
+      "name": "Private Carrera",
+      "shortName": "Carrera",
+      "origName": "Private Carrera",
+      "status": "secret",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 5
+        },
+        {
+          "label": "Hangtime",
+          "value": 5
+        },
+        {
+          "label": "Ollie",
+          "value": 4
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 4
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 6
+        },
+        {
+          "label": "Lip",
+          "value": 6
+        },
+        {
+          "label": "Manual",
+          "value": 7
+        }
+      ],
+      "statsArray": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        4,
+        4,
+        6,
+        6,
+        7
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "secret2",
+        "styleALow": "secre2_L",
+        "styleB": "secret2b",
+        "styleBLow": "secre2bL",
+        "secret": null,
+        "files": [
+          {
+            "file": "secret2.psx",
+            "container": "CD.WAD[415]",
+            "offsetHex": "0x00799000",
+            "sizeBytes": 64464
+          },
+          {
+            "file": "secre2_l.psx",
+            "container": "CD.WAD[1038]",
+            "offsetHex": "0x017C5000",
+            "sizeBytes": 57384
+          },
+          {
+            "file": "secret2b.psx",
+            "container": "CD.WAD[417]",
+            "offsetHex": "0x007A9800",
+            "sizeBytes": 63756
+          },
+          {
+            "file": "secre2bl.psx",
+            "container": "CD.WAD[1040]",
+            "offsetHex": "0x017D4000",
+            "sizeBytes": 61464
+          }
+        ]
+      },
+      "faceBmp": "s2face18.bmp",
+      "faceMapping": {
+        "wadIdx": 386,
+        "optionsPreOff": "+0x3474C",
+        "magIdx": 0,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "os de Caldas MG",
+        "Roswell, NM, army",
+        "brat Private Carrera",
+        "is ready for action.",
+        "If it's hard. . .",
+        "like skateboarding. . .",
+        "she's on it! Creator",
+        "of such classic skate",
+        "moves as the",
+        "Ho Ho-Ho and",
+        "Somi Spin, Carrera",
+        "is always ready",
+        "for some stiff",
+        "competition."
+      ],
+      "origHistory": "Personagem secreta do THPS2 (desbloqueada com 100% em todos os gaps ou cheat), inspirada em estrela do cinema adulto dos anos 90.",
+      "modNotes": "Mantida original Redump (secret2/secret2b).",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dpv01v.bmp",
+          "graphicBmpName": "s2gpv01v.bmp",
+          "name": "Stiff Competition",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B8044"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dpv02v.bmp",
+          "graphicBmpName": "s2gpv02v.bmp",
+          "name": "JoyStick",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B8064"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dpv03v.bmp",
+          "graphicBmpName": "s2gpv03v.bmp",
+          "name": "I Balled",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B8084"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dpv04v.bmp",
+          "graphicBmpName": "s2gpv04v.bmp",
+          "name": "Hard At Work",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B80A4"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dpv05v.bmp",
+          "graphicBmpName": "s2gpv05v.bmp",
+          "name": "On top of it",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B80C4"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dpv06v.bmp",
+          "graphicBmpName": "s2gpv06v.bmp",
+          "name": "Brass",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B80E4"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dpv07v.bmp",
+          "graphicBmpName": "s2gpv07v.bmp",
+          "name": "Slippery when Wet",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B8104"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dpv08v.bmp",
+          "graphicBmpName": "s2gpv08v.bmp",
+          "name": "2 on 1",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B8124"
+        }
+      ],
+      "endingVideo": "X\\PC.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B801C",
+        "skaterStructSlus": "0x0A881C",
+        "statsSlus": "0x0A8944",
+        "bioPtrRam": "0x800BA0F4",
+        "specialsPtrRam": "0x800B6708"
+      }
+    },
+    {
+      "slot": 19,
+      "name": "Spider-Man",
+      "shortName": "Spidey",
+      "origName": "Spider-Man",
+      "status": "secret",
+      "stance": "Goofy",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 7
+        },
+        {
+          "label": "Hangtime",
+          "value": 7
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 4
+        },
+        {
+          "label": "Switch",
+          "value": 4
+        },
+        {
+          "label": "Rail",
+          "value": 6
+        },
+        {
+          "label": "Lip",
+          "value": 3
+        },
+        {
+          "label": "Manual",
+          "value": 4
+        }
+      ],
+      "statsArray": [
+        7,
+        7,
+        5,
+        5,
+        5,
+        4,
+        4,
+        6,
+        3,
+        4
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "secret3",
+        "styleALow": "secre3_L",
+        "styleB": "secret3b",
+        "styleBLow": "secre3bL",
+        "secret": "secret3c",
+        "files": [
+          {
+            "file": "secret3.psx",
+            "container": "CD.WAD[419]",
+            "offsetHex": "0x007BA000",
+            "sizeBytes": 55400
+          },
+          {
+            "file": "secre3_l.psx",
+            "container": "CD.WAD[1042]",
+            "offsetHex": "0x017E4000",
+            "sizeBytes": 55720
+          },
+          {
+            "file": "secret3b.psx",
+            "container": "CD.WAD[421]",
+            "offsetHex": "0x007C8800",
+            "sizeBytes": 53456
+          },
+          {
+            "file": "secre3bl.psx",
+            "container": "CD.WAD[1044]",
+            "offsetHex": "0x017F2800",
+            "sizeBytes": 53448
+          },
+          {
+            "file": "secret3c.psx",
+            "container": "CD.WAD[423]",
+            "offsetHex": "0x007D6800",
+            "sizeBytes": 53972
+          }
+        ]
+      },
+      "faceBmp": "s2face16.bmp",
+      "faceMapping": {
+        "wadIdx": 384,
+        "optionsPreOff": "+0x33744",
+        "magIdx": 0,
+        "mismatchWarning": true
+      },
+      "bioLines": [
+        "Given fantastic",
+        "powers after being",
+        "bitten by a",
+        "radioactive spider,",
+        "Peter Parker",
+        "skates and fights",
+        "crime as the",
+        "Amazing Spider-Man.",
+        "Spider-Man's super",
+        "strength, enhanced",
+        "reflexes, wall",
+        "crawling and web",
+        "slinging make him",
+        "one of the most",
+        "spectacular",
+        "skateboarders around."
+      ],
+      "origHistory": "Super-herói convidado especial da Marvel/Activision (com 4 roupas secretas: Clássico, Simbionte, Peter Parker e Aranha 2099!), crossover icônico do ano 2000.",
+      "modNotes": "Mantido 100% original Redump (secret3/3b/3c/3d).",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dSP01s.bmp",
+          "graphicBmpName": "s2gsp01s.bmp",
+          "name": "38 Years of Spidey",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B8198"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dSP02s.bmp",
+          "graphicBmpName": "s2gsp02s.bmp",
+          "name": "Black Cat",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B81B8"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dSP03s.bmp",
+          "graphicBmpName": "s2gsp03s.bmp",
+          "name": "Rhino's Rampage",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B81D8"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dSP04s.bmp",
+          "graphicBmpName": "s2gsp04s.bmp",
+          "name": "Web Head",
+          "bonus": [
+            2,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B81F8"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dSP05s.bmp",
+          "graphicBmpName": "s2gsp05s.bmp",
+          "name": "Symbiotes",
+          "bonus": [
+            3,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B8218"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dSP06s.bmp",
+          "graphicBmpName": "s2gsp06s.bmp",
+          "name": "Mary Jane",
+          "bonus": [
+            4,
+            4,
+            3
+          ],
+          "ramAddr": "0x800B8238"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dSP07s.bmp",
+          "graphicBmpName": "s2gsp07s.bmp",
+          "name": "Enter Venom",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B8258"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dSP08s.bmp",
+          "graphicBmpName": "s2gsp08s.bmp",
+          "name": "Spidey Sense Tingling",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B8278"
+        }
+      ],
+      "endingVideo": "X\\SM.STR",
+      "voicesCount": 0,
+      "voices": [],
+      "offsets": {
+        "skaterStructRam": "0x800B8170",
+        "skaterStructSlus": "0x0A8970",
+        "statsSlus": "0x0A8A98",
+        "bioPtrRam": "0x800BA130",
+        "specialsPtrRam": "0x800B674C"
+      }
+    },
+    {
+      "slot": 20,
+      "name": "Crash B.",
+      "shortName": "Crash",
+      "origName": "(Novo Slot 20 — Adicionado no Mod!)",
+      "status": "new_slot",
+      "stance": "Regular",
+      "stats": [
+        {
+          "label": "Air",
+          "value": 6
+        },
+        {
+          "label": "Hangtime",
+          "value": 5
+        },
+        {
+          "label": "Ollie",
+          "value": 5
+        },
+        {
+          "label": "Speed",
+          "value": 5
+        },
+        {
+          "label": "Spin",
+          "value": 5
+        },
+        {
+          "label": "Landing",
+          "value": 3
+        },
+        {
+          "label": "Switch",
+          "value": 8
+        },
+        {
+          "label": "Rail",
+          "value": 2
+        },
+        {
+          "label": "Lip",
+          "value": 7
+        },
+        {
+          "label": "Manual",
+          "value": 4
+        }
+      ],
+      "statsArray": [
+        6,
+        5,
+        5,
+        5,
+        5,
+        3,
+        8,
+        2,
+        7,
+        4
+      ],
+      "statsTotal": 50,
+      "models": {
+        "styleA": "crash",
+        "styleALow": "crash_L",
+        "styleB": "crashb",
+        "styleBLow": "crashb_L",
+        "secret": null,
+        "files": [
+          {
+            "file": "crash.psx",
+            "container": "CD.WAD[undefined]",
+            "offsetHex": "0x008CA000",
+            "sizeBytes": 42468
+          },
+          {
+            "file": "crash_l.psx",
+            "container": "THPS1.WAD",
+            "offsetHex": "0x0026F000",
+            "sizeBytes": 42468
+          },
+          {
+            "file": "crashb.psx",
+            "container": "CD.WAD[undefined]",
+            "offsetHex": "0x00E60800",
+            "sizeBytes": 42468
+          },
+          {
+            "file": "crashb_l.psx",
+            "container": "THPS1.WAD",
+            "offsetHex": "0x00279800",
+            "sizeBytes": 42468
+          }
+        ]
+      },
+      "faceBmp": "s2face20.bmp",
+      "faceMapping": {
+        "wadIdx": null,
+        "optionsPreOff": "CD.WAD[573/THPS1.WAD]",
+        "magIdx": 21,
+        "mismatchWarning": false
+      },
+      "bioLines": [
+        "Direto da Ilha Wumpa",
+        "para o skate mundial!",
+        "Criado pelo Dr. Cortex,",
+        "Crash escapou do",
+        "castelo girando tudo",
+        "e trouxe Aku Aku para",
+        "proteger seus combos.",
+        "Domina todas manobras",
+        "e especiais do Bob",
+        "Burnquist, além do",
+        "lendário Casper to 360",
+        "Flip de Rodney Mullen.",
+        "Pegue Frutas Wumpa,",
+        "Cristais e Relíquias!"
+      ],
+      "origHistory": "Mascote lendário do PlayStation 1 criado pela Naughty Dog em 1996. Extraído forensicamente de Crash Bandicoot 3: Warped (SCUS-94244) com geometria oficial Cr10V[0] intacta.",
+      "modNotes": "21º Skatista ADICIONADO SEM EXCLUIR NINGUÉM (custo ZERO de Heap, alojado nos 4.476 B liberados pela antiga g_LevelTable @ 0x800B82C4..0x800B943F): Crash B. v3 (305v/574t em escala 1:1:1, shading nativo PS1 521 POLY_G3 + 53 POLY_GT3 via RGBs lossless, textura 128×64 Cr10T lossless, motor residente GTE CRASH_FK @ 0x800EB500), Style A Clássico & Style B Motoqueiro Warped, bio PT-BR nativa, 8 shapes exclusivos Crash 3 (s2dCR01c..08c + s2gCR01c..08c), moveset Bob Burnquist + Casper to 360 Flip (Rodney Mullen), coletáveis 3D exclusivos (Manga Wumpa / Cristal / Diamante / C-R-A-S-H / TNT / NITRO / Aku Aku & Uka Uka 256c), 12 vozes PlaySel e 12 SFX GOOL em CRASH_SFXBANK!",
+      "decks": [
+        {
+          "slot": 1,
+          "bmpName": "s2dCR01c.bmp",
+          "graphicBmpName": "s2gcr01c.bmp",
+          "name": "Wumpa Blast",
+          "bonus": [
+            1,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B82EC"
+        },
+        {
+          "slot": 2,
+          "bmpName": "s2dCR02c.bmp",
+          "graphicBmpName": "s2gcr02c.bmp",
+          "name": "Aku Aku Spirit",
+          "bonus": [
+            2,
+            1,
+            1
+          ],
+          "ramAddr": "0x800B830C"
+        },
+        {
+          "slot": 3,
+          "bmpName": "s2dCR03c.bmp",
+          "graphicBmpName": "s2gcr03c.bmp",
+          "name": "Power Crystal",
+          "bonus": [
+            2,
+            2,
+            1
+          ],
+          "ramAddr": "0x800B832C"
+        },
+        {
+          "slot": 4,
+          "bmpName": "s2dCR04c.bmp",
+          "graphicBmpName": "s2gcr04c.bmp",
+          "name": "Time Relic",
+          "bonus": [
+            3,
+            2,
+            3
+          ],
+          "ramAddr": "0x800B834C"
+        },
+        {
+          "slot": 5,
+          "bmpName": "s2dCR05c.bmp",
+          "graphicBmpName": "s2gcr05c.bmp",
+          "name": "TNT & Nitro",
+          "bonus": [
+            4,
+            3,
+            3
+          ],
+          "ramAddr": "0x800B836C"
+        },
+        {
+          "slot": 6,
+          "bmpName": "s2dCR06c.bmp",
+          "graphicBmpName": "s2gcr06c.bmp",
+          "name": "Gem Collector",
+          "bonus": [
+            4,
+            3,
+            4
+          ],
+          "ramAddr": "0x800B838C"
+        },
+        {
+          "slot": 7,
+          "bmpName": "s2dCR07c.bmp",
+          "graphicBmpName": "s2gcr07c.bmp",
+          "name": "Uka Uka Fury",
+          "bonus": [
+            4,
+            5,
+            4
+          ],
+          "ramAddr": "0x800B83AC"
+        },
+        {
+          "slot": 8,
+          "bmpName": "s2dCR08c.bmp",
+          "graphicBmpName": "s2gcr08c.bmp",
+          "name": "Crash Warped 98",
+          "bonus": [
+            5,
+            5,
+            5
+          ],
+          "ramAddr": "0x800B83CC"
+        }
+      ],
+      "endingVideo": "X\\BURNQUIS.STR",
+      "voicesCount": 12,
+      "voices": [
+        {
+          "clipIdx": 0,
+          "file": "crash_00_warped_title",
+          "durationSec": 2.47,
+          "sectorOffset": 894,
+          "globalIdx": 41
+        },
+        {
+          "clipIdx": 1,
+          "file": "crash_01_whoa",
+          "durationSec": 0.59,
+          "sectorOffset": 902,
+          "globalIdx": 42
+        },
+        {
+          "clipIdx": 2,
+          "file": "crash_02_hoodabaga",
+          "durationSec": 1.62,
+          "sectorOffset": 904,
+          "globalIdx": 43
+        },
+        {
+          "clipIdx": 3,
+          "file": "crash_03_cortex_muck",
+          "durationSec": 5.17,
+          "sectorOffset": 909,
+          "globalIdx": 44
+        },
+        {
+          "clipIdx": 4,
+          "file": "crash_04_ukauka_learn",
+          "durationSec": 4.41,
+          "sectorOffset": 925,
+          "globalIdx": 45
+        },
+        {
+          "clipIdx": 5,
+          "file": "crash_05_akuaku_crystal",
+          "durationSec": 4.57,
+          "sectorOffset": 939,
+          "globalIdx": 46
+        },
+        {
+          "clipIdx": 6,
+          "file": "crash_06_ukauka_crystals",
+          "durationSec": 5.65,
+          "sectorOffset": 954,
+          "globalIdx": 47
+        },
+        {
+          "clipIdx": 7,
+          "file": "crash_07_ngin_meet",
+          "durationSec": 4.62,
+          "sectorOffset": 972,
+          "globalIdx": 48
+        },
+        {
+          "clipIdx": 8,
+          "file": "crash_08_dingodile",
+          "durationSec": 3.22,
+          "sectorOffset": 987,
+          "globalIdx": 49
+        },
+        {
+          "clipIdx": 9,
+          "file": "crash_09_tiny_crystal",
+          "durationSec": 4.62,
+          "sectorOffset": 997,
+          "globalIdx": 50
+        },
+        {
+          "clipIdx": 10,
+          "file": "crash_10_ukauka_gameover",
+          "durationSec": 2.72,
+          "sectorOffset": 1012,
+          "globalIdx": 51
+        },
+        {
+          "clipIdx": 11,
+          "file": "crash_11_crash_aaargh",
+          "durationSec": 0.49,
+          "sectorOffset": 1021,
+          "globalIdx": 52
+        }
+      ],
+      "offsets": {
+        "skaterStructRam": "0x800B82C4",
+        "skaterStructSlus": "0x0A8AC4",
+        "statsSlus": "0x0A8BEC",
+        "bioPtrRam": "0x800B8ED8",
+        "specialsPtrRam": "0x800B63CC"
+      }
+    }
+  ]
+}

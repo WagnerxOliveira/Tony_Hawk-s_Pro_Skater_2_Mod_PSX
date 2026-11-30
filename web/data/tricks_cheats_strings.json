@@ -1,0 +1,7788 @@
+{
+  "tricksMeta": {
+    "cdHedIdx": 11,
+    "hashHex": "0x9D9973E7",
+    "wadOffsetHex": "0x0014E000",
+    "size": 33592,
+    "copies": [
+      "CD.HED[11]",
+      "panel.pre",
+      "tricksel.pre"
+    ],
+    "total": 202,
+    "specials": 69
+  },
+  "tricks": [
+    {
+      "idx": 1,
+      "name": "MICKMANUAL",
+      "rawName": "MICKMANUAL",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x0020",
+      "wadOffsetHex": "0x0014E020",
+      "pointsOffsetHex": "0x002C"
+    },
+    {
+      "idx": 2,
+      "name": "MickTrick",
+      "rawName": "MickTrick",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x0036",
+      "wadOffsetHex": "0x0014E036",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 3,
+      "name": "ForwardTrick",
+      "rawName": "ForwardTrick",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x0044",
+      "wadOffsetHex": "0x0014E044",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 4,
+      "name": "Mick Air trick",
+      "rawName": "Mick Air trick",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x0059",
+      "wadOffsetHex": "0x0014E059",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 5,
+      "name": "NollieMick",
+      "rawName": "NollieMick",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x006F",
+      "wadOffsetHex": "0x0014E06F",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 6,
+      "name": "Ho Ho Handplant",
+      "rawName": "{Ho Ho Handplant}",
+      "isSpecial": true,
+      "points": 2000,
+      "relOffsetHex": "0x2FA4",
+      "wadOffsetHex": "0x00150FA4",
+      "pointsOffsetHex": "0x2FB7"
+    },
+    {
+      "idx": 7,
+      "name": "One Foot Invert",
+      "rawName": "One Foot Invert",
+      "isSpecial": false,
+      "points": 1500,
+      "relOffsetHex": "0x3001",
+      "wadOffsetHex": "0x00151001",
+      "pointsOffsetHex": "0x3012"
+    },
+    {
+      "idx": 8,
+      "name": "Mute Invert",
+      "rawName": "Mute Invert",
+      "isSpecial": false,
+      "points": 1000,
+      "relOffsetHex": "0x305C",
+      "wadOffsetHex": "0x0015105C",
+      "pointsOffsetHex": "0x3069"
+    },
+    {
+      "idx": 9,
+      "name": "BS Disaster",
+      "rawName": "BS Disaster",
+      "isSpecial": false,
+      "points": 800,
+      "relOffsetHex": "0x30BC",
+      "wadOffsetHex": "0x001510BC",
+      "pointsOffsetHex": "0x30C9"
+    },
+    {
+      "idx": 10,
+      "name": "Nosestall",
+      "rawName": "Nosestall",
+      "isSpecial": false,
+      "points": 750,
+      "relOffsetHex": "0x311E",
+      "wadOffsetHex": "0x0015111E",
+      "pointsOffsetHex": "0x3129"
+    },
+    {
+      "idx": 11,
+      "name": "FS Nosepick",
+      "rawName": "FS Nosepick",
+      "isSpecial": false,
+      "points": 900,
+      "relOffsetHex": "0x3191",
+      "wadOffsetHex": "0x00151191",
+      "pointsOffsetHex": "0x319E"
+    },
+    {
+      "idx": 12,
+      "name": "Rock n Roll",
+      "rawName": "Rock n Roll",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x31FC",
+      "wadOffsetHex": "0x001511FC",
+      "pointsOffsetHex": "0x3209"
+    },
+    {
+      "idx": 13,
+      "name": "Handplant",
+      "rawName": "Handplant",
+      "isSpecial": false,
+      "points": 750,
+      "relOffsetHex": "0x3268",
+      "wadOffsetHex": "0x00151268",
+      "pointsOffsetHex": "0x3273"
+    },
+    {
+      "idx": 14,
+      "name": "Eggplant",
+      "rawName": "Eggplant",
+      "isSpecial": false,
+      "points": 900,
+      "relOffsetHex": "0x32BB",
+      "wadOffsetHex": "0x001512BB",
+      "pointsOffsetHex": "0x32C5"
+    },
+    {
+      "idx": 15,
+      "name": "BS Axle Stall",
+      "rawName": "BS Axle Stall",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x330E",
+      "wadOffsetHex": "0x0015130E",
+      "pointsOffsetHex": "0x331D"
+    },
+    {
+      "idx": 16,
+      "name": "Gymnast Plant",
+      "rawName": "Gymnast Plant",
+      "isSpecial": false,
+      "points": 1500,
+      "relOffsetHex": "0x3379",
+      "wadOffsetHex": "0x00151379",
+      "pointsOffsetHex": "0x3388"
+    },
+    {
+      "idx": 17,
+      "name": "180 BS Rock n Roll",
+      "rawName": "180 BS Rock n Roll",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x33D8",
+      "wadOffsetHex": "0x001513D8",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 18,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x35E9",
+      "wadOffsetHex": "0x001515E9",
+      "pointsOffsetHex": "0x35FA"
+    },
+    {
+      "idx": 19,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x3604",
+      "wadOffsetHex": "0x00151604",
+      "pointsOffsetHex": "0x3615"
+    },
+    {
+      "idx": 20,
+      "name": "Heelflip Darkslide",
+      "rawName": "{Heelflip Darkslide}",
+      "isSpecial": true,
+      "points": 550,
+      "relOffsetHex": "0x362E",
+      "wadOffsetHex": "0x0015162E",
+      "pointsOffsetHex": "0x3644"
+    },
+    {
+      "idx": 21,
+      "name": "One Foot Smith",
+      "rawName": "{One Foot Smith}",
+      "isSpecial": true,
+      "points": 400,
+      "relOffsetHex": "0x36CA",
+      "wadOffsetHex": "0x001516CA",
+      "pointsOffsetHex": "0x36DC"
+    },
+    {
+      "idx": 22,
+      "name": "FS One Foot Smith",
+      "rawName": "{FS One Foot Smith}",
+      "isSpecial": true,
+      "points": 400,
+      "relOffsetHex": "0x375D",
+      "wadOffsetHex": "0x0015175D",
+      "pointsOffsetHex": "0x3772"
+    },
+    {
+      "idx": 23,
+      "name": "Spidey Grind",
+      "rawName": "{Spidey Grind}",
+      "isSpecial": true,
+      "points": 600,
+      "relOffsetHex": "0x37ED",
+      "wadOffsetHex": "0x001517ED",
+      "pointsOffsetHex": "0x37FD"
+    },
+    {
+      "idx": 24,
+      "name": "Fifty-5 Ho Slide",
+      "rawName": "{Fifty-5 Ho Slide}",
+      "isSpecial": true,
+      "points": 600,
+      "relOffsetHex": "0x3888",
+      "wadOffsetHex": "0x00151888",
+      "pointsOffsetHex": "0x389C"
+    },
+    {
+      "idx": 25,
+      "name": "The Big Hitter",
+      "rawName": "{The Big Hitter}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3921",
+      "wadOffsetHex": "0x00151921",
+      "pointsOffsetHex": "0x3933"
+    },
+    {
+      "idx": 26,
+      "name": "Layback Grind",
+      "rawName": "{Layback Grind}",
+      "isSpecial": true,
+      "points": 600,
+      "relOffsetHex": "0x39BE",
+      "wadOffsetHex": "0x001519BE",
+      "pointsOffsetHex": "0x39CF"
+    },
+    {
+      "idx": 27,
+      "name": "Nosegrab Tailslide",
+      "rawName": "{Nosegrab Tailslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3A54",
+      "wadOffsetHex": "0x00151A54",
+      "pointsOffsetHex": "0x3A6A"
+    },
+    {
+      "idx": 28,
+      "name": "One Foot Bluntslide",
+      "rawName": "{One Foot Bluntslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3AE3",
+      "wadOffsetHex": "0x00151AE3",
+      "pointsOffsetHex": "0x3AFA"
+    },
+    {
+      "idx": 29,
+      "name": "Rowley Darkslide",
+      "rawName": "{Rowley Darkslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3B76",
+      "wadOffsetHex": "0x00151B76",
+      "pointsOffsetHex": "0x3B8A"
+    },
+    {
+      "idx": 30,
+      "name": "Nosegrind to Pivot",
+      "rawName": "{Nosegrind to Pivot}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3C06",
+      "wadOffsetHex": "0x00151C06",
+      "pointsOffsetHex": "0x3C1C"
+    },
+    {
+      "idx": 31,
+      "name": "Darkslide",
+      "rawName": "{Darkslide}",
+      "isSpecial": true,
+      "points": 400,
+      "relOffsetHex": "0x3C9E",
+      "wadOffsetHex": "0x00151C9E",
+      "pointsOffsetHex": "0x3CAB"
+    },
+    {
+      "idx": 32,
+      "name": "BS Rocket Tailslide",
+      "rawName": "{BS Rocket Tailslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3D33",
+      "wadOffsetHex": "0x00151D33",
+      "pointsOffsetHex": "0x3D4A"
+    },
+    {
+      "idx": 33,
+      "name": "FS Rocket Tailslide",
+      "rawName": "{FS Rocket Tailslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3DD2",
+      "wadOffsetHex": "0x00151DD2",
+      "pointsOffsetHex": "0x3DE9"
+    },
+    {
+      "idx": 34,
+      "name": "Madonna Tailslide",
+      "rawName": "{Madonna Tailslide}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3E68",
+      "wadOffsetHex": "0x00151E68",
+      "pointsOffsetHex": "0x3E7D"
+    },
+    {
+      "idx": 35,
+      "name": "Beni Fingerflip Crooks",
+      "rawName": "{Beni Fingerflip Crooks}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3F12",
+      "wadOffsetHex": "0x00151F12",
+      "pointsOffsetHex": "0x3F2C"
+    },
+    {
+      "idx": 36,
+      "name": "Hang Ten",
+      "rawName": "{Hang Ten}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x3FB6",
+      "wadOffsetHex": "0x00151FB6",
+      "pointsOffsetHex": "0x3FC2"
+    },
+    {
+      "idx": 37,
+      "name": "The Fandangle",
+      "rawName": "{The Fandangle}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x404F",
+      "wadOffsetHex": "0x0015204F",
+      "pointsOffsetHex": "0x4060"
+    },
+    {
+      "idx": 38,
+      "name": "BS Noseslide",
+      "rawName": "BS Noseslide",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x40E7",
+      "wadOffsetHex": "0x001520E7",
+      "pointsOffsetHex": "0x40F5"
+    },
+    {
+      "idx": 39,
+      "name": "FS Noseslide",
+      "rawName": "FS Noseslide",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x4175",
+      "wadOffsetHex": "0x00152175",
+      "pointsOffsetHex": "0x4183"
+    },
+    {
+      "idx": 40,
+      "name": "BS Tailslide",
+      "rawName": "BS Tailslide",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x4201",
+      "wadOffsetHex": "0x00152201",
+      "pointsOffsetHex": "0x420F"
+    },
+    {
+      "idx": 41,
+      "name": "FS Tailslide",
+      "rawName": "FS Tailslide",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x4287",
+      "wadOffsetHex": "0x00152287",
+      "pointsOffsetHex": "0x4295"
+    },
+    {
+      "idx": 42,
+      "name": "BS Boardslide",
+      "rawName": "BS Boardslide",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x4308",
+      "wadOffsetHex": "0x00152308",
+      "pointsOffsetHex": "0x4317"
+    },
+    {
+      "idx": 43,
+      "name": "FS Boardslide",
+      "rawName": "FS Boardslide",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x4392",
+      "wadOffsetHex": "0x00152392",
+      "pointsOffsetHex": "0x43A1"
+    },
+    {
+      "idx": 44,
+      "name": "BS Lipslide",
+      "rawName": "BS Lipslide",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x441C",
+      "wadOffsetHex": "0x0015241C",
+      "pointsOffsetHex": "0x4429"
+    },
+    {
+      "idx": 45,
+      "name": "FS Lipslide",
+      "rawName": "FS Lipslide",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x44A4",
+      "wadOffsetHex": "0x001524A4",
+      "pointsOffsetHex": "0x44B1"
+    },
+    {
+      "idx": 46,
+      "name": "BS Crooked",
+      "rawName": "BS Crooked",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x452F",
+      "wadOffsetHex": "0x0015252F",
+      "pointsOffsetHex": "0x453B"
+    },
+    {
+      "idx": 47,
+      "name": "FS Crooked",
+      "rawName": "FS Crooked",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x45B8",
+      "wadOffsetHex": "0x001525B8",
+      "pointsOffsetHex": "0x45C4"
+    },
+    {
+      "idx": 48,
+      "name": "BS Overcrook",
+      "rawName": "BS Overcrook",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x4641",
+      "wadOffsetHex": "0x00152641",
+      "pointsOffsetHex": "0x464F"
+    },
+    {
+      "idx": 49,
+      "name": "FS Overcrook",
+      "rawName": "FS Overcrook",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x46CC",
+      "wadOffsetHex": "0x001526CC",
+      "pointsOffsetHex": "0x46DA"
+    },
+    {
+      "idx": 50,
+      "name": "BS Smith",
+      "rawName": "BS Smith",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x4757",
+      "wadOffsetHex": "0x00152757",
+      "pointsOffsetHex": "0x4761"
+    },
+    {
+      "idx": 51,
+      "name": "FS Smith",
+      "rawName": "FS Smith",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x47D6",
+      "wadOffsetHex": "0x001527D6",
+      "pointsOffsetHex": "0x47E0"
+    },
+    {
+      "idx": 52,
+      "name": "BS Feeble",
+      "rawName": "BS Feeble",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x4855",
+      "wadOffsetHex": "0x00152855",
+      "pointsOffsetHex": "0x4860"
+    },
+    {
+      "idx": 53,
+      "name": "FS Feeble",
+      "rawName": "FS Feeble",
+      "isSpecial": false,
+      "points": 125,
+      "relOffsetHex": "0x48D5",
+      "wadOffsetHex": "0x001528D5",
+      "pointsOffsetHex": "0x48E0"
+    },
+    {
+      "idx": 54,
+      "name": "BS Bluntslide",
+      "rawName": "BS Bluntslide",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x49D8",
+      "wadOffsetHex": "0x001529D8",
+      "pointsOffsetHex": "0x49E7"
+    },
+    {
+      "idx": 55,
+      "name": "FS Bluntslide",
+      "rawName": "FS Bluntslide",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x4A61",
+      "wadOffsetHex": "0x00152A61",
+      "pointsOffsetHex": "0x4A70"
+    },
+    {
+      "idx": 56,
+      "name": "FS Nosebluntslide",
+      "rawName": "FS Nosebluntslide",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x4B2B",
+      "wadOffsetHex": "0x00152B2B",
+      "pointsOffsetHex": "0x4B3E"
+    },
+    {
+      "idx": 57,
+      "name": "BS Nosebluntslide",
+      "rawName": "BS Nosebluntslide",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x4BC0",
+      "wadOffsetHex": "0x00152BC0",
+      "pointsOffsetHex": "0x4BD3"
+    },
+    {
+      "idx": 58,
+      "name": "FS 5-0",
+      "rawName": "FS 5-0",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4C50",
+      "wadOffsetHex": "0x00152C50",
+      "pointsOffsetHex": "0x4C58"
+    },
+    {
+      "idx": 59,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4C9F",
+      "wadOffsetHex": "0x00152C9F",
+      "pointsOffsetHex": "0x4CB0"
+    },
+    {
+      "idx": 60,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4CD0",
+      "wadOffsetHex": "0x00152CD0",
+      "pointsOffsetHex": "0x4CE1"
+    },
+    {
+      "idx": 61,
+      "name": "BS 5-0",
+      "rawName": "BS 5-0",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4CED",
+      "wadOffsetHex": "0x00152CED",
+      "pointsOffsetHex": "0x4CF5"
+    },
+    {
+      "idx": 62,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4D3C",
+      "wadOffsetHex": "0x00152D3C",
+      "pointsOffsetHex": "0x4D4D"
+    },
+    {
+      "idx": 63,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4D6D",
+      "wadOffsetHex": "0x00152D6D",
+      "pointsOffsetHex": "0x4D7E"
+    },
+    {
+      "idx": 64,
+      "name": "FS NoseGrind",
+      "rawName": "FS NoseGrind",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4D8A",
+      "wadOffsetHex": "0x00152D8A",
+      "pointsOffsetHex": "0x4D98"
+    },
+    {
+      "idx": 65,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4DDF",
+      "wadOffsetHex": "0x00152DDF",
+      "pointsOffsetHex": "0x4DF0"
+    },
+    {
+      "idx": 66,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4E12",
+      "wadOffsetHex": "0x00152E12",
+      "pointsOffsetHex": "0x4E23"
+    },
+    {
+      "idx": 67,
+      "name": "BS NoseGrind",
+      "rawName": "BS NoseGrind",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4E31",
+      "wadOffsetHex": "0x00152E31",
+      "pointsOffsetHex": "0x4E3F"
+    },
+    {
+      "idx": 68,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4E86",
+      "wadOffsetHex": "0x00152E86",
+      "pointsOffsetHex": "0x4E97"
+    },
+    {
+      "idx": 69,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4EB9",
+      "wadOffsetHex": "0x00152EB9",
+      "pointsOffsetHex": "0x4ECA"
+    },
+    {
+      "idx": 70,
+      "name": "FS 50-50",
+      "rawName": "FS 50-50",
+      "isSpecial": false,
+      "points": 75,
+      "relOffsetHex": "0x4ED8",
+      "wadOffsetHex": "0x00152ED8",
+      "pointsOffsetHex": "0x4EE2"
+    },
+    {
+      "idx": 71,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4F27",
+      "wadOffsetHex": "0x00152F27",
+      "pointsOffsetHex": "0x4F38"
+    },
+    {
+      "idx": 72,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4F58",
+      "wadOffsetHex": "0x00152F58",
+      "pointsOffsetHex": "0x4F69"
+    },
+    {
+      "idx": 73,
+      "name": "BS 50-50",
+      "rawName": "BS 50-50",
+      "isSpecial": false,
+      "points": 75,
+      "relOffsetHex": "0x4F75",
+      "wadOffsetHex": "0x00152F75",
+      "pointsOffsetHex": "0x4F7F"
+    },
+    {
+      "idx": 74,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x4FC4",
+      "wadOffsetHex": "0x00152FC4",
+      "pointsOffsetHex": "0x4FD5"
+    },
+    {
+      "idx": 75,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x4FF5",
+      "wadOffsetHex": "0x00152FF5",
+      "pointsOffsetHex": "0x5006"
+    },
+    {
+      "idx": 76,
+      "name": "FS 50-50",
+      "rawName": "FS 50-50",
+      "isSpecial": false,
+      "points": 75,
+      "relOffsetHex": "0x5013",
+      "wadOffsetHex": "0x00153013",
+      "pointsOffsetHex": "0x501D"
+    },
+    {
+      "idx": 77,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x5058",
+      "wadOffsetHex": "0x00153058",
+      "pointsOffsetHex": "0x5069"
+    },
+    {
+      "idx": 78,
+      "name": "BS 50-50",
+      "rawName": "BS 50-50",
+      "isSpecial": false,
+      "points": 75,
+      "relOffsetHex": "0x5087",
+      "wadOffsetHex": "0x00153087",
+      "pointsOffsetHex": "0x5091"
+    },
+    {
+      "idx": 79,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x50CC",
+      "wadOffsetHex": "0x001530CC",
+      "pointsOffsetHex": "0x50DD"
+    },
+    {
+      "idx": 80,
+      "name": "Fakie Nosegrind",
+      "rawName": "Fakie Nosegrind",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x50FD",
+      "wadOffsetHex": "0x001530FD",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 81,
+      "name": "Nosegrind",
+      "rawName": "Nosegrind",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x5111",
+      "wadOffsetHex": "0x00153111",
+      "pointsOffsetHex": "0x511C"
+    },
+    {
+      "idx": 82,
+      "name": "Fakie 5-0",
+      "rawName": "Fakie 5-0",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x514A",
+      "wadOffsetHex": "0x0015314A",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 83,
+      "name": "5-0",
+      "rawName": "5-0",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x5158",
+      "wadOffsetHex": "0x00153158",
+      "pointsOffsetHex": "0x515D"
+    },
+    {
+      "idx": 84,
+      "name": "Does Whatever a Spider Can",
+      "rawName": "{Does Whatever a Spider Can}",
+      "isSpecial": true,
+      "points": 3500,
+      "relOffsetHex": "0x51A5",
+      "wadOffsetHex": "0x001531A5",
+      "pointsOffsetHex": "0x51C3"
+    },
+    {
+      "idx": 85,
+      "name": "Laser Flip",
+      "rawName": "{Laser Flip}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x51F7",
+      "wadOffsetHex": "0x001531F7",
+      "pointsOffsetHex": "0x5205"
+    },
+    {
+      "idx": 86,
+      "name": "Nollieflip Underflip",
+      "rawName": "{Nollieflip Underflip}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x5233",
+      "wadOffsetHex": "0x00153233",
+      "pointsOffsetHex": "0x524B"
+    },
+    {
+      "idx": 87,
+      "name": "Triple Heelflip",
+      "rawName": "{Triple Heelflip}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x5279",
+      "wadOffsetHex": "0x00153279",
+      "pointsOffsetHex": "0x528C"
+    },
+    {
+      "idx": 88,
+      "name": "Pizza Guy",
+      "rawName": "{Pizza Guy}",
+      "isSpecial": true,
+      "points": 1750,
+      "relOffsetHex": "0x52BA",
+      "wadOffsetHex": "0x001532BA",
+      "pointsOffsetHex": "0x52C7"
+    },
+    {
+      "idx": 89,
+      "name": "Ghetto Bird",
+      "rawName": "{Ghetto Bird}",
+      "isSpecial": true,
+      "points": 1750,
+      "relOffsetHex": "0x52EB",
+      "wadOffsetHex": "0x001532EB",
+      "pointsOffsetHex": "0x52FA"
+    },
+    {
+      "idx": 90,
+      "name": "Hardflip Late Flip",
+      "rawName": "{Hardflip Late Flip}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x531F",
+      "wadOffsetHex": "0x0015331F",
+      "pointsOffsetHex": "0x5335"
+    },
+    {
+      "idx": 91,
+      "name": "Double Hardflip",
+      "rawName": "{Double Hardflip}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x5363",
+      "wadOffsetHex": "0x00153363",
+      "pointsOffsetHex": "0x5376"
+    },
+    {
+      "idx": 92,
+      "name": "Triple Kickflip",
+      "rawName": "{Triple Kickflip}",
+      "isSpecial": true,
+      "points": 1250,
+      "relOffsetHex": "0x53A4",
+      "wadOffsetHex": "0x001533A4",
+      "pointsOffsetHex": "0x53B7"
+    },
+    {
+      "idx": 93,
+      "name": "540 Flip",
+      "rawName": "{540 Flip}",
+      "isSpecial": true,
+      "points": 1250,
+      "relOffsetHex": "0x53D8",
+      "wadOffsetHex": "0x001533D8",
+      "pointsOffsetHex": "0x53E4"
+    },
+    {
+      "idx": 94,
+      "name": "Shove It Rewind",
+      "rawName": "{Shove It Rewind}",
+      "isSpecial": true,
+      "points": 1250,
+      "relOffsetHex": "0x5405",
+      "wadOffsetHex": "0x00153405",
+      "pointsOffsetHex": "0x5418"
+    },
+    {
+      "idx": 95,
+      "name": "Kickflip",
+      "rawName": "Kickflip",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x543C",
+      "wadOffsetHex": "0x0015343C",
+      "pointsOffsetHex": "0x5446"
+    },
+    {
+      "idx": 96,
+      "name": "HeelFlip",
+      "rawName": "HeelFlip",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x5474",
+      "wadOffsetHex": "0x00153474",
+      "pointsOffsetHex": "0x547E"
+    },
+    {
+      "idx": 97,
+      "name": "Impossible",
+      "rawName": "Impossible",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x54AC",
+      "wadOffsetHex": "0x001534AC",
+      "pointsOffsetHex": "0x54B8"
+    },
+    {
+      "idx": 98,
+      "name": "Pop Shove It",
+      "rawName": "Pop Shove It",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x54E6",
+      "wadOffsetHex": "0x001534E6",
+      "pointsOffsetHex": "0x54F4"
+    },
+    {
+      "idx": 99,
+      "name": "FS Shove It",
+      "rawName": "FS Shove It",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x551C",
+      "wadOffsetHex": "0x0015351C",
+      "pointsOffsetHex": "0x5529"
+    },
+    {
+      "idx": 100,
+      "name": "360 Shove It",
+      "rawName": "360 Shove It",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x5551",
+      "wadOffsetHex": "0x00153551",
+      "pointsOffsetHex": "0x555F"
+    },
+    {
+      "idx": 101,
+      "name": "Body Varial",
+      "rawName": "Body Varial",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x558A",
+      "wadOffsetHex": "0x0015358A",
+      "pointsOffsetHex": "0x5597"
+    },
+    {
+      "idx": 102,
+      "name": "Hardflip",
+      "rawName": "Hardflip",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x55BF",
+      "wadOffsetHex": "0x001535BF",
+      "pointsOffsetHex": "0x55C9"
+    },
+    {
+      "idx": 103,
+      "name": "360 Flip",
+      "rawName": "360 Flip",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x55F7",
+      "wadOffsetHex": "0x001535F7",
+      "pointsOffsetHex": "0x5601"
+    },
+    {
+      "idx": 104,
+      "name": "Varial Kickflip",
+      "rawName": "Varial Kickflip",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x562F",
+      "wadOffsetHex": "0x0015362F",
+      "pointsOffsetHex": "0x5640"
+    },
+    {
+      "idx": 105,
+      "name": "Varial Heelflip",
+      "rawName": "Varial Heelflip",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x5671",
+      "wadOffsetHex": "0x00153671",
+      "pointsOffsetHex": "0x5682"
+    },
+    {
+      "idx": 106,
+      "name": "Inward Heelflip",
+      "rawName": "Inward Heelflip",
+      "isSpecial": false,
+      "points": 350,
+      "relOffsetHex": "0x56AD",
+      "wadOffsetHex": "0x001536AD",
+      "pointsOffsetHex": "0x56BE"
+    },
+    {
+      "idx": 107,
+      "name": "Varial",
+      "rawName": "Varial",
+      "isSpecial": false,
+      "points": 900,
+      "relOffsetHex": "0x56E6",
+      "wadOffsetHex": "0x001536E6",
+      "pointsOffsetHex": "0x56EE"
+    },
+    {
+      "idx": 108,
+      "name": "Sal Flip",
+      "rawName": "Sal Flip",
+      "isSpecial": false,
+      "points": 900,
+      "relOffsetHex": "0x570C",
+      "wadOffsetHex": "0x0015370C",
+      "pointsOffsetHex": "0x5716"
+    },
+    {
+      "idx": 109,
+      "name": "Front Foot Impossible",
+      "rawName": "Front Foot Impossible",
+      "isSpecial": false,
+      "points": 700,
+      "relOffsetHex": "0x5749",
+      "wadOffsetHex": "0x00153749",
+      "pointsOffsetHex": "0x5760"
+    },
+    {
+      "idx": 110,
+      "name": "KICKFLIP",
+      "rawName": "KICKFLIP",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x5785",
+      "wadOffsetHex": "0x00153785",
+      "pointsOffsetHex": "0x578F"
+    },
+    {
+      "idx": 111,
+      "name": "HEELFLIP",
+      "rawName": "HEELFLIP",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x57B9",
+      "wadOffsetHex": "0x001537B9",
+      "pointsOffsetHex": "0x57C3"
+    },
+    {
+      "idx": 112,
+      "name": "IMPOSSIBLE",
+      "rawName": "IMPOSSIBLE",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x57ED",
+      "wadOffsetHex": "0x001537ED",
+      "pointsOffsetHex": "0x57F9"
+    },
+    {
+      "idx": 113,
+      "name": "POP SHOVE IT",
+      "rawName": "POP SHOVE IT",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x5823",
+      "wadOffsetHex": "0x00153823",
+      "pointsOffsetHex": "0x5831"
+    },
+    {
+      "idx": 114,
+      "name": "FS SHOVE IT",
+      "rawName": "FS SHOVE IT",
+      "isSpecial": false,
+      "points": 200,
+      "relOffsetHex": "0x585B",
+      "wadOffsetHex": "0x0015385B",
+      "pointsOffsetHex": "0x5868"
+    },
+    {
+      "idx": 115,
+      "name": "360 SHOVE IT",
+      "rawName": "360 SHOVE IT",
+      "isSpecial": false,
+      "points": 750,
+      "relOffsetHex": "0x5892",
+      "wadOffsetHex": "0x00153892",
+      "pointsOffsetHex": "0x58A0"
+    },
+    {
+      "idx": 116,
+      "name": "360 FLIP",
+      "rawName": "360 FLIP",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x58CA",
+      "wadOffsetHex": "0x001538CA",
+      "pointsOffsetHex": "0x58D4"
+    },
+    {
+      "idx": 117,
+      "name": "HARDFLIP",
+      "rawName": "HARDFLIP",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x58FE",
+      "wadOffsetHex": "0x001538FE",
+      "pointsOffsetHex": "0x5908"
+    },
+    {
+      "idx": 118,
+      "name": "VARIAL KICKFLIP",
+      "rawName": "VARIAL KICKFLIP",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x5932",
+      "wadOffsetHex": "0x00153932",
+      "pointsOffsetHex": "0x5943"
+    },
+    {
+      "idx": 119,
+      "name": "VARIAL HEELFLIP",
+      "rawName": "VARIAL HEELFLIP",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x596D",
+      "wadOffsetHex": "0x0015396D",
+      "pointsOffsetHex": "0x597E"
+    },
+    {
+      "idx": 120,
+      "name": "INWARD HEELFLIP",
+      "rawName": "INWARD HEELFLIP",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x59A8",
+      "wadOffsetHex": "0x001539A8",
+      "pointsOffsetHex": "0x59B9"
+    },
+    {
+      "idx": 121,
+      "name": "Kickflip to Indy",
+      "rawName": "Kickflip to Indy",
+      "isSpecial": false,
+      "points": 700,
+      "relOffsetHex": "0x59E3",
+      "wadOffsetHex": "0x001539E3",
+      "pointsOffsetHex": "0x59F5"
+    },
+    {
+      "idx": 122,
+      "name": "360 Flip to Mute",
+      "rawName": "360 Flip to Mute",
+      "isSpecial": false,
+      "points": 800,
+      "relOffsetHex": "0x5A24",
+      "wadOffsetHex": "0x00153A24",
+      "pointsOffsetHex": "0x5A36"
+    },
+    {
+      "idx": 123,
+      "name": "Judo Madonna",
+      "rawName": "{Judo Madonna}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x5A5A",
+      "wadOffsetHex": "0x00153A5A",
+      "pointsOffsetHex": "0x5A6A"
+    },
+    {
+      "idx": 124,
+      "name": "Front-Back Kickflip",
+      "rawName": "{Front-Back Kickflip}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x5A8F",
+      "wadOffsetHex": "0x00153A8F",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 125,
+      "name": "Assume The Position",
+      "rawName": "{Assume The Position}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x5AE5",
+      "wadOffsetHex": "0x00153AE5",
+      "pointsOffsetHex": "0x5AFC"
+    },
+    {
+      "idx": 126,
+      "name": "Heelflip Varial Lien",
+      "rawName": "Heelflip Varial Lien",
+      "isSpecial": false,
+      "points": 800,
+      "relOffsetHex": "0x5B3E",
+      "wadOffsetHex": "0x00153B3E",
+      "pointsOffsetHex": "0x5B54"
+    },
+    {
+      "idx": 127,
+      "name": "Kickflip 1 Foot Tail",
+      "rawName": "{Kickflip 1 Foot Tail}",
+      "isSpecial": true,
+      "points": 1250,
+      "relOffsetHex": "0x5B87",
+      "wadOffsetHex": "0x00153B87",
+      "pointsOffsetHex": "0x5B9F"
+    },
+    {
+      "idx": 128,
+      "name": "Double Splits",
+      "rawName": "{Double Splits}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x5BD9",
+      "wadOffsetHex": "0x00153BD9",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 129,
+      "name": "Hospital Flip",
+      "rawName": "{Hospital Flip}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x5C25",
+      "wadOffsetHex": "0x00153C25",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 130,
+      "name": "Half Flip Casper",
+      "rawName": "{Half Flip Casper}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x5C71",
+      "wadOffsetHex": "0x00153C71",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 131,
+      "name": "Ollie north",
+      "rawName": "Ollie north",
+      "isSpecial": false,
+      "points": null,
+      "relOffsetHex": "0x5CC7",
+      "wadOffsetHex": "0x00153CC7",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 132,
+      "name": "Benihana",
+      "rawName": "Benihana",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x5D07",
+      "wadOffsetHex": "0x00153D07",
+      "pointsOffsetHex": "0x5D11"
+    },
+    {
+      "idx": 133,
+      "name": "Benihana",
+      "rawName": "Benihana",
+      "isSpecial": false,
+      "points": 400,
+      "relOffsetHex": "0x5D1E",
+      "wadOffsetHex": "0x00153D1E",
+      "pointsOffsetHex": "0x5D28"
+    },
+    {
+      "idx": 134,
+      "name": "Madonna",
+      "rawName": "Madonna",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x5D51",
+      "wadOffsetHex": "0x00153D51",
+      "pointsOffsetHex": "0x5D5A"
+    },
+    {
+      "idx": 135,
+      "name": "Madonna",
+      "rawName": "Madonna",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x5D76",
+      "wadOffsetHex": "0x00153D76",
+      "pointsOffsetHex": "0x5D7F"
+    },
+    {
+      "idx": 136,
+      "name": "Japan Air",
+      "rawName": "Japan Air",
+      "isSpecial": false,
+      "points": 175,
+      "relOffsetHex": "0x5DB0",
+      "wadOffsetHex": "0x00153DB0",
+      "pointsOffsetHex": "0x5DBB"
+    },
+    {
+      "idx": 137,
+      "name": "Japan Air",
+      "rawName": "Japan Air",
+      "isSpecial": false,
+      "points": 350,
+      "relOffsetHex": "0x5DD7",
+      "wadOffsetHex": "0x00153DD7",
+      "pointsOffsetHex": "0x5DE2"
+    },
+    {
+      "idx": 138,
+      "name": "Stalefish",
+      "rawName": "Stalefish",
+      "isSpecial": false,
+      "points": 175,
+      "relOffsetHex": "0x5E13",
+      "wadOffsetHex": "0x00153E13",
+      "pointsOffsetHex": "0x5E1E"
+    },
+    {
+      "idx": 139,
+      "name": "Stalefish",
+      "rawName": "Stalefish",
+      "isSpecial": false,
+      "points": 350,
+      "relOffsetHex": "0x5E3A",
+      "wadOffsetHex": "0x00153E3A",
+      "pointsOffsetHex": "0x5E45"
+    },
+    {
+      "idx": 140,
+      "name": "Indy",
+      "rawName": "Indy",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x5E76",
+      "wadOffsetHex": "0x00153E76",
+      "pointsOffsetHex": "0x5E7C"
+    },
+    {
+      "idx": 141,
+      "name": "Indy",
+      "rawName": "Indy",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x5EA3",
+      "wadOffsetHex": "0x00153EA3",
+      "pointsOffsetHex": "0x5EA9"
+    },
+    {
+      "idx": 142,
+      "name": "Tailgrab",
+      "rawName": "Tailgrab",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x5EDA",
+      "wadOffsetHex": "0x00153EDA",
+      "pointsOffsetHex": "0x5EE4"
+    },
+    {
+      "idx": 143,
+      "name": "Tailgrab",
+      "rawName": "Tailgrab",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x5F0B",
+      "wadOffsetHex": "0x00153F0B",
+      "pointsOffsetHex": "0x5F15"
+    },
+    {
+      "idx": 144,
+      "name": "Crossbone",
+      "rawName": "Crossbone",
+      "isSpecial": false,
+      "points": 175,
+      "relOffsetHex": "0x5F46",
+      "wadOffsetHex": "0x00153F46",
+      "pointsOffsetHex": "0x5F51"
+    },
+    {
+      "idx": 145,
+      "name": "Crossbone",
+      "rawName": "Crossbone",
+      "isSpecial": false,
+      "points": 350,
+      "relOffsetHex": "0x5F78",
+      "wadOffsetHex": "0x00153F78",
+      "pointsOffsetHex": "0x5F83"
+    },
+    {
+      "idx": 146,
+      "name": "Melon",
+      "rawName": "Melon",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x5FB4",
+      "wadOffsetHex": "0x00153FB4",
+      "pointsOffsetHex": "0x5FBB"
+    },
+    {
+      "idx": 147,
+      "name": "Melon",
+      "rawName": "Melon",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x5FE2",
+      "wadOffsetHex": "0x00153FE2",
+      "pointsOffsetHex": "0x5FE9"
+    },
+    {
+      "idx": 148,
+      "name": "Mute",
+      "rawName": "Mute",
+      "isSpecial": false,
+      "points": 175,
+      "relOffsetHex": "0x601A",
+      "wadOffsetHex": "0x0015401A",
+      "pointsOffsetHex": "0x6020"
+    },
+    {
+      "idx": 149,
+      "name": "Mute",
+      "rawName": "Mute",
+      "isSpecial": false,
+      "points": 350,
+      "relOffsetHex": "0x6047",
+      "wadOffsetHex": "0x00154047",
+      "pointsOffsetHex": "0x604D"
+    },
+    {
+      "idx": 150,
+      "name": "Roastbeef",
+      "rawName": "Roastbeef",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x607E",
+      "wadOffsetHex": "0x0015407E",
+      "pointsOffsetHex": "0x6089"
+    },
+    {
+      "idx": 151,
+      "name": "Roastbeef",
+      "rawName": "Roastbeef",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x60A5",
+      "wadOffsetHex": "0x001540A5",
+      "pointsOffsetHex": "0x60B0"
+    },
+    {
+      "idx": 152,
+      "name": "Nosegrab",
+      "rawName": "Nosegrab",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x60E1",
+      "wadOffsetHex": "0x001540E1",
+      "pointsOffsetHex": "0x60EB"
+    },
+    {
+      "idx": 153,
+      "name": "Nosegrab",
+      "rawName": "Nosegrab",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x6112",
+      "wadOffsetHex": "0x00154112",
+      "pointsOffsetHex": "0x611C"
+    },
+    {
+      "idx": 154,
+      "name": "Indy Nosebone",
+      "rawName": "Indy Nosebone",
+      "isSpecial": false,
+      "points": 150,
+      "relOffsetHex": "0x614D",
+      "wadOffsetHex": "0x0015414D",
+      "pointsOffsetHex": "0x615C"
+    },
+    {
+      "idx": 155,
+      "name": "Nosebone",
+      "rawName": "Nosebone",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x6183",
+      "wadOffsetHex": "0x00154183",
+      "pointsOffsetHex": "0x618D"
+    },
+    {
+      "idx": 156,
+      "name": "Method",
+      "rawName": "Method",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x61BE",
+      "wadOffsetHex": "0x001541BE",
+      "pointsOffsetHex": "0x61C6"
+    },
+    {
+      "idx": 157,
+      "name": "Method",
+      "rawName": "Method",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x61ED",
+      "wadOffsetHex": "0x001541ED",
+      "pointsOffsetHex": "0x61F5"
+    },
+    {
+      "idx": 158,
+      "name": "Rocket Air",
+      "rawName": "Rocket Air",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x6226",
+      "wadOffsetHex": "0x00154226",
+      "pointsOffsetHex": "0x6232"
+    },
+    {
+      "idx": 159,
+      "name": "Rocket Air",
+      "rawName": "Rocket Air",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x624E",
+      "wadOffsetHex": "0x0015424E",
+      "pointsOffsetHex": "0x625A"
+    },
+    {
+      "idx": 160,
+      "name": "Judo",
+      "rawName": "Judo",
+      "isSpecial": false,
+      "points": 300,
+      "relOffsetHex": "0x628B",
+      "wadOffsetHex": "0x0015428B",
+      "pointsOffsetHex": "0x6291"
+    },
+    {
+      "idx": 161,
+      "name": "Judo",
+      "rawName": "Judo",
+      "isSpecial": false,
+      "points": 600,
+      "relOffsetHex": "0x62B8",
+      "wadOffsetHex": "0x001542B8",
+      "pointsOffsetHex": "0x62BE"
+    },
+    {
+      "idx": 162,
+      "name": "Airwalk",
+      "rawName": "Airwalk",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x62EF",
+      "wadOffsetHex": "0x001542EF",
+      "pointsOffsetHex": "0x62F8"
+    },
+    {
+      "idx": 163,
+      "name": "Airwalk",
+      "rawName": "Airwalk",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x631F",
+      "wadOffsetHex": "0x0015431F",
+      "pointsOffsetHex": "0x6328"
+    },
+    {
+      "idx": 164,
+      "name": "Indy Stiffy",
+      "rawName": "Indy Stiffy",
+      "isSpecial": false,
+      "points": 250,
+      "relOffsetHex": "0x6359",
+      "wadOffsetHex": "0x00154359",
+      "pointsOffsetHex": "0x6366"
+    },
+    {
+      "idx": 165,
+      "name": "Stiffy",
+      "rawName": "Stiffy",
+      "isSpecial": false,
+      "points": 500,
+      "relOffsetHex": "0x638D",
+      "wadOffsetHex": "0x0015438D",
+      "pointsOffsetHex": "0x6395"
+    },
+    {
+      "idx": 166,
+      "name": "One Foot Japan",
+      "rawName": "{One Foot Japan}",
+      "isSpecial": true,
+      "points": 1250,
+      "relOffsetHex": "0x63C9",
+      "wadOffsetHex": "0x001543C9",
+      "pointsOffsetHex": "0x63DB"
+    },
+    {
+      "idx": 167,
+      "name": "Christ Air",
+      "rawName": "{Christ Air}",
+      "isSpecial": true,
+      "points": 1000,
+      "relOffsetHex": "0x6429",
+      "wadOffsetHex": "0x00154429",
+      "pointsOffsetHex": "0x6437"
+    },
+    {
+      "idx": 168,
+      "name": "Pogo Air",
+      "rawName": "{Pogo Air}",
+      "isSpecial": true,
+      "points": 2000,
+      "relOffsetHex": "0x6470",
+      "wadOffsetHex": "0x00154470",
+      "pointsOffsetHex": "0x647C"
+    },
+    {
+      "idx": 169,
+      "name": "Salute!!!",
+      "rawName": "{Salute!!!}",
+      "isSpecial": true,
+      "points": 2500,
+      "relOffsetHex": "0x64C3",
+      "wadOffsetHex": "0x001544C3",
+      "pointsOffsetHex": "0x64D0"
+    },
+    {
+      "idx": 170,
+      "name": "Sacktap",
+      "rawName": "{Sacktap}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x651C",
+      "wadOffsetHex": "0x0015451C",
+      "pointsOffsetHex": "0x6527"
+    },
+    {
+      "idx": 171,
+      "name": "Racket Air",
+      "rawName": "{Racket Air}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x659D",
+      "wadOffsetHex": "0x0015459D",
+      "pointsOffsetHex": "0x65AB"
+    },
+    {
+      "idx": 172,
+      "name": "Indy Frontflip",
+      "rawName": "{Indy Frontflip}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x661A",
+      "wadOffsetHex": "0x0015461A",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 173,
+      "name": "Indy BackFlip",
+      "rawName": "{Indy BackFlip}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x6663",
+      "wadOffsetHex": "0x00154663",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 174,
+      "name": "BS Grab BackFlip",
+      "rawName": "{BS Grab BackFlip}",
+      "isSpecial": true,
+      "points": null,
+      "relOffsetHex": "0x66AB",
+      "wadOffsetHex": "0x001546AB",
+      "pointsOffsetHex": null
+    },
+    {
+      "idx": 175,
+      "name": "Kickflip McTwist",
+      "rawName": "{Kickflip McTwist}",
+      "isSpecial": true,
+      "points": 3500,
+      "relOffsetHex": "0x6700",
+      "wadOffsetHex": "0x00154700",
+      "pointsOffsetHex": "0x6714"
+    },
+    {
+      "idx": 176,
+      "name": "FS 540",
+      "rawName": "{FS 540}",
+      "isSpecial": true,
+      "points": 3500,
+      "relOffsetHex": "0x672F",
+      "wadOffsetHex": "0x0015472F",
+      "pointsOffsetHex": "0x6739"
+    },
+    {
+      "idx": 177,
+      "name": "Fingerflip Airwalk",
+      "rawName": "{Fingerflip Airwalk}",
+      "isSpecial": true,
+      "points": 1500,
+      "relOffsetHex": "0x6753",
+      "wadOffsetHex": "0x00154753",
+      "pointsOffsetHex": "0x6769"
+    },
+    {
+      "idx": 178,
+      "name": "McTwist",
+      "rawName": "{McTwist}",
+      "isSpecial": true,
+      "points": 5000,
+      "relOffsetHex": "0x6791",
+      "wadOffsetHex": "0x00154791",
+      "pointsOffsetHex": "0x679C"
+    },
+    {
+      "idx": 179,
+      "name": "McTwist",
+      "rawName": "{McTwist}",
+      "isSpecial": true,
+      "points": 5000,
+      "relOffsetHex": "0x67FE",
+      "wadOffsetHex": "0x001547FE",
+      "pointsOffsetHex": "0x6809"
+    },
+    {
+      "idx": 180,
+      "name": "Rodeo Flip",
+      "rawName": "{Rodeo Flip}",
+      "isSpecial": true,
+      "points": 5000,
+      "relOffsetHex": "0x6851",
+      "wadOffsetHex": "0x00154851",
+      "pointsOffsetHex": "0x685F"
+    },
+    {
+      "idx": 181,
+      "name": "Rodeo Flip",
+      "rawName": "{Rodeo Flip}",
+      "isSpecial": true,
+      "points": 5000,
+      "relOffsetHex": "0x68C1",
+      "wadOffsetHex": "0x001548C1",
+      "pointsOffsetHex": "0x68CF"
+    },
+    {
+      "idx": 182,
+      "name": "Mick Street",
+      "rawName": "Mick Street",
+      "isSpecial": false,
+      "points": 5000,
+      "relOffsetHex": "0x68FE",
+      "wadOffsetHex": "0x001548FE",
+      "pointsOffsetHex": "0x690B"
+    },
+    {
+      "idx": 183,
+      "name": "Spidey Flip",
+      "rawName": "{Spidey Flip}",
+      "isSpecial": true,
+      "points": 5000,
+      "relOffsetHex": "0x6948",
+      "wadOffsetHex": "0x00154948",
+      "pointsOffsetHex": "0x6957"
+    },
+    {
+      "idx": 184,
+      "name": "Mute Backflip",
+      "rawName": "{Mute Backflip}",
+      "isSpecial": true,
+      "points": 4500,
+      "relOffsetHex": "0x6986",
+      "wadOffsetHex": "0x00154986",
+      "pointsOffsetHex": "0x6997"
+    },
+    {
+      "idx": 185,
+      "name": "Rocket Backflip",
+      "rawName": "{Rocket Backflip}",
+      "isSpecial": true,
+      "points": 4000,
+      "relOffsetHex": "0x69B1",
+      "wadOffsetHex": "0x001549B1",
+      "pointsOffsetHex": "0x69C4"
+    },
+    {
+      "idx": 186,
+      "name": "Backflip",
+      "rawName": "{Backflip}",
+      "isSpecial": true,
+      "points": 4000,
+      "relOffsetHex": "0x69DC",
+      "wadOffsetHex": "0x001549DC",
+      "pointsOffsetHex": "0x69E8"
+    },
+    {
+      "idx": 187,
+      "name": "The 900",
+      "rawName": "{The 900}",
+      "isSpecial": true,
+      "points": 8000,
+      "relOffsetHex": "0x6A13",
+      "wadOffsetHex": "0x00154A13",
+      "pointsOffsetHex": "0x6A1E"
+    },
+    {
+      "idx": 188,
+      "name": "FS Hurricane",
+      "rawName": "{FS Hurricane}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x6A4F",
+      "wadOffsetHex": "0x00154A4F",
+      "pointsOffsetHex": "0x6A5F"
+    },
+    {
+      "idx": 189,
+      "name": "BS Hurricane",
+      "rawName": "{BS Hurricane}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x6A79",
+      "wadOffsetHex": "0x00154A79",
+      "pointsOffsetHex": "0x6A89"
+    },
+    {
+      "idx": 190,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x6AD9",
+      "wadOffsetHex": "0x00154AD9",
+      "pointsOffsetHex": "0x6AEA"
+    },
+    {
+      "idx": 191,
+      "name": "FS Overturn",
+      "rawName": "{FS Overturn}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x6B0D",
+      "wadOffsetHex": "0x00154B0D",
+      "pointsOffsetHex": "0x6B1C"
+    },
+    {
+      "idx": 192,
+      "name": "BS Overturn",
+      "rawName": "{BS Overturn}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x6B3E",
+      "wadOffsetHex": "0x00154B3E",
+      "pointsOffsetHex": "0x6B4D"
+    },
+    {
+      "idx": 193,
+      "name": "Kissed the Rail",
+      "rawName": "Kissed the Rail",
+      "isSpecial": false,
+      "points": 25,
+      "relOffsetHex": "0x6BA5",
+      "wadOffsetHex": "0x00154BA5",
+      "pointsOffsetHex": "0x6BB6"
+    },
+    {
+      "idx": 194,
+      "name": "NOSE MANUAL",
+      "rawName": "NOSE MANUAL",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x74E0",
+      "wadOffsetHex": "0x001554E0",
+      "pointsOffsetHex": "0x74ED"
+    },
+    {
+      "idx": 195,
+      "name": "MANUAL",
+      "rawName": "MANUAL",
+      "isSpecial": false,
+      "points": 100,
+      "relOffsetHex": "0x7548",
+      "wadOffsetHex": "0x00155548",
+      "pointsOffsetHex": "0x7550"
+    },
+    {
+      "idx": 196,
+      "name": "Muska Nose Manual",
+      "rawName": "{Muska Nose Manual}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x75D8",
+      "wadOffsetHex": "0x001555D8",
+      "pointsOffsetHex": "0x75ED"
+    },
+    {
+      "idx": 197,
+      "name": "One Foot Nose Manual",
+      "rawName": "{One Foot Nose Manual}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x7663",
+      "wadOffsetHex": "0x00155663",
+      "pointsOffsetHex": "0x767B"
+    },
+    {
+      "idx": 198,
+      "name": "One Foot 5-0 Manual",
+      "rawName": "{One Foot 5-0 Manual}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x76E0",
+      "wadOffsetHex": "0x001556E0",
+      "pointsOffsetHex": "0x76F7"
+    },
+    {
+      "idx": 199,
+      "name": "Casper",
+      "rawName": "{Casper}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x7764",
+      "wadOffsetHex": "0x00155764",
+      "pointsOffsetHex": "0x776E"
+    },
+    {
+      "idx": 200,
+      "name": "Casper to 360 Flip",
+      "rawName": "{Casper to 360 Flip}",
+      "isSpecial": true,
+      "points": 500,
+      "relOffsetHex": "0x77F2",
+      "wadOffsetHex": "0x001557F2",
+      "pointsOffsetHex": "0x7808"
+    },
+    {
+      "idx": 201,
+      "name": "Freestylin'",
+      "rawName": "{Freestylin'}",
+      "isSpecial": true,
+      "points": 2500,
+      "relOffsetHex": "0x7892",
+      "wadOffsetHex": "0x00155892",
+      "pointsOffsetHex": "0x78A1"
+    },
+    {
+      "idx": 202,
+      "name": "Lazy A. Grind",
+      "rawName": "{Lazy A. Grind}",
+      "isSpecial": true,
+      "points": 600,
+      "relOffsetHex": "0x78DB",
+      "wadOffsetHex": "0x001558DB",
+      "pointsOffsetHex": "0x78EC"
+    }
+  ],
+  "cheats": [
+    {
+      "idx": 0,
+      "ptrRam": "0x800C028C",
+      "slusOff": "0x0B0A8C",
+      "strRam": "0x80069994",
+      "textMod": "Perfect balance",
+      "textOrig": "Perfect balance",
+      "effect": "Equilíbrio perfeito em grind, lip e manual"
+    },
+    {
+      "idx": 1,
+      "ptrRam": "0x800C0290",
+      "slusOff": "0x0B0A90",
+      "strRam": "0x800699A4",
+      "textMod": "Always special",
+      "textOrig": "Always special",
+      "effect": "Barra Special sempre cheia (100%)"
+    },
+    {
+      "idx": 2,
+      "ptrRam": "0x800C0294",
+      "slusOff": "0x0B0A94",
+      "strRam": "0x800699B4",
+      "textMod": "STUD",
+      "textOrig": "STUD",
+      "effect": "Atributos no máximo (10/10 em tudo)"
+    },
+    {
+      "idx": 3,
+      "ptrRam": "0x800C0298",
+      "slusOff": "0x0B0A98",
+      "strRam": "0x800699BC",
+      "textMod": "Weight",
+      "textOrig": "Weight",
+      "effect": "Altera massa/peso do skatista"
+    },
+    {
+      "idx": 4,
+      "ptrRam": "0x800C029C",
+      "slusOff": "0x0B0A9C",
+      "strRam": "0x800699C4",
+      "textMod": "Wireframe",
+      "textOrig": "Wireframe",
+      "effect": "Renderização em wireframe (arame)"
+    },
+    {
+      "idx": 5,
+      "ptrRam": "0x800C02A0",
+      "slusOff": "0x0B0AA0",
+      "strRam": "0x800699D0",
+      "textMod": "Slow-Nic",
+      "textOrig": "Slow-Nic",
+      "effect": "Câmera lenta durante manobras"
+    },
+    {
+      "idx": 6,
+      "ptrRam": "0x800C02A4",
+      "slusOff": "0x0B0AA4",
+      "strRam": "0x800699DC",
+      "textMod": "Cabecao!",
+      "textOrig": "Cabecao!",
+      "effect": "Modo Cabeção (Big Head)"
+    },
+    {
+      "idx": 7,
+      "ptrRam": "0x800C02A8",
+      "slusOff": "0x0B0AA8",
+      "strRam": "0x800699E8",
+      "textMod": "Crianca ",
+      "textOrig": "Crianca ",
+      "effect": "Modo Criança (Kid Mode)"
+    },
+    {
+      "idx": 8,
+      "ptrRam": "0x800C02AC",
+      "slusOff": "0x0B0AAC",
+      "strRam": "0x800699F4",
+      "textMod": "Sim mode",
+      "textOrig": "Sim mode",
+      "effect": "Física realista (Sim Mode)"
+    },
+    {
+      "idx": 9,
+      "ptrRam": "0x800C02B0",
+      "slusOff": "0x0B0AB0",
+      "strRam": "0x80069A00",
+      "textMod": "Smooth",
+      "textOrig": "Smooth",
+      "effect": "Suavização visual (Smooth)"
+    },
+    {
+      "idx": 10,
+      "ptrRam": "0x800C02B4",
+      "slusOff": "0x0B0AB4",
+      "strRam": "0x80069A08",
+      "textMod": "Big board",
+      "textOrig": "Big board",
+      "effect": "Skate gigante (Big Board)"
+    },
+    {
+      "idx": 11,
+      "ptrRam": "0x800C02B8",
+      "slusOff": "0x0B0AB8",
+      "strRam": "0x80069A14",
+      "textMod": "High levels",
+      "textOrig": "High levels",
+      "effect": "Fases esticadas verticalmente"
+    },
+    {
+      "idx": 12,
+      "ptrRam": "0x800C02BC",
+      "slusOff": "0x0B0ABC",
+      "strRam": "0x80069A20",
+      "textMod": "Wide levels",
+      "textOrig": "Wide levels",
+      "effect": "Fases alargadas horizontalmente"
+    },
+    {
+      "idx": 13,
+      "ptrRam": "0x800C02C0",
+      "slusOff": "0x0B0AC0",
+      "strRam": "0x80069A2C",
+      "textMod": "Moon physics",
+      "textOrig": "Moon physics",
+      "effect": "Gravidade lunar (Moon Physics)"
+    },
+    {
+      "idx": 14,
+      "ptrRam": "0x800C02C4",
+      "slusOff": "0x0B0AC4",
+      "strRam": "0x80069A3C",
+      "textMod": "Disco mode",
+      "textOrig": "Disco mode",
+      "effect": "Luzes coloridas piscantes (Disco Mode)"
+    },
+    {
+      "idx": 15,
+      "ptrRam": "0x800C02C8",
+      "slusOff": "0x0B0AC8",
+      "strRam": "0x80069A48",
+      "textMod": "Level flip",
+      "textOrig": "Level flip",
+      "effect": "Fases espelhadas (Level Flip)"
+    },
+    {
+      "idx": 16,
+      "ptrRam": "0x800C02CC",
+      "slusOff": "0x0B0ACC",
+      "strRam": "0x80069A54",
+      "textMod": "McSqueeb",
+      "textOrig": "McSqueeb",
+      "effect": "Desbloqueia 80's Tony (McSqueeb)"
+    },
+    {
+      "idx": 17,
+      "ptrRam": "0x800C02D0",
+      "slusOff": "0x0B0AD0",
+      "strRam": "0x80069A60",
+      "textMod": "Spider-Man",
+      "textOrig": "Spider-Man",
+      "effect": "Desbloqueia Spider-Man"
+    },
+    {
+      "idx": 18,
+      "ptrRam": "0x800C02D4",
+      "slusOff": "0x0B0AD4",
+      "strRam": "0x80069A6C",
+      "textMod": "Officer Dick",
+      "textOrig": "Officer Dick",
+      "effect": "Desbloqueia Officer Dick (Gordao)"
+    }
+  ],
+  "padReadMask": [
+    {
+      "button": "SELECT",
+      "mask": "0x0001",
+      "role": "Troca câmera"
+    },
+    {
+      "button": "L3 / R3",
+      "mask": "0x0002 / 0x0004",
+      "role": "Analógico (DualShock)"
+    },
+    {
+      "button": "START",
+      "mask": "0x0008",
+      "role": "Menu de Pausa (onde os cheats com L1 são inseridos)"
+    },
+    {
+      "button": "UP / RIGHT / DOWN / LEFT",
+      "mask": "0x0010 / 0x0020 / 0x0040 / 0x0080",
+      "role": "Direção, Manuais (UP+DOWN), Flip/Grab direcionais"
+    },
+    {
+      "button": "L2 / R2",
+      "mask": "0x0100 / 0x0200",
+      "role": "Nollie / Switch Stance"
+    },
+    {
+      "button": "L1 / R1",
+      "mask": "0x0400 / 0x0800",
+      "role": "Giro (Spin Left/Right) · L1 segurado = ativador de cheats no Pause"
+    },
+    {
+      "button": "TRIANGLE (△)",
+      "mask": "0x1000",
+      "role": "Grind / Lip Trick"
+    },
+    {
+      "button": "CIRCLE (○)",
+      "mask": "0x2000",
+      "role": "Grab Tricks"
+    },
+    {
+      "button": "CROSS (×)",
+      "mask": "0x4000",
+      "role": "Ollie / Agachar / Confirmar"
+    },
+    {
+      "button": "SQUARE (□)",
+      "mask": "0x8000",
+      "role": "Flip Tricks"
+    }
+  ],
+  "physicsTimer": [
+    {
+      "label": "Constante 60000 ms (0xEA60)",
+      "ram": "0x800833E8",
+      "slusOff": "0x073BE8",
+      "desc": "Formatação de minutos/segundos do cronômetro da sessão"
+    },
+    {
+      "label": "Modos de Jogo (CAREER/SINGLE/CONTEST)",
+      "ram": "0x800BA600",
+      "slusOff": "0x0AAE00",
+      "desc": "Tabela de ponteiros de modo (2:00 Career/Single, 1:00 Contest, ∞ Free Skate)"
+    },
+    {
+      "label": "Stats Base de Física (10 bytes)",
+      "ram": "0x800B6834+i*0x154+0x128",
+      "slusOff": "0x0A715C+",
+      "desc": "Air, Hang, Ollie, Speed, Spin, Land, Switch, Rail, Lip, Manual (1..10)"
+    },
+    {
+      "label": "Handler de Cheats / Modificadores",
+      "ram": "0x80026C48",
+      "slusOff": "0x017448",
+      "desc": "Moon Physics, Perfect Balance, Always Special, Sim Mode, Slow-Nic, Weight"
+    },
+    {
+      "label": "HUD Relógio (time.fnt)",
+      "ram": "CD.WAD +0x1C8000",
+      "slusOff": "panel.pre (idx 15)",
+      "desc": "Fonte numérica do cronômetro na tela"
+    }
+  ],
+  "stringTableCount": 449,
+  "stringTable": [
+    {
+      "idx": 937,
+      "ptrRam": "0x800C0184",
+      "strRam": "0x800693C4",
+      "textMod": "Registrando sua falta de tecnica no meu memory!!.",
+      "textOrig": "Registrando sua falta de tecnica no meu memory!!.",
+      "modified": false
+    },
+    {
+      "idx": 938,
+      "ptrRam": "0x800C0188",
+      "strRam": "0x800693F8",
+      "textMod": "Milagre",
+      "textOrig": "Milagre",
+      "modified": false
+    },
+    {
+      "idx": 939,
+      "ptrRam": "0x800C018C",
+      "strRam": "0x80069400",
+      "textMod": "Noob!...",
+      "textOrig": "Noob!...",
+      "modified": false
+    },
+    {
+      "idx": 940,
+      "ptrRam": "0x800C0190",
+      "strRam": "0x8006940C",
+      "textMod": "Unbelievable!!!",
+      "textOrig": "Unbelievable!!!",
+      "modified": false
+    },
+    {
+      "idx": 941,
+      "ptrRam": "0x800C0194",
+      "strRam": "0x8006941C",
+      "textMod": "You've found every gap!",
+      "textOrig": "You've found every gap!",
+      "modified": false
+    },
+    {
+      "idx": 942,
+      "ptrRam": "0x800C0198",
+      "strRam": "0x80069434",
+      "textMod": "You should work at Neversoft",
+      "textOrig": "You should work at Neversoft",
+      "modified": false
+    },
+    {
+      "idx": 943,
+      "ptrRam": "0x800C019C",
+      "strRam": "0x80069454",
+      "textMod": "You've unlocked...",
+      "textOrig": "You've unlocked...",
+      "modified": false
+    },
+    {
+      "idx": 944,
+      "ptrRam": "0x800C01A0",
+      "strRam": "0x80069468",
+      "textMod": "Private Carrera",
+      "textOrig": "Private Carrera",
+      "modified": false
+    },
+    {
+      "idx": 945,
+      "ptrRam": "0x800C01A4",
+      "strRam": "0x80069478",
+      "textMod": "Ralo como gato",
+      "textOrig": "Ralo como gato",
+      "modified": false
+    },
+    {
+      "idx": 946,
+      "ptrRam": "0x800C01A8",
+      "strRam": "0x80069488",
+      "textMod": "Carreira limpa e o seu nome ??",
+      "textOrig": "Carreira limpa e o seu nome ??",
+      "modified": false
+    },
+    {
+      "idx": 947,
+      "ptrRam": "0x800C01AC",
+      "strRam": "0x800694A8",
+      "textMod": "Cheat Menu now active, and...",
+      "textOrig": "Cheat Menu now active, and...",
+      "modified": false
+    },
+    {
+      "idx": 948,
+      "ptrRam": "0x800C01B0",
+      "strRam": "0x800694C8",
+      "textMod": "cheat available",
+      "textOrig": "cheat available",
+      "modified": false
+    },
+    {
+      "idx": 949,
+      "ptrRam": "0x800C01B4",
+      "strRam": "0x800694D8",
+      "textMod": "You get 80's Tony!",
+      "textOrig": "You get 80's Tony!",
+      "modified": false
+    },
+    {
+      "idx": 950,
+      "ptrRam": "0x800C01B8",
+      "strRam": "0x800694EC",
+      "textMod": "Spider-Man has arrived!",
+      "textOrig": "Spider-Man has arrived!",
+      "modified": false
+    },
+    {
+      "idx": 951,
+      "ptrRam": "0x800C01BC",
+      "strRam": "0x80069504",
+      "textMod": "You get 'Rola'! Oficial, that is.",
+      "textOrig": "You get 'Rola'! Oficial, that is.",
+      "modified": false
+    },
+    {
+      "idx": 952,
+      "ptrRam": "0x800C01C0",
+      "strRam": "0x80069528",
+      "textMod": "Beat the game with other",
+      "textOrig": "Beat the game with other",
+      "modified": false
+    },
+    {
+      "idx": 953,
+      "ptrRam": "0x800C01C4",
+      "strRam": "0x80069544",
+      "textMod": "characters to unlock",
+      "textOrig": "characters to unlock",
+      "modified": false
+    },
+    {
+      "idx": 954,
+      "ptrRam": "0x800C01C8",
+      "strRam": "0x8006955C",
+      "textMod": "additional cheats...",
+      "textOrig": "additional cheats...",
+      "modified": false
+    },
+    {
+      "idx": 955,
+      "ptrRam": "0x800C01CC",
+      "strRam": "0x80069574",
+      "textMod": "Bus plant",
+      "textOrig": "Bus plant",
+      "modified": false
+    },
+    {
+      "idx": 956,
+      "ptrRam": "0x800C01D0",
+      "strRam": "0x80069580",
+      "textMod": "Train plant",
+      "textOrig": "Train plant",
+      "modified": false
+    },
+    {
+      "idx": 957,
+      "ptrRam": "0x800C01D4",
+      "strRam": "0x8006958C",
+      "textMod": "Cash Icons Cleared",
+      "textOrig": "Cash Icons Cleared",
+      "modified": false
+    },
+    {
+      "idx": 958,
+      "ptrRam": "0x800C01D8",
+      "strRam": "0x800695A0",
+      "textMod": "Not bad... You've medaled in",
+      "textOrig": "Not bad... You've medaled in",
+      "modified": false
+    },
+    {
+      "idx": 959,
+      "ptrRam": "0x800C01DC",
+      "strRam": "0x800695C0",
+      "textMod": "every competition. Take a",
+      "textOrig": "every competition. Take a",
+      "modified": false
+    },
+    {
+      "idx": 960,
+      "ptrRam": "0x800C01E0",
+      "strRam": "0x800695DC",
+      "textMod": "break and enjoy the show.",
+      "textOrig": "break and enjoy the show.",
+      "modified": false
+    },
+    {
+      "idx": 961,
+      "ptrRam": "0x800C01E4",
+      "strRam": "0x800695F8",
+      "textMod": "Warning: specials maxed.&Unassign a special if you&want to buy more tricks.",
+      "textOrig": "Warning: specials maxed.&Unassign a special if you&want to buy more tricks.",
+      "modified": false
+    },
+    {
+      "idx": 962,
+      "ptrRam": "0x800C01E8",
+      "strRam": "0x80069644",
+      "textMod": "Trick setup",
+      "textOrig": "Trick setup",
+      "modified": false
+    },
+    {
+      "idx": 963,
+      "ptrRam": "0x800C01EC",
+      "strRam": "0x80069650",
+      "textMod": "Pick button combo to modify",
+      "textOrig": "Pick button combo to modify",
+      "modified": false
+    },
+    {
+      "idx": 964,
+      "ptrRam": "0x800C01F0",
+      "strRam": "0x8006966C",
+      "textMod": "Select new trick for",
+      "textOrig": "Select new trick for",
+      "modified": false
+    },
+    {
+      "idx": 965,
+      "ptrRam": "0x800C01F4",
+      "strRam": "0x80069684",
+      "textMod": "Specials used",
+      "textOrig": "Specials used",
+      "modified": false
+    },
+    {
+      "idx": 966,
+      "ptrRam": "0x800C01F8",
+      "strRam": "0x80069694",
+      "textMod": "%d of %d",
+      "textOrig": "%d of %d",
+      "modified": false
+    },
+    {
+      "idx": 967,
+      "ptrRam": "0x800C01FC",
+      "strRam": "0x800696A0",
+      "textMod": "Score display:",
+      "textOrig": "Score display:",
+      "modified": false
+    },
+    {
+      "idx": 968,
+      "ptrRam": "0x800C0200",
+      "strRam": "0x800696B0",
+      "textMod": "Grava nao",
+      "textOrig": "Grava nao",
+      "modified": false
+    },
+    {
+      "idx": 969,
+      "ptrRam": "0x800C0204",
+      "strRam": "0x800696BC",
+      "textMod": "Manhas",
+      "textOrig": "Manhas",
+      "modified": false
+    },
+    {
+      "idx": 970,
+      "ptrRam": "0x800C0208",
+      "strRam": "0x800696C4",
+      "textMod": "Display options",
+      "textOrig": "Display options",
+      "modified": false
+    },
+    {
+      "idx": 971,
+      "ptrRam": "0x800C020C",
+      "strRam": "0x800696D4",
+      "textMod": "Unassign trick",
+      "textOrig": "Unassign trick",
+      "modified": false
+    },
+    {
+      "idx": 972,
+      "ptrRam": "0x800C0210",
+      "strRam": "0x800696E4",
+      "textMod": "Scroll",
+      "textOrig": "Scroll",
+      "modified": false
+    },
+    {
+      "idx": 973,
+      "ptrRam": "0x800C0214",
+      "strRam": "0x800696EC",
+      "textMod": "Pega a fase!",
+      "textOrig": "Pega a fase!",
+      "modified": false
+    },
+    {
+      "idx": 974,
+      "ptrRam": "0x800C0218",
+      "strRam": "0x800696FC",
+      "textMod": "Cagada!",
+      "textOrig": "Cagada!",
+      "modified": false
+    },
+    {
+      "idx": 975,
+      "ptrRam": "0x800C021C",
+      "strRam": "0x80069704",
+      "textMod": "Quase!",
+      "textOrig": "Quase!",
+      "modified": false
+    },
+    {
+      "idx": 976,
+      "ptrRam": "0x800C0220",
+      "strRam": "0x8006970C",
+      "textMod": "Handicap",
+      "textOrig": "Handicap",
+      "modified": false
+    },
+    {
+      "idx": 977,
+      "ptrRam": "0x800C0224",
+      "strRam": "0x80069718",
+      "textMod": "No change",
+      "textOrig": "No change",
+      "modified": false
+    },
+    {
+      "idx": 978,
+      "ptrRam": "0x800C0228",
+      "strRam": "0x80069724",
+      "textMod": "to stats",
+      "textOrig": "to stats",
+      "modified": false
+    },
+    {
+      "idx": 979,
+      "ptrRam": "0x800C022C",
+      "strRam": "0x80069730",
+      "textMod": "from stats",
+      "textOrig": "from stats",
+      "modified": false
+    },
+    {
+      "idx": 980,
+      "ptrRam": "0x800C0230",
+      "strRam": "0x8006973C",
+      "textMod": "add %d",
+      "textOrig": "add %d",
+      "modified": false
+    },
+    {
+      "idx": 981,
+      "ptrRam": "0x800C0234",
+      "strRam": "0x80069744",
+      "textMod": "subtract %d",
+      "textOrig": "subtract %d",
+      "modified": false
+    },
+    {
+      "idx": 982,
+      "ptrRam": "0x800C0238",
+      "strRam": "0x80069750",
+      "textMod": "Waiting for",
+      "textOrig": "Waiting for",
+      "modified": false
+    },
+    {
+      "idx": 983,
+      "ptrRam": "0x800C023C",
+      "strRam": "0x8006975C",
+      "textMod": "Other player",
+      "textOrig": "Other player",
+      "modified": false
+    },
+    {
+      "idx": 984,
+      "ptrRam": "0x800C0240",
+      "strRam": "0x8006976C",
+      "textMod": "Nao salvar sua vergonha",
+      "textOrig": "Nao salvar sua vergonha",
+      "modified": false
+    },
+    {
+      "idx": 985,
+      "ptrRam": "0x800C0244",
+      "strRam": "0x80069784",
+      "textMod": "THPS2 PARK- ",
+      "textOrig": "THPS2 PARK- ",
+      "modified": false
+    },
+    {
+      "idx": 986,
+      "ptrRam": "0x800C0248",
+      "strRam": "0x80069794",
+      "textMod": "THPS2 CAREER- ",
+      "textOrig": "THPS2 CAREER- ",
+      "modified": false
+    },
+    {
+      "idx": 987,
+      "ptrRam": "0x800C024C",
+      "strRam": "0x800697A4",
+      "textMod": "THPS2 REPLAY- ",
+      "textOrig": "THPS2 REPLAY- ",
+      "modified": false
+    },
+    {
+      "idx": 988,
+      "ptrRam": "0x800C0250",
+      "strRam": "0x800697B4",
+      "textMod": "A file named&[%s]&already exists.  Escolha um nome diferente Noob.",
+      "textOrig": "A file named&[%s]&already exists.  Escolha um nome diferente Noob.",
+      "modified": false
+    },
+    {
+      "idx": 989,
+      "ptrRam": "0x800C0254",
+      "strRam": "0x800697F8",
+      "textMod": "Demora! [%s]...&tira a mao dessa porcaria&do slot 1 da humilhacao",
+      "textOrig": "Demora! [%s]...&tira a mao dessa porcaria&do slot 1 da humilhacao",
+      "modified": false
+    },
+    {
+      "idx": 990,
+      "ptrRam": "0x800C0258",
+      "strRam": "0x8006983C",
+      "textMod": "Lendo o seu fracasso&na porta 1 da derrota",
+      "textOrig": "Lendo o seu fracasso&na porta 1 da derrota",
+      "modified": false
+    },
+    {
+      "idx": 991,
+      "ptrRam": "0x800C025C",
+      "strRam": "0x80069868",
+      "textMod": "Pro Lixo&[%s]...&tira a mao dessa porcaria do slot 1 da humilhacao",
+      "textOrig": "Pro Lixo&[%s]...&tira a mao dessa porcaria do slot 1 da humilhacao",
+      "modified": false
+    },
+    {
+      "idx": 992,
+      "ptrRam": "0x800C0260",
+      "strRam": "0x800698AC",
+      "textMod": "[%s]&Deleted",
+      "textOrig": "[%s]&Deleted",
+      "modified": false
+    },
+    {
+      "idx": 993,
+      "ptrRam": "0x800C0264",
+      "strRam": "0x800698BC",
+      "textMod": "Press quadrado pra fud",
+      "textOrig": "Press quadrado pra fud",
+      "modified": false
+    },
+    {
+      "idx": 994,
+      "ptrRam": "0x800C0268",
+      "strRam": "0x800698D4",
+      "textMod": "career",
+      "textOrig": "career",
+      "modified": false
+    },
+    {
+      "idx": 995,
+      "ptrRam": "0x800C026C",
+      "strRam": "0x800698DC",
+      "textMod": "replay",
+      "textOrig": "replay",
+      "modified": false
+    },
+    {
+      "idx": 996,
+      "ptrRam": "0x800C0270",
+      "strRam": "0x800698E4",
+      "textMod": "park",
+      "textOrig": "park",
+      "modified": false
+    },
+    {
+      "idx": 997,
+      "ptrRam": "0x800C0274",
+      "strRam": "0x800698EC",
+      "textMod": "other",
+      "textOrig": "other",
+      "modified": false
+    },
+    {
+      "idx": 998,
+      "ptrRam": "0x800C0278",
+      "strRam": "0x800698F4",
+      "textMod": "Initial points left:",
+      "textOrig": "Initial points left:",
+      "modified": false
+    },
+    {
+      "idx": 999,
+      "ptrRam": "0x800C027C",
+      "strRam": "0x8006990C",
+      "textMod": "Are you sure you want to exit?",
+      "textOrig": "Are you sure you want to exit?",
+      "modified": false
+    },
+    {
+      "idx": 1000,
+      "ptrRam": "0x800C0280",
+      "strRam": "0x8006992C",
+      "textMod": "Use initial %d point%s?",
+      "textOrig": "Use initial %d point%s?",
+      "modified": false
+    },
+    {
+      "idx": 1001,
+      "ptrRam": "0x800C0284",
+      "strRam": "0x80069944",
+      "textMod": "%s&your %d unused point%s will be lost.",
+      "textOrig": "%s&your %d unused point%s will be lost.",
+      "modified": false
+    },
+    {
+      "idx": 1002,
+      "ptrRam": "0x800C0288",
+      "strRam": "0x8006996C",
+      "textMod": "Apagou a porcaria.&Update career file?",
+      "textOrig": "Apagou a porcaria.&Update career file?",
+      "modified": false
+    },
+    {
+      "idx": 1003,
+      "ptrRam": "0x800C028C",
+      "strRam": "0x80069994",
+      "textMod": "Perfect balance",
+      "textOrig": "Perfect balance",
+      "modified": false
+    },
+    {
+      "idx": 1004,
+      "ptrRam": "0x800C0290",
+      "strRam": "0x800699A4",
+      "textMod": "Always special",
+      "textOrig": "Always special",
+      "modified": false
+    },
+    {
+      "idx": 1005,
+      "ptrRam": "0x800C0294",
+      "strRam": "0x800699B4",
+      "textMod": "STUD",
+      "textOrig": "STUD",
+      "modified": false
+    },
+    {
+      "idx": 1006,
+      "ptrRam": "0x800C0298",
+      "strRam": "0x800699BC",
+      "textMod": "Weight",
+      "textOrig": "Weight",
+      "modified": false
+    },
+    {
+      "idx": 1007,
+      "ptrRam": "0x800C029C",
+      "strRam": "0x800699C4",
+      "textMod": "Wireframe",
+      "textOrig": "Wireframe",
+      "modified": false
+    },
+    {
+      "idx": 1008,
+      "ptrRam": "0x800C02A0",
+      "strRam": "0x800699D0",
+      "textMod": "Slow-Nic",
+      "textOrig": "Slow-Nic",
+      "modified": false
+    },
+    {
+      "idx": 1009,
+      "ptrRam": "0x800C02A4",
+      "strRam": "0x800699DC",
+      "textMod": "Cabecao!",
+      "textOrig": "Cabecao!",
+      "modified": false
+    },
+    {
+      "idx": 1010,
+      "ptrRam": "0x800C02A8",
+      "strRam": "0x800699E8",
+      "textMod": "Crianca ",
+      "textOrig": "Crianca ",
+      "modified": false
+    },
+    {
+      "idx": 1011,
+      "ptrRam": "0x800C02AC",
+      "strRam": "0x800699F4",
+      "textMod": "Sim mode",
+      "textOrig": "Sim mode",
+      "modified": false
+    },
+    {
+      "idx": 1012,
+      "ptrRam": "0x800C02B0",
+      "strRam": "0x80069A00",
+      "textMod": "Smooth",
+      "textOrig": "Smooth",
+      "modified": false
+    },
+    {
+      "idx": 1013,
+      "ptrRam": "0x800C02B4",
+      "strRam": "0x80069A08",
+      "textMod": "Big board",
+      "textOrig": "Big board",
+      "modified": false
+    },
+    {
+      "idx": 1014,
+      "ptrRam": "0x800C02B8",
+      "strRam": "0x80069A14",
+      "textMod": "High levels",
+      "textOrig": "High levels",
+      "modified": false
+    },
+    {
+      "idx": 1015,
+      "ptrRam": "0x800C02BC",
+      "strRam": "0x80069A20",
+      "textMod": "Wide levels",
+      "textOrig": "Wide levels",
+      "modified": false
+    },
+    {
+      "idx": 1016,
+      "ptrRam": "0x800C02C0",
+      "strRam": "0x80069A2C",
+      "textMod": "Moon physics",
+      "textOrig": "Moon physics",
+      "modified": false
+    },
+    {
+      "idx": 1017,
+      "ptrRam": "0x800C02C4",
+      "strRam": "0x80069A3C",
+      "textMod": "Disco mode",
+      "textOrig": "Disco mode",
+      "modified": false
+    },
+    {
+      "idx": 1018,
+      "ptrRam": "0x800C02C8",
+      "strRam": "0x80069A48",
+      "textMod": "Level flip",
+      "textOrig": "Level flip",
+      "modified": false
+    },
+    {
+      "idx": 1019,
+      "ptrRam": "0x800C02CC",
+      "strRam": "0x80069A54",
+      "textMod": "McSqueeb",
+      "textOrig": "McSqueeb",
+      "modified": false
+    },
+    {
+      "idx": 1020,
+      "ptrRam": "0x800C02D0",
+      "strRam": "0x80069A60",
+      "textMod": "Spider-Man",
+      "textOrig": "Spider-Man",
+      "modified": false
+    },
+    {
+      "idx": 1021,
+      "ptrRam": "0x800C02D4",
+      "strRam": "0x80069A6C",
+      "textMod": "Officer Dick",
+      "textOrig": "Officer Dick",
+      "modified": false
+    },
+    {
+      "idx": 1022,
+      "ptrRam": "0x800C02D8",
+      "strRam": "0x80069A7C",
+      "textMod": "Select",
+      "textOrig": "Select",
+      "modified": false
+    },
+    {
+      "idx": 1023,
+      "ptrRam": "0x800C02DC",
+      "strRam": "0x80069A84",
+      "textMod": "Accept",
+      "textOrig": "Accept",
+      "modified": false
+    },
+    {
+      "idx": 1024,
+      "ptrRam": "0x800C02E0",
+      "strRam": "0x80069A8C",
+      "textMod": "Back",
+      "textOrig": "Back",
+      "modified": false
+    },
+    {
+      "idx": 1025,
+      "ptrRam": "0x800C02E4",
+      "strRam": "0x80069A94",
+      "textMod": "Change",
+      "textOrig": "Change",
+      "modified": false
+    },
+    {
+      "idx": 1026,
+      "ptrRam": "0x800C02E8",
+      "strRam": "0x80069A9C",
+      "textMod": "Rotate",
+      "textOrig": "Rotate",
+      "modified": false
+    },
+    {
+      "idx": 1027,
+      "ptrRam": "0x800C02EC",
+      "strRam": "0x80069AA4",
+      "textMod": "Delete",
+      "textOrig": "Delete",
+      "modified": false
+    },
+    {
+      "idx": 1028,
+      "ptrRam": "0x800C02F0",
+      "strRam": "0x80069AAC",
+      "textMod": "Load",
+      "textOrig": "Load",
+      "modified": false
+    },
+    {
+      "idx": 1029,
+      "ptrRam": "0x800C02F4",
+      "strRam": "0x80069AB4",
+      "textMod": "Bio",
+      "textOrig": "Bio",
+      "modified": false
+    },
+    {
+      "idx": 1030,
+      "ptrRam": "0x800C02F8",
+      "strRam": "0x80069AB8",
+      "textMod": "yes",
+      "textOrig": "yes",
+      "modified": false
+    },
+    {
+      "idx": 1031,
+      "ptrRam": "0x800C02FC",
+      "strRam": "0x80069ABC",
+      "textMod": "no",
+      "textOrig": "no",
+      "modified": false
+    },
+    {
+      "idx": 1032,
+      "ptrRam": "0x800C0300",
+      "strRam": "0x80069AC0",
+      "textMod": "Bonus 100",
+      "textOrig": "Bonus 100",
+      "modified": false
+    },
+    {
+      "idx": 1033,
+      "ptrRam": "0x800C0304",
+      "strRam": "0x80069ACC",
+      "textMod": "Bonus 200",
+      "textOrig": "Bonus 200",
+      "modified": false
+    },
+    {
+      "idx": 1034,
+      "ptrRam": "0x800C0308",
+      "strRam": "0x80069AD8",
+      "textMod": "Bonus 500",
+      "textOrig": "Bonus 500",
+      "modified": false
+    },
+    {
+      "idx": 1035,
+      "ptrRam": "0x800C030C",
+      "strRam": "0x80069AE4",
+      "textMod": "250 Conto!!!",
+      "textOrig": "250 Conto!!!",
+      "modified": false
+    },
+    {
+      "idx": 1036,
+      "ptrRam": "0x800C0310",
+      "strRam": "0x80069AF4",
+      "textMod": "50 Conto",
+      "textOrig": "50 Conto",
+      "modified": false
+    },
+    {
+      "idx": 1037,
+      "ptrRam": "0x800C0314",
+      "strRam": "0x80069B00",
+      "textMod": "100 Conto!",
+      "textOrig": "100 Conto!",
+      "modified": false
+    },
+    {
+      "idx": 1038,
+      "ptrRam": "0x800C0318",
+      "strRam": "0x80069B0C",
+      "textMod": "%s Colete Lixo",
+      "textOrig": "%s Colete Lixo",
+      "modified": false
+    },
+    {
+      "idx": 1039,
+      "ptrRam": "0x800C031C",
+      "strRam": "0x80069B1C",
+      "textMod": "Career Total",
+      "textOrig": "Career Total",
+      "modified": false
+    },
+    {
+      "idx": 1040,
+      "ptrRam": "0x800C0320",
+      "strRam": "0x80069B2C",
+      "textMod": "Congratulations",
+      "textOrig": "Congratulations",
+      "modified": false
+    },
+    {
+      "idx": 1041,
+      "ptrRam": "0x800C0324",
+      "strRam": "0x80069B3C",
+      "textMod": "You opened a new level",
+      "textOrig": "You opened a new level",
+      "modified": false
+    },
+    {
+      "idx": 1042,
+      "ptrRam": "0x800C0328",
+      "strRam": "0x80069B54",
+      "textMod": "Go there now?",
+      "textOrig": "Go there now?",
+      "modified": false
+    },
+    {
+      "idx": 1043,
+      "ptrRam": "0x800C032C",
+      "strRam": "0x80069B64",
+      "textMod": "Done",
+      "textOrig": "Done",
+      "modified": false
+    },
+    {
+      "idx": 1044,
+      "ptrRam": "0x800C0330",
+      "strRam": "0x80069B6C",
+      "textMod": "Remember:",
+      "textOrig": "Remember:",
+      "modified": false
+    },
+    {
+      "idx": 1045,
+      "ptrRam": "0x800C0334",
+      "strRam": "0x80069B78",
+      "textMod": "YOU CAN SPEND Your",
+      "textOrig": "YOU CAN SPEND Your",
+      "modified": false
+    },
+    {
+      "idx": 1046,
+      "ptrRam": "0x800C0338",
+      "strRam": "0x80069B8C",
+      "textMod": "EARNINGS ON NEW",
+      "textOrig": "EARNINGS ON NEW",
+      "modified": false
+    },
+    {
+      "idx": 1047,
+      "ptrRam": "0x800C033C",
+      "strRam": "0x80069B9C",
+      "textMod": "STATS, TRICKS AND DECKS",
+      "textOrig": "STATS, TRICKS AND DECKS",
+      "modified": false
+    },
+    {
+      "idx": 1048,
+      "ptrRam": "0x800C0340",
+      "strRam": "0x80069BB4",
+      "textMod": "DO THIS NOW?",
+      "textOrig": "DO THIS NOW?",
+      "modified": false
+    },
+    {
+      "idx": 1049,
+      "ptrRam": "0x800C0344",
+      "strRam": "0x80069BC4",
+      "textMod": "Tip:",
+      "textOrig": "Tip:",
+      "modified": false
+    },
+    {
+      "idx": 1050,
+      "ptrRam": "0x800C0348",
+      "strRam": "0x80069BCC",
+      "textMod": "Pague pra nao cair!",
+      "textOrig": "Pague pra nao cair!",
+      "modified": false
+    },
+    {
+      "idx": 1051,
+      "ptrRam": "0x800C034C",
+      "strRam": "0x80069BE0",
+      "textMod": "pra deixar de ser ruim.",
+      "textOrig": "pra deixar de ser ruim.",
+      "modified": false
+    },
+    {
+      "idx": 1052,
+      "ptrRam": "0x800C0350",
+      "strRam": "0x80069BF8",
+      "textMod": " ",
+      "textOrig": " ",
+      "modified": false
+    },
+    {
+      "idx": 1053,
+      "ptrRam": "0x800C0354",
+      "strRam": "0x80069BFC",
+      "textMod": "DO THIS NOW?",
+      "textOrig": "DO THIS NOW?",
+      "modified": false
+    },
+    {
+      "idx": 1054,
+      "ptrRam": "0x800C0358",
+      "strRam": "0x80069C0C",
+      "textMod": "You're It",
+      "textOrig": "You're It",
+      "modified": false
+    },
+    {
+      "idx": 1055,
+      "ptrRam": "0x800C035C",
+      "strRam": "0x80069C18",
+      "textMod": "Run Away",
+      "textOrig": "Run Away",
+      "modified": false
+    },
+    {
+      "idx": 1056,
+      "ptrRam": "0x800C0360",
+      "strRam": "0x80069C24",
+      "textMod": "10 Seconds",
+      "textOrig": "10 Seconds",
+      "modified": false
+    },
+    {
+      "idx": 1057,
+      "ptrRam": "0x800C0364",
+      "strRam": "0x80069C30",
+      "textMod": "Player One Is It",
+      "textOrig": "Player One Is It",
+      "modified": false
+    },
+    {
+      "idx": 1058,
+      "ptrRam": "0x800C0368",
+      "strRam": "0x80069C44",
+      "textMod": "Player Two Is It",
+      "textOrig": "Player Two Is It",
+      "modified": false
+    },
+    {
+      "idx": 1059,
+      "ptrRam": "0x800C036C",
+      "strRam": "0x80069C58",
+      "textMod": "demo mode",
+      "textOrig": "demo mode",
+      "modified": false
+    },
+    {
+      "idx": 1060,
+      "ptrRam": "0x800C0370",
+      "strRam": "0x80069C64",
+      "textMod": "Noob 01!",
+      "textOrig": "Noob 01!",
+      "modified": false
+    },
+    {
+      "idx": 1061,
+      "ptrRam": "0x800C0374",
+      "strRam": "0x80069C70",
+      "textMod": "Noob 02!",
+      "textOrig": "Noob 02!",
+      "modified": false
+    },
+    {
+      "idx": 1062,
+      "ptrRam": "0x800C0378",
+      "strRam": "0x80069C7C",
+      "textMod": "Tags",
+      "textOrig": "Tags",
+      "modified": false
+    },
+    {
+      "idx": 1063,
+      "ptrRam": "0x800C037C",
+      "strRam": "0x80069C84",
+      "textMod": "Steals",
+      "textOrig": "Steals",
+      "modified": false
+    },
+    {
+      "idx": 1064,
+      "ptrRam": "0x800C0380",
+      "strRam": "0x80069C8C",
+      "textMod": "high",
+      "textOrig": "high",
+      "modified": false
+    },
+    {
+      "idx": 1065,
+      "ptrRam": "0x800C0384",
+      "strRam": "0x80069C94",
+      "textMod": "wins",
+      "textOrig": "wins",
+      "modified": false
+    },
+    {
+      "idx": 1066,
+      "ptrRam": "0x800C0388",
+      "strRam": "0x80069C9C",
+      "textMod": "Losses",
+      "textOrig": "Losses",
+      "modified": false
+    },
+    {
+      "idx": 1067,
+      "ptrRam": "0x800C038C",
+      "strRam": "0x80069CA4",
+      "textMod": "Streak",
+      "textOrig": "Streak",
+      "modified": false
+    },
+    {
+      "idx": 1068,
+      "ptrRam": "0x800C0390",
+      "strRam": "0x80069CAC",
+      "textMod": "Select Time",
+      "textOrig": "Select Time",
+      "modified": false
+    },
+    {
+      "idx": 1069,
+      "ptrRam": "0x800C0394",
+      "strRam": "0x80069CB8",
+      "textMod": "Noob 1 fez so isso",
+      "textOrig": "Noob 1 fez so isso",
+      "modified": false
+    },
+    {
+      "idx": 1070,
+      "ptrRam": "0x800C0398",
+      "strRam": "0x80069CCC",
+      "textMod": "Noob 2 fez so isso",
+      "textOrig": "Noob 2 fez so isso",
+      "modified": false
+    },
+    {
+      "idx": 1071,
+      "ptrRam": "0x800C039C",
+      "strRam": "0x80069CE0",
+      "textMod": "Mico do noob 1",
+      "textOrig": "Mico do noob 1",
+      "modified": false
+    },
+    {
+      "idx": 1072,
+      "ptrRam": "0x800C03A0",
+      "strRam": "0x80069CF0",
+      "textMod": "Mico do noob 2",
+      "textOrig": "Mico do noob 2",
+      "modified": false
+    },
+    {
+      "idx": 1073,
+      "ptrRam": "0x800C03A4",
+      "strRam": "0x80069D00",
+      "textMod": "Time is up",
+      "textOrig": "Time is up",
+      "modified": false
+    },
+    {
+      "idx": 1074,
+      "ptrRam": "0x800C03A8",
+      "strRam": "0x80069D0C",
+      "textMod": "Se Fudeu!",
+      "textOrig": "Se Fudeu!",
+      "modified": false
+    },
+    {
+      "idx": 1075,
+      "ptrRam": "0x800C03AC",
+      "strRam": "0x80069D18",
+      "textMod": "Tie",
+      "textOrig": "Tie",
+      "modified": false
+    },
+    {
+      "idx": 1076,
+      "ptrRam": "0x800C03B0",
+      "strRam": "0x80069D1C",
+      "textMod": "Player two wins",
+      "textOrig": "Player two wins",
+      "modified": false
+    },
+    {
+      "idx": 1077,
+      "ptrRam": "0x800C03B4",
+      "strRam": "0x80069D2C",
+      "textMod": "Player one wins",
+      "textOrig": "Player one wins",
+      "modified": false
+    },
+    {
+      "idx": 1078,
+      "ptrRam": "0x800C03B8",
+      "strRam": "0x80069D3C",
+      "textMod": "NO SCORE   SWITCH",
+      "textOrig": "NO SCORE   SWITCH",
+      "modified": false
+    },
+    {
+      "idx": 1079,
+      "ptrRam": "0x800C03BC",
+      "strRam": "0x80069D50",
+      "textMod": "Push",
+      "textOrig": "Push",
+      "modified": false
+    },
+    {
+      "idx": 1080,
+      "ptrRam": "0x800C03C0",
+      "strRam": "0x80069D58",
+      "textMod": "You are an",
+      "textOrig": "You are an",
+      "modified": false
+    },
+    {
+      "idx": 1081,
+      "ptrRam": "0x800C03C4",
+      "strRam": "0x80069D64",
+      "textMod": "you are a",
+      "textOrig": "you are a",
+      "modified": false
+    },
+    {
+      "idx": 1082,
+      "ptrRam": "0x800C03C8",
+      "strRam": "0x80069D70",
+      "textMod": "Switch",
+      "textOrig": "Switch",
+      "modified": false
+    },
+    {
+      "idx": 1083,
+      "ptrRam": "0x800C03CC",
+      "strRam": "0x80069D78",
+      "textMod": "Draw",
+      "textOrig": "Draw",
+      "modified": false
+    },
+    {
+      "idx": 1084,
+      "ptrRam": "0x800C03D0",
+      "strRam": "0x80069D80",
+      "textMod": "Score Set At %d",
+      "textOrig": "Score Set At %d",
+      "modified": false
+    },
+    {
+      "idx": 1085,
+      "ptrRam": "0x800C03D4",
+      "strRam": "0x80069D90",
+      "textMod": "Going For %d",
+      "textOrig": "Going For %d",
+      "modified": false
+    },
+    {
+      "idx": 1086,
+      "ptrRam": "0x800C03D8",
+      "strRam": "0x80069DA0",
+      "textMod": "You scored %d",
+      "textOrig": "You scored %d",
+      "modified": false
+    },
+    {
+      "idx": 1087,
+      "ptrRam": "0x800C03DC",
+      "strRam": "0x80069DB0",
+      "textMod": "noob lixo! %d",
+      "textOrig": "noob lixo! %d",
+      "modified": false
+    },
+    {
+      "idx": 1088,
+      "ptrRam": "0x800C03E0",
+      "strRam": "0x80069DC0",
+      "textMod": "noob lixo! %d",
+      "textOrig": "noob lixo! %d",
+      "modified": false
+    },
+    {
+      "idx": 1089,
+      "ptrRam": "0x800C03E4",
+      "strRam": "0x80069DD0",
+      "textMod": "Enter horse word:",
+      "textOrig": "Enter horse word:",
+      "modified": false
+    },
+    {
+      "idx": 1090,
+      "ptrRam": "0x800C03E8",
+      "strRam": "0x80069DE4",
+      "textMod": "One Minute",
+      "textOrig": "One Minute",
+      "modified": false
+    },
+    {
+      "idx": 1091,
+      "ptrRam": "0x800C03EC",
+      "strRam": "0x80069DF0",
+      "textMod": "Two Minutes",
+      "textOrig": "Two Minutes",
+      "modified": false
+    },
+    {
+      "idx": 1092,
+      "ptrRam": "0x800C03F0",
+      "strRam": "0x80069DFC",
+      "textMod": "Five Minutes",
+      "textOrig": "Five Minutes",
+      "modified": false
+    },
+    {
+      "idx": 1093,
+      "ptrRam": "0x800C03F4",
+      "strRam": "0x80069E0C",
+      "textMod": "Ten Minutes",
+      "textOrig": "Ten Minutes",
+      "modified": false
+    },
+    {
+      "idx": 1094,
+      "ptrRam": "0x800C03F8",
+      "strRam": "0x80069E18",
+      "textMod": "Lista Noob!",
+      "textOrig": "Lista Noob!",
+      "modified": false
+    },
+    {
+      "idx": 1095,
+      "ptrRam": "0x800C03FC",
+      "strRam": "0x80069E24",
+      "textMod": "End Game",
+      "textOrig": "End Game",
+      "modified": false
+    },
+    {
+      "idx": 1096,
+      "ptrRam": "0x800C0400",
+      "strRam": "0x80069E30",
+      "textMod": "End Run",
+      "textOrig": "End Run",
+      "modified": false
+    },
+    {
+      "idx": 1097,
+      "ptrRam": "0x800C0404",
+      "strRam": "0x80069E38",
+      "textMod": "No replay files",
+      "textOrig": "No replay files",
+      "modified": false
+    },
+    {
+      "idx": 1098,
+      "ptrRam": "0x800C0408",
+      "strRam": "0x80069E48",
+      "textMod": "No career files",
+      "textOrig": "No career files",
+      "modified": false
+    },
+    {
+      "idx": 1099,
+      "ptrRam": "0x800C040C",
+      "strRam": "0x80069E58",
+      "textMod": "Salvar Choro",
+      "textOrig": "Salvar Choro",
+      "modified": false
+    },
+    {
+      "idx": 1100,
+      "ptrRam": "0x800C0410",
+      "strRam": "0x80069E68",
+      "textMod": "Aperta lixo",
+      "textOrig": "Aperta lixo",
+      "modified": false
+    },
+    {
+      "idx": 1101,
+      "ptrRam": "0x800C0414",
+      "strRam": "0x80069E74",
+      "textMod": "On",
+      "textOrig": "On",
+      "modified": false
+    },
+    {
+      "idx": 1102,
+      "ptrRam": "0x800C0418",
+      "strRam": "0x80069E78",
+      "textMod": "Off",
+      "textOrig": "Off",
+      "modified": false
+    },
+    {
+      "idx": 1103,
+      "ptrRam": "0x800C041C",
+      "strRam": "0x80069E7C",
+      "textMod": "Veja denovo",
+      "textOrig": "Veja denovo",
+      "modified": false
+    },
+    {
+      "idx": 1104,
+      "ptrRam": "0x800C0420",
+      "strRam": "0x80069E88",
+      "textMod": "Highlights",
+      "textOrig": "Highlights",
+      "modified": false
+    },
+    {
+      "idx": 1105,
+      "ptrRam": "0x800C0424",
+      "strRam": "0x80069E94",
+      "textMod": "Save Replay",
+      "textOrig": "Save Replay",
+      "modified": false
+    },
+    {
+      "idx": 1106,
+      "ptrRam": "0x800C0428",
+      "strRam": "0x80069EA0",
+      "textMod": "Save Video To Disk",
+      "textOrig": "Save Video To Disk",
+      "modified": false
+    },
+    {
+      "idx": 1107,
+      "ptrRam": "0x800C042C",
+      "strRam": "0x80069EB4",
+      "textMod": "Load Replay",
+      "textOrig": "Load Replay",
+      "modified": false
+    },
+    {
+      "idx": 1108,
+      "ptrRam": "0x800C0430",
+      "strRam": "0x80069EC0",
+      "textMod": "Exit",
+      "textOrig": "Exit",
+      "modified": false
+    },
+    {
+      "idx": 1109,
+      "ptrRam": "0x800C0434",
+      "strRam": "0x80069EC8",
+      "textMod": "Save Career",
+      "textOrig": "Save Career",
+      "modified": false
+    },
+    {
+      "idx": 1110,
+      "ptrRam": "0x800C0438",
+      "strRam": "0x80069ED4",
+      "textMod": "Retry",
+      "textOrig": "Retry",
+      "modified": false
+    },
+    {
+      "idx": 1111,
+      "ptrRam": "0x800C043C",
+      "strRam": "0x80069EDC",
+      "textMod": "Resetar seu mico!  ",
+      "textOrig": "Resetar seu mico!  ",
+      "modified": false
+    },
+    {
+      "idx": 1112,
+      "ptrRam": "0x800C0440",
+      "strRam": "0x80069EF0",
+      "textMod": "Mude de Fase",
+      "textOrig": "Mude de Fase",
+      "modified": false
+    },
+    {
+      "idx": 1113,
+      "ptrRam": "0x800C0444",
+      "strRam": "0x80069F00",
+      "textMod": "Back to Editor",
+      "textOrig": "Back to Editor",
+      "modified": false
+    },
+    {
+      "idx": 1114,
+      "ptrRam": "0x800C0448",
+      "strRam": "0x80069F10",
+      "textMod": "Limpa a cartera",
+      "textOrig": "Limpa a cartera",
+      "modified": false
+    },
+    {
+      "idx": 1115,
+      "ptrRam": "0x800C044C",
+      "strRam": "0x80069F20",
+      "textMod": "Watch replay",
+      "textOrig": "Watch replay",
+      "modified": false
+    },
+    {
+      "idx": 1116,
+      "ptrRam": "0x800C0450",
+      "strRam": "0x80069F30",
+      "textMod": "Main Menu",
+      "textOrig": "Main Menu",
+      "modified": false
+    },
+    {
+      "idx": 1117,
+      "ptrRam": "0x800C0454",
+      "strRam": "0x80069F3C",
+      "textMod": "Parabens seu lixo ",
+      "textOrig": "Parabens seu lixo ",
+      "modified": false
+    },
+    {
+      "idx": 1118,
+      "ptrRam": "0x800C0458",
+      "strRam": "0x80069F50",
+      "textMod": "Milagre fez %d metas!",
+      "textOrig": "Milagre fez %d metas!",
+      "modified": false
+    },
+    {
+      "idx": 1119,
+      "ptrRam": "0x800C045C",
+      "strRam": "0x80069F68",
+      "textMod": "Pontuacao ",
+      "textOrig": "Pontuacao ",
+      "modified": false
+    },
+    {
+      "idx": 1120,
+      "ptrRam": "0x800C0460",
+      "strRam": "0x80069F74",
+      "textMod": "Pura cagada",
+      "textOrig": "Pura cagada",
+      "modified": false
+    },
+    {
+      "idx": 1121,
+      "ptrRam": "0x800C0464",
+      "strRam": "0x80069F80",
+      "textMod": "Lenda Noob",
+      "textOrig": "Lenda Noob",
+      "modified": false
+    },
+    {
+      "idx": 1122,
+      "ptrRam": "0x800C0468",
+      "strRam": "0x80069F8C",
+      "textMod": "Micos Feitos!",
+      "textOrig": "Micos Feitos!",
+      "modified": false
+    },
+    {
+      "idx": 1123,
+      "ptrRam": "0x800C046C",
+      "strRam": "0x80069F9C",
+      "textMod": "Tricks Landed",
+      "textOrig": "Tricks Landed",
+      "modified": false
+    },
+    {
+      "idx": 1124,
+      "ptrRam": "0x800C0470",
+      "strRam": "0x80069FAC",
+      "textMod": "Bails",
+      "textOrig": "Bails",
+      "modified": false
+    },
+    {
+      "idx": 1125,
+      "ptrRam": "0x800C0474",
+      "strRam": "0x80069FB4",
+      "textMod": "Best Combo",
+      "textOrig": "Best Combo",
+      "modified": false
+    },
+    {
+      "idx": 1126,
+      "ptrRam": "0x800C0478",
+      "strRam": "0x80069FC0",
+      "textMod": "None",
+      "textOrig": "None",
+      "modified": false
+    },
+    {
+      "idx": 1127,
+      "ptrRam": "0x800C047C",
+      "strRam": "0x80069FC8",
+      "textMod": "Best Combo - %d Nooobs - %d Points",
+      "textOrig": "Best Combo - %d Nooobs - %d Points",
+      "modified": false
+    },
+    {
+      "idx": 1128,
+      "ptrRam": "0x800C0480",
+      "strRam": "0x80069FEC",
+      "textMod": "Best Combo - %d Trick - %d Points",
+      "textOrig": "Best Combo - %d Trick - %d Points",
+      "modified": false
+    },
+    {
+      "idx": 1129,
+      "ptrRam": "0x800C0484",
+      "strRam": "0x8006A010",
+      "textMod": "Are you sure?",
+      "textOrig": "Are you sure?",
+      "modified": false
+    },
+    {
+      "idx": 1130,
+      "ptrRam": "0x800C0488",
+      "strRam": "0x8006A020",
+      "textMod": "Car plant",
+      "textOrig": "Car plant",
+      "modified": false
+    },
+    {
+      "idx": 1131,
+      "ptrRam": "0x800C048C",
+      "strRam": "0x8006A02C",
+      "textMod": "Bull plant",
+      "textOrig": "Bull plant",
+      "modified": false
+    },
+    {
+      "idx": 1132,
+      "ptrRam": "0x800C0490",
+      "strRam": "0x8006A038",
+      "textMod": "Next Heat",
+      "textOrig": "Next Heat",
+      "modified": false
+    },
+    {
+      "idx": 1133,
+      "ptrRam": "0x800C0494",
+      "strRam": "0x8006A044",
+      "textMod": "Acaba essa bost",
+      "textOrig": "Acaba essa bost",
+      "modified": false
+    },
+    {
+      "idx": 1134,
+      "ptrRam": "0x800C0498",
+      "strRam": "0x8006A054",
+      "textMod": "Volte pra sofrer!    ",
+      "textOrig": "Volte pra sofrer!    ",
+      "modified": false
+    },
+    {
+      "idx": 1135,
+      "ptrRam": "0x800C049C",
+      "strRam": "0x8006A06C",
+      "textMod": "blue steals!",
+      "textOrig": "blue steals!",
+      "modified": false
+    },
+    {
+      "idx": 1136,
+      "ptrRam": "0x800C04A0",
+      "strRam": "0x8006A07C",
+      "textMod": "red steals!",
+      "textOrig": "red steals!",
+      "modified": false
+    },
+    {
+      "idx": 1137,
+      "ptrRam": "0x800C04A4",
+      "strRam": "0x8006A088",
+      "textMod": "%s Noob scores",
+      "textOrig": "%s Noob scores",
+      "modified": false
+    },
+    {
+      "idx": 1138,
+      "ptrRam": "0x800C04A8",
+      "strRam": "0x8006A098",
+      "textMod": "Play to:",
+      "textOrig": "Play to:",
+      "modified": false
+    },
+    {
+      "idx": 1139,
+      "ptrRam": "0x800C04AC",
+      "strRam": "0x8006A0A4",
+      "textMod": "Change word",
+      "textOrig": "Change word",
+      "modified": false
+    },
+    {
+      "idx": 1140,
+      "ptrRam": "0x800C04B0",
+      "strRam": "0x8006A0B0",
+      "textMod": "Sound Levels",
+      "textOrig": "Sound Levels",
+      "modified": false
+    },
+    {
+      "idx": 1141,
+      "ptrRam": "0x800C04B4",
+      "strRam": "0x8006A0C0",
+      "textMod": "SFX level",
+      "textOrig": "SFX level",
+      "modified": false
+    },
+    {
+      "idx": 1142,
+      "ptrRam": "0x800C04B8",
+      "strRam": "0x8006A0CC",
+      "textMod": "Music level",
+      "textOrig": "Music level",
+      "modified": false
+    },
+    {
+      "idx": 1143,
+      "ptrRam": "0x800C04BC",
+      "strRam": "0x8006A0D8",
+      "textMod": "Skip track",
+      "textOrig": "Skip track",
+      "modified": false
+    },
+    {
+      "idx": 1144,
+      "ptrRam": "0x800C04C0",
+      "strRam": "0x8006A0E4",
+      "textMod": "Back",
+      "textOrig": "Back",
+      "modified": false
+    },
+    {
+      "idx": 1145,
+      "ptrRam": "0x800C04C4",
+      "strRam": "0x8006A0EC",
+      "textMod": "You get the letter",
+      "textOrig": "You get the letter",
+      "modified": false
+    },
+    {
+      "idx": 1146,
+      "ptrRam": "0x800C04C8",
+      "strRam": "0x8006A100",
+      "textMod": "Update save file",
+      "textOrig": "Update save file",
+      "modified": false
+    },
+    {
+      "idx": 1147,
+      "ptrRam": "0x800C04CC",
+      "strRam": "0x8006A114",
+      "textMod": "{X to exit   Square to pause}",
+      "textOrig": "{X to exit   Square to pause}",
+      "modified": false
+    },
+    {
+      "idx": 1148,
+      "ptrRam": "0x800C04D0",
+      "strRam": "0x8006A134",
+      "textMod": "{Circle to frame advance}",
+      "textOrig": "{Circle to frame advance}",
+      "modified": false
+    },
+    {
+      "idx": 1149,
+      "ptrRam": "0x800C04D4",
+      "strRam": "0x8006A150",
+      "textMod": "Aperta X Noob!     ",
+      "textOrig": "Aperta X Noob!     ",
+      "modified": false
+    },
+    {
+      "idx": 1150,
+      "ptrRam": "0x800C04D8",
+      "strRam": "0x8006A164",
+      "textMod": "Next Player",
+      "textOrig": "Next Player",
+      "modified": false
+    },
+    {
+      "idx": 1151,
+      "ptrRam": "0x800C04DC",
+      "strRam": "0x8006A170",
+      "textMod": "Custom Skater Roster",
+      "textOrig": "Custom Skater Roster",
+      "modified": false
+    },
+    {
+      "idx": 1152,
+      "ptrRam": "0x800C04E0",
+      "strRam": "0x8006A188",
+      "textMod": "Back",
+      "textOrig": "Back",
+      "modified": false
+    },
+    {
+      "idx": 1153,
+      "ptrRam": "0x800C04E4",
+      "strRam": "0x8006A190",
+      "textMod": "Continue",
+      "textOrig": "Continue",
+      "modified": false
+    },
+    {
+      "idx": 1154,
+      "ptrRam": "0x800C04E8",
+      "strRam": "0x8006A19C",
+      "textMod": "Appearance",
+      "textOrig": "Appearance",
+      "modified": false
+    },
+    {
+      "idx": 1155,
+      "ptrRam": "0x800C04EC",
+      "strRam": "0x8006A1A8",
+      "textMod": "Habilidades",
+      "textOrig": "Habilidades",
+      "modified": false
+    },
+    {
+      "idx": 1156,
+      "ptrRam": "0x800C04F0",
+      "strRam": "0x8006A1B4",
+      "textMod": "Manobras  ",
+      "textOrig": "Manobras  ",
+      "modified": false
+    },
+    {
+      "idx": 1157,
+      "ptrRam": "0x800C04F4",
+      "strRam": "0x8006A1C0",
+      "textMod": "Edit tricks",
+      "textOrig": "Edit tricks",
+      "modified": false
+    },
+    {
+      "idx": 1158,
+      "ptrRam": "0x800C04F8",
+      "strRam": "0x8006A1CC",
+      "textMod": "Compre SK8",
+      "textOrig": "Compre SK8",
+      "modified": false
+    },
+    {
+      "idx": 1159,
+      "ptrRam": "0x800C04FC",
+      "strRam": "0x8006A1D8",
+      "textMod": "Style",
+      "textOrig": "Style",
+      "modified": false
+    },
+    {
+      "idx": 1160,
+      "ptrRam": "0x800C0500",
+      "strRam": "0x8006A1E0",
+      "textMod": "Carregar Noob!",
+      "textOrig": "Carregar Noob!",
+      "modified": false
+    },
+    {
+      "idx": 1161,
+      "ptrRam": "0x800C0504",
+      "strRam": "0x8006A1F0",
+      "textMod": "Merda!!...",
+      "textOrig": "Merda!!...",
+      "modified": false
+    },
+    {
+      "idx": 1162,
+      "ptrRam": "0x800C0508",
+      "strRam": "0x8006A1FC",
+      "textMod": "Escolha Noob!",
+      "textOrig": "Escolha Noob!",
+      "modified": false
+    },
+    {
+      "idx": 1163,
+      "ptrRam": "0x800C050C",
+      "strRam": "0x8006A20C",
+      "textMod": "Noob  ",
+      "textOrig": "Noob  ",
+      "modified": false
+    },
+    {
+      "idx": 1164,
+      "ptrRam": "0x800C0510",
+      "strRam": "0x8006A214",
+      "textMod": "Difficulty",
+      "textOrig": "Difficulty",
+      "modified": false
+    },
+    {
+      "idx": 1165,
+      "ptrRam": "0x800C0514",
+      "strRam": "0x8006A220",
+      "textMod": "Amador!",
+      "textOrig": "Amador!",
+      "modified": false
+    },
+    {
+      "idx": 1166,
+      "ptrRam": "0x800C0518",
+      "strRam": "0x8006A228",
+      "textMod": "Pro",
+      "textOrig": "Pro",
+      "modified": false
+    },
+    {
+      "idx": 1167,
+      "ptrRam": "0x800C051C",
+      "strRam": "0x8006A22C",
+      "textMod": "Insane",
+      "textOrig": "Insane",
+      "modified": false
+    },
+    {
+      "idx": 1168,
+      "ptrRam": "0x800C0520",
+      "strRam": "0x8006A234",
+      "textMod": "Number of players",
+      "textOrig": "Number of players",
+      "modified": false
+    },
+    {
+      "idx": 1169,
+      "ptrRam": "0x800C0524",
+      "strRam": "0x8006A248",
+      "textMod": "Um Milagre aconteceu!!  ",
+      "textOrig": "Um Milagre aconteceu!!  ",
+      "modified": false
+    },
+    {
+      "idx": 1170,
+      "ptrRam": "0x800C0528",
+      "strRam": "0x8006A264",
+      "textMod": "You've triumphed as the",
+      "textOrig": "You've triumphed as the",
+      "modified": false
+    },
+    {
+      "idx": 1171,
+      "ptrRam": "0x800C052C",
+      "strRam": "0x8006A27C",
+      "textMod": "top Pro in the land.",
+      "textOrig": "top Pro in the land.",
+      "modified": false
+    },
+    {
+      "idx": 1172,
+      "ptrRam": "0x800C0530",
+      "strRam": "0x8006A294",
+      "textMod": "Check out your video then",
+      "textOrig": "Check out your video then",
+      "modified": false
+    },
+    {
+      "idx": 1173,
+      "ptrRam": "0x800C0534",
+      "strRam": "0x8006A2B0",
+      "textMod": "get out and go skate!",
+      "textOrig": "get out and go skate!",
+      "modified": false
+    },
+    {
+      "idx": 1174,
+      "ptrRam": "0x800C0538",
+      "strRam": "0x8006A2C8",
+      "textMod": "3 medalhas pro Noob!  ",
+      "textOrig": "3 medalhas pro Noob!  ",
+      "modified": false
+    },
+    {
+      "idx": 1175,
+      "ptrRam": "0x800C053C",
+      "strRam": "0x8006A2E0",
+      "textMod": "effort. Mas noobs preci",
+      "textOrig": "effort. Mas noobs preci",
+      "modified": false
+    },
+    {
+      "idx": 1176,
+      "ptrRam": "0x800C0540",
+      "strRam": "0x8006A2F8",
+      "textMod": "sao coletar todos os go",
+      "textOrig": "sao coletar todos os go",
+      "modified": false
+    },
+    {
+      "idx": 1177,
+      "ptrRam": "0x800C0544",
+      "strRam": "0x8006A310",
+      "textMod": "lds se quiser ser o lixo",
+      "textOrig": "lds se quiser ser o lixo",
+      "modified": false
+    },
+    {
+      "idx": 1178,
+      "ptrRam": "0x800C0548",
+      "strRam": "0x8006A32C",
+      "textMod": "Milagre acontece!",
+      "textOrig": "Milagre acontece!",
+      "modified": false
+    },
+    {
+      "idx": 1179,
+      "ptrRam": "0x800C054C",
+      "strRam": "0x8006A340",
+      "textMod": "Tenta ouro seu Noob",
+      "textOrig": "Tenta ouro seu Noob",
+      "modified": false
+    },
+    {
+      "idx": 1180,
+      "ptrRam": "0x800C0550",
+      "strRam": "0x8006A354",
+      "textMod": "Voce e ruim demais!",
+      "textOrig": "Voce e ruim demais!",
+      "modified": false
+    },
+    {
+      "idx": 1181,
+      "ptrRam": "0x800C0554",
+      "strRam": "0x8006A368",
+      "textMod": "Se Fudeu",
+      "textOrig": "Se Fudeu",
+      "modified": false
+    },
+    {
+      "idx": 1182,
+      "ptrRam": "0x800C0558",
+      "strRam": "0x8006A374",
+      "textMod": "1st noob!",
+      "textOrig": "1st noob!",
+      "modified": false
+    },
+    {
+      "idx": 1183,
+      "ptrRam": "0x800C055C",
+      "strRam": "0x8006A380",
+      "textMod": "2nd noob!",
+      "textOrig": "2nd noob!",
+      "modified": false
+    },
+    {
+      "idx": 1184,
+      "ptrRam": "0x800C0560",
+      "strRam": "0x8006A38C",
+      "textMod": "3rd noob!",
+      "textOrig": "3rd noob!",
+      "modified": false
+    },
+    {
+      "idx": 1185,
+      "ptrRam": "0x800C0564",
+      "strRam": "0x8006A398",
+      "textMod": "Classificacao do Lixo",
+      "textOrig": "Classificacao do Lixo",
+      "modified": false
+    },
+    {
+      "idx": 1186,
+      "ptrRam": "0x800C0568",
+      "strRam": "0x8006A3B0",
+      "textMod": "Heat",
+      "textOrig": "Heat",
+      "modified": false
+    },
+    {
+      "idx": 1187,
+      "ptrRam": "0x800C056C",
+      "strRam": "0x8006A3B8",
+      "textMod": "Total",
+      "textOrig": "Total",
+      "modified": false
+    },
+    {
+      "idx": 1188,
+      "ptrRam": "0x800C0570",
+      "strRam": "0x8006A3C0",
+      "textMod": "Noooob %d up next!",
+      "textOrig": "Noooob %d up next!",
+      "modified": false
+    },
+    {
+      "idx": 1189,
+      "ptrRam": "0x800C0574",
+      "strRam": "0x8006A3D4",
+      "textMod": "Esmola:     ",
+      "textOrig": "Esmola:     ",
+      "modified": false
+    },
+    {
+      "idx": 1190,
+      "ptrRam": "0x800C0578",
+      "strRam": "0x8006A3E4",
+      "textMod": "Noob   %d heat %d over!",
+      "textOrig": "Noob   %d heat %d over!",
+      "modified": false
+    },
+    {
+      "idx": 1191,
+      "ptrRam": "0x800C057C",
+      "strRam": "0x8006A3FC",
+      "textMod": "Julgamento   ",
+      "textOrig": "Julgamento   ",
+      "modified": false
+    },
+    {
+      "idx": 1192,
+      "ptrRam": "0x800C0580",
+      "strRam": "0x8006A40C",
+      "textMod": "Troxa",
+      "textOrig": "Troxa",
+      "modified": false
+    },
+    {
+      "idx": 1193,
+      "ptrRam": "0x800C0584",
+      "strRam": "0x8006A414",
+      "textMod": "Noob   %d vai",
+      "textOrig": "Noob   %d vai",
+      "modified": false
+    },
+    {
+      "idx": 1194,
+      "ptrRam": "0x800C0588",
+      "strRam": "0x8006A424",
+      "textMod": "Noob   %d vai sofrer",
+      "textOrig": "Noob   %d vai sofrer",
+      "modified": false
+    },
+    {
+      "idx": 1195,
+      "ptrRam": "0x800C058C",
+      "strRam": "0x8006A43C",
+      "textMod": "Score",
+      "textOrig": "Score",
+      "modified": false
+    },
+    {
+      "idx": 1196,
+      "ptrRam": "0x800C0590",
+      "strRam": "0x8006A444",
+      "textMod": "Merda!!",
+      "textOrig": "Merda!!",
+      "modified": false
+    },
+    {
+      "idx": 1197,
+      "ptrRam": "0x800C0594",
+      "strRam": "0x8006A44C",
+      "textMod": "Continue aq Ze!",
+      "textOrig": "Continue aq Ze!",
+      "modified": false
+    },
+    {
+      "idx": 1198,
+      "ptrRam": "0x800C0598",
+      "strRam": "0x8006A45C",
+      "textMod": "Comece dnv",
+      "textOrig": "Comece dnv",
+      "modified": false
+    },
+    {
+      "idx": 1199,
+      "ptrRam": "0x800C059C",
+      "strRam": "0x8006A468",
+      "textMod": "Load career",
+      "textOrig": "Load career",
+      "modified": false
+    },
+    {
+      "idx": 1200,
+      "ptrRam": "0x800C05A0",
+      "strRam": "0x8006A474",
+      "textMod": "Name",
+      "textOrig": "Name",
+      "modified": false
+    },
+    {
+      "idx": 1201,
+      "ptrRam": "0x800C05A4",
+      "strRam": "0x8006A47C",
+      "textMod": "Hometown",
+      "textOrig": "Hometown",
+      "modified": false
+    },
+    {
+      "idx": 1202,
+      "ptrRam": "0x800C05A8",
+      "strRam": "0x8006A488",
+      "textMod": "Age",
+      "textOrig": "Age",
+      "modified": false
+    },
+    {
+      "idx": 1203,
+      "ptrRam": "0x800C05AC",
+      "strRam": "0x8006A48C",
+      "textMod": "Style",
+      "textOrig": "Style",
+      "modified": false
+    },
+    {
+      "idx": 1204,
+      "ptrRam": "0x800C05B0",
+      "strRam": "0x8006A494",
+      "textMod": "Stance",
+      "textOrig": "Stance",
+      "modified": false
+    },
+    {
+      "idx": 1205,
+      "ptrRam": "0x800C05B4",
+      "strRam": "0x8006A49C",
+      "textMod": "Weight",
+      "textOrig": "Weight",
+      "modified": false
+    },
+    {
+      "idx": 1206,
+      "ptrRam": "0x800C05B8",
+      "strRam": "0x8006A4A4",
+      "textMod": "Music",
+      "textOrig": "Music",
+      "modified": false
+    },
+    {
+      "idx": 1207,
+      "ptrRam": "0x800C05BC",
+      "strRam": "0x8006A4AC",
+      "textMod": "Complexion",
+      "textOrig": "Complexion",
+      "modified": false
+    },
+    {
+      "idx": 1208,
+      "ptrRam": "0x800C05C0",
+      "strRam": "0x8006A4B8",
+      "textMod": "Head",
+      "textOrig": "Head",
+      "modified": false
+    },
+    {
+      "idx": 1209,
+      "ptrRam": "0x800C05C4",
+      "strRam": "0x8006A4C0",
+      "textMod": "Cap color",
+      "textOrig": "Cap color",
+      "modified": false
+    },
+    {
+      "idx": 1210,
+      "ptrRam": "0x800C05C8",
+      "strRam": "0x8006A4CC",
+      "textMod": "Torso",
+      "textOrig": "Torso",
+      "modified": false
+    },
+    {
+      "idx": 1211,
+      "ptrRam": "0x800C05CC",
+      "strRam": "0x8006A4D4",
+      "textMod": "Logo",
+      "textOrig": "Logo",
+      "modified": false
+    },
+    {
+      "idx": 1212,
+      "ptrRam": "0x800C05D0",
+      "strRam": "0x8006A4DC",
+      "textMod": "Tattoo",
+      "textOrig": "Tattoo",
+      "modified": false
+    },
+    {
+      "idx": 1213,
+      "ptrRam": "0x800C05D4",
+      "strRam": "0x8006A4E4",
+      "textMod": "Shirt color",
+      "textOrig": "Shirt color",
+      "modified": false
+    },
+    {
+      "idx": 1214,
+      "ptrRam": "0x800C05D8",
+      "strRam": "0x8006A4F0",
+      "textMod": "Sleeve color",
+      "textOrig": "Sleeve color",
+      "modified": false
+    },
+    {
+      "idx": 1215,
+      "ptrRam": "0x800C05DC",
+      "strRam": "0x8006A500",
+      "textMod": "Legs",
+      "textOrig": "Legs",
+      "modified": false
+    },
+    {
+      "idx": 1216,
+      "ptrRam": "0x800C05E0",
+      "strRam": "0x8006A508",
+      "textMod": "Pants color",
+      "textOrig": "Pants color",
+      "modified": false
+    },
+    {
+      "idx": 1217,
+      "ptrRam": "0x800C05E4",
+      "strRam": "0x8006A514",
+      "textMod": "Shins",
+      "textOrig": "Shins",
+      "modified": false
+    },
+    {
+      "idx": 1218,
+      "ptrRam": "0x800C05E8",
+      "strRam": "0x8006A51C",
+      "textMod": "Shoes",
+      "textOrig": "Shoes",
+      "modified": false
+    },
+    {
+      "idx": 1219,
+      "ptrRam": "0x800C05EC",
+      "strRam": "0x8006A524",
+      "textMod": "None",
+      "textOrig": "None",
+      "modified": false
+    },
+    {
+      "idx": 1220,
+      "ptrRam": "0x800C05F0",
+      "strRam": "0x8006A52C",
+      "textMod": "Unavailable",
+      "textOrig": "Unavailable",
+      "modified": false
+    },
+    {
+      "idx": 1221,
+      "ptrRam": "0x800C05F4",
+      "strRam": "0x8006A538",
+      "textMod": "lbs",
+      "textOrig": "lbs",
+      "modified": false
+    },
+    {
+      "idx": 1222,
+      "ptrRam": "0x800C05F8",
+      "strRam": "0x8006A53C",
+      "textMod": "Enter name:",
+      "textOrig": "Enter name:",
+      "modified": false
+    },
+    {
+      "idx": 1223,
+      "ptrRam": "0x800C05FC",
+      "strRam": "0x8006A548",
+      "textMod": "Enter hometown:",
+      "textOrig": "Enter hometown:",
+      "modified": false
+    },
+    {
+      "idx": 1224,
+      "ptrRam": "0x800C0600",
+      "strRam": "0x8006A558",
+      "textMod": "Type",
+      "textOrig": "Type",
+      "modified": false
+    },
+    {
+      "idx": 1225,
+      "ptrRam": "0x800C0604",
+      "strRam": "0x8006A560",
+      "textMod": "Save skater into career file",
+      "textOrig": "Save skater into career file",
+      "modified": false
+    },
+    {
+      "idx": 1226,
+      "ptrRam": "0x800C0608",
+      "strRam": "0x8006A580",
+      "textMod": "Are you sure?",
+      "textOrig": "Are you sure?",
+      "modified": false
+    },
+    {
+      "idx": 1227,
+      "ptrRam": "0x800C060C",
+      "strRam": "0x8006A590",
+      "textMod": "Warning: Unsaved skaters will be lost if you turn off your Playstation without saving. Continue?",
+      "textOrig": "Warning: Unsaved skaters will be lost if you turn off your Playstation without saving. Continue?",
+      "modified": false
+    },
+    {
+      "idx": 1228,
+      "ptrRam": "0x800C0610",
+      "strRam": "0x8006A5F4",
+      "textMod": "Do you want to delete&[%s]?",
+      "textOrig": "Do you want to delete&[%s]?",
+      "modified": false
+    },
+    {
+      "idx": 1229,
+      "ptrRam": "0x800C0614",
+      "strRam": "0x8006A610",
+      "textMod": "Warning: loading a",
+      "textOrig": "Warning: loading a",
+      "modified": false
+    },
+    {
+      "idx": 1230,
+      "ptrRam": "0x800C0618",
+      "strRam": "0x8006A624",
+      "textMod": "character into this",
+      "textOrig": "character into this",
+      "modified": false
+    },
+    {
+      "idx": 1231,
+      "ptrRam": "0x800C061C",
+      "strRam": "0x8006A638",
+      "textMod": "space will overwrite",
+      "textOrig": "space will overwrite",
+      "modified": false
+    },
+    {
+      "idx": 1232,
+      "ptrRam": "0x800C0620",
+      "strRam": "0x8006A650",
+      "textMod": "[%s].",
+      "textOrig": "[%s].",
+      "modified": false
+    },
+    {
+      "idx": 1233,
+      "ptrRam": "0x800C0624",
+      "strRam": "0x8006A658",
+      "textMod": "Choose a skater to load",
+      "textOrig": "Choose a skater to load",
+      "modified": false
+    },
+    {
+      "idx": 1234,
+      "ptrRam": "0x800C0628",
+      "strRam": "0x8006A670",
+      "textMod": "Noob  ",
+      "textOrig": "Noob  ",
+      "modified": false
+    },
+    {
+      "idx": 1235,
+      "ptrRam": "0x800C062C",
+      "strRam": "0x8006A678",
+      "textMod": "--EMPTY--",
+      "textOrig": "--EMPTY--",
+      "modified": false
+    },
+    {
+      "idx": 1236,
+      "ptrRam": "0x800C0630",
+      "strRam": "0x8006A684",
+      "textMod": "2 player games",
+      "textOrig": "2 player games",
+      "modified": false
+    },
+    {
+      "idx": 1237,
+      "ptrRam": "0x800C0634",
+      "strRam": "0x8006A694",
+      "textMod": "Trick attack",
+      "textOrig": "Trick attack",
+      "modified": false
+    },
+    {
+      "idx": 1238,
+      "ptrRam": "0x800C0638",
+      "strRam": "0x8006A6A4",
+      "textMod": "Graffiti",
+      "textOrig": "Graffiti",
+      "modified": false
+    },
+    {
+      "idx": 1239,
+      "ptrRam": "0x800C063C",
+      "strRam": "0x8006A6B0",
+      "textMod": "Horse",
+      "textOrig": "Horse",
+      "modified": false
+    },
+    {
+      "idx": 1240,
+      "ptrRam": "0x800C0640",
+      "strRam": "0x8006A6B8",
+      "textMod": "Tag",
+      "textOrig": "Tag",
+      "modified": false
+    },
+    {
+      "idx": 1241,
+      "ptrRam": "0x800C0644",
+      "strRam": "0x8006A6BC",
+      "textMod": "Free Skate",
+      "textOrig": "Free Skate",
+      "modified": false
+    },
+    {
+      "idx": 1242,
+      "ptrRam": "0x800C0648",
+      "strRam": "0x8006A6C8",
+      "textMod": "Jogar de 2!",
+      "textOrig": "Jogar de 2!",
+      "modified": false
+    },
+    {
+      "idx": 1243,
+      "ptrRam": "0x800C064C",
+      "strRam": "0x8006A6D4",
+      "textMod": "Contest",
+      "textOrig": "Contest",
+      "modified": false
+    },
+    {
+      "idx": 1244,
+      "ptrRam": "0x800C0650",
+      "strRam": "0x8006A6DC",
+      "textMod": "Noob 1 controle  ",
+      "textOrig": "Noob 1 controle  ",
+      "modified": false
+    },
+    {
+      "idx": 1245,
+      "ptrRam": "0x800C0654",
+      "strRam": "0x8006A6F0",
+      "textMod": "Noob 2 controle  ",
+      "textOrig": "Noob 2 controle  ",
+      "modified": false
+    },
+    {
+      "idx": 1246,
+      "ptrRam": "0x800C0658",
+      "strRam": "0x8006A704",
+      "textMod": "Noob   %d controle",
+      "textOrig": "Noob   %d controle",
+      "modified": false
+    },
+    {
+      "idx": 1247,
+      "ptrRam": "0x800C065C",
+      "strRam": "0x8006A718",
+      "textMod": "Sound levels",
+      "textOrig": "Sound levels",
+      "modified": false
+    },
+    {
+      "idx": 1248,
+      "ptrRam": "0x800C0660",
+      "strRam": "0x8006A728",
+      "textMod": "Movies",
+      "textOrig": "Movies",
+      "modified": false
+    },
+    {
+      "idx": 1249,
+      "ptrRam": "0x800C0664",
+      "strRam": "0x8006A730",
+      "textMod": "Memory card",
+      "textOrig": "Memory card",
+      "modified": false
+    },
+    {
+      "idx": 1250,
+      "ptrRam": "0x800C0668",
+      "strRam": "0x8006A73C",
+      "textMod": "High scores",
+      "textOrig": "High scores",
+      "modified": false
+    },
+    {
+      "idx": 1251,
+      "ptrRam": "0x800C066C",
+      "strRam": "0x8006A748",
+      "textMod": "Trick tips:",
+      "textOrig": "Trick tips:",
+      "modified": false
+    },
+    {
+      "idx": 1252,
+      "ptrRam": "0x800C0670",
+      "strRam": "0x8006A754",
+      "textMod": "Back to main",
+      "textOrig": "Back to main",
+      "modified": false
+    },
+    {
+      "idx": 1253,
+      "ptrRam": "0x800C0674",
+      "strRam": "0x8006A764",
+      "textMod": "Cinematics",
+      "textOrig": "Cinematics",
+      "modified": false
+    },
+    {
+      "idx": 1254,
+      "ptrRam": "0x800C0678",
+      "strRam": "0x8006A770",
+      "textMod": "Game credits",
+      "textOrig": "Game credits",
+      "modified": false
+    },
+    {
+      "idx": 1255,
+      "ptrRam": "0x800C067C",
+      "strRam": "0x8006A780",
+      "textMod": "Music credits",
+      "textOrig": "Music credits",
+      "modified": false
+    },
+    {
+      "idx": 1256,
+      "ptrRam": "0x800C0680",
+      "strRam": "0x8006A790",
+      "textMod": "Mat Hoffman demo",
+      "textOrig": "Mat Hoffman demo",
+      "modified": false
+    },
+    {
+      "idx": 1257,
+      "ptrRam": "0x800C0684",
+      "strRam": "0x8006A7A4",
+      "textMod": "Back",
+      "textOrig": "Back",
+      "modified": false
+    },
+    {
+      "idx": 1258,
+      "ptrRam": "0x800C0688",
+      "strRam": "0x8006A7AC",
+      "textMod": "Gap checklist",
+      "textOrig": "Gap checklist",
+      "modified": false
+    },
+    {
+      "idx": 1259,
+      "ptrRam": "0x800C068C",
+      "strRam": "0x8006A7BC",
+      "textMod": "Load data",
+      "textOrig": "Load data",
+      "modified": false
+    },
+    {
+      "idx": 1260,
+      "ptrRam": "0x800C0690",
+      "strRam": "0x8006A7C8",
+      "textMod": "Load replay",
+      "textOrig": "Load replay",
+      "modified": false
+    },
+    {
+      "idx": 1261,
+      "ptrRam": "0x800C0694",
+      "strRam": "0x8006A7D4",
+      "textMod": "%d of %d gaps",
+      "textOrig": "%d of %d gaps",
+      "modified": false
+    },
+    {
+      "idx": 1262,
+      "ptrRam": "0x800C0698",
+      "strRam": "0x8006A7E4",
+      "textMod": "L1",
+      "textOrig": "L1",
+      "modified": false
+    },
+    {
+      "idx": 1263,
+      "ptrRam": "0x800C069C",
+      "strRam": "0x8006A7E8",
+      "textMod": "L2",
+      "textOrig": "L2",
+      "modified": false
+    },
+    {
+      "idx": 1264,
+      "ptrRam": "0x800C06A0",
+      "strRam": "0x8006A7EC",
+      "textMod": "R1",
+      "textOrig": "R1",
+      "modified": false
+    },
+    {
+      "idx": 1265,
+      "ptrRam": "0x800C06A4",
+      "strRam": "0x8006A7F0",
+      "textMod": "R2",
+      "textOrig": "R2",
+      "modified": false
+    },
+    {
+      "idx": 1266,
+      "ptrRam": "0x800C06A8",
+      "strRam": "0x8006A7F4",
+      "textMod": "Spin left",
+      "textOrig": "Spin left",
+      "modified": false
+    },
+    {
+      "idx": 1267,
+      "ptrRam": "0x800C06AC",
+      "strRam": "0x8006A800",
+      "textMod": "Spin right",
+      "textOrig": "Spin right",
+      "modified": false
+    },
+    {
+      "idx": 1268,
+      "ptrRam": "0x800C06B0",
+      "strRam": "0x8006A80C",
+      "textMod": "Nollie",
+      "textOrig": "Nollie",
+      "modified": false
+    },
+    {
+      "idx": 1269,
+      "ptrRam": "0x800C06B4",
+      "strRam": "0x8006A814",
+      "textMod": "Switch",
+      "textOrig": "Switch",
+      "modified": false
+    },
+    {
+      "idx": 1270,
+      "ptrRam": "0x800C06B8",
+      "strRam": "0x8006A81C",
+      "textMod": "Vibration:",
+      "textOrig": "Vibration:",
+      "modified": false
+    },
+    {
+      "idx": 1271,
+      "ptrRam": "0x800C06BC",
+      "strRam": "0x8006A828",
+      "textMod": "Autokick:",
+      "textOrig": "Autokick:",
+      "modified": false
+    },
+    {
+      "idx": 1272,
+      "ptrRam": "0x800C06C0",
+      "strRam": "0x8006A834",
+      "textMod": "Reset to defaults",
+      "textOrig": "Reset to defaults",
+      "modified": false
+    },
+    {
+      "idx": 1273,
+      "ptrRam": "0x800C06C4",
+      "strRam": "0x8006A848",
+      "textMod": "Flip tricks",
+      "textOrig": "Flip tricks",
+      "modified": false
+    },
+    {
+      "idx": 1274,
+      "ptrRam": "0x800C06C8",
+      "strRam": "0x8006A854",
+      "textMod": "Grab tricks",
+      "textOrig": "Grab tricks",
+      "modified": false
+    },
+    {
+      "idx": 1275,
+      "ptrRam": "0x800C06CC",
+      "strRam": "0x8006A860",
+      "textMod": "Grinds",
+      "textOrig": "Grinds",
+      "modified": false
+    },
+    {
+      "idx": 1276,
+      "ptrRam": "0x800C06D0",
+      "strRam": "0x8006A868",
+      "textMod": "Lip tricks",
+      "textOrig": "Lip tricks",
+      "modified": false
+    },
+    {
+      "idx": 1277,
+      "ptrRam": "0x800C06D4",
+      "strRam": "0x8006A874",
+      "textMod": "Speciais",
+      "textOrig": "Speciais",
+      "modified": false
+    },
+    {
+      "idx": 1278,
+      "ptrRam": "0x800C06D8",
+      "strRam": "0x8006A880",
+      "textMod": "Available",
+      "textOrig": "Available",
+      "modified": false
+    },
+    {
+      "idx": 1279,
+      "ptrRam": "0x800C06DC",
+      "strRam": "0x8006A88C",
+      "textMod": "Empty",
+      "textOrig": "Empty",
+      "modified": false
+    },
+    {
+      "idx": 1280,
+      "ptrRam": "0x800C06E0",
+      "strRam": "0x8006A894",
+      "textMod": "Unassign trick",
+      "textOrig": "Unassign trick",
+      "modified": false
+    },
+    {
+      "idx": 1281,
+      "ptrRam": "0x800C06E4",
+      "strRam": "0x8006A8A4",
+      "textMod": "Spend $%d on %s?",
+      "textOrig": "Spend $%d on %s?",
+      "modified": false
+    },
+    {
+      "idx": 1282,
+      "ptrRam": "0x800C06E8",
+      "strRam": "0x8006A8B8",
+      "textMod": "Cascalho  ",
+      "textOrig": "Cascalho  ",
+      "modified": false
+    },
+    {
+      "idx": 1283,
+      "ptrRam": "0x800C06EC",
+      "strRam": "0x8006A8C4",
+      "textMod": "Next point",
+      "textOrig": "Next point",
+      "modified": false
+    },
+    {
+      "idx": 1284,
+      "ptrRam": "0x800C06F0",
+      "strRam": "0x8006A8D0",
+      "textMod": "Spend $%d on %d point%s?",
+      "textOrig": "Spend $%d on %d point%s?",
+      "modified": false
+    },
+    {
+      "idx": 1285,
+      "ptrRam": "0x800C06F4",
+      "strRam": "0x8006A8EC",
+      "textMod": "Air",
+      "textOrig": "Air",
+      "modified": false
+    },
+    {
+      "idx": 1286,
+      "ptrRam": "0x800C06F8",
+      "strRam": "0x8006A8F0",
+      "textMod": "Hang time",
+      "textOrig": "Hang time",
+      "modified": false
+    },
+    {
+      "idx": 1287,
+      "ptrRam": "0x800C06FC",
+      "strRam": "0x8006A8FC",
+      "textMod": "Ollie",
+      "textOrig": "Ollie",
+      "modified": false
+    },
+    {
+      "idx": 1288,
+      "ptrRam": "0x800C0700",
+      "strRam": "0x8006A904",
+      "textMod": "Speed",
+      "textOrig": "Speed",
+      "modified": false
+    },
+    {
+      "idx": 1289,
+      "ptrRam": "0x800C0704",
+      "strRam": "0x8006A90C",
+      "textMod": "Spin",
+      "textOrig": "Spin",
+      "modified": false
+    },
+    {
+      "idx": 1290,
+      "ptrRam": "0x800C0708",
+      "strRam": "0x8006A914",
+      "textMod": "Landing",
+      "textOrig": "Landing",
+      "modified": false
+    },
+    {
+      "idx": 1291,
+      "ptrRam": "0x800C070C",
+      "strRam": "0x8006A91C",
+      "textMod": "Switch",
+      "textOrig": "Switch",
+      "modified": false
+    },
+    {
+      "idx": 1292,
+      "ptrRam": "0x800C0710",
+      "strRam": "0x8006A924",
+      "textMod": "Rail bal",
+      "textOrig": "Rail bal",
+      "modified": false
+    },
+    {
+      "idx": 1293,
+      "ptrRam": "0x800C0714",
+      "strRam": "0x8006A930",
+      "textMod": "Lip bal",
+      "textOrig": "Lip bal",
+      "modified": false
+    },
+    {
+      "idx": 1294,
+      "ptrRam": "0x800C0718",
+      "strRam": "0x8006A938",
+      "textMod": "Manuals",
+      "textOrig": "Manuals",
+      "modified": false
+    },
+    {
+      "idx": 1295,
+      "ptrRam": "0x800C071C",
+      "strRam": "0x8006A940",
+      "textMod": "Continue",
+      "textOrig": "Continue",
+      "modified": false
+    },
+    {
+      "idx": 1296,
+      "ptrRam": "0x800C0720",
+      "strRam": "0x8006A94C",
+      "textMod": "Test Play",
+      "textOrig": "Test Play",
+      "modified": false
+    },
+    {
+      "idx": 1297,
+      "ptrRam": "0x800C0724",
+      "strRam": "0x8006A958",
+      "textMod": "Test 2P",
+      "textOrig": "Test 2P",
+      "modified": false
+    },
+    {
+      "idx": 1298,
+      "ptrRam": "0x800C0728",
+      "strRam": "0x8006A960",
+      "textMod": "New Park",
+      "textOrig": "New Park",
+      "modified": false
+    },
+    {
+      "idx": 1299,
+      "ptrRam": "0x800C072C",
+      "strRam": "0x8006A96C",
+      "textMod": "Set Theme",
+      "textOrig": "Set Theme",
+      "modified": false
+    },
+    {
+      "idx": 1300,
+      "ptrRam": "0x800C0730",
+      "strRam": "0x8006A978",
+      "textMod": "Save",
+      "textOrig": "Save",
+      "modified": false
+    },
+    {
+      "idx": 1301,
+      "ptrRam": "0x800C0734",
+      "strRam": "0x8006A980",
+      "textMod": "Load",
+      "textOrig": "Load",
+      "modified": false
+    },
+    {
+      "idx": 1302,
+      "ptrRam": "0x800C0738",
+      "strRam": "0x8006A988",
+      "textMod": "Pre-made parks",
+      "textOrig": "Pre-made parks",
+      "modified": false
+    },
+    {
+      "idx": 1303,
+      "ptrRam": "0x800C073C",
+      "strRam": "0x8006A998",
+      "textMod": "Exit Editor",
+      "textOrig": "Exit Editor",
+      "modified": false
+    },
+    {
+      "idx": 1304,
+      "ptrRam": "0x800C0740",
+      "strRam": "0x8006A9A4",
+      "textMod": "16 by 16",
+      "textOrig": "16 by 16",
+      "modified": false
+    },
+    {
+      "idx": 1305,
+      "ptrRam": "0x800C0744",
+      "strRam": "0x8006A9B0",
+      "textMod": "24 by 24",
+      "textOrig": "24 by 24",
+      "modified": false
+    },
+    {
+      "idx": 1306,
+      "ptrRam": "0x800C0748",
+      "strRam": "0x8006A9BC",
+      "textMod": "30 by 30",
+      "textOrig": "30 by 30",
+      "modified": false
+    },
+    {
+      "idx": 1307,
+      "ptrRam": "0x800C074C",
+      "strRam": "0x8006A9C8",
+      "textMod": "30 by 18",
+      "textOrig": "30 by 18",
+      "modified": false
+    },
+    {
+      "idx": 1308,
+      "ptrRam": "0x800C0750",
+      "strRam": "0x8006A9D4",
+      "textMod": "60 by 6",
+      "textOrig": "60 by 6",
+      "modified": false
+    },
+    {
+      "idx": 1309,
+      "ptrRam": "0x800C0754",
+      "strRam": "0x8006A9DC",
+      "textMod": "Power Plant",
+      "textOrig": "Power Plant",
+      "modified": false
+    },
+    {
+      "idx": 1310,
+      "ptrRam": "0x800C0758",
+      "strRam": "0x8006A9E8",
+      "textMod": "Industrial",
+      "textOrig": "Industrial",
+      "modified": false
+    },
+    {
+      "idx": 1311,
+      "ptrRam": "0x800C075C",
+      "strRam": "0x8006A9F4",
+      "textMod": "Outdoor",
+      "textOrig": "Outdoor",
+      "modified": false
+    },
+    {
+      "idx": 1312,
+      "ptrRam": "0x800C0760",
+      "strRam": "0x8006A9FC",
+      "textMod": "Escola",
+      "textOrig": "Escola",
+      "modified": false
+    },
+    {
+      "idx": 1313,
+      "ptrRam": "0x800C0764",
+      "strRam": "0x8006AA04",
+      "textMod": "Save park before quitting?",
+      "textOrig": "Save park before quitting?",
+      "modified": false
+    },
+    {
+      "idx": 1314,
+      "ptrRam": "0x800C0768",
+      "strRam": "0x8006AA20",
+      "textMod": "Save over this file?",
+      "textOrig": "Save over this file?",
+      "modified": false
+    },
+    {
+      "idx": 1315,
+      "ptrRam": "0x800C076C",
+      "strRam": "0x8006AA38",
+      "textMod": "Erase current park?",
+      "textOrig": "Erase current park?",
+      "modified": false
+    },
+    {
+      "idx": 1316,
+      "ptrRam": "0x800C0770",
+      "strRam": "0x8006AA4C",
+      "textMod": "Gap Menu",
+      "textOrig": "Gap Menu",
+      "modified": false
+    },
+    {
+      "idx": 1317,
+      "ptrRam": "0x800C0774",
+      "strRam": "0x8006AA58",
+      "textMod": "Done",
+      "textOrig": "Done",
+      "modified": false
+    },
+    {
+      "idx": 1318,
+      "ptrRam": "0x800C0778",
+      "strRam": "0x8006AA60",
+      "textMod": "Name Gap",
+      "textOrig": "Name Gap",
+      "modified": false
+    },
+    {
+      "idx": 1319,
+      "ptrRam": "0x800C077C",
+      "strRam": "0x8006AA6C",
+      "textMod": "Set Point Value",
+      "textOrig": "Set Point Value",
+      "modified": false
+    },
+    {
+      "idx": 1320,
+      "ptrRam": "0x800C0780",
+      "strRam": "0x8006AA7C",
+      "textMod": "Set Gap Type",
+      "textOrig": "Set Gap Type",
+      "modified": false
+    },
+    {
+      "idx": 1321,
+      "ptrRam": "0x800C0784",
+      "strRam": "0x8006AA8C",
+      "textMod": "Adjust",
+      "textOrig": "Adjust",
+      "modified": false
+    },
+    {
+      "idx": 1322,
+      "ptrRam": "0x800C0788",
+      "strRam": "0x8006AA94",
+      "textMod": "Air gap",
+      "textOrig": "Air gap",
+      "modified": false
+    },
+    {
+      "idx": 1323,
+      "ptrRam": "0x800C078C",
+      "strRam": "0x8006AA9C",
+      "textMod": "Rail gap",
+      "textOrig": "Rail gap",
+      "modified": false
+    },
+    {
+      "idx": 1324,
+      "ptrRam": "0x800C0790",
+      "strRam": "0x8006AAA8",
+      "textMod": "Manual gap",
+      "textOrig": "Manual gap",
+      "modified": false
+    },
+    {
+      "idx": 1325,
+      "ptrRam": "0x800C0794",
+      "strRam": "0x8006AAB4",
+      "textMod": "Wallride gap",
+      "textOrig": "Wallride gap",
+      "modified": false
+    },
+    {
+      "idx": 1326,
+      "ptrRam": "0x800C0798",
+      "strRam": "0x8006AAC4",
+      "textMod": "Enter gap name",
+      "textOrig": "Enter gap name",
+      "modified": false
+    },
+    {
+      "idx": 1327,
+      "ptrRam": "0x800C079C",
+      "strRam": "0x8006AAD4",
+      "textMod": "Choose point value for gap",
+      "textOrig": "Choose point value for gap",
+      "modified": false
+    },
+    {
+      "idx": 1328,
+      "ptrRam": "0x800C07A0",
+      "strRam": "0x8006AAF0",
+      "textMod": "Current value",
+      "textOrig": "Current value",
+      "modified": false
+    },
+    {
+      "idx": 1329,
+      "ptrRam": "0x800C07A4",
+      "strRam": "0x8006AB00",
+      "textMod": "Current type: %s",
+      "textOrig": "Current type: %s",
+      "modified": false
+    },
+    {
+      "idx": 1330,
+      "ptrRam": "0x800C07A8",
+      "strRam": "0x8006AB14",
+      "textMod": "Please Reinsert",
+      "textOrig": "Please Reinsert",
+      "modified": false
+    },
+    {
+      "idx": 1331,
+      "ptrRam": "0x800C07AC",
+      "strRam": "0x8006AB24",
+      "textMod": "Controller 1",
+      "textOrig": "Controller 1",
+      "modified": false
+    },
+    {
+      "idx": 1332,
+      "ptrRam": "0x800C07B0",
+      "strRam": "0x8006AB34",
+      "textMod": "adjust left edge ",
+      "textOrig": "adjust left edge ",
+      "modified": false
+    },
+    {
+      "idx": 1333,
+      "ptrRam": "0x800C07B4",
+      "strRam": "0x8006AB48",
+      "textMod": "adjust right edge ",
+      "textOrig": "adjust right edge ",
+      "modified": false
+    },
+    {
+      "idx": 1334,
+      "ptrRam": "0x800C07B8",
+      "strRam": "0x8006AB5C",
+      "textMod": "view ",
+      "textOrig": "view ",
+      "modified": false
+    },
+    {
+      "idx": 1335,
+      "ptrRam": "0x800C07BC",
+      "strRam": "0x8006AB64",
+      "textMod": "piece ",
+      "textOrig": "piece ",
+      "modified": false
+    },
+    {
+      "idx": 1336,
+      "ptrRam": "0x800C07C0",
+      "strRam": "0x8006AB6C",
+      "textMod": "place ",
+      "textOrig": "place ",
+      "modified": false
+    },
+    {
+      "idx": 1337,
+      "ptrRam": "0x800C07C4",
+      "strRam": "0x8006AB74",
+      "textMod": "erase ",
+      "textOrig": "erase ",
+      "modified": false
+    },
+    {
+      "idx": 1338,
+      "ptrRam": "0x800C07C8",
+      "strRam": "0x8006AB7C",
+      "textMod": "gap ",
+      "textOrig": "gap ",
+      "modified": false
+    },
+    {
+      "idx": 1339,
+      "ptrRam": "0x800C07CC",
+      "strRam": "0x8006AB84",
+      "textMod": "okay ",
+      "textOrig": "okay ",
+      "modified": false
+    },
+    {
+      "idx": 1340,
+      "ptrRam": "0x800C07D0",
+      "strRam": "0x8006AB8C",
+      "textMod": "edit ",
+      "textOrig": "edit ",
+      "modified": false
+    },
+    {
+      "idx": 1341,
+      "ptrRam": "0x800C07D4",
+      "strRam": "0x8006AB94",
+      "textMod": "select ",
+      "textOrig": "select ",
+      "modified": false
+    },
+    {
+      "idx": 1342,
+      "ptrRam": "0x800C07D8",
+      "strRam": "0x8006AB9C",
+      "textMod": "accept",
+      "textOrig": "accept",
+      "modified": false
+    },
+    {
+      "idx": 1343,
+      "ptrRam": "0x800C07DC",
+      "strRam": "0x8006ABA4",
+      "textMod": "L1/R1: switch to other side",
+      "textOrig": "L1/R1: switch to other side",
+      "modified": false
+    },
+    {
+      "idx": 1344,
+      "ptrRam": "0x800C07E0",
+      "strRam": "0x8006ABC0",
+      "textMod": "select first piece to start gap from",
+      "textOrig": "select first piece to start gap from",
+      "modified": false
+    },
+    {
+      "idx": 1345,
+      "ptrRam": "0x800C07E4",
+      "strRam": "0x8006ABE8",
+      "textMod": "select second piece to end gap on",
+      "textOrig": "select second piece to end gap on",
+      "modified": false
+    },
+    {
+      "idx": 1346,
+      "ptrRam": "0x800C07E8",
+      "strRam": "0x8006AC0C",
+      "textMod": "piece already part of another gap",
+      "textOrig": "piece already part of another gap",
+      "modified": false
+    },
+    {
+      "idx": 1347,
+      "ptrRam": "0x800C07EC",
+      "strRam": "0x8006AC30",
+      "textMod": "press x to edit: %s",
+      "textOrig": "press x to edit: %s",
+      "modified": false
+    },
+    {
+      "idx": 1348,
+      "ptrRam": "0x800C07F0",
+      "strRam": "0x8006AC44",
+      "textMod": "park is full",
+      "textOrig": "park is full",
+      "modified": false
+    },
+    {
+      "idx": 1349,
+      "ptrRam": "0x800C07F4",
+      "strRam": "0x8006AC54",
+      "textMod": "unlock in career mode",
+      "textOrig": "unlock in career mode",
+      "modified": false
+    },
+    {
+      "idx": 1350,
+      "ptrRam": "0x800C07F8",
+      "strRam": "0x8006AC6C",
+      "textMod": "unlock with %s",
+      "textOrig": "unlock with %s",
+      "modified": false
+    },
+    {
+      "idx": 1351,
+      "ptrRam": "0x800C07FC",
+      "strRam": "0x8006AC7C",
+      "textMod": "Loose",
+      "textOrig": "Loose",
+      "modified": false
+    },
+    {
+      "idx": 1352,
+      "ptrRam": "0x800C0800",
+      "strRam": "0x8006AC84",
+      "textMod": "Medium",
+      "textOrig": "Medium",
+      "modified": false
+    },
+    {
+      "idx": 1353,
+      "ptrRam": "0x800C0804",
+      "strRam": "0x8006AC8C",
+      "textMod": "Tight",
+      "textOrig": "Tight",
+      "modified": false
+    },
+    {
+      "idx": 1354,
+      "ptrRam": "0x800C0808",
+      "strRam": "0x8006AC94",
+      "textMod": "Spend $%d on deck?",
+      "textOrig": "Spend $%d on deck?",
+      "modified": false
+    },
+    {
+      "idx": 1355,
+      "ptrRam": "0x800C080C",
+      "strRam": "0x8006ACA8",
+      "textMod": "cash",
+      "textOrig": "cash",
+      "modified": false
+    },
+    {
+      "idx": 1356,
+      "ptrRam": "0x800C0810",
+      "strRam": "0x8006ACB0",
+      "textMod": "cost",
+      "textOrig": "cost",
+      "modified": false
+    },
+    {
+      "idx": 1357,
+      "ptrRam": "0x800C0814",
+      "strRam": "0x8006ACB8",
+      "textMod": "Sponsor ",
+      "textOrig": "Sponsor ",
+      "modified": false
+    },
+    {
+      "idx": 1358,
+      "ptrRam": "0x800C0818",
+      "strRam": "0x8006ACC4",
+      "textMod": "Trucks ",
+      "textOrig": "Trucks ",
+      "modified": false
+    },
+    {
+      "idx": 1359,
+      "ptrRam": "0x800C081C",
+      "strRam": "0x8006ACCC",
+      "textMod": "Deck ",
+      "textOrig": "Deck ",
+      "modified": false
+    },
+    {
+      "idx": 1360,
+      "ptrRam": "0x800C0820",
+      "strRam": "0x8006ACD4",
+      "textMod": "Play",
+      "textOrig": "Play",
+      "modified": false
+    },
+    {
+      "idx": 1361,
+      "ptrRam": "0x800C0824",
+      "strRam": "0x8006ACDC",
+      "textMod": "Back",
+      "textOrig": "Back",
+      "modified": false
+    },
+    {
+      "idx": 1362,
+      "ptrRam": "0x800C0828",
+      "strRam": "0x8006ACE4",
+      "textMod": "Memory Card",
+      "textOrig": "Memory Card",
+      "modified": false
+    },
+    {
+      "idx": 1363,
+      "ptrRam": "0x800C082C",
+      "strRam": "0x8006ACF0",
+      "textMod": "Can't Play Custom Park",
+      "textOrig": "Can't Play Custom Park",
+      "modified": false
+    },
+    {
+      "idx": 1364,
+      "ptrRam": "0x800C0830",
+      "strRam": "0x8006AD08",
+      "textMod": "in career mode",
+      "textOrig": "in career mode",
+      "modified": false
+    },
+    {
+      "idx": 1365,
+      "ptrRam": "0x800C0834",
+      "strRam": "0x8006AD18",
+      "textMod": "need %d dollars",
+      "textOrig": "need %d dollars",
+      "modified": false
+    },
+    {
+      "idx": 1366,
+      "ptrRam": "0x800C0838",
+      "strRam": "0x8006AD28",
+      "textMod": "need 1 medal",
+      "textOrig": "need 1 medal",
+      "modified": false
+    },
+    {
+      "idx": 1367,
+      "ptrRam": "0x800C083C",
+      "strRam": "0x8006AD38",
+      "textMod": "need %d medals",
+      "textOrig": "need %d medals",
+      "modified": false
+    },
+    {
+      "idx": 1368,
+      "ptrRam": "0x800C0840",
+      "strRam": "0x8006AD48",
+      "textMod": "to unlock level",
+      "textOrig": "to unlock level",
+      "modified": false
+    },
+    {
+      "idx": 1369,
+      "ptrRam": "0x800C0844",
+      "strRam": "0x8006AD58",
+      "textMod": "jogue a carrera ",
+      "textOrig": "jogue a carrera ",
+      "modified": false
+    },
+    {
+      "idx": 1370,
+      "ptrRam": "0x800C0848",
+      "strRam": "0x8006AD6C",
+      "textMod": "Veja Noob!",
+      "textOrig": "Veja Noob!",
+      "modified": false
+    },
+    {
+      "idx": 1371,
+      "ptrRam": "0x800C084C",
+      "strRam": "0x8006AD78",
+      "textMod": "Paro??",
+      "textOrig": "Paro??",
+      "modified": false
+    },
+    {
+      "idx": 1372,
+      "ptrRam": "0x800C0850",
+      "strRam": "0x8006AD80",
+      "textMod": "Continua",
+      "textOrig": "Continua",
+      "modified": false
+    },
+    {
+      "idx": 1373,
+      "ptrRam": "0x800C0854",
+      "strRam": "0x8006AD8C",
+      "textMod": "Savae Noob?",
+      "textOrig": "Savae Noob?",
+      "modified": false
+    },
+    {
+      "idx": 1374,
+      "ptrRam": "0x800C0858",
+      "strRam": "0x8006AD98",
+      "textMod": "Sair",
+      "textOrig": "Sair",
+      "modified": false
+    },
+    {
+      "idx": 1375,
+      "ptrRam": "0x800C085C",
+      "strRam": "0x8006ADA0",
+      "textMod": "Coloca a bosta do controle",
+      "textOrig": "Coloca a bosta do controle",
+      "modified": false
+    },
+    {
+      "idx": 1376,
+      "ptrRam": "0x800C0860",
+      "strRam": "0x8006ADBC",
+      "textMod": "enter cheat",
+      "textOrig": "enter cheat",
+      "modified": false
+    },
+    {
+      "idx": 1377,
+      "ptrRam": "0x800C0864",
+      "strRam": "0x8006ADC8",
+      "textMod": "go back",
+      "textOrig": "go back",
+      "modified": false
+    },
+    {
+      "idx": 1378,
+      "ptrRam": "0x800C0868",
+      "strRam": "0x8006ADD0",
+      "textMod": "select",
+      "textOrig": "select",
+      "modified": false
+    },
+    {
+      "idx": 1379,
+      "ptrRam": "0x800C086C",
+      "strRam": "0x8006ADD8",
+      "textMod": "accept",
+      "textOrig": "accept",
+      "modified": false
+    },
+    {
+      "idx": 1380,
+      "ptrRam": "0x800C0870",
+      "strRam": "0x8006ADE0",
+      "textMod": "escolha fase",
+      "textOrig": "escolha fase",
+      "modified": false
+    },
+    {
+      "idx": 1381,
+      "ptrRam": "0x800C0874",
+      "strRam": "0x8006ADF0",
+      "textMod": "skip to restart",
+      "textOrig": "skip to restart",
+      "modified": false
+    },
+    {
+      "idx": 1382,
+      "ptrRam": "0x800C0878",
+      "strRam": "0x8006AE00",
+      "textMod": "accept",
+      "textOrig": "accept",
+      "modified": false
+    },
+    {
+      "idx": 1383,
+      "ptrRam": "0x800C087C",
+      "strRam": "0x8006AE08",
+      "textMod": "cancel",
+      "textOrig": "cancel",
+      "modified": false
+    },
+    {
+      "idx": 1384,
+      "ptrRam": "0x800C0880",
+      "strRam": "0x8006AE10",
+      "textMod": "press any button",
+      "textOrig": "press any button",
+      "modified": false
+    },
+    {
+      "idx": 1385,
+      "ptrRam": "0x800C0884",
+      "strRam": "0x8006AE24",
+      "textMod": "ja vai sair ?",
+      "textOrig": "ja vai sair ?",
+      "modified": false
+    }
+  ],
+  "lulaoStringsCount": 0,
+  "lulaoStrings": [],
+  "crashStringsCount": 32,
+  "crashStrings": [
+    {
+      "ram": "0x800B8CA0",
+      "slusOff": "0x0A94A0",
+      "text": "crash"
+    },
+    {
+      "ram": "0x800B8CA6",
+      "slusOff": "0x0A94A6",
+      "text": "crash_L"
+    },
+    {
+      "ram": "0x800B8CAE",
+      "slusOff": "0x0A94AE",
+      "text": "crashb"
+    },
+    {
+      "ram": "0x800B8CB5",
+      "slusOff": "0x0A94B5",
+      "text": "crashb_L"
+    },
+    {
+      "ram": "0x800B8CBE",
+      "slusOff": "0x0A94BE",
+      "text": "Crash B."
+    },
+    {
+      "ram": "0x800B8CC7",
+      "slusOff": "0x0A94C7",
+      "text": "Crash"
+    },
+    {
+      "ram": "0x800B8CE7",
+      "slusOff": "0x0A94E7",
+      "text": "Wumpa Blast"
+    },
+    {
+      "ram": "0x800B8D00",
+      "slusOff": "0x0A9500",
+      "text": "Aku Aku Spirit"
+    },
+    {
+      "ram": "0x800B8D4F",
+      "slusOff": "0x0A954F",
+      "text": "TNT & Nitro"
+    },
+    {
+      "ram": "0x800B8D83",
+      "slusOff": "0x0A9583",
+      "text": "Uka Uka Fury"
+    },
+    {
+      "ram": "0x800B8D9D",
+      "slusOff": "0x0A959D",
+      "text": "Crash Warped 98"
+    },
+    {
+      "ram": "0x800B8DAD",
+      "slusOff": "0x0A95AD",
+      "text": "Direto da Ilha Wumpa"
+    },
+    {
+      "ram": "0x800B8DD8",
+      "slusOff": "0x0A95D8",
+      "text": "Criado pelo Dr. Cortex,"
+    },
+    {
+      "ram": "0x800B8DF0",
+      "slusOff": "0x0A95F0",
+      "text": "Crash escapou do"
+    },
+    {
+      "ram": "0x800B8E16",
+      "slusOff": "0x0A9616",
+      "text": "e trouxe Aku Aku para"
+    },
+    {
+      "ram": "0x800B8EAC",
+      "slusOff": "0x0A96AC",
+      "text": "Pegue Frutas Wumpa,"
+    },
+    {
+      "ram": "0x800B8EC0",
+      "slusOff": "0x0A96C0",
+      "text": "Cristais e Relíquias!"
+    },
+    {
+      "ram": "0x800B9190",
+      "slusOff": "0x0A9990",
+      "text": "Formar C-R-A-S-H"
+    },
+    {
+      "ram": "0x800B91A1",
+      "slusOff": "0x0A99A1",
+      "text": "Quebrar 5 Caixas TNT"
+    },
+    {
+      "ram": "0x800B91B6",
+      "slusOff": "0x0A99B6",
+      "text": "CAIXAS TNT"
+    },
+    {
+      "ram": "0x800B91C1",
+      "slusOff": "0x0A99C1",
+      "text": "5 Mascaras Aku Aku"
+    },
+    {
+      "ram": "0x800B91D4",
+      "slusOff": "0x0A99D4",
+      "text": "AKU AKU"
+    },
+    {
+      "ram": "0x800B91DC",
+      "slusOff": "0x0A99DC",
+      "text": "Cristal de Poder Secreto"
+    },
+    {
+      "ram": "0x800B91F5",
+      "slusOff": "0x0A99F5",
+      "text": "5 Caixas TNT Warped"
+    },
+    {
+      "ram": "0x800B9209",
+      "slusOff": "0x0A9A09",
+      "text": "5 Reliquias de Ouro"
+    },
+    {
+      "ram": "0x800B921D",
+      "slusOff": "0x0A9A1D",
+      "text": "5 Gemas Warp Esmeralda"
+    },
+    {
+      "ram": "0x800B9234",
+      "slusOff": "0x0A9A34",
+      "text": "5 Mascaras Uka Uka"
+    },
+    {
+      "ram": "0x800B925B",
+      "slusOff": "0x0A9A5B",
+      "text": "Manga Wumpa +50!"
+    },
+    {
+      "ram": "0x800B926C",
+      "slusOff": "0x0A9A6C",
+      "text": "Cristal +100!"
+    },
+    {
+      "ram": "0x800B927A",
+      "slusOff": "0x0A9A7A",
+      "text": "Diamante +250!"
+    },
+    {
+      "ram": "0x800B9289",
+      "slusOff": "0x0A9A89",
+      "text": "Todas Wumpas da Fase!"
+    },
+    {
+      "ram": "0x800B929F",
+      "slusOff": "0x0A9A9F",
+      "text": "Wumpas"
+    }
+  ],
+  "overlays": [
+    {
+      "num": 1,
+      "name": "credits.bin",
+      "cdHedIdx": 23,
+      "hashHex": "0x4CD0B99E",
+      "offsetHex": "0x00208000",
+      "size": 10452,
+      "relName": "credits.rel",
+      "relIdx": 24,
+      "relSize": 872,
+      "desc": "Tela de Créditos"
+    },
+    {
+      "num": 2,
+      "name": "mainmenu.bin",
+      "cdHedIdx": 25,
+      "hashHex": "0x4EB1FFB7",
+      "offsetHex": "0x0020B800",
+      "size": 14416,
+      "relName": "mainmenu.rel",
+      "relIdx": 26,
+      "relSize": 1036,
+      "desc": "Menu Principal"
+    },
+    {
+      "num": 3,
+      "name": "cresave.bin",
+      "cdHedIdx": 27,
+      "hashHex": "0x0A239DEB",
+      "offsetHex": "0x00210000",
+      "size": 11896,
+      "relName": "cresave.rel",
+      "relIdx": 28,
+      "relSize": 824,
+      "desc": "Salvar/Carregar Skatista Customizado"
+    },
+    {
+      "num": 4,
+      "name": "cresel.bin",
+      "cdHedIdx": 29,
+      "hashHex": "0xD734C7A9",
+      "offsetHex": "0x00213800",
+      "size": 16008,
+      "relName": "cresel.rel",
+      "relIdx": 30,
+      "relSize": 1088,
+      "desc": "Seleção de Skatista Customizado"
+    },
+    {
+      "num": 5,
+      "name": "handicap.bin",
+      "cdHedIdx": 31,
+      "hashHex": "0xD14E432C",
+      "offsetHex": "0x00218000",
+      "size": 12656,
+      "relName": "handicap.rel",
+      "relIdx": 32,
+      "relSize": 792,
+      "desc": "Configuração de Handicap (2P)"
+    },
+    {
+      "num": 6,
+      "name": "levelsel.bin",
+      "cdHedIdx": 33,
+      "hashHex": "0x9EB19417",
+      "offsetHex": "0x0021C000",
+      "size": 24012,
+      "relName": "levelsel.rel",
+      "relIdx": 34,
+      "relSize": 1540,
+      "desc": "Seleção de Fases (3 Camadas no Mod) & Previews .STR"
+    },
+    {
+      "num": 7,
+      "name": "multisel.bin",
+      "cdHedIdx": 35,
+      "hashHex": "0xC3F949AB",
+      "offsetHex": "0x00222800",
+      "size": 11076,
+      "relName": "multisel.rel",
+      "relIdx": 36,
+      "relSize": 740,
+      "desc": "Seleção de Modos Multiplayer"
+    },
+    {
+      "num": 8,
+      "name": "options.bin",
+      "cdHedIdx": 37,
+      "hashHex": "0x5541E9B5",
+      "offsetHex": "0x00226000",
+      "size": 46708,
+      "relName": "options.rel",
+      "relIdx": 38,
+      "relSize": 2824,
+      "desc": "Menu de Opções, Áudio, Música e Cheats"
+    },
+    {
+      "num": 9,
+      "name": "equipsel.bin",
+      "cdHedIdx": 39,
+      "hashHex": "0xCB167856",
+      "offsetHex": "0x00232800",
+      "size": 26824,
+      "relName": "equipsel.rel",
+      "relIdx": 40,
+      "relSize": 1900,
+      "desc": "Seleção de Equipamentos / Decks (Expandido p/ 21 Skatistas)"
+    },
+    {
+      "num": 10,
+      "name": "edmod.bin",
+      "cdHedIdx": 41,
+      "hashHex": "0xFC01FEC9",
+      "offsetHex": "0x0023A000",
+      "size": 99052,
+      "relName": null,
+      "relIdx": null,
+      "relSize": 0,
+      "desc": "Park Editor (Editor Completo de Pistas)"
+    },
+    {
+      "num": 11,
+      "name": "carsel.bin",
+      "cdHedIdx": 50,
+      "hashHex": "0xCCE997AC",
+      "offsetHex": "0x003A8000",
+      "size": 11348,
+      "relName": "carsel.rel",
+      "relIdx": 51,
+      "relSize": 788,
+      "desc": "Seleção de Carreira (+ Preload Turbo Menu v2)"
+    },
+    {
+      "num": 12,
+      "name": "statedit.bin",
+      "cdHedIdx": 53,
+      "hashHex": "0xF6D92BC1",
+      "offsetHex": "0x003D1800",
+      "size": 18328,
+      "relName": "statedit.rel",
+      "relIdx": 54,
+      "relSize": 1180,
+      "desc": "Tela de Edição de Stats"
+    },
+    {
+      "num": 13,
+      "name": "tricksel.bin",
+      "cdHedIdx": 57,
+      "hashHex": "0xD69182BD",
+      "offsetHex": "0x0045F800",
+      "size": 26748,
+      "relName": "tricksel.rel",
+      "relIdx": 58,
+      "relSize": 1648,
+      "desc": "Tela de Edição e Compra de Manobras"
+    },
+    {
+      "num": 14,
+      "name": "playsel.bin",
+      "cdHedIdx": 61,
+      "hashHex": "0xD09507D4",
+      "offsetHex": "0x004E7000",
+      "size": 31640,
+      "relName": "playsel.rel",
+      "relIdx": 62,
+      "relSize": 2064,
+      "desc": "Seleção de Skatista (21 Slots + Vozes Assíncronas 60 Hz)"
+    },
+    {
+      "num": 15,
+      "name": "creedit.bin",
+      "cdHedIdx": 67,
+      "hashHex": "0x461B7213",
+      "offsetHex": "0x00503000",
+      "size": 52672,
+      "relName": "creedit.rel",
+      "relIdx": 68,
+      "relSize": 3240,
+      "desc": "Create-a-Skater (Editor de Personagem)"
+    }
+  ],
+  "bmx": {
+    "launchRefRam": "0x8003D3E8",
+    "note": "BMX\\FE.STR NÃO é um vídeo MDEC — é um container binário indexado por BMX\\FE.WAD!",
+    "files": [
+      {
+        "name": "BMX\\BMXCD.HED",
+        "size": 4677
+      },
+      {
+        "name": "BMX\\BMXCD.WAD",
+        "size": 8095744
+      },
+      {
+        "name": "BMX\\BOOT.BIN",
+        "size": 32060
+      },
+      {
+        "name": "BMX\\EDITOR.BIN",
+        "size": 809252
+      },
+      {
+        "name": "BMX\\EXIT.BIN",
+        "size": 860
+      },
+      {
+        "name": "BMX\\FE.STR",
+        "size": 4505156
+      },
+      {
+        "name": "BMX\\FE.WAD",
+        "size": 2912
+      },
+      {
+        "name": "BMX\\FRONT.BIN",
+        "size": 217092
+      },
+      {
+        "name": "BMX\\GAME.BIN",
+        "size": 623164
+      },
+      {
+        "name": "BMX\\X.EXE",
+        "size": 81920
+      }
+    ],
+    "bmxcdHedCount": 209,
+    "bmxcdHed": [
+      {
+        "name": "pressx.bmp",
+        "offsetHex": "0x00000000",
+        "size": 6166
+      },
+      {
+        "name": "loadinb1.bmp",
+        "offsetHex": "0x00002000",
+        "size": 25144
+      },
+      {
+        "name": "load_b01.bmp",
+        "offsetHex": "0x00008800",
+        "size": 25656
+      },
+      {
+        "name": "load_b02.bmp",
+        "offsetHex": "0x0000F000",
+        "size": 25656
+      },
+      {
+        "name": "load_b03.bmp",
+        "offsetHex": "0x00015800",
+        "size": 24972
+      },
+      {
+        "name": "load_b04.bmp",
+        "offsetHex": "0x0001C000",
+        "size": 25656
+      },
+      {
+        "name": "load_b05.bmp",
+        "offsetHex": "0x00022800",
+        "size": 25656
+      },
+      {
+        "name": "load_b06.bmp",
+        "offsetHex": "0x00029000",
+        "size": 25656
+      },
+      {
+        "name": "load_bb1.bmp",
+        "offsetHex": "0x0002F800",
+        "size": 25656
+      },
+      {
+        "name": "load_bb2.bmp",
+        "offsetHex": "0x00036000",
+        "size": 25656
+      },
+      {
+        "name": "load_bb3.bmp",
+        "offsetHex": "0x0003C800",
+        "size": 25656
+      },
+      {
+        "name": "load_bc1.bmp",
+        "offsetHex": "0x00043000",
+        "size": 25656
+      },
+      {
+        "name": "load_bc2.bmp",
+        "offsetHex": "0x00049800",
+        "size": 25656
+      },
+      {
+        "name": "load_bc3.bmp",
+        "offsetHex": "0x00050000",
+        "size": 25656
+      },
+      {
+        "name": "back_war.bmp",
+        "offsetHex": "0x00056800",
+        "size": 17964
+      },
+      {
+        "name": "back_sch.bmp",
+        "offsetHex": "0x0005B000",
+        "size": 17960
+      },
+      {
+        "name": "skate2.vab",
+        "offsetHex": "0x0005F800",
+        "size": 252384
+      },
+      {
+        "name": "facility.vab",
+        "offsetHex": "0x0009D800",
+        "size": 190816
+      },
+      {
+        "name": "undrgrnd.vab",
+        "offsetHex": "0x000CC800",
+        "size": 159936
+      },
+      {
+        "name": "constrct.vab",
+        "offsetHex": "0x000F4000",
+        "size": 190816
+      },
+      {
+        "name": "park.vab",
+        "offsetHex": "0x00123000",
+        "size": 190816
+      },
+      {
+        "name": "movie.vab",
+        "offsetHex": "0x00152000",
+        "size": 190816
+      },
+      {
+        "name": "lahabra.vab",
+        "offsetHex": "0x00181000",
+        "size": 190816
+      },
+      {
+        "name": "bkcomp1.vab",
+        "offsetHex": "0x001B0000",
+        "size": 190816
+      },
+      {
+        "name": "bkcomp2.vab",
+        "offsetHex": "0x001DF000",
+        "size": 190816
+      },
+      {
+        "name": "bkcomp3.vab",
+        "offsetHex": "0x0020E000",
+        "size": 190816
+      },
+      {
+        "name": "bonus1.vab",
+        "offsetHex": "0x0023D000",
+        "size": 190816
+      },
+      {
+        "name": "bonus2.vab",
+        "offsetHex": "0x0026C000",
+        "size": 190816
+      },
+      {
+        "name": "bonus3.vab",
+        "offsetHex": "0x0029B000",
+        "size": 190816
+      },
+      {
+        "name": "ware.vab",
+        "offsetHex": "0x002CA000",
+        "size": 154496
+      },
+      {
+        "name": "school.vab",
+        "offsetHex": "0x002F0000",
+        "size": 187952
+      },
+      {
+        "name": "scorep.bmp",
+        "offsetHex": "0x0031E000",
+        "size": 1398
+      },
+      {
+        "name": "special.bmp",
+        "offsetHex": "0x0031E800",
+        "size": 1684
+      },
+      {
+        "name": "spec_bar.bmp",
+        "offsetHex": "0x0031F000",
+        "size": 3190
+      },
+      {
+        "name": "paused.bmp",
+        "offsetHex": "0x00320000",
+        "size": 12342
+      },
+      {
+        "name": "bits.psx",
+        "offsetHex": "0x00323800",
+        "size": 26942
+      },
+      {
+        "name": "items.psx",
+        "offsetHex": "0x0032A800",
+        "size": 20352
+      },
+      {
+        "name": "hoff.psx",
+        "offsetHex": "0x0032F800",
+        "size": 294296
+      },
+      {
+        "name": "esca.psx",
+        "offsetHex": "0x00377800",
+        "size": 292952
+      },
+      {
+        "name": "bkfact_t.trg",
+        "offsetHex": "0x003BF800",
+        "size": 5904
+      },
+      {
+        "name": "bkfact_l.psx",
+        "offsetHex": "0x003C1000",
+        "size": 134812
+      },
+      {
+        "name": "bkfact_o.psx",
+        "offsetHex": "0x003E2000",
+        "size": 41720
+      },
+      {
+        "name": "bkfact.psx",
+        "offsetHex": "0x003EC800",
+        "size": 147660
+      },
+      {
+        "name": "trickdb.dat",
+        "offsetHex": "0x00411000",
+        "size": 2084
+      },
+      {
+        "name": "time.fnt",
+        "offsetHex": "0x00412000",
+        "size": 2912
+      },
+      {
+        "name": "score.fnt",
+        "offsetHex": "0x00413000",
+        "size": 1528
+      },
+      {
+        "name": "ingame1.fnt",
+        "offsetHex": "0x00413800",
+        "size": 3664
+      },
+      {
+        "name": "demoa.rec",
+        "offsetHex": "0x00414800",
+        "size": 24576
+      },
+      {
+        "name": "demob.rec",
+        "offsetHex": "0x0041B000",
+        "size": 24576
+      },
+      {
+        "name": "democ.rec",
+        "offsetHex": "0x00421800",
+        "size": 49152
+      },
+      {
+        "name": "demod.rec",
+        "offsetHex": "0x0042E000",
+        "size": 24576
+      },
+      {
+        "name": "demoe.rec",
+        "offsetHex": "0x00434800",
+        "size": 24576
+      },
+      {
+        "name": "demof.rec",
+        "offsetHex": "0x0043B000",
+        "size": 24576
+      },
+      {
+        "name": "demog.rec",
+        "offsetHex": "0x00441800",
+        "size": 24576
+      },
+      {
+        "name": "demoh.rec",
+        "offsetHex": "0x00448000",
+        "size": 24576
+      },
+      {
+        "name": "demoi.rec",
+        "offsetHex": "0x0044E800",
+        "size": 24576
+      },
+      {
+        "name": "demoj.rec",
+        "offsetHex": "0x00455000",
+        "size": 24576
+      },
+      {
+        "name": "credits.txt",
+        "offsetHex": "0x0045B800",
+        "size": 4562
+      },
+      {
+        "name": "music.txt",
+        "offsetHex": "0x0045D000",
+        "size": 3238
+      },
+      {
+        "name": "amap0to0.dat",
+        "offsetHex": "0x0045E000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to1.dat",
+        "offsetHex": "0x0045F000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to2.dat",
+        "offsetHex": "0x00460000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to3.dat",
+        "offsetHex": "0x00461000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to4.dat",
+        "offsetHex": "0x00462000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to5.dat",
+        "offsetHex": "0x00463000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to6.dat",
+        "offsetHex": "0x00464000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to7.dat",
+        "offsetHex": "0x00465000",
+        "size": 2048
+      },
+      {
+        "name": "amap0to8.dat",
+        "offsetHex": "0x00466000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to0.dat",
+        "offsetHex": "0x00467000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to1.dat",
+        "offsetHex": "0x00468000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to2.dat",
+        "offsetHex": "0x00469000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to3.dat",
+        "offsetHex": "0x0046A000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to4.dat",
+        "offsetHex": "0x0046B000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to5.dat",
+        "offsetHex": "0x0046C000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to6.dat",
+        "offsetHex": "0x0046D000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to7.dat",
+        "offsetHex": "0x0046E000",
+        "size": 2048
+      },
+      {
+        "name": "amap1to8.dat",
+        "offsetHex": "0x0046F000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to0.dat",
+        "offsetHex": "0x00470000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to1.dat",
+        "offsetHex": "0x00471000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to2.dat",
+        "offsetHex": "0x00472000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to3.dat",
+        "offsetHex": "0x00473000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to4.dat",
+        "offsetHex": "0x00474000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to5.dat",
+        "offsetHex": "0x00475000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to6.dat",
+        "offsetHex": "0x00476000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to7.dat",
+        "offsetHex": "0x00477000",
+        "size": 2048
+      },
+      {
+        "name": "amap2to8.dat",
+        "offsetHex": "0x00478000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to0.dat",
+        "offsetHex": "0x00479000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to1.dat",
+        "offsetHex": "0x0047A000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to2.dat",
+        "offsetHex": "0x0047B000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to3.dat",
+        "offsetHex": "0x0047C000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to4.dat",
+        "offsetHex": "0x0047D000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to5.dat",
+        "offsetHex": "0x0047E000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to6.dat",
+        "offsetHex": "0x0047F000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to7.dat",
+        "offsetHex": "0x00480000",
+        "size": 2048
+      },
+      {
+        "name": "amap3to8.dat",
+        "offsetHex": "0x00481000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to0.dat",
+        "offsetHex": "0x00482000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to1.dat",
+        "offsetHex": "0x00483000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to2.dat",
+        "offsetHex": "0x00484000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to3.dat",
+        "offsetHex": "0x00485000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to4.dat",
+        "offsetHex": "0x00486000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to5.dat",
+        "offsetHex": "0x00487000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to6.dat",
+        "offsetHex": "0x00488000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to7.dat",
+        "offsetHex": "0x00489000",
+        "size": 2048
+      },
+      {
+        "name": "amap4to8.dat",
+        "offsetHex": "0x0048A000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to0.dat",
+        "offsetHex": "0x0048B000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to1.dat",
+        "offsetHex": "0x0048C000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to2.dat",
+        "offsetHex": "0x0048D000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to3.dat",
+        "offsetHex": "0x0048E000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to4.dat",
+        "offsetHex": "0x0048F000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to5.dat",
+        "offsetHex": "0x00490000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to6.dat",
+        "offsetHex": "0x00491000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to7.dat",
+        "offsetHex": "0x00492000",
+        "size": 2048
+      },
+      {
+        "name": "amap5to8.dat",
+        "offsetHex": "0x00493000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to0.dat",
+        "offsetHex": "0x00494000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to1.dat",
+        "offsetHex": "0x00495000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to2.dat",
+        "offsetHex": "0x00496000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to3.dat",
+        "offsetHex": "0x00497000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to4.dat",
+        "offsetHex": "0x00498000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to5.dat",
+        "offsetHex": "0x00499000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to6.dat",
+        "offsetHex": "0x0049A000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to7.dat",
+        "offsetHex": "0x0049B000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to8.dat",
+        "offsetHex": "0x0049C000",
+        "size": 2048
+      },
+      {
+        "name": "amap6to0.dat",
+        "offsetHex": "0x0049D000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to1.dat",
+        "offsetHex": "0x0049E000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to2.dat",
+        "offsetHex": "0x0049F000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to3.dat",
+        "offsetHex": "0x004A0000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to4.dat",
+        "offsetHex": "0x004A1000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to5.dat",
+        "offsetHex": "0x004A2000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to6.dat",
+        "offsetHex": "0x004A3000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to7.dat",
+        "offsetHex": "0x004A4000",
+        "size": 2048
+      },
+      {
+        "name": "amap7to8.dat",
+        "offsetHex": "0x004A5000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to0.dat",
+        "offsetHex": "0x004A6000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to1.dat",
+        "offsetHex": "0x004A7000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to2.dat",
+        "offsetHex": "0x004A8000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to3.dat",
+        "offsetHex": "0x004A9000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to4.dat",
+        "offsetHex": "0x004AA000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to5.dat",
+        "offsetHex": "0x004AB000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to6.dat",
+        "offsetHex": "0x004AC000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to7.dat",
+        "offsetHex": "0x004AD000",
+        "size": 2048
+      },
+      {
+        "name": "amap8to8.dat",
+        "offsetHex": "0x004AE000",
+        "size": 2048
+      },
+      {
+        "name": "skmedals.psx",
+        "offsetHex": "0x004AF000",
+        "size": 39236
+      },
+      {
+        "name": "start_1.fnt",
+        "offsetHex": "0x004B9000",
+        "size": 14004
+      },
+      {
+        "name": "title_h.bmp",
+        "offsetHex": "0x004BC800",
+        "size": 154680
+      },
+      {
+        "name": "main_h.bmp",
+        "offsetHex": "0x004E2800",
+        "size": 154680
+      },
+      {
+        "name": "options.bmp",
+        "offsetHex": "0x00508800",
+        "size": 154680
+      },
+      {
+        "name": "opt_ctr.bmp",
+        "offsetHex": "0x0052E800",
+        "size": 154680
+      },
+      {
+        "name": "opt_snd.bmp",
+        "offsetHex": "0x00554800",
+        "size": 154680
+      },
+      {
+        "name": "opt_dotg.bmp",
+        "offsetHex": "0x0057A800",
+        "size": 924
+      },
+      {
+        "name": "opt_dotr.bmp",
+        "offsetHex": "0x0057B000",
+        "size": 992
+      },
+      {
+        "name": "mainf.fnt",
+        "offsetHex": "0x0057B800",
+        "size": 10140
+      },
+      {
+        "name": "goalf.fnt",
+        "offsetHex": "0x0057E000",
+        "size": 8108
+      },
+      {
+        "name": "levbut1.bmp",
+        "offsetHex": "0x00580000",
+        "size": 3676
+      },
+      {
+        "name": "levbut2.bmp",
+        "offsetHex": "0x00581000",
+        "size": 3676
+      },
+      {
+        "name": "selectp.bmp",
+        "offsetHex": "0x00582000",
+        "size": 154680
+      },
+      {
+        "name": "bar1.bmp",
+        "offsetHex": "0x005A8000",
+        "size": 1196
+      },
+      {
+        "name": "bar2.bmp",
+        "offsetHex": "0x005A8800",
+        "size": 1212
+      },
+      {
+        "name": "bar3.bmp",
+        "offsetHex": "0x005A9000",
+        "size": 1212
+      },
+      {
+        "name": "bar4.bmp",
+        "offsetHex": "0x005A9800",
+        "size": 1200
+      },
+      {
+        "name": "bar9.bmp",
+        "offsetHex": "0x005AA000",
+        "size": 1200
+      },
+      {
+        "name": "medal1.bmp",
+        "offsetHex": "0x005AA800",
+        "size": 1212
+      },
+      {
+        "name": "medal2.bmp",
+        "offsetHex": "0x005AB000",
+        "size": 1212
+      },
+      {
+        "name": "medal3.bmp",
+        "offsetHex": "0x005AB800",
+        "size": 1212
+      },
+      {
+        "name": "medal4.bmp",
+        "offsetHex": "0x005AC000",
+        "size": 2796
+      },
+      {
+        "name": "medal5.bmp",
+        "offsetHex": "0x005AD000",
+        "size": 1960
+      },
+      {
+        "name": "medal6.bmp",
+        "offsetHex": "0x005AD800",
+        "size": 1448
+      },
+      {
+        "name": "itembox1.bmp",
+        "offsetHex": "0x005AE000",
+        "size": 26520
+      },
+      {
+        "name": "itembox2.bmp",
+        "offsetHex": "0x005B4800",
+        "size": 30264
+      },
+      {
+        "name": "scorebox.bmp",
+        "offsetHex": "0x005BC000",
+        "size": 29864
+      },
+      {
+        "name": "levbut3.bmp",
+        "offsetHex": "0x005C3800",
+        "size": 3468
+      },
+      {
+        "name": "levbut4.bmp",
+        "offsetHex": "0x005C4800",
+        "size": 3468
+      },
+      {
+        "name": "tape2.bmp",
+        "offsetHex": "0x005C5800",
+        "size": 2604
+      },
+      {
+        "name": "stats1.fnt",
+        "offsetHex": "0x005C6800",
+        "size": 5100
+      },
+      {
+        "name": "tapes1.fnt",
+        "offsetHex": "0x005C8000",
+        "size": 3332
+      },
+      {
+        "name": "select_c.bmp",
+        "offsetHex": "0x005C9000",
+        "size": 154680
+      },
+      {
+        "name": "levarrow.bmp",
+        "offsetHex": "0x005EF000",
+        "size": 1612
+      },
+      {
+        "name": "tape_s3.bmp",
+        "offsetHex": "0x005EF800",
+        "size": 2064
+      },
+      {
+        "name": "levsel1.bmp",
+        "offsetHex": "0x005F0800",
+        "size": 72760
+      },
+      {
+        "name": "levselna.bmp",
+        "offsetHex": "0x00602800",
+        "size": 72812
+      },
+      {
+        "name": "select2p.bmp",
+        "offsetHex": "0x00614800",
+        "size": 154680
+      },
+      {
+        "name": "select_b.bmp",
+        "offsetHex": "0x0063A800",
+        "size": 154680
+      },
+      {
+        "name": "select2b.bmp",
+        "offsetHex": "0x00660800",
+        "size": 154284
+      },
+      {
+        "name": "loadingt.bmp",
+        "offsetHex": "0x00686800",
+        "size": 123564
+      },
+      {
+        "name": "loadingp.bmp",
+        "offsetHex": "0x006A5000",
+        "size": 123564
+      },
+      {
+        "name": "loadingv.bmp",
+        "offsetHex": "0x006C3800",
+        "size": 123564
+      },
+      {
+        "name": "loadingg.bmp",
+        "offsetHex": "0x006E2000",
+        "size": 123564
+      },
+      {
+        "name": "load_hor.bmp",
+        "offsetHex": "0x00700800",
+        "size": 123564
+      },
+      {
+        "name": "loadcp1.bmp",
+        "offsetHex": "0x0071F000",
+        "size": 123564
+      },
+      {
+        "name": "loadcp2.bmp",
+        "offsetHex": "0x0073D800",
+        "size": 123960
+      },
+      {
+        "name": "loadcp3.bmp",
+        "offsetHex": "0x0075C000",
+        "size": 123564
+      },
+      {
+        "name": "arrow1.bmp",
+        "offsetHex": "0x0077A800",
+        "size": 752
+      },
+      {
+        "name": "tape1.bmp",
+        "offsetHex": "0x0077B000",
+        "size": 2740
+      },
+      {
+        "name": "loading1.fnt",
+        "offsetHex": "0x0077C000",
+        "size": 2192
+      },
+      {
+        "name": "accept.bmp",
+        "offsetHex": "0x0077D000",
+        "size": 3976
+      },
+      {
+        "name": "bar5.bmp",
+        "offsetHex": "0x0077E000",
+        "size": 936
+      },
+      {
+        "name": "bar6.bmp",
+        "offsetHex": "0x0077E800",
+        "size": 936
+      },
+      {
+        "name": "bar7.bmp",
+        "offsetHex": "0x0077F000",
+        "size": 928
+      },
+      {
+        "name": "bar8.bmp",
+        "offsetHex": "0x0077F800",
+        "size": 964
+      },
+      {
+        "name": "bar10.bmp",
+        "offsetHex": "0x00780000",
+        "size": 964
+      },
+      {
+        "name": "board1.bmp",
+        "offsetHex": "0x00780800",
+        "size": 6200
+      },
+      {
+        "name": "button1.bmp",
+        "offsetHex": "0x00782800",
+        "size": 2060
+      },
+      {
+        "name": "button2.bmp",
+        "offsetHex": "0x00783800",
+        "size": 2056
+      },
+      {
+        "name": "check1.bmp",
+        "offsetHex": "0x00784800",
+        "size": 4228
+      },
+      {
+        "name": "loadbar.bmp",
+        "offsetHex": "0x00786000",
+        "size": 6484
+      },
+      {
+        "name": "stats2.fnt",
+        "offsetHex": "0x00788000",
+        "size": 4276
+      },
+      {
+        "name": "title_h.zlb",
+        "offsetHex": "0x00789800",
+        "size": 172531
+      },
+      {
+        "name": "credits.fnt",
+        "offsetHex": "0x007B4000",
+        "size": 5292
+      },
+      {
+        "name": "b_hawk01.bmp",
+        "offsetHex": "0x007B5800",
+        "size": 2728
+      },
+      {
+        "name": "b_hawk02.bmp",
+        "offsetHex": "0x007B6800",
+        "size": 3128
+      },
+      {
+        "name": "b_hawk03.bmp",
+        "offsetHex": "0x007B7800",
+        "size": 3128
+      }
+    ],
+    "feWadCount": 91,
+    "feWad": [
+      {
+        "name": "fe_sfx.vb",
+        "offsetHex": "0x00000000",
+        "size": 305328
+      },
+      {
+        "name": "fe_sfx.vh",
+        "offsetHex": "0x0004A8B0",
+        "size": 4128
+      },
+      {
+        "name": "legal.bin",
+        "offsetHex": "0x0004B8D0",
+        "size": 154120
+      },
+      {
+        "name": "font256.bin",
+        "offsetHex": "0x000712D8",
+        "size": 32808
+      },
+      {
+        "name": "biofont.bin",
+        "offsetHex": "0x00079300",
+        "size": 3112
+      },
+      {
+        "name": "title_h.bin",
+        "offsetHex": "0x00079F28",
+        "size": 154120
+      },
+      {
+        "name": "press.bin",
+        "offsetHex": "0x0009F930",
+        "size": 32808
+      },
+      {
+        "name": "start.bin",
+        "offsetHex": "0x000A7958",
+        "size": 32808
+      },
+      {
+        "name": "main_h.bin",
+        "offsetHex": "0x000AF980",
+        "size": 154120
+      },
+      {
+        "name": "main_h1.bin",
+        "offsetHex": "0x000D5388",
+        "size": 154120
+      },
+      {
+        "name": "opt_ctr.bin",
+        "offsetHex": "0x000FAD90",
+        "size": 154120
+      },
+      {
+        "name": "opt_snd.bin",
+        "offsetHex": "0x00120798",
+        "size": 154120
+      },
+      {
+        "name": "options.bin",
+        "offsetHex": "0x001461A0",
+        "size": 154120
+      },
+      {
+        "name": "select_b.bin",
+        "offsetHex": "0x0016BBA8",
+        "size": 154120
+      },
+      {
+        "name": "select_c.bin",
+        "offsetHex": "0x001915B0",
+        "size": 154120
+      },
+      {
+        "name": "selectp.bin",
+        "offsetHex": "0x001B6FB8",
+        "size": 154120
+      },
+      {
+        "name": "matthps2.bin",
+        "offsetHex": "0x001DC9C0",
+        "size": 16272
+      },
+      {
+        "name": "mikthps2.bin",
+        "offsetHex": "0x001E0950",
+        "size": 16272
+      },
+      {
+        "name": "notavail.bin",
+        "offsetHex": "0x001E48E0",
+        "size": 16272
+      },
+      {
+        "name": "corey.bin",
+        "offsetHex": "0x001E8870",
+        "size": 16572
+      },
+      {
+        "name": "dennis.bin",
+        "offsetHex": "0x001EC92C",
+        "size": 16572
+      },
+      {
+        "name": "joe.bin",
+        "offsetHex": "0x001F09E8",
+        "size": 16572
+      },
+      {
+        "name": "kev.bin",
+        "offsetHex": "0x001F4AA4",
+        "size": 16572
+      },
+      {
+        "name": "mat.bin",
+        "offsetHex": "0x001F8B60",
+        "size": 16572
+      },
+      {
+        "name": "mike.bin",
+        "offsetHex": "0x001FCC1C",
+        "size": 16572
+      },
+      {
+        "name": "rick.bin",
+        "offsetHex": "0x00200CD8",
+        "size": 16572
+      },
+      {
+        "name": "simon.bin",
+        "offsetHex": "0x00204D94",
+        "size": 16572
+      },
+      {
+        "name": "secret.bin",
+        "offsetHex": "0x00208E50",
+        "size": 16572
+      },
+      {
+        "name": "coreypp.bin",
+        "offsetHex": "0x0020CF0C",
+        "size": 4344
+      },
+      {
+        "name": "dennispp.bin",
+        "offsetHex": "0x0020E004",
+        "size": 4344
+      },
+      {
+        "name": "joepp.bin",
+        "offsetHex": "0x0020F0FC",
+        "size": 4344
+      },
+      {
+        "name": "kevpp.bin",
+        "offsetHex": "0x002101F4",
+        "size": 4344
+      },
+      {
+        "name": "matpp.bin",
+        "offsetHex": "0x002112EC",
+        "size": 4344
+      },
+      {
+        "name": "mikepp.bin",
+        "offsetHex": "0x002123E4",
+        "size": 4344
+      },
+      {
+        "name": "rickpp.bin",
+        "offsetHex": "0x002134DC",
+        "size": 4344
+      },
+      {
+        "name": "simonpp.bin",
+        "offsetHex": "0x002145D4",
+        "size": 4344
+      },
+      {
+        "name": "secretpp.bin",
+        "offsetHex": "0x002156CC",
+        "size": 4344
+      },
+      {
+        "name": "topr.bin",
+        "offsetHex": "0x002167C4",
+        "size": 104
+      },
+      {
+        "name": "botl.bin",
+        "offsetHex": "0x0021682C",
+        "size": 104
+      },
+      {
+        "name": "botr.bin",
+        "offsetHex": "0x00216894",
+        "size": 104
+      },
+      {
+        "name": "prefbox.bin",
+        "offsetHex": "0x002168FC",
+        "size": 2984
+      },
+      {
+        "name": "bike0.bin",
+        "offsetHex": "0x002174A4",
+        "size": 16904
+      },
+      {
+        "name": "bike1.bin",
+        "offsetHex": "0x0021B6AC",
+        "size": 16904
+      },
+      {
+        "name": "bike2.bin",
+        "offsetHex": "0x0021F8B4",
+        "size": 16904
+      },
+      {
+        "name": "bike3.bin",
+        "offsetHex": "0x00223ABC",
+        "size": 16904
+      },
+      {
+        "name": "bike4.bin",
+        "offsetHex": "0x00227CC4",
+        "size": 16904
+      },
+      {
+        "name": "bike5.bin",
+        "offsetHex": "0x0022BECC",
+        "size": 16904
+      },
+      {
+        "name": "bike6.bin",
+        "offsetHex": "0x002300D4",
+        "size": 16904
+      },
+      {
+        "name": "bike7.bin",
+        "offsetHex": "0x002342DC",
+        "size": 16904
+      },
+      {
+        "name": "statdot1.bin",
+        "offsetHex": "0x002384E4",
+        "size": 76
+      },
+      {
+        "name": "statdot2.bin",
+        "offsetHex": "0x00238530",
+        "size": 76
+      },
+      {
+        "name": "statdot3.bin",
+        "offsetHex": "0x0023857C",
+        "size": 76
+      },
+      {
+        "name": "upg_bar1.bin",
+        "offsetHex": "0x002385C8",
+        "size": 1064
+      },
+      {
+        "name": "upg_bar2.bin",
+        "offsetHex": "0x002389F0",
+        "size": 1064
+      },
+      {
+        "name": "upg_bar3.bin",
+        "offsetHex": "0x00238E18",
+        "size": 1064
+      },
+      {
+        "name": "upg_tre1.bin",
+        "offsetHex": "0x00239240",
+        "size": 1064
+      },
+      {
+        "name": "upg_tre2.bin",
+        "offsetHex": "0x00239668",
+        "size": 1064
+      },
+      {
+        "name": "upg_tre3.bin",
+        "offsetHex": "0x00239A90",
+        "size": 1064
+      },
+      {
+        "name": "upg_peg1.bin",
+        "offsetHex": "0x00239EB8",
+        "size": 1064
+      },
+      {
+        "name": "upg_peg2.bin",
+        "offsetHex": "0x0023A2E0",
+        "size": 1064
+      },
+      {
+        "name": "upg_peg3.bin",
+        "offsetHex": "0x0023A708",
+        "size": 1064
+      },
+      {
+        "name": "upg_cog1.bin",
+        "offsetHex": "0x0023AB30",
+        "size": 1064
+      },
+      {
+        "name": "upg_cog2.bin",
+        "offsetHex": "0x0023AF58",
+        "size": 1064
+      },
+      {
+        "name": "upg_cog3.bin",
+        "offsetHex": "0x0023B380",
+        "size": 1064
+      },
+      {
+        "name": "upg_brk1.bin",
+        "offsetHex": "0x0023B7A8",
+        "size": 1064
+      },
+      {
+        "name": "upg_brk2.bin",
+        "offsetHex": "0x0023BBD0",
+        "size": 1064
+      },
+      {
+        "name": "upg_brk3.bin",
+        "offsetHex": "0x0023BFF8",
+        "size": 1064
+      },
+      {
+        "name": "selanim.bin",
+        "offsetHex": "0x0023C420",
+        "size": 14440
+      },
+      {
+        "name": "rideanim.bin",
+        "offsetHex": "0x0023FC88",
+        "size": 14440
+      },
+      {
+        "name": "arrowl.bin",
+        "offsetHex": "0x002434F0",
+        "size": 552
+      },
+      {
+        "name": "arrowr.bin",
+        "offsetHex": "0x00243718",
+        "size": 552
+      },
+      {
+        "name": "demoload.bin",
+        "offsetHex": "0x00243940",
+        "size": 123400
+      },
+      {
+        "name": "loadth2.bin",
+        "offsetHex": "0x00261B48",
+        "size": 123400
+      },
+      {
+        "name": "info.bin",
+        "offsetHex": "0x0027FD50",
+        "size": 154120
+      },
+      {
+        "name": "chal_1.bin",
+        "offsetHex": "0x002A5758",
+        "size": 123400
+      },
+      {
+        "name": "chal_2.bin",
+        "offsetHex": "0x002C3960",
+        "size": 123400
+      },
+      {
+        "name": "chal_3.bin",
+        "offsetHex": "0x002E1B68",
+        "size": 123400
+      },
+      {
+        "name": "chal_4.bin",
+        "offsetHex": "0x002FFD70",
+        "size": 123400
+      },
+      {
+        "name": "chal_5.bin",
+        "offsetHex": "0x0031DF78",
+        "size": 123400
+      },
+      {
+        "name": "chal_6.bin",
+        "offsetHex": "0x0033C180",
+        "size": 123400
+      },
+      {
+        "name": "chal_7.bin",
+        "offsetHex": "0x0035A388",
+        "size": 123400
+      },
+      {
+        "name": "chal_8.bin",
+        "offsetHex": "0x00378590",
+        "size": 123400
+      },
+      {
+        "name": "chal_9.bin",
+        "offsetHex": "0x00396798",
+        "size": 123400
+      },
+      {
+        "name": "chal_10.bin",
+        "offsetHex": "0x003B49A0",
+        "size": 123400
+      },
+      {
+        "name": "chal_11.bin",
+        "offsetHex": "0x003D2BA8",
+        "size": 123400
+      },
+      {
+        "name": "chal_12.bin",
+        "offsetHex": "0x003F0DB0",
+        "size": 123400
+      },
+      {
+        "name": "load_sch.bin",
+        "offsetHex": "0x0040EFB8",
+        "size": 123400
+      },
+      {
+        "name": "load_war.bin",
+        "offsetHex": "0x0042D1C0",
+        "size": 123400
+      },
+      {
+        "name": "check2.bin",
+        "offsetHex": "0x0044B3C8",
+        "size": 1004
+      },
+      {
+        "name": "bikebox.bin",
+        "offsetHex": "0x0044B7B4",
+        "size": 840
+      },
+      {
+        "name": "bikeboxr.bin",
+        "offsetHex": "0x0044BAFC",
+        "size": 840
+      }
+    ]
+  }
+}

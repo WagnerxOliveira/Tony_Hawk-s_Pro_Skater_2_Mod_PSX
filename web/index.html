@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THPS2 PSX Mod (SLUS-01066) — Enciclopédia Forense, Áudio/Vídeo, Offsets &amp; Console PS1 Real</title>
+  <meta name="description" content="Portal enciclopédico definitivo do projeto Tony Hawk's Pro Skater 2 PS1 Mod (SLUS-01066): Console PS1 Real em WebAssembly, 21 Skatistas, 22 Fases + Mapas .TRG, 983 Áudios na frequência exata, 33 Vídeos .STR, 1.807 Texturas, Atlas de Offsets e todos os 29 documentos .MD." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="vendor/hljs-dark.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#visao-geral" class="brand">
+        <span class="brand-dot"></span>
+        <span>THPS2 PSX</span>
+        <small>SLUS-01066</small>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#console-ps1" class="nav-play-pill">&#9654; Jogar PS1</a>
+        <a href="#historia-timeline">História</a>
+        <a href="#personagens">Personagens</a>
+        <a href="#fases-jogo">Fases</a>
+        <a href="#central-audio">Áudio</a>
+        <a href="#cinema-str">Vídeos</a>
+        <a href="#museu-texturas">Texturas</a>
+        <a href="#manobras-cheats">Manobras</a>
+        <a href="#atlas-offsets">Offsets</a>
+        <a href="#biblioteca-md">Docs .MD</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="search-trigger" id="openGlobalSearchBtn" aria-label="Busca global">
+          &#128269; <span>Buscar tudo</span> <kbd>Ctrl+K</kbd>
+        </button>
+        <button class="hamburger-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <nav class="mobile-drawer" id="mobileNavDrawer" aria-label="Menu mobile">
+    <div class="mobile-drawer-links">
+      <a href="#visao-geral">01 · Visão Geral &amp; Hardware PS1</a>
+      <a href="#console-ps1" style="border-color:var(--amber);color:#fcd34d;">02 · &#9654; Jogar THPS2 (Console PS1 WASM)</a>
+      <a href="#historia-timeline">03 · História Original &amp; 29 Capítulos</a>
+      <a href="#personagens">04 · Todos os 21 Personagens</a>
+      <a href="#fases-jogo">05 · Todas as 22 Fases &amp; Mapas .TRG</a>
+      <a href="#central-audio">06 · Central de Áudio Forense (983 WAVs)</a>
+      <a href="#cinema-str">07 · Vídeos .STR &amp; g_MovieTable (33)</a>
+      <a href="#museu-texturas">08 · Museu de Texturas, Fontes &amp; 3D</a>
+      <a href="#manobras-cheats">09 · Manobras, Cheats, Strings &amp; BMX</a>
+      <a href="#atlas-offsets">10 · Atlas de Offsets, RAM &amp; Calculadoras</a>
+      <a href="#biblioteca-md">11 · Biblioteca dos 29 Arquivos .MD &amp; QA</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ====================================================================
+         MÓDULO 01 — VISÃO GERAL, KPIS & ARQUITETURA PS1
+         ==================================================================== -->
+    <section id="visao-geral" class="section-block">
+      <div class="hero">
+        <div>
+          <div class="pill-row">
+            <span class="pill pill-amber">SLUS-01066 · PLAYSTATION 1 REAL</span>
+            <span class="pill pill-green">AUDITORIA FORENSE 10/10 PASS</span>
+            <span class="pill pill-cyan">WASM PCSX-REARMED + OPENBIOS MIT</span>
+          </div>
+          <h1>Tony Hawk's Pro Skater 2 (PS1) — Enciclopédia Forense, Engenharia Reversa &amp; Mod v2.0</h1>
+          <p>
+            Tudo o que foi descoberto, esculpido em 3D, programado em <strong>Assembly MIPS R3000A</strong> e validado ao vivo no hardware do PlayStation 1:
+            <strong>21 skatistas</strong> (7 customizados + <em>Crash B.</em> v3 no Slot 20 sem excluir ninguém), <strong>22 fases</strong> em 3 camadas
+            (<em>THPS2</em> + <em>▲ THPS1</em> + <em>▼ Especiais Crash 3</em>), <strong>983 áudios na frequência exata PS1</strong>,
+            <strong>33 vídeos <code>.STR</code></strong>, <strong>1.807 texturas</strong>, <strong>todos os 29 arquivos <code>.MD</code></strong> e um
+            <strong>Console PlayStation 1 Real em WebAssembly</strong> para jogar direto no navegador.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#console-ps1">&#9654; Jogar THPS2 no Navegador</a>
+            <a class="btn btn-cyan" href="#central-audio">Ouvir / Baixar 983 Áudios</a>
+            <a class="btn" href="#fases-jogo">Atlas 22 Fases &amp; .TRG</a>
+            <a class="btn" href="#biblioteca-md">Ler Todos os 29 .MD</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="media_local/renders/highlights/mural_13_skatistas_verificado.png" alt="Mural verificado dos skatistas customizados THPS2 PS1 Mod" onclick="THPS2OpenLightbox(this.src,'Mural Verificado dos Skatistas — THPS2 PSX Mod v2.0','build/mural_13_skatistas_verificado.png')" />
+          <div class="hero-caption">
+            <span>Mural real verificado dos skatistas customizados em hardware PS1</span>
+            <a href="#personagens">Explorar os 21 Personagens &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="section-kicker">Tabuleiro de Hardware Real — PlayStation 1 (1994 / 2000)</span>
+            <h3 style="margin:0;font-family:var(--font-display);">Restrições Físicas Respeitadas em Cada Byte do Mod</h3>
+          </div>
+          <a class="btn btn-sm" href="https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest" target="_blank" rel="noopener noreferrer">Patch Legal .xdelta (GitHub Releases) &nearr;</a>
+        </div>
+        <div class="hw-grid" id="ps1HardwareGrid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 02 — CONSOLE PLAYSTATION 1 REAL EM WEBASSEMBLY
+         ==================================================================== -->
+    <section id="console-ps1" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 02 · Hardware PS1 Real em WebAssembly (Libretro PCSX-ReARMed + OpenBIOS MIT)</span>
+          <h2>Jogue <em>THPS2 Mod v2.0</em> ou o <em>Original Redump</em> Direto no Navegador</h2>
+          <p class="section-desc">
+            Emulação autêntica de CPU MIPS R3000A, GTE, GPU, SPU e CD-XA rodando <code>SLUS_010.66</code>, <code>VOICES.DAT</code>, <code>THPS1.WAD</code> e <code>CRASHMUS.XA</code> — com <strong>OpenBIOS (MIT)</strong> embarcada, <strong>Memory Card 128 KiB (<code>.mcr</code>)</strong> preservando o Setor 60 <code>'THRN'</code>, <strong>4 Save States</strong>, Teclado, DualShock USB/BT e Multi-Touch responsivo.
+          </p>
+        </div>
+        <span class="pill" id="emuGamepadBadge">Gamepad USB/BT: pronto (plug-and-play)</span>
+      </div>
+
+      <div class="panel play-shell">
+        <div class="game-toolbar">
+          <div style="min-width:0;flex:1 1 280px;">
+            <div class="emu-telemetry" id="emuTelemetryBar"></div>
+            <div class="mono emu-status-line" id="emuStatusText" aria-live="polite">
+              Pronto: clique em "Jogar THPS2 Mod v2.0" (servidor local) ou selecione seu .chd / .cue+.bin abaixo.
+            </div>
+          </div>
+          <div class="emu-controls-bar">
+            <button class="btn btn-sm" id="emuPauseBtn" disabled>Pausar</button>
+            <button class="btn btn-sm" id="emuResetBtn" disabled>Reset</button>
+            <button class="btn btn-sm btn-rose" id="emuStopBtn" disabled>Parar</button>
+            <button class="btn btn-sm" id="emuMuteBtn" disabled>Som: Ativo</button>
+            <button class="btn btn-sm btn-cyan" id="emuFsBtn" disabled>Tela Cheia</button>
+          </div>
+        </div>
+
+        <!-- Local Server Turnkey Banner -->
+        <div class="local-banner" id="emuLocalBanner">
+          <div style="min-width:0;flex:1 1 260px;">
+            <strong style="color:#6ee7b7;display:block;">&#9889; Servidor Local Detectado — Discos Prontos em 1 Clique!</strong>
+            <span class="mono" id="emuLocalText" style="font-size:0.77rem;color:var(--text-1);">Verificando build/THPS2_MOD.chd...</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <button class="btn btn-primary" id="emuPlayLocalModBtn">&#9654; Jogar THPS2 Mod v2.0</button>
+            <button class="btn btn-cyan" id="emuPlayLocalOrigBtn" style="display:none;">&#9654; Jogar Original (2000)</button>
+          </div>
+        </div>
+
+        <!-- Persistent OPFS Vault Banner -->
+        <div class="vault-banner" id="emuVaultBanner">
+          <div style="min-width:0;flex:1 1 260px;">
+            <strong style="color:#fcd34d;display:block;">&#128190; Disco Salvo no Cofre do Navegador (OPFS / Zero-Copy)</strong>
+            <span class="mono" id="emuVaultText" style="font-size:0.77rem;color:var(--text-1);"></span>
+          </div>
+          <div style="display:flex;gap:0.45rem;">
+            <button class="btn btn-green btn-sm" id="emuVaultPlayBtn">&#9654; Iniciar do Cofre</button>
+            <button class="btn btn-sm btn-rose" id="emuVaultClearBtn">Limpar Cofre</button>
+          </div>
+        </div>
+
+        <!-- Progress & Diagnostics -->
+        <div class="emu-progress" id="emuProgressWrap">
+          <div class="emu-progress-bar"><div class="emu-progress-fill" id="emuProgressFill"></div></div>
+          <div class="mono" id="emuProgressText" style="font-size:0.75rem;color:var(--cyan);">0%</div>
+        </div>
+        <div id="emuDiagBox" style="display:none;background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-size:0.8rem;"></div>
+
+        <!-- Live PS1 Canvas Stage + Multi-Touch DualShock Overlay -->
+        <div class="emu-stage-wrap" id="emuStageWrap">
+          <div id="psxCanvasMount"></div>
+          <div class="psx-touch-layer" id="psxTouchLayer" aria-label="Controles Touch PlayStation 1">
+            <div class="touch-top-row">
+              <div class="touch-shoulders">
+                <button class="tbtn tbtn-pill" data-psx-btn="l2">L2</button>
+                <button class="tbtn tbtn-pill" data-psx-btn="l">L1</button>
+              </div>
+              <div class="touch-mid-btns">
+                <button class="tbtn tbtn-pill" data-psx-btn="select">SEL</button>
+                <button class="tbtn tbtn-pill" data-psx-btn="start">START</button>
+              </div>
+              <div class="touch-shoulders">
+                <button class="tbtn tbtn-pill" data-psx-btn="r">R1</button>
+                <button class="tbtn tbtn-pill" data-psx-btn="r2">R2</button>
+              </div>
+            </div>
+            <div class="touch-bottom-row">
+              <div class="touch-dpad">
+                <span></span><button class="tbtn" data-psx-btn="up">&#9650;</button><span></span>
+                <button class="tbtn" data-psx-btn="left">&#9664;</button><span></span><button class="tbtn" data-psx-btn="right">&#9654;</button>
+                <span></span><button class="tbtn" data-psx-btn="down">&#9660;</button><span></span>
+              </div>
+              <div class="touch-face">
+                <span></span><button class="tbtn" data-psx-btn="x" title="Grind">&#9651;</button><span></span>
+                <button class="tbtn" data-psx-btn="y" title="Flip">&#9633;</button><span></span><button class="tbtn" data-psx-btn="a" title="Grab">&#9711;</button>
+                <span></span><button class="tbtn" data-psx-btn="b" title="Ollie">&times;</button><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Browser-Side Disc / BIOS Setup (100% Legal for GitHub Pages too!) -->
+        <div class="emu-setup-grid" id="emuSetupBox">
+          <div class="dropzone" id="emuDropzone">
+            <strong style="display:block;font-size:0.96rem;margin-bottom:0.35rem;">Carregar Disco Local (.chd, .cue + .bin, .pbp, .iso)</strong>
+            <p style="margin:0 0 0.75rem;font-size:0.8rem;color:var(--text-2);">
+              Arraste seu arquivo aqui ou escolha do dispositivo. Tudo roda 100% no seu navegador (zero upload externo).
+            </p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem;margin-bottom:0.6rem;">
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                Selecionar Disco
+                <input type="file" id="emuRomInput" multiple accept=".chd,.cue,.bin,.pbp,.iso,.rom" hidden />
+              </label>
+              <button class="btn btn-sm btn-cyan" id="emuFsPickerBtn">Abrir Zero-Copy (Chrome/Edge)</button>
+            </div>
+            <label style="font-size:0.78rem;color:var(--text-1);display:inline-flex;align-items:center;gap:0.35rem;">
+              <input type="checkbox" id="emuSaveVaultCheck" /> Lembrar disco no Cofre Local (OPFS)
+            </label>
+          </div>
+
+          <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:0.55rem;">
+            <strong style="font-size:0.9rem;color:var(--amber);">Configurações de BIOS, Vídeo &amp; Manobras THPS2</strong>
+            <div class="mono" id="emuBiosLabel" style="font-size:0.74rem;color:#6ee7b7;">BIOS Padrão: OpenBIOS (PCSX-Redux · Licença MIT · 512 KiB)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+              <label class="btn btn-xs" style="cursor:pointer;">
+                BIOS Retail Opcional (512 KiB)
+                <input type="file" id="emuBiosInput" accept=".bin,.rom" hidden />
+              </label>
+              <button class="btn btn-xs" id="emuBiosClearBtn">Usar OpenBIOS MIT</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.45rem;">
+              <select class="select" id="emuBiosModeSelect" aria-label="Modo de BIOS">
+                <option value="auto">BIOS: Auto (Retail → OpenBIOS)</option>
+                <option value="openbios">BIOS: Forçar OpenBIOS MIT</option>
+                <option value="hle">BIOS: Fallback HLE</option>
+              </select>
+              <select class="select" id="emuKeyPresetSelect" aria-label="Preset de teclado">
+                <option value="arrows">Teclado: Setas + Z/X/C/A</option>
+                <option value="wasd">Teclado: WASD + J/K/L/I</option>
+              </select>
+              <select class="select" id="emuVideoFilterSelect" aria-label="Filtro de vídeo">
+                <option value="sharp">Vídeo: Pixel Crisp (Nearest)</option>
+                <option value="crt">Vídeo: CRT Scanlines</option>
+                <option value="smooth">Vídeo: Suavizado</option>
+              </select>
+              <select class="select" id="emuAspectSelect" aria-label="Proporção de tela">
+                <option value="4:3">Aspecto: 4:3 PS1 Nativo</option>
+                <option value="16:9">Aspecto: 16:9 Expandido</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+              <select class="select" id="emuPadTypeSelect" aria-label="Tipo de controle" style="flex:1;">
+                <option value="standard">Controle: PS1 Digital</option>
+                <option value="dualshock">Controle: DualShock Analógico</option>
+              </select>
+              <button class="btn btn-sm" id="emuTouchToggleBtn">Touch: Auto</button>
+            </div>
+            <div class="mono" style="font-size:0.71rem;color:var(--text-2);">
+              Manobras (Setas): <b>Z / Espaço</b>=Ollie(&times;) · <b>X</b>=Flip(&#9633;) · <b>C</b>=Grab(&#9711;) · <b>A</b>=Grind(&#9651;) · <b>Q/E</b>=Spin(L1/R1) · <b>Enter</b>=Start
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory Card & 4 Save States -->
+        <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:14px;padding:0.9rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;margin-bottom:0.75rem;">
+            <span class="mono" id="emuMcStatus" style="font-size:0.77rem;color:var(--cyan);">Memory Card 1: 128 KiB pronto</span>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <button class="btn btn-xs btn-cyan" id="emuMcExportBtn">&darr; Exportar .MCR (DuckStation)</button>
+              <label class="btn btn-xs" style="cursor:pointer;">&uarr; Importar .MCR<input type="file" id="emuMcImportInput" accept=".mcr,.srm,.mcd" hidden /></label>
+              <label class="btn btn-xs" style="cursor:pointer;">&uarr; Carregar .STATE<input type="file" id="emuStateImportInput" accept=".state" hidden /></label>
+            </div>
+          </div>
+          <div class="state-slots-grid" id="emuStateSlotsWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 03 — HISTÓRIA DO JOGO ORIGINAL & LINHA DO TEMPO (29 CAPÍTULOS)
+         ==================================================================== -->
+    <section id="historia-timeline" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 03 · Contexto Histórico (2000) &amp; Crônica Completa da Engenharia Reversa</span>
+          <h2>História de <em>Tony Hawk's Pro Skater 2</em> &amp; Os 29 Capítulos do Mod</h2>
+          <p class="section-desc">Do clássico da Neversoft/Activision de 2000 até cada descoberta binária, escultura 3D e marco MIPS R3000A do projeto.</p>
+        </div>
+      </div>
+
+      <div class="history-grid">
+        <div class="panel" id="originalHistoryBox"></div>
+        <div class="panel">
+          <h3 style="margin:0 0 0.75rem;font-family:var(--font-display);color:var(--amber);">Marcos Evolutivos (1999 → Mod v2.0)</h3>
+          <div id="milestonesBox"></div>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 0.75rem;font-family:var(--font-display);">Linha do Tempo Interativa — Todos os 29 Capítulos do Projeto</h3>
+      <div class="timeline-grid" id="timelineChaptersGrid"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 04 — TODOS OS 21 PERSONAGENS
+         ==================================================================== -->
+    <section id="personagens" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 04 · Elenco Completo (g_SkaterTable 0x800B6834 + Novo Slot 20 @ 0x800B82C4)</span>
+          <h2>Os 21 Personagens — Originais, 7 Customizados em 3D &amp; <em>Crash B.</em></h2>
+          <p class="section-desc">Clique em qualquer skatista para abrir sua ficha cirúrgica completa: retrato Antes × Depois, 10 stats, 8 shapes/decks, biografia extraída, renders 3D, vídeo final e vozes SPU-ADPCM.</p>
+        </div>
+        <input type="search" class="input" id="rosterSearchInput" placeholder="Filtrar personagem, modelo ou rosto..." style="min-width:240px;" />
+      </div>
+
+      <div class="tabs-bar" id="rosterFilterTabs">
+        <button class="tab-btn active" data-char-filter="all">Todos <span class="cnt">21</span></button>
+        <button class="tab-btn" data-char-filter="custom">7 Customizados 3D <span class="cnt">7</span></button>
+        <button class="tab-btn" data-char-filter="new_slot">Novo Slot 20 Crash B. <span class="cnt">1</span></button>
+        <button class="tab-btn" data-char-filter="original">Originais Intactos <span class="cnt">4</span></button>
+        <button class="tab-btn" data-char-filter="renamed">Renomeados <span class="cnt">2</span></button>
+        <button class="tab-btn" data-char-filter="secret">Secretos <span class="cnt">3</span></button>
+        <button class="tab-btn" data-char-filter="cas">Create-A-Skater <span class="cnt">4</span></button>
+      </div>
+
+      <div class="roster-grid" id="rosterGrid"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 05 — ATLAS COMPLETO DAS 22 FASES & MAPAS .TRG
+         ==================================================================== -->
+    <section id="fases-jogo" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 05 · LevelSel em 3 Camadas (g_ExtLevelTable @ 0x800E6000) &amp; Decodificador _TRG v2.0</span>
+          <h2>Atlas das 22 Fases — Objetivos, Coletáveis 3D, Gaps &amp; Mapa Top-Down .TRG</h2>
+          <p class="section-desc">Explore todas as fases de THPS2, THPS1 integradas e as 2 fases especiais do Crash 3 (<em>Tomb Time v4</em> &amp; <em>Flaming Passion v2</em>) com mapa interativo real das coordenadas <code>(X, Y, Z)</code>.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="levelLayerTabs">
+        <button class="tab-btn active" data-lvl-layer="all">Todas as Camadas <span class="cnt">22</span></button>
+        <button class="tab-btn" data-lvl-layer="thps2">Camada 1 — THPS2 Padrão <span class="cnt">11</span></button>
+        <button class="tab-btn" data-lvl-layer="thps1">Camada 2 — ▲ THPS1 <span class="cnt">9</span></button>
+        <button class="tab-btn" data-lvl-layer="special">Camada 3 — ▼ Especiais Crash 3 <span class="cnt">2</span></button>
+      </div>
+
+      <div class="levels-layout">
+        <aside class="levels-sidebar" id="levelsSidebar" aria-label="Lista das 22 fases"></aside>
+        <div class="panel" id="levelDetailBody" style="min-width:0;"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 06 — CENTRAL DE ÁUDIO FORENSE PS1 (983 WAVs NA FREQUÊNCIA EXATA)
+         ==================================================================== -->
+    <section id="central-audio" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 06 · Decodificação Sony XA-ADPCM &amp; SPU-ADPCM (VAB v7 + .SFX Fórmula Exata de Pitch)</span>
+          <h2>Central de Áudio Forense — Músicas, Vozes &amp; Todos os Efeitos Sonoros</h2>
+          <p class="section-desc">
+            Todos os <strong>983 áudios</strong> (15 músicas <code>COMPILED.XA</code> @ 37.800 Hz, 11 ambientes, 28 músicas <code>CRASHMUS.XA</code> @ 18.900 Hz, 53 vozes <code>PlaySel</code> @ 11.025 Hz, 28 vozes gameplay @ 6.890,625 Hz, 9 gritos de queda Mod vs. Original @ 7.796 Hz, 12 SFX Crash 3 GOOL e todos os 27 bancos <code>.VAB</code> THPS2/THPS1) reproduzíveis, pausáveis, baixáveis em <code>.wav</code> e com endereço cirúrgico no disco/RAM.
+          </p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="audioCategoryTabs"></div>
+
+      <div class="audio-toolbar">
+        <input type="search" class="input" id="audioSearchInput" placeholder="Buscar música, personagem, SFX ID, offset, frequência (ex: 7796, Guerilla, Silvio)..." style="flex:1 1 280px;" />
+        <select class="select" id="audioBankSelect" aria-label="Filtrar por banco" style="min-width:220px;"></select>
+        <span class="pill pill-amber" id="audioFilterCount">Carregando...</span>
+      </div>
+
+      <div class="audio-list" id="audioListContainer"></div>
+      <div class="pager" id="audioPager"></div>
+
+      <details style="margin-top:1.1rem;">
+        <summary style="cursor:pointer;font-weight:700;color:var(--cyan);font-size:0.88rem;margin-bottom:0.6rem;">Ver Tabela Forense de Todos os 27 Bancos .VAB (17 CD.WAD + 10 THPS1)</summary>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Origem</th><th>Banco .VAB</th><th>Função</th><th>CD.HED</th><th>Offset WAD</th><th>Tamanho</th><th>Estrutura</th><th>Extraídos</th></tr></thead>
+            <tbody id="vabBanksSummaryBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 07 — CINEMA PS1 & ENGENHARIA REVERSA DE VÍDEOS (.STR)
+         ==================================================================== -->
+    <section id="cinema-str" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 07 · MDEC v2 + XA Audio (File=1, Channel=1) &amp; g_MovieTable @ 0x800C1CB4</span>
+          <h2>Vídeos do Jogo (<code>.STR</code>) &amp; Sistema de Boot Aleatório (Setor 60)</h2>
+          <p class="section-desc">Todos os 35 registros de <code>g_MovieTable</code> (3 vídeos de boot, 11 previews 176×48 e 19 vídeos finais 320×240 em <code>X\*.STR</code>) transcodificados em MP4 universal (H.264 <code>yuv420p</code> + AAC) com player e engenharia reversa completa.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="videoFilterTabs">
+        <button class="tab-btn active" data-vid-cat="all">Todos <span class="cnt">35</span></button>
+        <button class="tab-btn" data-vid-cat="boot">Boot (ATVILOGO / LOGO / INTRO) <span class="cnt">3</span></button>
+        <button class="tab-btn" data-vid-cat="ending">Finais de Skatistas (X\*.STR) <span class="cnt">19</span></button>
+        <button class="tab-btn" data-vid-cat="preview">Previews de Fase (176×48) <span class="cnt">13</span></button>
+      </div>
+
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 08 — MUSEU DE TEXTURAS, FONTES .FNT & RENDERS 3D
+         ==================================================================== -->
+    <section id="museu-texturas" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 08 · Decodificador .BMP Neversoft, .PSX VRAM (BGR555 4/8-bit) &amp; 18 Fontes .FNT</span>
+          <h2>Museu &amp; Inspetor de Texturas, Fontes e Renders 3D</h2>
+          <p class="section-desc">Clique em qualquer imagem para abrir o Lightbox Forense com zoom <code>1×/2×/4×/8×</code>, transparência alpha real e download PNG.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="texCategoryTabs"></div>
+      <div class="audio-toolbar">
+        <input type="search" class="input" id="texSearchInput" placeholder="Buscar textura, palId, hash, fonte ou render..." style="flex:1 1 260px;" />
+        <label style="font-size:0.82rem;color:var(--text-1);display:inline-flex;align-items:center;gap:0.4rem;">
+          <input type="checkbox" id="texCrispToggle" checked /> Pixel-Art Crisp (Nearest)
+        </label>
+        <span class="pill pill-cyan" id="texCountLabel">Carregando...</span>
+      </div>
+
+      <div class="tex-grid crisp" id="texGrid"></div>
+      <div class="pager" id="texPager"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 09 — MANOBRAS, FÍSICA, CHEATS, STRINGS, OVERLAYS & BMX
+         ==================================================================== -->
+    <section id="manobras-cheats" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 09 · Bytecode tricks.bin, Cheats, g_StringTable, 15 Overlays &amp; Demo BMX</span>
+          <h2>Manobras, Física, Cheats, Strings &amp; Demo <em>Mat Hoffman's Pro BMX</em></h2>
+        </div>
+        <input type="search" class="input" id="m09SearchInput" placeholder="Filtrar manobra ou string..." style="min-width:240px;" />
+      </div>
+
+      <div class="tabs-bar" id="m09Tabs">
+        <button class="tab-btn active" data-m09-tab="tricks">Manobras (tricks.bin) <span class="cnt">202</span></button>
+        <button class="tab-btn" data-m09-tab="cheats">Cheats, PadRead &amp; Física <span class="cnt">19</span></button>
+        <button class="tab-btn" data-m09-tab="strings">g_StringTable &amp; PT-BR</button>
+        <button class="tab-btn" data-m09-tab="overlays">15 Overlays .BIN/.REL &amp; Demo BMX</button>
+      </div>
+
+      <div class="panel" id="m09Content"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 10 — ATLAS DE OFFSETS, MAPA RAM 2 MB & CALCULADORAS FORENSES
+         ==================================================================== -->
+    <section id="atlas-offsets" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 10 · Engenharia de Memória PS1, Hash 0x80053F10 &amp; Tabela Mestra de Offsets</span>
+          <h2>Atlas Interativo de Offsets, Mapa da RAM &amp; Calculadoras Forenses</h2>
+          <p class="section-desc">Visualize todos os 2 MB de RAM do PS1, os 23 setores residentes do Mod (<code>0x800E2800..0x800EDFFF</code>), converta endereços ao vivo e pesquise todas as 1.531 entradas <code>CD.HED</code>, 51 arquivos ISO, 14 <code>.PRE</code>, hooks MIPS e símbolos Ghidra.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1rem;">
+        <h3 style="margin:0 0 0.65rem;font-family:var(--font-display);">Mapa Proporcional dos 2 MB de Main RAM PS1 (<code>0x80000000..0x801FFFFF</code>)</h3>
+        <div class="ram-bar" id="ramMapBar"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.55rem;" id="ramMapLegend"></div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-box">
+          <h4>&#129518; Conversor Instantâneo RAM &harr; Offset SLUS_010.66</h4>
+          <input type="text" class="input mono" id="calcRamInput" value="0x800B6834" placeholder="Ex: 0x800B6834 ou 0x0A7034" style="width:100%;" />
+          <div class="calc-result" id="calcRamOutput"></div>
+        </div>
+        <div class="calc-box">
+          <h4>&#128273; Calculadora Neversoft_HashFilename (<code>0x80053F10</code>)</h4>
+          <input type="text" class="input mono" id="calcHashInput" value="skhan_t.trg" placeholder="Ex: skhan_t.trg, burnq2.psx, tricks.bin" style="width:100%;" />
+          <div class="calc-result" id="calcHashOutput"></div>
+        </div>
+      </div>
+
+      <details style="margin-bottom:1rem;" open>
+        <summary style="cursor:pointer;font-weight:700;color:var(--rose);font-size:0.92rem;margin-bottom:0.6rem;">Zoom: Arena Residente do Mod v2.0 (23 Setores · 0x800E2674..0x800EDFFF · NewHeapStart = 0x800EE000)</summary>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Faixa RAM</th><th>Tamanho</th><th>Origem</th><th>Módulo</th><th>Responsabilidade Técnica</th></tr></thead>
+            <tbody id="residentArenaBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="tabs-bar" id="offsetsTabs">
+        <button class="tab-btn active" data-off-tab="cdhed">CD.HED &times; CD.WAD <span class="cnt">1.531</span></button>
+        <button class="tab-btn" data-off-tab="iso">Disco ISO-9660 <span class="cnt">51</span></button>
+        <button class="tab-btn" data-off-tab="hooks">Hooks MIPS &amp; 8 Bugfixes</button>
+        <button class="tab-btn" data-off-tab="ghidra">Símbolos Ghidra</button>
+        <button class="tab-btn" data-off-tab="pre">14 Pacotes .PRE</button>
+        <button class="tab-btn" data-off-tab="thps1wad">THPS1.WAD <span class="cnt">20</span></button>
+      </div>
+      <div class="audio-toolbar">
+        <input type="search" class="input" id="offsetsSearchInput" placeholder="Buscar por nome, hash hex, offset, LBA ou função..." style="flex:1 1 280px;" />
+      </div>
+      <div id="offsetsTableContainer"></div>
+      <div class="pager" id="offsetsPager"></div>
+    </section>
+
+    <!-- ====================================================================
+         MÓDULO 11 — BIBLIOTECA INTEGRAL DOS 29 ARQUIVOS .MD & AUDITORIA 10/10
+         ==================================================================== -->
+    <section id="biblioteca-md" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Módulo 11 · Enciclopédia Markdown Completa (Zero Resumos Destrutivos · Mermaid &amp; Syntax Highlight Offline)</span>
+          <h2>Biblioteca Visual de Todos os 29 Arquivos <code>.MD</code> &amp; Auditoria 10/10</h2>
+          <p class="section-desc">Todos os documentos da raiz, os 14 Mapas Técnicos + Reverse Map e os 10 guias históricos do repositório renderizados com índice, busca e diagramas reais.</p>
+        </div>
+      </div>
+
+      <div class="docs-shell">
+        <aside class="docs-sidebar">
+          <input type="search" class="input" id="docsSearchInput" placeholder="Buscar nos 29 .MD..." style="width:100%;margin-bottom:0.65rem;" />
+          <div id="docsSidebarList"></div>
+        </aside>
+
+        <article class="md-reader-pane">
+          <div id="mdReaderHeader" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid var(--border);"></div>
+          <div class="md-forensic-banner" id="mdForensicBanner" style="display:none;"></div>
+          <div class="md-toc-box" id="mdReaderToc" style="display:none;"></div>
+          <div id="mdTableFilterWrap" style="display:none;gap:0.5rem;align-items:center;margin-bottom:0.8rem;">
+            <input type="search" class="input" id="mdTableFilterInput" placeholder="Filtrar linhas das tabelas deste documento grande..." style="flex:1;" />
+          </div>
+          <div class="md-prose" id="mdReaderBody"></div>
+        </article>
+      </div>
+
+      <div class="panel" style="margin-top:1.25rem;">
+        <span class="section-kicker">Engenharia de Confiabilidade — tools/audit_game.js</span>
+        <h3 style="margin:0 0 0.85rem;font-family:var(--font-display);">Os 10 Estágios da Auditoria Forense Automatizada</h3>
+        <div class="hw-grid" id="auditStagesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY GLOBAL AUDIO MINI-PLAYER -->
+  <div class="sticky-player" role="region" aria-label="Player Global de Áudio PS1">
+    <div class="player-ctrl-group">
+      <button class="btn btn-xs" id="spPrevBtn" aria-label="Faixa anterior">&#9198;</button>
+      <button class="btn btn-sm btn-primary" id="spPlayBtn" aria-label="Tocar ou pausar" style="min-width:44px;">&#9654;</button>
+      <button class="btn btn-xs" id="spNextBtn" aria-label="Próxima faixa">&#9197;</button>
+      <button class="btn btn-xs" id="spLoopBtn" aria-label="Repetir" title="Loop">&#128257;</button>
+    </div>
+    <div class="player-track-info">
+      <div class="player-track-title" id="spTitle">Selecione qualquer áudio dos 983 disponíveis</div>
+      <div class="player-track-meta" id="spMeta">COMPILED.XA · CRASHMUS.XA · VOICES.DAT · 27 bancos .VAB</div>
+    </div>
+    <div class="player-seek-wrap">
+      <input type="range" id="spSeek" min="0" max="1000" value="0" aria-label="Posição do áudio" />
+      <span class="player-time" id="spTime">0:00 / 0:00</span>
+    </div>
+    <canvas id="audioVizCanvas" width="130" height="42" aria-hidden="true"></canvas>
+    <div class="player-ctrl-group">
+      <input type="range" id="spVol" min="0" max="1" step="0.05" value="0.9" aria-label="Volume" style="width:68px;accent-color:var(--cyan);" />
+      <a class="btn btn-xs btn-cyan" id="spDownloadBtn" href="#" style="pointer-events:none;opacity:0.45;">&darr; WAV</a>
+    </div>
+  </div>
+
+  <!-- CHARACTER DETAIL MODAL -->
+  <div class="modal-backdrop" id="charModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="charModalTitle" style="margin:0;font-family:var(--font-display);"></h3>
+        <button class="btn btn-sm" data-close-modal>Fechar &times;</button>
+      </div>
+      <div id="charModalBody"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO PLAYER MODAL -->
+  <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <h3 id="videoModalTitle" style="margin:0;font-family:var(--font-display);font-size:1.05rem;"></h3>
+        <button class="btn btn-sm" data-close-modal>Fechar &times;</button>
+      </div>
+      <video id="videoModalPlayer" controls style="width:100%;border-radius:12px;background:#000;max-height:60vh;"></video>
+      <div class="mono" id="videoModalMeta" style="font-size:0.75rem;color:var(--cyan);margin:0.65rem 0;"></div>
+      <a class="btn btn-sm btn-cyan" id="videoModalDl" href="#">&darr; Baixar MP4</a>
+    </div>
+  </div>
+
+  <!-- TEXTURE LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h3 id="lbTitle" style="margin:0;font-family:var(--font-display);font-size:1rem;"></h3>
+          <div class="mono" id="lbMeta" style="font-size:0.74rem;color:var(--cyan);"></div>
+        </div>
+        <button class="btn btn-sm" data-close-modal>Fechar &times;</button>
+      </div>
+      <div class="tex-preview" style="height:420px;margin-bottom:0.85rem;overflow:auto;">
+        <img id="lbImg" alt="Inspeção de textura" style="image-rendering:pixelated;transition:transform 0.15s;" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <div style="display:flex;gap:0.35rem;">
+          <button class="btn btn-xs" data-lb-zoom="1">1&times;</button>
+          <button class="btn btn-xs" data-lb-zoom="2">2&times;</button>
+          <button class="btn btn-xs" data-lb-zoom="4">4&times;</button>
+          <button class="btn btn-xs" data-lb-zoom="8">8&times;</button>
+        </div>
+        <a class="btn btn-sm btn-cyan" id="lbDownload" href="#">&darr; Baixar PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL (Ctrl+K) -->
+  <div class="modal-backdrop" id="globalSearchModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <h3 style="margin:0;font-family:var(--font-display);">&#128269; Busca Global Forense (THPS2 PSX Mod)</h3>
+        <button class="btn btn-sm" data-close-modal>Esc</button>
+      </div>
+      <input type="search" class="input" id="globalSearchInput" placeholder="Buscar fases, personagens, áudios, offsets, hashes, docs .MD..." style="width:100%;margin-bottom:0.75rem;" />
+      <div id="globalSearchResults" style="max-height:55vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="globalToast" role="status" aria-live="polite"></div>
+
+  <!-- OFFLINE VENDOR LIBS + MODULAR PORTAL SCRIPTS -->
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="js/psx_storage_vault.js"></script>
+  <script src="js/psx_disc_inspector.js"></script>
+  <script src="js/psx_emulator_bridge.js"></script>
+  <script src="js/audio_player.js"></script>
+  <script src="js/trg_map_viewer.js"></script>
+  <script src="js/md_viewer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

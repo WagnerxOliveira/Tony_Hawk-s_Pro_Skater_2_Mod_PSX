@@ -1,0 +1,58 @@
+{
+  "levelId": 10,
+  "levelName": "Custom park name goes here",
+  "trgName": "sked_t.trg",
+  "container": "CD.WAD[1187]",
+  "offsetHex": "0x02C90000",
+  "isoLba": 23271,
+  "version": "2.0",
+  "sizeBytes": 2944,
+  "numNodes": 91,
+  "counts": {
+    "4": 1,
+    "8": 3,
+    "11": 68,
+    "12": 17,
+    "15": 1,
+    "255": 1
+  },
+  "autoexecMeshes": [
+    "Skate"
+  ],
+  "bounds": {
+    "minX": 0,
+    "maxX": 340,
+    "minY": 0,
+    "maxY": 0,
+    "minZ": 0,
+    "maxZ": 0
+  },
+  "restarts": [
+    {
+      "node": 76,
+      "name": "Spawn #76",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "trgOff": "0x0992",
+      "wadOff": "0x02C90992",
+      "links": []
+    },
+    {
+      "node": 77,
+      "name": "Re_2P",
+      "x": 340,
+      "y": 0,
+      "z": 0,
+      "trgOff": "0x0A10",
+      "wadOff": "0x02C90A10",
+      "links": []
+    }
+  ],
+  "powerups": [],
+  "baddies": [],
+  "railsCount": 0,
+  "railSegments": [],
+  "triggersCount": 0,
+  "camerasCount": 0
+}

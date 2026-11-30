@@ -1,0 +1,17 @@
+{
+  "nostalgist.umd.js": {
+    "size": 103789,
+    "sha256": "f6c5ff64564f8448020431ab0216883ae63e3b855614ea1f1a2708bcad457edb",
+    "source": "https://cdn.jsdelivr.net/npm/nostalgist@0.17.1/dist/nostalgist.umd.js"
+  },
+  "pcsx_rearmed_libretro.js": {
+    "size": 260527,
+    "sha256": "89c3b0910e087732c08ccc741df1ed0df068a79791e163a6d21ae957f2499d32",
+    "source": "https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.0/retroarch/pcsx_rearmed_libretro.js"
+  },
+  "pcsx_rearmed_libretro.wasm": {
+    "size": 2911592,
+    "sha256": "b93acb1fc2e25588b7c5b651710821ea31961c778505a2d34647d1b369da0b87",
+    "source": "https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.0/retroarch/pcsx_rearmed_libretro.wasm"
+  }
+}

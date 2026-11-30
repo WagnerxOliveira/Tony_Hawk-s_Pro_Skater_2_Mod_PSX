@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Suite 1 — Data & Binary Integrity Audit for THPS2 Web Portal
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { ROOT, WEB_DIR, DATA_DIR, BUILD_DIR, CHDMAN, nsHash } = require('./web_portal/common');
+
+let errors = 0;
+let passed = 0;
+const ok = msg => { passed++; console.log(`  [PASS] ${msg}`); };
+const fail = msg => { errors++; console.error(`  [FAIL] ${msg}`); };
+
+console.log('=== SUITE 1: AUDITORIA DE INTEGRIDADE DE DADOS & BINARIOS ===');
+
+// 1. Docs manifest (29/29)
+const docsMan = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'docs_manifest.json'), 'utf8'));
+if (docsMan.totalDocs === 29 && docsMan.docs.length === 29) ok(`29/29 documentos .MD mapeados (${(docsMan.totalBytes / 1024).toFixed(1)} KB)`);
+else fail(`Esperado 29 docs .MD, obtido ${docsMan.totalDocs}`);
+
+let missingDocs = 0;
+for (const d of docsMan.docs) {
+  const p = path.join(WEB_DIR, d.mdUrl);
+  if (!fs.existsSync(p) || fs.statSync(p).size === 0) missingDocs++;
+}
+if (missingDocs === 0) ok('Todos os 29 arquivos .md copiados em web/data/docs/ estao nao-vazios');
+else fail(`${missingDocs} arquivos .md ausentes ou vazios em web/data/docs/`);
+
+// 2. Characters (21/21)
+const chars = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'characters.json'), 'utf8'));
+if (chars.total === 21 && chars.characters.length === 21) ok('21/21 skatistas (Slots 0..20 incl. Crash B.) presentes');
+else fail(`Esperado 21 skatistas, obtido ${chars.total}`);
+
+let badChars = 0;
+for (const c of chars.characters) {
+  if (!c.name || c.name === '?' || !c.faceBmp || c.statsArray.length !== 10 || !c.offsets.skaterStructRam) badChars++;
+}
+if (badChars === 0) ok('Todos os 21 skatistas possuem nome, rosto, 10 stats e offsets validos');
+else fail(`${badChars} skatistas com campos invalidos`);
+
+// 3. Levels (22/22) + TRG maps
+const lvls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'levels.json'), 'utf8'));
+if (lvls.totalLevels === 22 && lvls.levels.length === 22) ok('22/22 fases (11 THPS2 + 9 THPS1 + 2 Especiais Crash 3) presentes');
+else fail(`Esperado 22 fases, obtido ${lvls.totalLevels}`);
+
+let missingTrg = 0;
+for (const l of lvls.levels) {
+  if (!l.trg || !l.trg.mapJsonUrl) { missingTrg++; continue; }
+  const tp = path.join(WEB_DIR, l.trg.mapJsonUrl);
+  if (!fs.existsSync(tp)) { missingTrg++; continue; }
+  const tm = JSON.parse(fs.readFileSync(tp, 'utf8'));
+  if (!tm.numNodes || tm.numNodes <= 0) missingTrg++;
+}
+if (missingTrg === 0) ok('22/22 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
+else fail(`${missingTrg} fases sem mapa .TRG valido`);
+
+// 4. Offsets Master: 1,531 CD.HED + 51 ISO + nsHash check
+const offM = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'offsets_master.json'), 'utf8'));
+if (offM.cdHedCount === 1531) ok('1.531/1.531 entradas CD.HED catalogadas');
+else fail(`Esperado 1531 entradas CD.HED, obtido ${offM.cdHedCount}`);
+
+if (offM.iso.totalFiles === 51) ok(`51/51 arquivos ISO-9660 catalogados (${offM.iso.totalSectors} setores)`);
+else fail(`Esperado 51 arquivos ISO, obtido ${offM.iso.totalFiles}`);
+
+let badHash = 0;
+for (const e of offM.cdHedEntries) {
+  if (e.resolved) {
+    const calc = '0x' + nsHash(e.name).toString(16).toUpperCase().padStart(8, '0');
+    if (calc !== e.hashHex) badHash++;
+  }
+}
+if (badHash === 0) ok('100% dos nomes resolvidos em CD.HED conferem bit-a-bit com Neversoft_HashFilename (0x80053F10)');
+else fail(`${badHash} hashes divergentes em CD.HED`);
+
+// 5. Audio, Video & Texture catalog file references (0 broken paths)
+const audCat = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'audio_catalog.json'), 'utf8'));
+const vidCat = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'video_catalog.json'), 'utf8'));
+const texCat = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'textures_catalog.json'), 'utf8'));
+
+let brokenRefs = 0;
+for (const a of audCat.items) {
+  if (!fs.existsSync(path.join(WEB_DIR, a.audioUrl))) brokenRefs++;
+  if (a.origAudioUrl && !fs.existsSync(path.join(WEB_DIR, a.origAudioUrl))) brokenRefs++;
+}
+for (const v of vidCat.entries) {
+  if (v.videoUrl && !fs.existsSync(path.join(WEB_DIR, v.videoUrl))) brokenRefs++;
+  if (v.posterUrl && !fs.existsSync(path.join(WEB_DIR, v.posterUrl))) brokenRefs++;
+}
+for (const t of texCat.textures) {
+  if (!fs.existsSync(path.join(WEB_DIR, t.imgUrl))) brokenRefs++;
+}
+for (const f of texCat.fonts) {
+  if (!fs.existsSync(path.join(WEB_DIR, f.imgUrl))) brokenRefs++;
+}
+for (const r of texCat.renders) {
+  if (!fs.existsSync(path.join(WEB_DIR, r.imgUrl))) brokenRefs++;
+}
+if (brokenRefs === 0) ok(`0 referencias quebradas (${audCat.totalItems} audios + ${vidCat.totalPlayableFiles} videos + ${texCat.totalTextures} texturas + ${texCat.totalFonts} fontes + ${texCat.totalRenders} renders)`);
+else fail(`${brokenRefs} arquivos referenciados nao encontrados em web/media_local/`);
+
+// 6. WASM PS1 Runtime + OpenBIOS MIT + THPS2_MOD.chd
+const reqAssets = [
+  ['assets/psx_runtime/nostalgist.umd.js', 50000],
+  ['assets/psx_runtime/pcsx_rearmed_libretro.js', 100000],
+  ['assets/psx_runtime/pcsx_rearmed_libretro.wasm', 2000000],
+  ['assets/bios/openbios.bin', 524288],
+  ['assets/bios/OPENBIOS_LICENSE.txt', 500],
+];
+let badRuntime = 0;
+for (const [rel, minSz] of reqAssets) {
+  const p = path.join(WEB_DIR, rel);
+  if (!fs.existsSync(p) || fs.statSync(p).size < minSz) badRuntime++;
+}
+if (badRuntime === 0) ok('Runtime PS1 WASM (Nostalgist + PCSX-ReARMed) e OpenBIOS MIT (524.288 B) validados');
+else fail(`${badRuntime} arquivos de runtime WASM/OpenBIOS ausentes ou incompletos`);
+
+const chdPath = path.join(BUILD_DIR, 'THPS2_MOD.chd');
+if (fs.existsSync(chdPath) && fs.statSync(chdPath).size > 100_000_000) {
+  const vr = spawnSync(CHDMAN, ['info', '-i', chdPath], { encoding: 'utf8' });
+  if (vr.status === 0 && vr.stdout.includes('350293')) {
+    ok(`build/THPS2_MOD.chd valido (${(fs.statSync(chdPath).size / 1048576).toFixed(1)} MiB, 350.293 frames MODE2_RAW)`);
+  } else {
+    fail(`chdman info falhou ou frame count divergente em THPS2_MOD.chd`);
+  }
+} else {
+  fail('build/THPS2_MOD.chd ausente');
+}
+
+console.log(`\n=== SUITE 1 RESULTADO: ${passed} PASS / ${errors} FAIL ===`);
+process.exit(errors === 0 ? 0 : 1);
