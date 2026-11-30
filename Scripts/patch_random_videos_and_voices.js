@@ -33,7 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildVoicesBank } = require('./build_skater_voices');
-const { THPS1_ADDR, buildThps1ResidentBlock, assembleFastMenuCode, applyThps1EnginePatches } = require('./thps1_engine_mod');
+const { THPS1_ADDR, buildThps1ResidentBlock, assembleFastMenuCode, assembleCrashMusicAndLevelSel3Code, applyThps1EnginePatches } = require('./thps1_engine_mod');
 const { CRASH_ADDR, applyCrashEnginePatches } = require('./mod_crash_engine');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -101,11 +101,11 @@ const SYM = {
   g_Career:               0x800C2958,
 };
 
-// Fixed Mod RAM Addresses (reserved below heap 0x800ED800 = 22 resident sectors from VOICES.DAT!)
+// Fixed Mod RAM Addresses (reserved below heap 0x800EE000 = 23 resident sectors from VOICES.DAT!)
 const ADDR = {
   HeapStartPtr:        0x800E2674,
-  NewHeapStart:        0x800ED800,
-  CashArtBase:         0x800EB800, // Sectors 18..21 of VOICES.DAT (CASHART 4,640 B + FAST_MENU/ASYNC_VOICE 3,552 B!)
+  NewHeapStart:        0x800EE000,
+  CashArtBase:         0x800EB800, // Sectors 18..22 of VOICES.DAT (CASHART 4,640 B + FAST_MENU/ASYNC_VOICE 3,552 B + CRASH_MUS/LS3 2,048 B!)
   Mod_BootInit:        0x800E2680,
   Tramp_BootMovie:     0x800E2734,
   Tramp_PlaySelScroll: 0x800E2744,
@@ -404,8 +404,8 @@ function assembleSlusTailCompact() {
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
 
-  // CdRead(22 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART+FAST_MENU+ASYNC_VOICE (Sec18..21)
-  a.addiu(R.a0, R.zero, 22);
+  // CdRead(23 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART+FAST_MENU+ASYNC_VOICE (Sec18..21), CRASH_MUS/LS3 (Sec22)
+  a.addiu(R.a0, R.zero, 23);
   a.addiu(R.a1, R.s0, ADDR.ModCodeBase & 0xffff);
   a.jal(SYM.CdRead);
   a.addiu(R.a2, R.zero, 0x80);
@@ -639,21 +639,25 @@ function assembleBailHookCode() {
 
   // --------------------------------------------------------------------------
   // Entry_BurstXaResume() @ 0x800E3540 (152 B slot — tail-jumped every 60 Hz frame from VSync_Wait @ 0x8004E820):
-  //   1. Polls non-blocking MenuPreloadTick (0x800ECA60) & AsyncVoiceTick (0x800E2820) (7-cycle fast return when idle!).
-  //   2. Defers XA music resume until BOTH CDWAD AND background async preload/voice DMA are 100% idle!
+  //   1. Polls non-blocking MenuPreloadTick (0x800ECA60), AsyncVoiceTick (0x800E2820) & CrashMusTick (0x800ED830)!
+  //   2. Defers THPS2 XA music resume until CDWAD, preload, voice DMA AND Crash 3 Special Music are 100% idle!
   // --------------------------------------------------------------------------
   a.padTo(ADDR.Entry_BurstXaResume);
   a.label('Entry_BurstXaResume');
   a.addiu(R.sp, R.sp, -24);
   a.sw(R.ra, 20, R.sp);
-  a.jal(THPS1_ADDR.Entry_MenuPreloadTick); // returns $v0 = (g_PreloadState == 2)
+  a.jal(THPS1_ADDR.Entry_MenuPreloadTick); // returns $v0 = (g_PreloadState == 2 || hold)
   a.nop();
   a.jal(ADDR.Entry_AsyncVoiceTick);        // returns $v0 = (g_VoiceAsyncState == 2)
   a.sw(R.v0, 16, R.sp);                    // delay slot: save preloadBusy
+  a.jal(THPS1_ADDR.Entry_CrashMusTick);    // returns $v0 = 1 while Special Crash 3 XA active (6-cycle exit when 0!)
+  a.sw(R.v0, 12, R.sp);                    // delay slot: save voiceBusy
   a.lw(R.t4, 16, R.sp);                    // t4 = preloadBusy
-  a.la(R.t0, THPS1_ADDR.g_TurboState);     // fills lw delay!
-  a.or(R.t4, R.t4, R.v0);                  // preloadBusy | voiceBusy
-  a.bne(R.t4, R.zero, 'bxr_ret');          // keep XA paused while async DMA active!
+  a.lw(R.t5, 12, R.sp);                    // t5 = voiceBusy
+  a.la(R.t0, THPS1_ADDR.g_TurboState);     // 2 insns -> fills lw t4/t5 delays!
+  a.or(R.t4, R.t4, R.t5);
+  a.or(R.t4, R.t4, R.v0);                  // preloadBusy | voiceBusy | crashMusActive!
+  a.bne(R.t4, R.zero, 'bxr_ret');          // keep THPS2 XA untouched while async DMA or Crash 3 XA active!
   a.lw(R.t1, 20, R.t0);                    // delay slot: g_BurstXaSaved
   a.lw(R.t2, 18928, R.gp);                 // g_CdState (fills lw t1 delay!)
   a.beq(R.t1, R.zero, 'bxr_ret');
@@ -3974,13 +3978,14 @@ function applyAll() {
     }
   }
 
-  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx, THPS1 Engine Block (22 KB), ASYNC_VOICE & FAST_MENU (3,552 B!)
+  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx, THPS1 Engine Block (22 KB), ASYNC_VOICE, FAST_MENU (3,552 B) & CRASH_MUS/LS3 (2,048 B!)
   const slusTail = assembleSlusTailCompact();
   const modCode = assembleModCode();
   const bailHookCode = assembleBailHookCode();
   const { block: thps1Block, manifest: thps1Manifest, specialPromptStrs } = buildThps1ResidentBlock();
   const asyncVoiceBuf = assembleAsyncVoiceTick();
   const fastMenuCode = assembleFastMenuCode(asyncVoiceBuf);
+  const crashMusCode = assembleCrashMusicAndLevelSel3Code();
 
   // 2. Build/update VOICES.DAT (53 menu clips @ 11025 Hz + ring-doubled LULAO/BOLSO/CRASH GP banks)
   //    and assemble LULAO_CODE + LULAO_STRDATA with the exact finalized GPBANK startSector & ring tables!
@@ -3999,7 +4004,7 @@ function applyAll() {
     // Embed Crash B. Zero-Stall SFX Code (704 B) into LULAO_STRDATA free slack @ +0xB40..+0xDFF!
     const crashSfxCode = assembleCrashSfxCode(gpMeta, lulaoLabels);
     crashSfxCode.copy(lulaoStrData, 0xB40);
-    return { extra: Buffer.concat([lulaoCode, lulaoStrData, thps1Block]), fastMenu: fastMenuCode };
+    return { extra: Buffer.concat([lulaoCode, lulaoStrData, thps1Block]), fastMenu: fastMenuCode, crashMus: crashMusCode };
   });
 
   // 3. Patch SLUS_010.66 (exact same file size 864,256 B!)
@@ -4012,9 +4017,9 @@ function applyAll() {
   patchWord(slus, ramToOff(0x800D50F8), 0x74756843, 0x6B63694B,                   'Fix School II G6 "Kick" @ 0x800D50F8');
   patchWord(slus, ramToOff(0x800D50FC), 0x6F686E69, 0x70696C66,                   'Fix School II G6 "flip" @ 0x800D50FC');
 
-  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800, 0x800ED000]);
+  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800, 0x800ED000, 0x800ED800]);
   patchWord(slus, ramToOff(0x800A294C), 0x3C04800E, 0x3C04800F,                   'InitHeap lui @ 0x800A294C');
-  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484D800,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800, 0x2484D000]);
+  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484E000,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800, 0x2484D000, 0x2484D800]);
   patchWord(slus, ramToOff(0x80053690), 0x28620018, 0x28620017,                   'Reserve SPU Voice 23 @ 0x80053690');
   patchWord(slus, ramToOff(0x800527B8), jalWord(SYM.SFX_FindGlobal),      jalWord(ADDR.Tramp_BailSfx),        'Hook SFX_Play Bail Round-Robin @ 0x800527B8');
   patchWord(slus, ramToOff(0x8006CAD4), jalWord(SYM.Movies_Init),         jalWord(ADDR.Mod_BootInit),         'Hook Movies_Init @ 0x8006CAD4');

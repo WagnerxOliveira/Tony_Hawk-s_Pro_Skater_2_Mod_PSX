@@ -118,68 +118,68 @@ Referenciada por `0x80038AEC` e `0x80038CBC`. Ao substituir músicas em `COMPILE
 ## 4. Banco de Vozes SPU-ADPCM (`VOICES.DAT`) & Vídeos Aleatórios de Boot
 
 - **49º Arquivo da ISO (`\VOICES.DAT;1`):** posicionado após `INTRO.STR` e antes do postgap de 150 setores, preservando **48/48 LBAs originais Redump**.
-- **Layout de `VOICES.DAT` (2.721.792 B / 1329 setores):**
+- **Layout de `VOICES.DAT` (2.723.840 B / 1330 setores):**
   - **Setor 0 (`0x0000..0x07FF`):** `MODCODE` MIPS R3000A carregado em `0x800E2800` no boot via `Mod_BootInit` + `FlushCache()`.
   - **Setor 1 (`0x0800..0x0FFF`):** `VOICETBL` carregado em `0x800E3000` (`magic = 0x564F4943`, 14 clips Lulao + 14 clips Bolsonaro + 13 clips Silvio Santos + 12 clips Crash B.) + `Hook_BailSfx @ 0x800E3400` + `VoiceSelect_Lookup @ 0x800E35D8`.
   - **Setores `2..3` (`0x1000..0x1FFF`):** `LULAO_CODE` (`0x800E3800..0x800E47FF`): swapper dinâmico de 88 strings do Modo Carreira + motor de pré-cache adaptativo em Main RAM (zero-stall, OOM guard em `freeList[1] @ 0x800D7294`, staging buffer 2 KB, streamer SPU 2 KB Ping-Pong).
   - **Setores `4..5` (`0x2000..0x2FFF`):** `LULAO_STRDATA` (`0x800E4800..0x800E57FF`): 88 ponteiros + backup runtime + strings satíricas das 8 fases e `"Roubei mais 50!/100!/250!"`.
-  - **Setores `6..1021`:** 53 streams SPU-ADPCM mono `11025 Hz` (`pitch = 0x0400`, maior clip = `148928 B` / `159728 B` na SPU RAM `0x58000..0x7EFF0`) para a Seleção de Skatistas (`playsel.bin`).
-  - **Setores `1022..1167` (`LULAO_GPBANK`):** sub-banco compacto em anel `2×` (`14 × 2 = 28` entradas, `299.008 B` / `146` setores, `6890.625 Hz` exatos / `pitch = 0x0280`, alinhado a `16 B`) pré-carregado 1 única vez no loading da fase para **0,00 ms de acesso ao CD-ROM durante partidas**.
+  - **Setores `6..1022`:** 53 streams SPU-ADPCM mono `11025 Hz` (`pitch = 0x0400`, maior clip = `148928 B` / `159728 B` na SPU RAM `0x58000..0x7EFF0`) para a Seleção de Skatistas (`playsel.bin`).
+  - **Setores `1023..1168` (`LULAO_GPBANK`):** sub-banco compacto em anel `2×` (`14 × 2 = 28` entradas, `299.008 B` / `146` setores, `6890.625 Hz` exatos / `pitch = 0x0280`, alinhado a `16 B`) pré-carregado 1 única vez no loading da fase para **0,00 ms de acesso ao CD-ROM durante partidas**.
 - **Vídeos Aleatórios no Boot (Duração Exata Original):** `BootRand_PlaySlot` substitui os 3 slots de inicialização (`ATVILOGO` = `208` frames / `13,87s`, `LOGO` = `266` frames / `17,73s`, `INTRO` = até `1486` frames / `99,07s`) por 3 vídeos customizados distintos entre os 20 disponíveis (`[2, 16..34]`), usando contador persistente no **Setor 60 (`0x3C`)** do Memory Card + timers de hardware (`0x1F801100/10/20`) + `VSync(-1)`. O campo `g_MovieTable[idx].num_frames` é ajustado temporariamente para a duração exata do slot de boot e restaurado imediatamente ao término, mantendo os vídeos finais de carreira com duração integral.
 - **Atenuação Automática da Música (`-12 dB`) & Pré-Cache Zero-Stall:** `Hook_CdMix` (`0x80038950`) + `Hook_RunPlaySel` (`0x80082B80`) usam a bitmask privada `g_InPlaySel` (`0x800E27DC`: bit 0 = Seleção de Skatistas, bit 1 = Voz do Lulao em Partida) para reduzir `COMPILED.XA` para **25% (`vol >> 2`)** enquanto **Silvio Santos**, **Lulao** ou **Bolsonaro** falam, restaurando **100%** automaticamente sem jamais pausar o streaming musical durante partidas.
 
 | # | Skatista | Arquivo Original | Duração | Bytes SPU | Setores | Offset Setor |
 | :-: | :--- | :--- | :-: | :-: | :-: | :-: |
-| 0 | **Lulao** (idx 2) | `cade_o_ze_gotinha.mp3` | 6.07s | 38272 B | 19 | +22 |
-| 1 | **Lulao** (idx 2) | `lula_cantando_numb.mp3` | 14.16s | 89216 B | 44 | +41 |
-| 2 | **Lulao** (idx 2) | `lula_cara_sem_dente.mp3` | 6.19s | 38976 B | 20 | +85 |
-| 3 | **Lulao** (idx 2) | `lula_o_cracudo_nao_arruma_desculpas.mp3` | 17.18s | 108224 B | 53 | +105 |
-| 4 | **Lulao** (idx 2) | `lula_pobre_andar_de_aviao.mp3` | 5.79s | 36480 B | 18 | +158 |
-| 5 | **Lulao** (idx 2) | `lula_por_favor_me_ajuda.mp3` | 5.15s | 32448 B | 16 | +176 |
-| 6 | **Lulao** (idx 2) | `lula_saco_de_pe_nao_para_vazio.mp3` | 3.02s | 19008 B | 10 | +192 |
-| 7 | **Lulao** (idx 2) | `lula_vai_todo_mindo_se_fdr.mp3` | 5.14s | 32384 B | 16 | +202 |
-| 8 | **Lulao** (idx 2) | `o_bagulho_e_loko_manolo.mp3` | 2.52s | 15872 B | 8 | +218 |
-| 9 | **Lulao** (idx 2) | `o_brasil_acabou.mp3` | 4.28s | 26944 B | 14 | +226 |
-| 10 | **Lulao** (idx 2) | `pense_no_lula.mp3` | 12.56s | 79104 B | 39 | +240 |
-| 11 | **Lulao** (idx 2) | `pergunta_pro_google.mp3` | 1.31s | 8256 B | 5 | +279 |
-| 12 | **Lulao** (idx 2) | `setembro_vai_entrar_o_grosso-lula.mp3` | 8.20s | 51648 B | 26 | +284 |
-| 13 | **Lulao** (idx 2) | `solta_meu_pai.mp3` | 3.69s | 23232 B | 12 | +310 |
-| 14 | **Bolsonaro** (idx 3) | `a_sra_nao_pode.mp3` | 3.49s | 22016 B | 11 | +322 |
-| 15 | **Bolsonaro** (idx 3) | `bolsonaro_acabou_porra.mp3` | 1.27s | 8000 B | 4 | +333 |
-| 16 | **Bolsonaro** (idx 3) | `bolsonaro_cara_de_homossexual.mp3` | 4.01s | 25280 B | 13 | +337 |
-| 17 | **Bolsonaro** (idx 3) | `bolsonaro_familia.mp3` | 20.37s | 128320 B | 63 | +350 |
-| 18 | **Bolsonaro** (idx 3) | `bolsonaro_historico_de_atleta.mp3` | 14.58s | 91840 B | 45 | +413 |
-| 19 | **Bolsonaro** (idx 3) | `bolsonaro_popcorn_and_ice_cream.mp3` | 13.00s | 81920 B | 40 | +458 |
-| 20 | **Bolsonaro** (idx 3) | `bolsonaro_posso_fazer_uma_brincadeira.mp3` | 3.09s | 19456 B | 10 | +498 |
-| 21 | **Bolsonaro** (idx 3) | `bolsonaro_prisao.mp3` | 1.56s | 9856 B | 5 | +508 |
-| 22 | **Bolsonaro** (idx 3) | `bolsonaro_risada.mp3` | 6.54s | 41216 B | 21 | +513 |
-| 23 | **Bolsonaro** (idx 3) | `bolsonaro_tomar_um_cafe.mp3` | 2.84s | 17920 B | 9 | +534 |
-| 24 | **Bolsonaro** (idx 3) | `canalhas_canalhas.mp3` | 4.33s | 27264 B | 14 | +543 |
-| 25 | **Bolsonaro** (idx 3) | `eu_tenho_nada_a_ver_com_isso.mp3` | 1.36s | 8576 B | 5 | +557 |
-| 26 | **Bolsonaro** (idx 3) | `explica.mp3` | 4.17s | 26240 B | 13 | +562 |
-| 27 | **Bolsonaro** (idx 3) | `fica_aqui.mp3` | 3.61s | 22720 B | 12 | +575 |
-| 28 | **Silvio Santos** (idx 1) | `abertura.mp3` | 15.67s | 98752 B | 49 | +587 |
-| 29 | **Silvio Santos** (idx 1) | `aiaiuiui.mp3` | 14.83s | 93440 B | 46 | +636 |
-| 30 | **Silvio Santos** (idx 1) | `cala_a_boca.mp3` | 1.82s | 11456 B | 6 | +682 |
-| 31 | **Silvio Santos** (idx 1) | `certa_a_resposta.mp3` | 1.22s | 7680 B | 4 | +688 |
-| 32 | **Silvio Santos** (idx 1) | `certa_resposta.mp3` | 1.87s | 11776 B | 6 | +692 |
-| 33 | **Silvio Santos** (idx 1) | `nao_consegue.mp3` | 1.27s | 8000 B | 4 | +698 |
-| 34 | **Silvio Santos** (idx 1) | `oi.mp3` | 1.12s | 7040 B | 4 | +702 |
-| 35 | **Silvio Santos** (idx 1) | `olha_so.mp3` | 14.23s | 89664 B | 44 | +706 |
-| 36 | **Silvio Santos** (idx 1) | `rap.mp3` | 5.79s | 36480 B | 18 | +750 |
-| 37 | **Silvio Santos** (idx 1) | `ritmo_de_dance.mp3` | 23.64s | 148928 B | 73 | +768 |
-| 38 | **Silvio Santos** (idx 1) | `ritmo_de_festa.mp3` | 6.55s | 41280 B | 21 | +841 |
-| 39 | **Silvio Santos** (idx 1) | `seu_tempo_acabou.mp3` | 2.16s | 13632 B | 7 | +862 |
-| 40 | **Silvio Santos** (idx 1) | `silvio.mp3` | 7.59s | 47808 B | 24 | +869 |
-| 41 | **Crash B.** (idx 20) | `crash_00_warped_title` | 2.47s | 15552 B | 8 | +893 |
-| 42 | **Crash B.** (idx 20) | `crash_01_whoa` | 0.59s | 3712 B | 2 | +901 |
-| 43 | **Crash B.** (idx 20) | `crash_02_hoodabaga` | 1.62s | 10176 B | 5 | +903 |
-| 44 | **Crash B.** (idx 20) | `crash_03_cortex_muck` | 5.17s | 32576 B | 16 | +908 |
-| 45 | **Crash B.** (idx 20) | `crash_04_ukauka_learn` | 4.41s | 27776 B | 14 | +924 |
-| 46 | **Crash B.** (idx 20) | `crash_05_akuaku_crystal` | 4.57s | 28800 B | 15 | +938 |
-| 47 | **Crash B.** (idx 20) | `crash_06_ukauka_crystals` | 5.65s | 35584 B | 18 | +953 |
-| 48 | **Crash B.** (idx 20) | `crash_07_ngin_meet` | 4.62s | 29120 B | 15 | +971 |
-| 49 | **Crash B.** (idx 20) | `crash_08_dingodile` | 3.22s | 20288 B | 10 | +986 |
-| 50 | **Crash B.** (idx 20) | `crash_09_tiny_crystal` | 4.62s | 29120 B | 15 | +996 |
-| 51 | **Crash B.** (idx 20) | `crash_10_ukauka_gameover` | 2.72s | 17152 B | 9 | +1011 |
-| 52 | **Crash B.** (idx 20) | `crash_11_crash_aaargh` | 0.49s | 3072 B | 2 | +1020 |
+| 0 | **Lulao** (idx 2) | `cade_o_ze_gotinha.mp3` | 6.07s | 38272 B | 19 | +23 |
+| 1 | **Lulao** (idx 2) | `lula_cantando_numb.mp3` | 14.16s | 89216 B | 44 | +42 |
+| 2 | **Lulao** (idx 2) | `lula_cara_sem_dente.mp3` | 6.19s | 38976 B | 20 | +86 |
+| 3 | **Lulao** (idx 2) | `lula_o_cracudo_nao_arruma_desculpas.mp3` | 17.18s | 108224 B | 53 | +106 |
+| 4 | **Lulao** (idx 2) | `lula_pobre_andar_de_aviao.mp3` | 5.79s | 36480 B | 18 | +159 |
+| 5 | **Lulao** (idx 2) | `lula_por_favor_me_ajuda.mp3` | 5.15s | 32448 B | 16 | +177 |
+| 6 | **Lulao** (idx 2) | `lula_saco_de_pe_nao_para_vazio.mp3` | 3.02s | 19008 B | 10 | +193 |
+| 7 | **Lulao** (idx 2) | `lula_vai_todo_mindo_se_fdr.mp3` | 5.14s | 32384 B | 16 | +203 |
+| 8 | **Lulao** (idx 2) | `o_bagulho_e_loko_manolo.mp3` | 2.52s | 15872 B | 8 | +219 |
+| 9 | **Lulao** (idx 2) | `o_brasil_acabou.mp3` | 4.28s | 26944 B | 14 | +227 |
+| 10 | **Lulao** (idx 2) | `pense_no_lula.mp3` | 12.56s | 79104 B | 39 | +241 |
+| 11 | **Lulao** (idx 2) | `pergunta_pro_google.mp3` | 1.31s | 8256 B | 5 | +280 |
+| 12 | **Lulao** (idx 2) | `setembro_vai_entrar_o_grosso-lula.mp3` | 8.20s | 51648 B | 26 | +285 |
+| 13 | **Lulao** (idx 2) | `solta_meu_pai.mp3` | 3.69s | 23232 B | 12 | +311 |
+| 14 | **Bolsonaro** (idx 3) | `a_sra_nao_pode.mp3` | 3.49s | 22016 B | 11 | +323 |
+| 15 | **Bolsonaro** (idx 3) | `bolsonaro_acabou_porra.mp3` | 1.27s | 8000 B | 4 | +334 |
+| 16 | **Bolsonaro** (idx 3) | `bolsonaro_cara_de_homossexual.mp3` | 4.01s | 25280 B | 13 | +338 |
+| 17 | **Bolsonaro** (idx 3) | `bolsonaro_familia.mp3` | 20.37s | 128320 B | 63 | +351 |
+| 18 | **Bolsonaro** (idx 3) | `bolsonaro_historico_de_atleta.mp3` | 14.58s | 91840 B | 45 | +414 |
+| 19 | **Bolsonaro** (idx 3) | `bolsonaro_popcorn_and_ice_cream.mp3` | 13.00s | 81920 B | 40 | +459 |
+| 20 | **Bolsonaro** (idx 3) | `bolsonaro_posso_fazer_uma_brincadeira.mp3` | 3.09s | 19456 B | 10 | +499 |
+| 21 | **Bolsonaro** (idx 3) | `bolsonaro_prisao.mp3` | 1.56s | 9856 B | 5 | +509 |
+| 22 | **Bolsonaro** (idx 3) | `bolsonaro_risada.mp3` | 6.54s | 41216 B | 21 | +514 |
+| 23 | **Bolsonaro** (idx 3) | `bolsonaro_tomar_um_cafe.mp3` | 2.84s | 17920 B | 9 | +535 |
+| 24 | **Bolsonaro** (idx 3) | `canalhas_canalhas.mp3` | 4.33s | 27264 B | 14 | +544 |
+| 25 | **Bolsonaro** (idx 3) | `eu_tenho_nada_a_ver_com_isso.mp3` | 1.36s | 8576 B | 5 | +558 |
+| 26 | **Bolsonaro** (idx 3) | `explica.mp3` | 4.17s | 26240 B | 13 | +563 |
+| 27 | **Bolsonaro** (idx 3) | `fica_aqui.mp3` | 3.61s | 22720 B | 12 | +576 |
+| 28 | **Silvio Santos** (idx 1) | `abertura.mp3` | 15.67s | 98752 B | 49 | +588 |
+| 29 | **Silvio Santos** (idx 1) | `aiaiuiui.mp3` | 14.83s | 93440 B | 46 | +637 |
+| 30 | **Silvio Santos** (idx 1) | `cala_a_boca.mp3` | 1.82s | 11456 B | 6 | +683 |
+| 31 | **Silvio Santos** (idx 1) | `certa_a_resposta.mp3` | 1.22s | 7680 B | 4 | +689 |
+| 32 | **Silvio Santos** (idx 1) | `certa_resposta.mp3` | 1.87s | 11776 B | 6 | +693 |
+| 33 | **Silvio Santos** (idx 1) | `nao_consegue.mp3` | 1.27s | 8000 B | 4 | +699 |
+| 34 | **Silvio Santos** (idx 1) | `oi.mp3` | 1.12s | 7040 B | 4 | +703 |
+| 35 | **Silvio Santos** (idx 1) | `olha_so.mp3` | 14.23s | 89664 B | 44 | +707 |
+| 36 | **Silvio Santos** (idx 1) | `rap.mp3` | 5.79s | 36480 B | 18 | +751 |
+| 37 | **Silvio Santos** (idx 1) | `ritmo_de_dance.mp3` | 23.64s | 148928 B | 73 | +769 |
+| 38 | **Silvio Santos** (idx 1) | `ritmo_de_festa.mp3` | 6.55s | 41280 B | 21 | +842 |
+| 39 | **Silvio Santos** (idx 1) | `seu_tempo_acabou.mp3` | 2.16s | 13632 B | 7 | +863 |
+| 40 | **Silvio Santos** (idx 1) | `silvio.mp3` | 7.59s | 47808 B | 24 | +870 |
+| 41 | **Crash B.** (idx 20) | `crash_00_warped_title` | 2.47s | 15552 B | 8 | +894 |
+| 42 | **Crash B.** (idx 20) | `crash_01_whoa` | 0.59s | 3712 B | 2 | +902 |
+| 43 | **Crash B.** (idx 20) | `crash_02_hoodabaga` | 1.62s | 10176 B | 5 | +904 |
+| 44 | **Crash B.** (idx 20) | `crash_03_cortex_muck` | 5.17s | 32576 B | 16 | +909 |
+| 45 | **Crash B.** (idx 20) | `crash_04_ukauka_learn` | 4.41s | 27776 B | 14 | +925 |
+| 46 | **Crash B.** (idx 20) | `crash_05_akuaku_crystal` | 4.57s | 28800 B | 15 | +939 |
+| 47 | **Crash B.** (idx 20) | `crash_06_ukauka_crystals` | 5.65s | 35584 B | 18 | +954 |
+| 48 | **Crash B.** (idx 20) | `crash_07_ngin_meet` | 4.62s | 29120 B | 15 | +972 |
+| 49 | **Crash B.** (idx 20) | `crash_08_dingodile` | 3.22s | 20288 B | 10 | +987 |
+| 50 | **Crash B.** (idx 20) | `crash_09_tiny_crystal` | 4.62s | 29120 B | 15 | +997 |
+| 51 | **Crash B.** (idx 20) | `crash_10_ukauka_gameover` | 2.72s | 17152 B | 9 | +1012 |
+| 52 | **Crash B.** (idx 20) | `crash_11_crash_aaargh` | 0.49s | 3072 B | 2 | +1021 |

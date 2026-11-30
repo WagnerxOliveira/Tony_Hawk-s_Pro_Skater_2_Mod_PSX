@@ -109,7 +109,7 @@ try {
 
   // Verify ZERO unintended diffs in executable MIPS code regions (outside known text pools & documented mod hooks)
   const { ADDR, SYM, jalWord, assembleSlusTailClean, assembleModCode, assembleBailHookCode, assembleLulaoEngine, assembleCrashSfxCode, buildLulaoStrData } = require('./patch_random_videos_and_voices');
-  const { THPS1_ADDR, buildThps1ResidentBlock, applyThps1EnginePatches } = require('./thps1_engine_mod');
+  const { THPS1_ADDR, buildThps1ResidentBlock, assembleCrashMusicAndLevelSel3Code, applyThps1EnginePatches } = require('./thps1_engine_mod');
   const { CRASH_ADDR, applyCrashEnginePatches, buildPatchedTricksBin } = require('./mod_crash_engine');
   const {
     VAB_TARGETS,
@@ -204,9 +204,9 @@ try {
     [0x80082EF0, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082F70, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082FD4, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
-    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x2800 = 0x800ED800)
-    [0x800A2950, 0x2484D800],                          // InitHeap start -> 0x800ED800 (above boot-resident CASHART+FAST_MENU+ASYNC_VOICE!)
-    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800ED800
+    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x2000 = 0x800EE000)
+    [0x800A2950, 0x2484E000],                          // InitHeap start -> 0x800EE000 (above 23 boot-resident sectors incl. CRASH_MUS/LS3!)
+    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800EE000
   ]);
   const isTextPool = (off) => (off >= 0x059BC0 && off < 0x05BC00) || (off >= 0x0A0000 && off < 0x0D2E74);
   const isModTail = (ram) => ram >= 0x800E2680 && ram < 0x800E2800;
@@ -810,13 +810,13 @@ try {
   }
 
   // =========================================================================
-  // STAGE 6: ISO-9660 LBA ORDER, SIZES, XA ATTRIBUTES, UNMODIFIED FILES, VOICES.DAT & THPS1.WAD
+  // STAGE 6: ISO-9660 LBA ORDER, SIZES, XA ATTRIBUTES, UNMODIFIED FILES, VOICES.DAT, THPS1.WAD & CRASHMUS.XA
   // =========================================================================
-  console.log('\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + 49o VOICES.DAT + 50o THPS1.WAD');
+  console.log('\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA');
   const pvdR = readSectorsUser(fdRed, 16, 1), pvdM = readSectorsUser(fdMod, 16, 1);
   const filesR = parseIsoDir(fdRed, pvdR.readUInt32LE(158), pvdR.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
   const filesM = parseIsoDir(fdMod, pvdM.readUInt32LE(158), pvdM.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
-  if (filesR.length !== 48 || filesM.length !== 50) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado 50 = 48 Redump + VOICES.DAT + THPS1.WAD)`);
+  if (filesR.length !== 48 || filesM.length !== 51) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado 51 = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA)`);
   const modMap = new Map(filesM.map(f => [f.path, f]));
   const expectedModFiles = new Set([
     'SLUS_010.66', 'CD.HED', 'CD.WAD', 'COMPILED.XA', 'INTRO.STR',
@@ -1055,16 +1055,22 @@ try {
         }
       }
       if (clipErr === 0) {
-        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B at file off 14336..36864) bit-for-bit!
+        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B) & Sector 22 (CRASH_MUS/LS3 = 2,048 B) bit-for-bit!
         const savedLog2 = console.log; console.log = () => {};
-        let expThps1Blk;
-        try { expThps1Blk = buildThps1ResidentBlock().block; } finally { console.log = savedLog2; }
+        let expThps1Blk, expCrashMusSec;
+        try {
+          expThps1Blk = buildThps1ResidentBlock().block;
+          expCrashMusSec = assembleCrashMusicAndLevelSel3Code();
+        } finally { console.log = savedLog2; }
         expThps1Blk.writeUInt32LE(voicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
         const gotThps1Blk = voicesBuf.subarray(14336, 14336 + THPS1_ADDR.TotalBytes);
+        const gotCrashMusSec = voicesBuf.subarray(22 * 2048, 23 * 2048);
         if (!gotThps1Blk.equals(expThps1Blk)) {
           fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
+        } else if (!gotCrashMusSec.equals(expCrashMusSec)) {
+          fail('VOICES', 'Setor 22 (CRASH_MUS/LS3 2.048 B @ 0x800ED800) em VOICES.DAT difere do assembly esperado!');
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 22 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART + FAST_MENU + ASYNC_VOICE 8KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 23 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART + FAST_MENU + ASYNC_VOICE 8KB + CRASH_MUS/LS3 2KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
         }
       }
     }
@@ -1543,6 +1549,25 @@ try {
     }
   }
 
+  // Validate 51st file CRASHMUS.XA (28 Crash 3 tracks, 16-ch interleaved 18.9 kHz Stereo CD-XA, contiguous right after THPS1.WAD!)
+  const crashMusFile = modMap.get('CRASHMUS.XA');
+  const crashMusManPath = path.join(rootDir, 'build', 'crash3_music_manifest.json');
+  const crashMusMan = fs.existsSync(crashMusManPath) ? JSON.parse(fs.readFileSync(crashMusManPath, 'utf8')) : null;
+  let crashMusSectors = 0;
+  if (!crashMusFile || !crashMusMan) {
+    fail('CRASHMUS', 'CRASHMUS.XA ausente na ISO ou build/crash3_music_manifest.json ausente!');
+  } else {
+    crashMusSectors = Math.ceil(crashMusFile.size / 2048);
+    if (thps1File && crashMusFile.lba !== thps1File.lba + thps1Sectors) {
+      fail('CRASHMUS', `CRASHMUS.XA LBA (${crashMusFile.lba}) nao e contiguo apos THPS1.WAD (${thps1File.lba + thps1Sectors})!`);
+    }
+    if (crashMusSectors !== crashMusMan.totalDiscSectors || crashMusMan.tracks.length !== 28 || crashMusFile.xaAttr === null) {
+      fail('CRASHMUS', `CRASHMUS.XA metadados divergentes: set=${crashMusSectors} (exp ${crashMusMan.totalDiscSectors}), tracks=${crashMusMan.tracks.length}, xaAttr=${crashMusFile.xaAttr}`);
+    } else {
+      pass(`CRASHMUS.XA @ LBA ${crashMusFile.lba} (${crashMusSectors.toLocaleString('pt-BR')} set., ${(crashMusSectors * 2352 / 1048576).toFixed(2)} MB): 28/28 musicas Crash 3 (16 canais XA Stereo 18.9 kHz, xaAttr=0x${crashMusFile.xaAttr.toString(16)})`);
+    }
+  }
+
   // =========================================================================
   // STAGE 7: LICENSE SECTORS 0..15 & CUE SHEET
   // =========================================================================
@@ -1629,15 +1654,44 @@ try {
     pass('COMPILED.XA 100% valido (105.952 setores, 8 canais x 13.244, 0 cabecalhos ADPCM corrompidos)');
   }
 
+  // Also scan ALL sectors of CRASHMUS.XA (16 channels x maxAudioSectors, File=1, Coding=0x05, 0 corrupted ADPCM sound groups!)
+  if (crashMusFile && crashMusMan && crashMusSectors > 0) {
+    let cmBadAdpcm = 0, cmBadSub = 0;
+    const cmChCnt = new Array(16).fill(0);
+    for (let s = 0; s < crashMusSectors; s += CHUNK) {
+      const cnt = Math.min(CHUNK, crashMusSectors - s);
+      fs.readSync(fdMod, xaBuf, 0, cnt * 2352, (crashMusFile.lba + s) * 2352);
+      for (let k = 0; k < cnt; k++) {
+        const sec = xaBuf.subarray(k * 2352, (k + 1) * 2352);
+        const fn = sec[16], ch = sec[17], sm = sec[18], cd = sec[19];
+        if (fn !== 1 || ch >= 16 || (sm & 0x7F) !== 0x64 || cd !== 0x05) cmBadSub++;
+        if (ch < 16) cmChCnt[ch]++;
+        for (let sg = 0; sg < 18; sg++) {
+          const g = 24 + sg * 128;
+          if (sec[g]!==sec[g+4]||sec[g+1]!==sec[g+5]||sec[g+2]!==sec[g+6]||sec[g+3]!==sec[g+7]||
+              sec[g+8]!==sec[g+12]||sec[g+9]!==sec[g+13]||sec[g+10]!==sec[g+14]||sec[g+11]!==sec[g+15]) {
+            cmBadAdpcm++;
+            break;
+          }
+        }
+      }
+    }
+    if (cmBadAdpcm > 0 || cmBadSub > 0 || cmChCnt.some(c => c !== crashMusMan.maxAudioSectors)) {
+      fail('CRASHMUS', `CRASHMUS.XA invalido: badAdpcm=${cmBadAdpcm}, badSub=${cmBadSub}, canais=${JSON.stringify(cmChCnt)}`);
+    } else {
+      pass(`CRASHMUS.XA 100% valido (${crashMusSectors.toLocaleString('pt-BR')} setores, 16 canais x ${crashMusMan.maxAudioSectors}, File=1 Coding=0x05 Stereo 18.9 kHz, 0 cabecalhos ADPCM corrompidos)`);
+    }
+  }
+
   // =========================================================================
   // STAGE 10: FULL DISC SECTOR SYNC / MSF / MODE / SUBHEADER / EDC SCAN
   // =========================================================================
   const modSize = fs.statSync(modBin).size;
   const redSize = fs.statSync(redumpBin).size;
-  const expModSize = redSize + (voicesSectors + thps1Sectors) * 2352;
+  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors) * 2352;
   const totalSec = modSize / 2352;
   console.log(`\n[STAGE 10] Varredura Completa de Todos os ${totalSec.toLocaleString('pt-BR')} Setores (${(modSize/1048576).toFixed(1)} MB) de THPS2_MOD.bin`);
-  if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + VOICES.DAT + THPS1.WAD (${expModSize})`);
+  if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA (${expModSize})`);
   const syncPat = Buffer.from([0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00]);
   const scanBuf = Buffer.alloc(CHUNK * 2352);
   let badSync = 0, badMsf = 0, badMode = 0, badSub = 0, badEdc1 = 0, badEdc2 = 0;
