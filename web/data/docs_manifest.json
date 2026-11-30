@@ -1,7 +1,7 @@
 {
   "totalDocs": 29,
-  "totalBytes": 1050738,
-  "totalLines": 7574,
+  "totalBytes": 1053632,
+  "totalLines": 7592,
   "categories": [
     "Principal",
     "Enciclopédia MAPA 01–14",
@@ -19,8 +19,8 @@
       "forensicNote": null,
       "mirrorPaths": [],
       "mdUrl": "data/docs/readme.md",
-      "lines": 191,
-      "bytes": 50553,
+      "lines": 209,
+      "bytes": 53447,
       "toc": [
         {
           "level": 1,
@@ -30,60 +30,66 @@
         },
         {
           "level": 2,
+          "text": "🌐 Portal Web Enciclopédico & Console PlayStation 1 Real (Vercel)",
+          "id": "portal-web-enciclopedico-console-playstation-1-real-vercel",
+          "line": 18
+        },
+        {
+          "level": 2,
           "text": "🎮 Como Baixar e Jogar o Mod (3 Passos Simples — Patch .xdelta)",
           "id": "como-baixar-e-jogar-o-mod-3-passos-simples-patch-xdelta",
-          "line": 17
+          "line": 30
         },
         {
           "level": 2,
           "text": "✨ Destaques Atuais do Mod (v2.0)",
           "id": "destaques-atuais-do-mod-v2-0",
-          "line": 33
+          "line": 46
         },
         {
           "level": 2,
           "text": "📚 Enciclopédia Técnica de Mapeamento (Docs/)",
           "id": "enciclopedia-tecnica-de-mapeamento-docs",
-          "line": 72
+          "line": 85
         },
         {
           "level": 3,
           "text": "📖 Guias Didáticos e Referências Complementares (Docs/)",
           "id": "guias-didaticos-e-referencias-complementares-docs",
-          "line": 93
+          "line": 106
         },
         {
           "level": 2,
           "text": "⚙️ Suíte de Automação e Ferramentas (Scripts/)",
           "id": "suite-de-automacao-e-ferramentas-scripts",
-          "line": 101
+          "line": 114
         },
         {
           "level": 2,
           "text": "🚀 Fluxo Rápido de Trabalho (Build Local em Segundos)",
           "id": "fluxo-rapido-de-trabalho-build-local-em-segundos",
-          "line": 147
+          "line": 162
         },
         {
           "level": 2,
           "text": "📂 Arquitetura do Repositório",
           "id": "arquitetura-do-repositorio",
-          "line": 170
+          "line": 185
         },
         {
           "level": 2,
           "text": "⚖️ Aviso Legal e Política de Releases",
           "id": "aviso-legal-e-politica-de-releases",
-          "line": 185
+          "line": 203
         }
       ],
-      "totalHeadings": 9,
+      "totalHeadings": 10,
       "mermaidCount": 0,
       "codeBlockCount": 2,
-      "tableRows": 57,
+      "tableRows": 59,
       "isLarge": false,
       "excerpt": "🛹 Tony Hawk's Pro Skater 2 PS1 / SLUS-01066 — Engenharia Reversa & Modding Suite <p align=\"center\" <b Documentação técnica completa de engenharia reversa, mapeamento binário de memória/assets, escultura 3D PSX, engine residente MIPS R3000A e suíte automatizada de modding para Tony Hawk's Pro Skater 2 PlayStation 1 — N",
-      "searchBlob": "🛹 tony hawk's pro skater 2 (ps1 / slus-01066) — engenharia reversa & modding suite 🎮 como baixar e jogar o mod (3 passos simples — patch .xdelta) ✨ destaques atuais do mod (v2.0) 📚 enciclopédia técnica de mapeamento (docs/) 📖 guias didáticos e referências complementares (docs/) ⚙️ suíte de automação e ferramentas (scripts/) 🚀 fluxo rápido de trabalho (build local em segundos) 📂 arquitetura do repositório ⚖️ aviso legal e política de releases 🛹 tony hawk's pro skater 2 ps1 / slus-01066 — engenharia reversa & modding suite <p align=\"center\" <b documentação técnica completa de engenharia reversa, mapeamento binário de memória/assets, escultura 3d psx, engine residente mips r3000a e suíte automatizada de modding para tony hawk's pro skater 2 playstation 1 — ntsc-u <code slus-01066</code .</b </p <p align=\"center\" <img alt=\"platform\" src=\"https://img.shields.io/badge/platform-playstation%201%20 mips%20r3000a -003087?style=for-the-badge\" <img alt=\"game id\" src=\"https://img.shields.io/badge/title%20id-slus--01066%20 ntsc--u -2ea44f?style=for-the-badge\" <img alt=\"engine\" src=\"https://img.shields.io/badge/engine-neversoft%20%2f%20psy--q%20sdk-orange?style=for-the-badge\" <img alt=\"audit\" src=\"https://img.shields.io/badge/forensic%20audit-10%2f10%20passed-brightgreen?style=for-the-badge\" <img alt=\"tools\" src=\"https://img.shields.io/badge/toolkit-node.js%20%7c%20ghidra%20%7c%20mkpsxiso%20%7c%20psxavenc-blueviolet?style=for-the-badge\" </p --- 🎮 como baixar e jogar o mod 3 passos simples — patch .xdelta seguindo o padrão profissional e legal de rom hacking, o mod é distribuído na aba releases https://github.com/wagnerxoliveira/tony hawk-s pro skater 2 mod psx/releases/latest como um patch delta binário .xdelta , contendo apenas as modificações sem distribuir a imagem original comercial : 1. baixe os arquivos da última release https://github.com/wagnerxoliveira/tony hawk-s pro skater 2 mod psx/releases/latest : - thps2 mod ntsc-u.xdelta patch delta verificado bit-a-bit por round-trip sha-256 - thps2 mod patcher e guia.zip contém o aplicador em 1 clique aplicar patch thps2.bat , xdelta3.exe , thps2 mod.cue , perfil slus-01066.ini e guia 2. aplique sobre sua cópia original limpa de tony hawk's pro skater 2 usa / ntsc-u slus-01066 , redump : - base requerida: 748.037.136 bytes 318.043 setores • md5 ac85ae22723eaf944b0f899aa53244dd • sha-1 f5cb80a7d55aaced7fcc9c5a82a6c28b89dc489a - windows 1 clique : extraia o zip, coloque o .xdelta na mesma pasta e arraste o seu .bin original para cima de aplicar patch thps2.bat . - alternativa gui windows/linux/macos : use o delta patcher https://github.com/marco-calautti/deltapatcher/releases selecionando seu .bin original + thps2 mod ntsc-u.xdelta . 3. jogue no emulador: abra o arquivo thps2 mod.cue gerado no duckstation , pcsx-redux ou retroarch ou rode em ps1 compatível — a imagem preserva os 16 setores de licença originais e todos os 48 lbas exatos redump! . - perfil otimizado duckstation slus-01066.ini , incluso no zip e guia dualshock 4 bluetooth: veja mapa 13 — auditoria, build e emulação docs/mapa 13 auditoria forense build patch e emulacao.md . --- ✨ destaques atuais do mod v2.0 📖 quer ler a história completa de tudo o que foi feito passo a passo de forma super didática? acesse historia do projeto thps2 mod.md historia do projeto thps2 mod.md ! - 🎵🗂️ menu levelsel em 3 camadas thps2 padrão • ▲ thps1 • ▼ fases especiais + 28 músicas do crash bandicoot 3 em cd-xa real crashmus.xa : - organização vertical limpa ls special @ 0x800b92c0 + setor 22 crash mus3 @ 0x800ed800 : o menu de seleção de fases abre sempre primeiro nas fases do thps2 0..9 carreira / 0..10 free skate, legenda cima: thps1 - baixo: especiais ; apertar ▲ cima mostra todas as 9 fases do thps1 organizadas 11..19 , warehouse livre por $0 , legenda thps1 - baixo: fases thps2 ; apertar ▼ baixo a partir do thps2 entra nas fases especiais id 20 tomb time egito ↔ id 21 flaming passion arábia, legenda especiais - cima: fases thps2 ! - 28 músicas vab/seq do crash bandicoot 3: warped em hardware cd-xa com exclusividade total scripts/build crash3 music xa.js → crashmus.xa , 51º arquivo @ lba 320.511 , 29.632 set. / 66,47 mb , 16 canais 18.900 hz estéreo coding=0x05 , -14,0 lufs , ~42m36s : ao entrar em fases especiais , a música de menu do thps2 shell.vab sfx 157 na voz spu g menumusicvoicemask + qualquer compiled.xa pendente para imediatamente sfx setvoicevol 0,0 + sfx stopvoicemask , preservando 100% dos cliques de ui! para tocar exclusivamente as 28 faixas do crash 3 sn01m..sn2rm em loop infinito 27 → 0 , mantendo a faixa ao alternar 20 ↔ 21 , retomando suavemente a música do thps2 ao subir para thps2 ▲ ou voltar ao playsel △ , sem blip ao iniciar fase com x e sorteando automaticamente uma nova faixa aleatória anti-repetição via vsync + root counters + xorshift32 a cada ▲ → ▼ — provado ao vivo no duckstation 10/10 exclusividade spu/cd-xa + 13/13 pass + 12/12 regressão "
+      "searchBlob": "🛹 tony hawk's pro skater 2 (ps1 / slus-01066) — engenharia reversa & modding suite 🌐 portal web enciclopédico & console playstation 1 real (vercel) 🎮 como baixar e jogar o mod (3 passos simples — patch .xdelta) ✨ destaques atuais do mod (v2.0) 📚 enciclopédia técnica de mapeamento (docs/) 📖 guias didáticos e referências complementares (docs/) ⚙️ suíte de automação e ferramentas (scripts/) 🚀 fluxo rápido de trabalho (build local em segundos) 📂 arquitetura do repositório ⚖️ aviso legal e política de releases 🛹 tony hawk's pro skater 2 ps1 / slus-01066 — engenharia reversa & modding suite <p align=\"center\" <b documentação técnica completa de engenharia reversa, mapeamento binário de memória/assets, escultura 3d psx, engine residente mips r3000a e suíte automatizada de modding para tony hawk's pro skater 2 playstation 1 — ntsc-u <code slus-01066</code .</b </p <p align=\"center\" <a href=\"https://thps2-psx-mod.vercel.app\" target=\" blank\" <img alt=\"portal web & ps1 wasm\" src=\"https://img.shields.io/badge/portal%20web%20%2b%20ps1%20wasm-thps2--psx--mod.vercel.app-f59e0b?style=for-the-badge&logo=vercel&logocolor=white\" </a <img alt=\"platform\" src=\"https://img.shields.io/badge/platform-playstation%201%20 mips%20r3000a -003087?style=for-the-badge\" <img alt=\"game id\" src=\"https://img.shields.io/badge/title%20id-slus--01066%20 ntsc--u -2ea44f?style=for-the-badge\" <img alt=\"engine\" src=\"https://img.shields.io/badge/engine-neversoft%20%2f%20psy--q%20sdk-orange?style=for-the-badge\" <img alt=\"audit\" src=\"https://img.shields.io/badge/forensic%20audit-10%2f10%20passed-brightgreen?style=for-the-badge\" <img alt=\"tools\" src=\"https://img.shields.io/badge/toolkit-node.js%20%7c%20ghidra%20%7c%20mkpsxiso%20%7c%20psxavenc-blueviolet?style=for-the-badge\" </p --- 🌐 portal web enciclopédico & console playstation 1 real vercel 👉 acesse o portal interativo ao vivo: https://thps2-psx-mod.vercel.app https://thps2-psx-mod.vercel.app responsivo para desktop, tablet e celular - 🎮 console playstation 1 real em webassembly pcsx-rearmed + openbios mit : rode sua própria cópia legal de thps2 original ou thps2 mod v2.0 .chd , .cue+.bin , .pbp , .iso direto no navegador com memory card 128 kib .mcr , 4 save states, teclado, dualshock usb/bt e overlay multi-touch. - 🗺️ atlas das 22 fases + mapas top-down .trg v2.0 interativos: zoom/pan em canvas sobre trilhos, spawns, coletáveis, objetos dinâmicos e gaps de todas as fases 11 thps2 + 9 ▲ thps1 + 2 ▼ especiais crash 3 . - 🛹 21 personagens, 202 manobras, 983 áudios, 35 vídeos .str , 1.807 texturas & atlas de offsets: mapa proporcional dos 2 mb de ram, arena residente de 23 setores 0x800e2800..0x800edfff , calculadoras ao vivo ram ↔ slus 010.66 e neversoft hashfilename 0x80053f10 e busca global ctrl+k . - 📚 biblioteca integral dos 29 documentos .md : todos os 14 mapas técnicos, guias históricos e os 29 capítulos de historia do projeto thps2 mod.md com renderização mermaid e syntax highlight offline. - 💻 modo local completo com áudios .wav , vídeos .mp4 , texturas .png & boot 1-clique : por conformidade legal, mídias proprietárias extraídas do disco não são hospedadas na nuvem; para ativar toda a reprodução local sobre sua cópia legal, execute node scripts/build web portal.js e abra abrir portal thps2.bat . --- 🎮 como baixar e jogar o mod 3 passos simples — patch .xdelta seguindo o padrão profissional e legal de rom hacking, o mod é distribuído na aba releases https://github.com/wagnerxoliveira/tony hawk-s pro skater 2 mod psx/releases/latest como um patch delta binário .xdelta , contendo apenas as modificações sem distribuir a imagem original comercial : 1. baixe os arquivos da última release https://github.com/wagnerxoliveira/tony hawk-s pro skater 2 mod psx/releases/latest : - thps2 mod ntsc-u.xdelta patch delta verificado bit-a-bit por round-trip sha-256 - thps2 mod patcher e guia.zip contém o aplicador em 1 clique aplicar patch thps2.bat , xdelta3.exe , thps2 mod.cue , perfil slus-01066.ini e guia 2. aplique sobre sua cópia original limpa de tony hawk's pro skater 2 usa / ntsc-u slus-01066 , redump : - base requerida: 748.037.136 bytes 318.043 setores • md5 ac85ae22723eaf944b0f899aa53244dd • sha-1 f5cb80a7d55aaced7fcc9c5a82a6c28b89dc489a - windows 1 clique : extraia o zip, coloque o .xdelta na mesma pasta e arraste o seu .bin original para cima de aplicar patch thps2.bat . - alternativa gui windows/linux/macos : use o delta patcher https://github.com/marco-calautti/deltapatcher/releases selecionando seu .bin original + thps2 mod ntsc-u.xdelta . 3. jogue no emulador: abra o arquivo thps2 mod.cue gerado no duckstation , pcsx-redux ou retroarch ou rode em ps1 compatível — a imagem preserva os 16 setores de licença originais e todos os 48 lbas exatos redump! . - perfil otimizado duckstation slus-01066.ini , incluso no zip e guia dualshock 4 bluetooth: veja mapa 13 — auditoria, build e emulação docs/mapa 13 auditoria forense build patch e emulacao.md . --- ✨ destaques atuais do mod v2.0 📖 quer ler a históri"
     },
     {
       "slug": "historia-projeto",

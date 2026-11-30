@@ -5,12 +5,25 @@
 </p>
 
 <p align="center">
+  <a href="https://thps2-psx-mod.vercel.app" target="_blank"><img alt="Portal Web & PS1 WASM" src="https://img.shields.io/badge/Portal%20Web%20%2B%20PS1%20WASM-thps2--psx--mod.vercel.app-f59e0b?style=for-the-badge&logo=vercel&logoColor=white"></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-PlayStation%201%20(MIPS%20R3000A)-003087?style=for-the-badge">
   <img alt="Game ID" src="https://img.shields.io/badge/Title%20ID-SLUS--01066%20(NTSC--U)-2ea44f?style=for-the-badge">
   <img alt="Engine" src="https://img.shields.io/badge/Engine-Neversoft%20%2F%20Psy--Q%20SDK-orange?style=for-the-badge">
   <img alt="Audit" src="https://img.shields.io/badge/Forensic%20Audit-10%2F10%20PASSED-brightgreen?style=for-the-badge">
   <img alt="Tools" src="https://img.shields.io/badge/Toolkit-Node.js%20%7C%20Ghidra%20%7C%20mkpsxiso%20%7C%20psxavenc-blueviolet?style=for-the-badge">
 </p>
+
+---
+
+## 🌐 Portal Web Enciclopédico & Console PlayStation 1 Real (Vercel)
+
+👉 **Acesse o portal interativo ao vivo:** **[https://thps2-psx-mod.vercel.app](https://thps2-psx-mod.vercel.app)** *(responsivo para Desktop, Tablet e Celular)*
+
+- **🎮 Console PlayStation 1 Real em WebAssembly (`PCSX-ReARMed` + `OpenBIOS MIT`):** rode sua própria cópia legal de *THPS2 Original* ou *THPS2 Mod v2.0* (`.chd`, `.cue+.bin`, `.pbp`, `.iso`) direto no navegador com Memory Card `128 KiB` (`.mcr`), 4 Save States, teclado, DualShock USB/BT e overlay Multi-Touch.
+- **🗺️ Atlas das 22 Fases + Mapas Top-Down `.TRG v2.0` Interativos:** zoom/pan em Canvas sobre trilhos, spawns, coletáveis, objetos dinâmicos e Gaps de todas as fases (`11` THPS2 + `9` `▲ THPS1` + `2` `▼ Especiais Crash 3`).
+- **🛹 21 Personagens, 202 Manobras, 983 Áudios, 35 Vídeos `.STR`, 1.807 Texturas & Atlas de Offsets:** mapa proporcional dos 2 MB de RAM, arena residente de 23 setores (`0x800E2800..0x800EDFFF`), calculadoras ao vivo `RAM ↔ SLUS_010.66` e `Neversoft_HashFilename (0x80053F10)` e busca global (`Ctrl+K`).
+- **📚 Biblioteca Integral dos 29 Documentos `.MD`:** todos os 14 Mapas Técnicos, guias históricos e os 29 capítulos de `HISTORIA_DO_PROJETO_THPS2_MOD.md` com renderização Mermaid e syntax highlight offline.
+- **💻 Modo Local Completo (com Áudios `.WAV`, Vídeos `.MP4`, Texturas `.PNG` & Boot 1-Clique):** por conformidade legal, mídias proprietárias extraídas do disco não são hospedadas na nuvem; para ativar toda a reprodução local sobre sua cópia legal, execute `node Scripts/build_web_portal.js` e abra `ABRIR_PORTAL_THPS2.bat`.
 
 ---
 
@@ -139,6 +152,8 @@ Cada subsistema do jogo possui seu próprio mapa dedicado com **endereços RAM (
 | **[`Scripts/sync_and_release.js`](Scripts/sync_and_release.js)** | Node.js | Pipeline mestre: recompila a ISO, audita 10 estágios, gera/valida `.xdelta`, regenera `Docs/MAPA_01..09`, sincroniza `Scripts/`, `Docs/`, `README.md` e `CHANGELOG.md`, faz `git push origin main` e publica automaticamente na GitHub Release. |
 | **[`Scripts/fix_game_errors.js`](Scripts/fix_game_errors.js)** | Node.js | Correção cirúrgica e reprodutível dos bugs binários históricos (8 opcodes MIPS `120→300`, header NTSC-U `+0x4C`, caractere `0xE3`, `cab_L.psx` e flags EOF nos `.STR`). |
 | **[`Scripts/generate_all_docs.js`](Scripts/generate_all_docs.js)** | Node.js | Regenera automaticamente os mapas binários (`Docs/MAPA_01..09_*.md`) diretamente a partir dos arquivos reais do jogo. |
+| **[`Scripts/build_web_portal.js`](Scripts/build_web_portal.js)** | Node.js | Pipeline modular (`Scripts/web_portal/`) que extrai e cataloga todos os dados, mapas `.TRG`, 29 `.MD`, 983 áudios `.WAV` (frequência PS1 exata), 33 vídeos `.STR → .MP4` e 1.807 texturas/fontes/renders para o portal web. |
+| **[`Scripts/serve_web.js`](Scripts/serve_web.js)** | Node.js | Servidor HTTP local/LAN zero-dependências (com Range 206, detecção automática de `THPS2_MOD.chd`/Original e runtime WASM offline), iniciado em 1 clique por [`ABRIR_PORTAL_THPS2.bat`](ABRIR_PORTAL_THPS2.bat). |
 | **[`Scripts/ghidra_apply_symbols.py`](Scripts/ghidra_apply_symbols.py)** | Ghidra Py | Rotula automaticamente todas as tabelas e funções mapeadas dentro do projeto Ghidra. |
 | **[`Scripts/thps2_build.xml`](Scripts/thps2_build.xml)** | XML | Descritor de disco `mkpsxiso v2.30` separando arquivos `data` (2048B), `xa` (2336B) e `str` (2336B). |
 
@@ -171,9 +186,12 @@ node Scripts/sync_and_release.js "descricao tecnica da alteracao"
 
 ```text
 .
-├── Docs/                    # Enciclopédia técnica (MAPA_01..13 + guias práticos)
-├── Scripts/                 # Suíte Node.js, Ghidra Python e scripts de engenharia reversa
-├── Build/                   # Diretório de saída local (.bin/.cue ignorados no Git)
+├── web/                     # Portal Web Enciclopédico (11 módulos) + Console PS1 WASM (PCSX-ReARMed + OpenBIOS MIT)
+├── vercel.json              # Configuração de deploy estático de produção (https://thps2-psx-mod.vercel.app)
+├── ABRIR_PORTAL_THPS2.bat   # Atalho Windows 1-clique para o portal local completo (áudio/vídeo/texturas + boot local)
+├── Docs/                    # Enciclopédia técnica (MAPA_01..14 + guias práticos)
+├── Scripts/                 # Suíte Node.js (incl. web_portal/), Ghidra Python e scripts de engenharia reversa
+├── Build/                   # Diretório de saída local (.bin/.cue/.chd ignorados no Git)
 ├── Arquivos_Originais/      # Referências estruturais de pesquisa
 ├── Arquivos_Trabalho/       # Artefatos decodificados de estudo (PSH, TRG, etc.)
 ├── CHANGELOG.md             # Histórico completo de versões e marcos técnicos

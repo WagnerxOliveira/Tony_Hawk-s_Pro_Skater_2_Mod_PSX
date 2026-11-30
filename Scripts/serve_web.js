@@ -233,6 +233,24 @@ function startServer(opts = {}) {
     const urlObj = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
     const pathname = urlObj.pathname;
 
+    // 0. Dynamic Environment Mode (local full media vs static cloud)
+    if (pathname === '/data/env_mode.json') {
+      const { status } = buildLocalRomRegistry();
+      const hasMediaLocal = fs.existsSync(path.join(WEB_DIR, 'media_local'));
+      const body = JSON.stringify({
+        mode: 'local',
+        hasMediaLocal,
+        hasLocalDiscs: Boolean(status.available),
+      }, null, 2);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Length': Buffer.byteLength(body),
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+
     // 1. Local ROM API (strict whitelist)
     if (pathname === '/local-rom/status') {
       const { status } = buildLocalRomRegistry();

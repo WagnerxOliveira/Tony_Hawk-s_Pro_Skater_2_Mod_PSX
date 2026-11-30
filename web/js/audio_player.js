@@ -89,10 +89,17 @@
       if (titleEl) titleEl.textContent = currentTrack.title;
       if (metaEl) metaEl.textContent = `${currentTrack.sampleRateHz.toLocaleString("pt-BR")} Hz · ${currentTrack.channels === 2 ? "Estéreo" : "Mono"} · ${currentTrack.address?.summary || currentTrack.bank}`;
       if (dlBtn) {
-        dlBtn.href = currentTrack.audioUrl;
-        dlBtn.download = currentTrack.downloadName || `${currentTrack.id}.wav`;
-        dlBtn.style.pointerEvents = "auto";
-        dlBtn.style.opacity = "1";
+        if (hasLocalAudio()) {
+          dlBtn.href = currentTrack.audioUrl;
+          dlBtn.download = currentTrack.downloadName || `${currentTrack.id}.wav`;
+          dlBtn.style.pointerEvents = "auto";
+          dlBtn.style.opacity = "1";
+        } else {
+          dlBtn.href = "#central-audio";
+          dlBtn.removeAttribute("download");
+          dlBtn.style.pointerEvents = "none";
+          dlBtn.style.opacity = "0.45";
+        }
       }
     }
     // Highlight active row in DOM
@@ -104,8 +111,18 @@
     });
   }
 
+  const hasLocalAudio = () => !root.__THPS2_ENV || root.__THPS2_ENV.hasMediaLocal !== false;
+
   function playTrack(track, playlist = null) {
     if (!track) return;
+    if (!hasLocalAudio()) {
+      currentTrack = track;
+      updateMiniPlayerUI();
+      if (root.THPS2ShowToast) {
+        root.THPS2ShowToast("Modo Online: áudio extraído do disco roda localmente via ABRIR_PORTAL_THPS2.bat");
+      }
+      return;
+    }
     ensureAudioGraph();
     if (playlist) {
       currentPlaylist = playlist;
@@ -169,16 +186,21 @@
     if (countEl) countEl.textContent = `${filteredList.length.toLocaleString("pt-BR")} áudios nesta seleção`;
 
     if (listEl) {
+      const localMedia = hasLocalAudio();
+      const cloudNote = localMedia ? "" : `
+        <div class="md-forensic-banner" style="margin-bottom:0.65rem;">
+          <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>983 registros de áudio</strong>, frequências PS1 exatas e endereços em disco/RAM estão disponíveis para pesquisa e cópia. Por conformidade legal, os arquivos <code>.WAV</code> extraídos do disco comercial são gerados e reproduzidos localmente ao executar <code>node tools/build_web_portal.js</code> + <code>ABRIR_PORTAL_THPS2.bat</code>.
+        </div>`;
       if (!slice.length) {
-        listEl.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-2);">Nenhum áudio encontrado para o filtro atual.</div>`;
+        listEl.innerHTML = cloudNote + `<div class="panel" style="text-align:center;color:var(--text-2);">Nenhum áudio encontrado para o filtro atual.</div>`;
       } else {
-        listEl.innerHTML = slice.map((it) => {
+        listEl.innerHTML = cloudNote + slice.map((it) => {
           const isCur = currentTrack && currentTrack.id === it.id;
-          const isPlaying = isCur && !audioEl.paused;
+          const isPlaying = localMedia && isCur && !audioEl.paused;
           const freqBadge = `${it.sampleRateHz.toLocaleString("pt-BR")} Hz · ${it.channels === 2 ? "Stereo" : "Mono"} · ${it.durationSec.toFixed(2)}s`;
           return `
             <div class="audio-row ${isCur ? "playing" : ""}" data-audio-id="${esc(it.id)}">
-              <button class="audio-play-btn" data-play-id="${esc(it.id)}" aria-label="Reproduzir ${esc(it.title)}">${isPlaying ? "❚❚" : "▶"}</button>
+              <button class="audio-play-btn" data-play-id="${esc(it.id)}" aria-label="${localMedia ? "Reproduzir" : "Selecionar"} ${esc(it.title)}" title="${localMedia ? "Reproduzir / Pausar" : "Disponível localmente via ABRIR_PORTAL_THPS2.bat"}">${localMedia ? (isPlaying ? "❚❚" : "▶") : "&#128266;"}</button>
               <div style="min-width:0;">
                 <div class="audio-title">${esc(it.title)}</div>
                 <div class="audio-sub">${esc(it.subtitle)}</div>
@@ -190,9 +212,9 @@
               </div>
               <div class="audio-addr" title="Endereço exato no jogo">${esc(it.address?.summary || "")}</div>
               <div class="audio-actions">
-                ${it.origAudioUrl ? `<button class="btn btn-xs" data-play-orig="${esc(it.origAudioUrl)}" data-orig-title="Original Redump: ${esc(it.title)}" data-orig-rate="${it.origSampleRateHz || 11025}">Ouvir Orig</button>` : ""}
+                ${localMedia && it.origAudioUrl ? `<button class="btn btn-xs" data-play-orig="${esc(it.origAudioUrl)}" data-orig-title="Original Redump: ${esc(it.title)}" data-orig-rate="${it.origSampleRateHz || 11025}">Ouvir Orig</button>` : ""}
                 <button class="btn btn-xs" data-copy-text="${esc(it.address?.summary || "")}">Copiar Addr</button>
-                <a class="btn btn-xs btn-cyan" href="${esc(it.audioUrl)}" download="${esc(it.downloadName)}">&darr; WAV</a>
+                ${localMedia ? `<a class="btn btn-xs btn-cyan" href="${esc(it.audioUrl)}" download="${esc(it.downloadName)}">&darr; WAV</a>` : `<span class="pill" title="Extraído localmente">WAV Local</span>`}
               </div>
             </div>`;
         }).join("");

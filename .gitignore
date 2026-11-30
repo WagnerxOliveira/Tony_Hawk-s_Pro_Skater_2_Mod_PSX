@@ -26,6 +26,7 @@
 # ==============================================================================
 web/media_local/
 !web/assets/bios/openbios.bin
+.vercel/
 
 # ==============================================================================
 # ARQUIVOS DE EMULAÇÃO E LOGS DE SISTEMA (Dados Locais e Temporários)
@@ -59,3 +60,5 @@ build/
 *.obj
 *.mtl
 *.xdelta
+.vercel
+.env*

@@ -127,9 +127,12 @@
   function updateTelemetryHud() {
     if (!els.telemetryBar) return;
     const running = Boolean(nostalInstance);
+    const runtimeLabel = runtimeMode === "cdn"
+      ? "CDN"
+      : (root.__THPS2_ENV && root.__THPS2_ENV.mode === "cloud" ? "Self-Hosted WASM" : "Local Offline");
     const pills = [
       `Core: <b>pcsx_rearmed WASM</b>`,
-      `Runtime: <b>${runtimeMode === "local-offline" ? "Local Offline" : "CDN"}</b>`,
+      `Runtime: <b>${runtimeLabel}</b>`,
       `BIOS: <b>${esc(activeBiosLabel)}</b>`,
       `Controle: <b>${padType === "dualshock" ? "DualShock" : "PS1 Digital"}</b>`,
       running ? `FPS: <b>${fpsCounter.value || "--"}</b>` : `Estado: <b>Pronto</b>`,
@@ -641,6 +644,10 @@
 
   async function probeLocalServer() {
     if (!els.localBanner) return;
+    if (root.__THPS2_ENV && root.__THPS2_ENV.hasLocalDiscs === false) {
+      els.localBanner.style.display = "none";
+      return;
+    }
     try {
       const resp = await fetch("/local-rom/status", { cache: "no-store" });
       if (!resp.ok) { els.localBanner.style.display = "none"; return; }

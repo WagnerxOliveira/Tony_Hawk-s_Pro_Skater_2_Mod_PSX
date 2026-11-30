@@ -6,6 +6,7 @@
   "use strict";
 
   const STATE = {
+    env: { mode: "cloud", hasMediaLocal: false, hasLocalDiscs: false },
     summary: null,
     characters: null,
     levels: null,
@@ -17,6 +18,8 @@
     docs: null,
     trgCache: new Map(),
   };
+
+  const HAS_MEDIA = () => Boolean(STATE.env && STATE.env.hasMediaLocal);
 
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
@@ -49,6 +52,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
   }
+  root.THPS2ShowToast = showToast;
   root.THPS2CopyText = (txt) => {
     if (!txt) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -83,9 +87,64 @@
   root.THPS2OpenLightbox = openLightbox;
 
   // =========================================================================
-  // MODULE 01: KPIs & PS1 HARDWARE
+  // MODULE 01: KPIs, HERO VISUAL & PS1 HARDWARE
   // =========================================================================
+  function renderHeroVisual() {
+    const slot = document.getElementById("heroVisualSlot");
+    if (!slot) return;
+    if (HAS_MEDIA()) {
+      slot.innerHTML = `
+        <img src="media_local/renders/highlights/mural_13_skatistas_verificado.png" alt="Mural verificado dos skatistas customizados THPS2 PS1 Mod" onclick="THPS2OpenLightbox(this.src,'Mural Verificado dos Skatistas — THPS2 PSX Mod v2.0','build/mural_13_skatistas_verificado.png')" />
+        <div class="hero-caption">
+          <span>Mural real verificado dos skatistas customizados em hardware PS1</span>
+          <a href="#personagens">Explorar os 21 Personagens &rarr;</a>
+        </div>`;
+      return;
+    }
+    slot.innerHTML = `
+      <div style="padding:1.25rem;background:radial-gradient(circle at 20% 20%,rgba(245,158,11,0.18),transparent 58%),radial-gradient(circle at 85% 80%,rgba(6,182,212,0.18),transparent 58%),#070b13;">
+        <svg viewBox="0 0 540 240" width="100%" style="display:block;border-radius:10px;border:1px solid rgba(148,163,184,0.22);" role="img" aria-label="Diagrama da Arquitetura THPS2 PSX Mod v2.0">
+          <defs>
+            <linearGradient id="gAmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+            <linearGradient id="gCyn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient>
+          </defs>
+          <rect width="540" height="240" fill="#090f1d"/>
+          <g stroke="rgba(148,163,184,0.10)" stroke-width="1">
+            <line x1="0" y1="48" x2="540" y2="48"/><line x1="0" y1="96" x2="540" y2="96"/><line x1="0" y1="144" x2="540" y2="144"/><line x1="0" y1="192" x2="540" y2="192"/>
+            <line x1="108" y1="0" x2="108" y2="240"/><line x1="216" y1="0" x2="216" y2="240"/><line x1="324" y1="0" x2="324" y2="240"/><line x1="432" y1="0" x2="432" y2="240"/>
+          </g>
+          <rect x="18" y="18" width="504" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="url(#gAmb)" stroke-width="1.2"/>
+          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · 350.293 SETORES · 10/10 AUDIT PASS</text>
+          <rect x="18" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(6,182,212,0.45)"/>
+          <text x="32" y="92" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">PLAYSTATION 1 REAL EM WASM</text>
+          <text x="32" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">PCSX-ReARMed + OpenBIOS MIT</text>
+          <text x="32" y="128" fill="#94a3b8" font-family="monospace" font-size="10">Memory Card .MCR · 4 Save States · Touch</text>
+          <rect x="278" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(245,158,11,0.45)"/>
+          <text x="292" y="92" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">CONTEÚDO EXPANDIDO v2.0</text>
+          <text x="292" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">21 Skatistas · 22 Fases · 28 Crash 3</text>
+          <text x="292" y="128" fill="#94a3b8" font-family="monospace" font-size="10">THPS2 + ▲ THPS1 + ▼ Egito &amp; Arábia</text>
+          <rect x="18" y="152" width="160" height="70" rx="10" fill="rgba(16,185,129,0.11)" stroke="rgba(16,185,129,0.45)"/>
+          <text x="30" y="176" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">22 MAPAS .TRG</text>
+          <text x="30" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Canvas Top-Down 2D</text>
+          <text x="30" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Rails, Spawns, Colet.</text>
+          <rect x="190" y="152" width="160" height="70" rx="10" fill="rgba(168,85,247,0.11)" stroke="rgba(168,85,247,0.45)"/>
+          <text x="202" y="176" fill="#d8b4fe" font-family="monospace" font-size="11" font-weight="700">29 DOCS .MD</text>
+          <text x="202" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">100% Integrais</text>
+          <text x="202" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Mermaid + Offsets RAM</text>
+          <rect x="362" y="152" width="160" height="70" rx="10" fill="rgba(244,63,94,0.11)" stroke="rgba(244,63,94,0.45)"/>
+          <text x="374" y="176" fill="#fda4af" font-family="monospace" font-size="11" font-weight="700">ARENA RESIDENTE</text>
+          <text x="374" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">23 Setores (46 KB)</text>
+          <text x="374" y="212" fill="#94a3b8" font-family="monospace" font-size="10">0x800E2800..EDFFF</text>
+        </svg>
+      </div>
+      <div class="hero-caption">
+        <span>Modo Online (Vercel) — 100% open-source &amp; legal (Console WASM + Docs + Mapas .TRG + Offsets)</span>
+        <a href="#console-ps1">&#9654; Jogar no Console PS1 &rarr;</a>
+      </div>`;
+  }
+
   function renderModule01() {
+    renderHeroVisual();
     const s = STATE.summary;
     const k = s.kpis;
     const kpiCards = [
@@ -167,6 +226,20 @@
     return hit ? hit.imgUrl : null;
   }
 
+  function renderAvatarBadge(name, slot, status, size = 62) {
+    const initials = String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+    const palette = {
+      custom: ["#f59e0b", "#451a03"],
+      new_slot: ["#f43f5e", "#4c0519"],
+      renamed: ["#a855f7", "#3b0764"],
+      secret: ["#06b6d4", "#083344"],
+      original: ["#10b981", "#022c22"],
+      cas: ["#94a3b8", "#1e293b"],
+    };
+    const [fg, bg] = palette[status] || ["#06b6d4", "#0f172a"];
+    return `<div class="face-img" style="width:${size}px;height:${Math.round(size * 0.76)}px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,${bg},#080c14);border-color:${fg};color:${fg};font-family:var(--font-mono);font-weight:800;font-size:${size > 70 ? "1.15rem" : "0.9rem"};line-height:1.1;"><span>${esc(initials)}</span><small style="font-size:0.56rem;color:#cbd5e1;font-weight:600;">S${slot}</small></div>`;
+  }
+
   function renderRoster() {
     const grid = document.getElementById("rosterGrid");
     if (!grid || !STATE.characters) return;
@@ -186,16 +259,17 @@
       original: ['pill-green', 'Original Redump'],
     };
 
+    const localMedia = HAS_MEDIA();
     grid.innerHTML = list.map((c) => {
       const fRec = STATE.textures.faces[c.faceBmp.toLowerCase()];
-      const modImg = fRec?.modUrl || getTextureUrlByName(c.faceBmp) || "";
-      const origImg = fRec?.changed && fRec?.origUrl ? fRec.origUrl : null;
+      const modImg = localMedia ? (fRec?.modUrl || getTextureUrlByName(c.faceBmp) || "") : "";
+      const origImg = localMedia && fRec?.changed && fRec?.origUrl ? fRec.origUrl : null;
       const [bCls, bTxt] = badgeMap[c.status] || ['pill', c.status];
       return `
         <article class="skater-card ${c.status === "custom" ? "is-custom" : ""} ${c.status === "new_slot" ? "is-new" : ""}" data-skater-slot="${c.slot}">
           <div class="skater-top">
             <div class="face-pair">
-              ${modImg ? `<img class="face-img" src="${esc(modImg)}" alt="${esc(c.name)}" loading="lazy" />` : ""}
+              ${modImg ? `<img class="face-img" src="${esc(modImg)}" alt="${esc(c.name)}" loading="lazy" />` : renderAvatarBadge(c.name, c.slot, c.status, 62)}
               ${origImg ? `<img class="face-img face-img-sm" src="${esc(origImg)}" alt="Original ${esc(c.origName)}" title="Original Redump: ${esc(c.origName)}" loading="lazy" />` : ""}
             </div>
             <div style="min-width:0;">
@@ -225,9 +299,10 @@
     const title = document.getElementById("charModalTitle");
     if (!c || !bd || !body) return;
 
+    const localMedia = HAS_MEDIA();
     title.textContent = `Slot ${c.slot} — ${c.name} ${c.origName !== c.name ? `(Base: ${c.origName})` : ""}`;
     const fRec = STATE.textures.faces[c.faceBmp.toLowerCase()];
-    const renders = STATE.textures.renders.filter((r) => {
+    const renders = localMedia ? STATE.textures.renders.filter((r) => {
       const k = r.imgUrl.toLowerCase();
       if (c.slot === 1) return k.includes("skater_silvio");
       if (c.slot === 2) return k.includes("skater_lulao");
@@ -238,8 +313,8 @@
       if (c.slot === 10) return k.includes("skater_natan");
       if (c.slot === 20) return k.includes("skater_crash");
       return false;
-    });
-    const vid = STATE.videos.entries.find((v) => v.relPath.toUpperCase() === c.endingVideo.toUpperCase());
+    }) : [];
+    const vid = localMedia ? STATE.videos.entries.find((v) => v.relPath.toUpperCase() === c.endingVideo.toUpperCase()) : null;
 
     body.innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem;margin-bottom:1rem;">
@@ -250,8 +325,8 @@
             <span class="pill">Stance: ${esc(c.stance)}</span>
           </div>
           <div style="display:flex;gap:1rem;align-items:center;margin-bottom:0.75rem;">
-            ${fRec?.modUrl ? `<div><img src="${esc(fRec.modUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--amber);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.modUrl)}','${esc(c.name)} (${esc(c.faceBmp)} Mod)')" /><div class="mono" style="font-size:0.7rem;color:var(--amber);margin-top:0.2rem;">Mod v2.0</div></div>` : ""}
-            ${fRec?.origUrl ? `<div><img src="${esc(fRec.origUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--border-strong);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.origUrl)}','Original Redump: ${esc(c.origName)} (${esc(c.faceBmp)})')" /><div class="mono" style="font-size:0.7rem;color:var(--text-2);margin-top:0.2rem;">Original Redump</div></div>` : ""}
+            ${localMedia && fRec?.modUrl ? `<div><img src="${esc(fRec.modUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--amber);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.modUrl)}','${esc(c.name)} (${esc(c.faceBmp)} Mod)')" /><div class="mono" style="font-size:0.7rem;color:var(--amber);margin-top:0.2rem;">Mod v2.0</div></div>` : renderAvatarBadge(c.name, c.slot, c.status, 88)}
+            ${localMedia && fRec?.origUrl ? `<div><img src="${esc(fRec.origUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--border-strong);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.origUrl)}','Original Redump: ${esc(c.origName)} (${esc(c.faceBmp)})')" /><div class="mono" style="font-size:0.7rem;color:var(--text-2);margin-top:0.2rem;">Original Redump</div></div>` : ""}
           </div>
           ${c.faceMapping.mismatchWarning ? `<div style="font-size:0.76rem;color:#fcd34d;margin-bottom:0.5rem;">&#9888; Regra Neversoft: Slot ${c.slot} usa <code>${esc(c.faceBmp)}</code> (options.pre ${esc(c.faceMapping.optionsPreOff)}).</div>` : ""}
           <div class="mono" style="font-size:0.74rem;color:var(--cyan);line-height:1.6;">
@@ -286,10 +361,10 @@
           <h4 style="margin:0 0 0.55rem;color:var(--amber);">Os ${c.decks.length} Shapes / Decks (${esc(c.name)})</h4>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:0.55rem;">
             ${c.decks.map((d) => {
-              const imgUrl = getTextureUrlByName(d.bmpName);
+              const imgUrl = localMedia ? getTextureUrlByName(d.bmpName) : null;
               return `
                 <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;text-align:center;">
-                  ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(d.name)}" style="height:78px;object-fit:contain;image-rendering:pixelated;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(imgUrl)}','${esc(d.name)} (${esc(d.bmpName)})')" />` : `<div style="height:78px;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:0.72rem;">${esc(d.bmpName)}</div>`}
+                  ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(d.name)}" style="height:78px;object-fit:contain;image-rendering:pixelated;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(imgUrl)}','${esc(d.name)} (${esc(d.bmpName)})')" />` : `<div style="height:56px;display:flex;align-items:center;justify-content:center;color:var(--amber);font-family:var(--font-mono);font-size:0.72rem;background:rgba(245,158,11,0.08);border-radius:6px;">&#128761; ${esc(d.bmpName)}</div>`}
                   <div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;">${esc(d.name)}</div>
                   <div class="mono" style="font-size:0.66rem;color:var(--text-2);">${esc(d.bmpName)}</div>
                 </div>`;
@@ -358,10 +433,11 @@
     const detailEl = document.getElementById("levelDetailBody");
     if (!detailEl) return;
 
-    const levlUrl = getTextureUrlByName(l.images.levlBmp);
-    const rendUrl = getTextureUrlByName(l.images.rendBmp);
-    const compUrl = l.images.compBmp ? getTextureUrlByName(l.images.compBmp) : null;
-    const prevVid = STATE.videos.entries.find((v) => v.relPath.toUpperCase() === l.previewStr.toUpperCase());
+    const localMedia = HAS_MEDIA();
+    const levlUrl = localMedia ? getTextureUrlByName(l.images.levlBmp) : null;
+    const rendUrl = localMedia ? getTextureUrlByName(l.images.rendBmp) : null;
+    const compUrl = localMedia && l.images.compBmp ? getTextureUrlByName(l.images.compBmp) : null;
+    const prevVid = localMedia ? STATE.videos.entries.find((v) => v.relPath.toUpperCase() === l.previewStr.toUpperCase()) : null;
 
     detailEl.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.9rem;">
@@ -481,12 +557,23 @@
   function renderVideos() {
     const grid = document.getElementById("videoGrid");
     if (!grid || !STATE.videos) return;
+    const localMedia = HAS_MEDIA();
     const list = STATE.videos.entries.filter((v) => videoCatFilter === "all" || v.category === videoCatFilter);
-    grid.innerHTML = list.map((v) => `
+    const cloudBanner = localMedia ? "" : `
+      <div class="md-forensic-banner" style="grid-column:1/-1;margin-bottom:0.25rem;">
+        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>35 registros de <code>g_MovieTable @ 0x800C1CB4</code></strong> (LBA, setores, FrameBuf, MDEC v2 e taxa XA) estão catalogados abaixo. Os arquivos <code>.MP4</code> transcodificados de <code>.STR</code> rodam localmente via <code>ABRIR_PORTAL_THPS2.bat</code>.
+      </div>`;
+    grid.innerHTML = cloudBanner + list.map((v) => `
       <div class="video-card">
-        <div class="video-thumb-wrap" ${v.videoUrl ? `data-open-vid="${v.idx}"` : ""}>
-          ${v.posterUrl ? `<img src="${esc(v.posterUrl)}" alt="${esc(v.label)}" loading="lazy" />` : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-family:var(--font-mono);font-size:0.8rem;">${esc(v.cdPath)} (virtual)</div>`}
-          ${v.videoUrl ? `<div class="video-play-overlay"><div class="video-play-circle">&#9654;</div></div>` : ""}
+        <div class="video-thumb-wrap" ${localMedia && v.videoUrl ? `data-open-vid="${v.idx}"` : ""}>
+          ${localMedia && v.posterUrl
+            ? `<img src="${esc(v.posterUrl)}" alt="${esc(v.label)}" loading="lazy" />`
+            : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.35rem;padding:1rem;text-align:center;background:radial-gradient(circle at 30% 25%,rgba(6,182,212,0.16),transparent 65%),#060a12;font-family:var(--font-mono);">
+                 <span style="font-size:0.7rem;color:var(--amber);letter-spacing:0.08em;">PS1 MDEC v2 · CD-XA STREAM</span>
+                 <strong style="font-size:0.95rem;color:var(--text-0);">${esc(v.relPath)}</strong>
+                 <span style="font-size:0.74rem;color:var(--cyan);">${v.width}×${v.height} · ${v.numFrames} frames · LBA ${v.isoLba ?? "—"}</span>
+               </div>`}
+          ${localMedia && v.videoUrl ? `<div class="video-play-overlay"><div class="video-play-circle">&#9654;</div></div>` : ""}
         </div>
         <div class="video-body">
           <div class="pill-row">
@@ -498,10 +585,12 @@
           <div class="video-meta">
             g_MovieTable[${v.idx}] @ <strong>${esc(v.ram)}</strong> (SLUS +${esc(v.slusOff)})<br/>
             ISO LBA: <strong>${v.isoLba ?? "—"}</strong> (${v.isoSectors} set.) · FrameBuf: ${esc(v.frameBufHex)}<br/>
-            ${esc(v.xaAudioSpec)}${v.probe ? ` · MP4 ${v.probe.durationSec}s` : ""}
+            ${esc(v.xaAudioSpec)}${v.probe ? ` · ${v.probe.durationSec}s` : ""}
           </div>
           <div style="display:flex;gap:0.4rem;margin-top:auto;padding-top:0.4rem;">
-            ${v.videoUrl ? `<button class="btn btn-xs btn-primary" data-open-vid="${v.idx}">&#9654; Assistir</button><a class="btn btn-xs btn-cyan" href="${esc(v.videoUrl)}" download="${esc(v.downloadName)}">&darr; MP4</a>` : ""}
+            ${localMedia && v.videoUrl
+              ? `<button class="btn btn-xs btn-primary" data-open-vid="${v.idx}">&#9654; Assistir</button><a class="btn btn-xs btn-cyan" href="${esc(v.videoUrl)}" download="${esc(v.downloadName)}">&darr; MP4</a>`
+              : `<button class="btn btn-xs" onclick="THPS2CopyText('g_MovieTable[${v.idx}] ${esc(v.relPath)} @ ${esc(v.ram)} (SLUS +${esc(v.slusOff)}) LBA ${v.isoLba ?? "-"}')">Copiar Offsets</button><span class="pill">MP4 Local</span>`}
           </div>
         </div>
       </div>`).join("");
@@ -538,15 +627,20 @@
     const pager = document.getElementById("texPager");
     const countEl = document.getElementById("texCountLabel");
     if (!grid || !STATE.textures) return;
+    const localMedia = HAS_MEDIA();
     const q = (document.getElementById("texSearchInput")?.value || "").trim().toLowerCase();
+    const cloudBanner = localMedia ? "" : `
+      <div class="md-forensic-banner" style="grid-column:1/-1;margin-bottom:0.25rem;">
+        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os metadados das <strong>1.807 texturas</strong>, <strong>18 fontes <code>.FNT</code></strong> e <strong>136 renders</strong> (dimensões, bpp, hash Neversoft e offset <code>CD.WAD</code>) são pesquisáveis abaixo. Para visualizar os PNGs extraídos da sua ISO em Lightbox 8×, rode <code>ABRIR_PORTAL_THPS2.bat</code> localmente.
+      </div>`;
 
     if (texTab === "fonts_fnt") {
       const list = STATE.textures.fonts.filter((f) => !q || `${f.name} ${f.note} ${f.hashHex}`.toLowerCase().includes(q));
-      if (countEl) countEl.textContent = `${list.length} fontes .FNT renderizadas`;
+      if (countEl) countEl.textContent = `${list.length} fontes .FNT catalogadas`;
       if (pager) pager.innerHTML = "";
-      grid.innerHTML = list.map((f) => `
-        <div class="tex-card" style="grid-column:span 2;" onclick="THPS2OpenLightbox('${esc(f.imgUrl)}','${esc(f.name)} (${f.numGlyphs} glifos)','CD.HED[${f.cdHedIdx}] ${esc(f.hashHex)} · ${esc(f.offsetHex)} · ${esc(f.note)}')">
-          <div class="tex-preview" style="height:170px;"><img src="${esc(f.imgUrl)}" alt="${esc(f.name)}" loading="lazy" /></div>
+      grid.innerHTML = cloudBanner + list.map((f) => `
+        <div class="tex-card" style="grid-column:span 2;" onclick="${localMedia ? `THPS2OpenLightbox('${esc(f.imgUrl)}','${esc(f.name)} (${f.numGlyphs} glifos)','CD.HED[${f.cdHedIdx}] ${esc(f.hashHex)} · ${esc(f.offsetHex)} · ${esc(f.note)}')` : `THPS2CopyText('${esc(f.name)} CD.HED[${f.cdHedIdx}] ${esc(f.hashHex)} ${esc(f.offsetHex)}')`}">
+          <div class="tex-preview" style="height:${localMedia ? "170px" : "96px"};">${localMedia ? `<img src="${esc(f.imgUrl)}" alt="${esc(f.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;color:var(--amber);font-size:0.8rem;"><strong>.FNT 4bpp CLUT</strong><br/><span style="color:var(--cyan);">${f.numGlyphs} glifos · ${f.sizeBytes} B</span></div>`}</div>
           <div class="tex-name">${esc(f.name)} ${f.ptBrPatched ? `<span class="pill pill-green">PT-BR Patched</span>` : ""}</div>
           <div class="tex-meta">${f.numGlyphs} glifos · CD.HED[${f.cdHedIdx}] · ${esc(f.offsetHex)} · ${f.sizeBytes} B</div>
           <div style="font-size:0.74rem;color:var(--text-1);">${esc(f.note)}</div>
@@ -558,9 +652,9 @@
       const list = STATE.textures.renders.filter((r) => !q || `${r.name} ${r.group} ${r.sourcePath}`.toLowerCase().includes(q));
       if (countEl) countEl.textContent = `${list.length} renders 3D, capturas GPU & artes-fonte`;
       if (pager) pager.innerHTML = "";
-      grid.innerHTML = list.map((r) => `
-        <div class="tex-card" onclick="THPS2OpenLightbox('${esc(r.imgUrl)}','${esc(r.name)}','${esc(r.group)} · ${esc(r.sourcePath)}')">
-          <div class="tex-preview" style="height:145px;"><img src="${esc(r.imgUrl)}" alt="${esc(r.name)}" loading="lazy" /></div>
+      grid.innerHTML = cloudBanner + list.map((r) => `
+        <div class="tex-card" onclick="${localMedia ? `THPS2OpenLightbox('${esc(r.imgUrl)}','${esc(r.name)}','${esc(r.group)} · ${esc(r.sourcePath)}')` : `THPS2CopyText('${esc(r.sourcePath)}')`}">
+          <div class="tex-preview" style="height:${localMedia ? "145px" : "88px"};">${localMedia ? `<img src="${esc(r.imgUrl)}" alt="${esc(r.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;padding:0.4rem;color:var(--cyan);font-size:0.72rem;"><strong>RENDER PSX / GPU</strong><br/><span style="color:var(--text-2);">${esc(r.group)}</span></div>`}</div>
           <div class="tex-name">${esc(r.name)}</div>
           <div class="tex-meta">${esc(r.group)}</div>
         </div>`).join("");
@@ -578,9 +672,9 @@
     const slice = filtered.slice(start, start + TEX_PAGE_SIZE);
 
     if (countEl) countEl.textContent = `${fmtInt(filtered.length)} texturas encontradas`;
-    grid.innerHTML = slice.map((t) => `
-      <div class="tex-card" onclick="THPS2OpenLightbox('${esc(t.imgUrl)}','${esc(t.name)}','${esc(t.origin)} · ${t.w}×${t.h} ${t.bpp}bpp · Offset ${esc(t.offsetHex)} · Hash ${esc(t.hashHex)}')">
-        <div class="tex-preview"><img src="${esc(t.imgUrl)}" alt="${esc(t.name)}" loading="lazy" /></div>
+    grid.innerHTML = cloudBanner + slice.map((t) => `
+      <div class="tex-card" onclick="${localMedia ? `THPS2OpenLightbox('${esc(t.imgUrl)}','${esc(t.name)}','${esc(t.origin)} · ${t.w}×${t.h} ${t.bpp}bpp · Offset ${esc(t.offsetHex)} · Hash ${esc(t.hashHex)}')` : `THPS2CopyText('${esc(t.name)} ${t.w}x${t.h} ${t.bpp}bpp ${esc(t.offsetHex)} ${esc(t.hashHex)}')`}">
+        <div class="tex-preview" style="${localMedia ? "" : "height:82px;"}">${localMedia ? `<img src="${esc(t.imgUrl)}" alt="${esc(t.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;color:var(--amber);font-size:0.75rem;"><strong>${t.w}×${t.h}</strong><br/><span style="color:var(--cyan);">${t.bpp}bpp · ${esc(t.origin)}</span></div>`}</div>
         <div class="tex-name">${esc(t.name)}</div>
         <div class="tex-meta">${t.w}×${t.h} · ${t.bpp}bpp · ${esc(t.offsetHex)}</div>
       </div>`).join("");
@@ -916,7 +1010,8 @@
   async function boot() {
     try {
       const fetchJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`Falha ao carregar ${u} (${r.status})`); return r.json(); });
-      const [summary, characters, levels, audio, videos, textures, tricks, offsets, docs] = await Promise.all([
+      const [env, summary, characters, levels, audio, videos, textures, tricks, offsets, docs] = await Promise.all([
+        fetchJson("data/env_mode.json").catch(() => ({ mode: "cloud", hasMediaLocal: false, hasLocalDiscs: false })),
         fetchJson("data/summary.json"),
         fetchJson("data/characters.json"),
         fetchJson("data/levels.json"),
@@ -927,7 +1022,8 @@
         fetchJson("data/offsets_master.json"),
         fetchJson("data/docs_manifest.json"),
       ]);
-      Object.assign(STATE, { summary, characters, levels, audio, videos, textures, tricks, offsets, docs });
+      root.__THPS2_ENV = env;
+      Object.assign(STATE, { env, summary, characters, levels, audio, videos, textures, tricks, offsets, docs });
 
       // Render all 11 modules
       renderModule01();

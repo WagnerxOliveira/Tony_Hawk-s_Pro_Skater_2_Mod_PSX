@@ -1,0 +1,20 @@
+# Deploy ONLY the open-source static portal (web/) to Vercel
+/Arquivos_Originais
+/Arquivos_Trabalho
+/Docs
+/Scripts
+/README.md
+/CHANGELOG.md
+/HISTORIA_DO_PROJETO_THPS2_MOD.md
+/ABRIR_PORTAL_THPS2.bat
+/web/media_local
+/.git
+/.vercel
+*.chd
+*.cue
+*.iso
+*.wav
+*.mp4
+*.xdelta
+*.mcr
+*.state
