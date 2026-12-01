@@ -122,7 +122,7 @@
       </div>
 
       <div class="panel play-shell">
-        <div class="game-toolbar">
+        <div class="game-toolbar" id="emuToolbarWrap">
           <div style="min-width:0;flex:1 1 280px;">
             <div class="emu-telemetry" id="emuTelemetryBar"></div>
             <div class="mono emu-status-line" id="emuStatusText" aria-live="polite">
@@ -181,34 +181,70 @@
         </div>
         <div id="emuDiagBox" style="display:none;background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-size:0.8rem;"></div>
 
-        <!-- Live PS1 Canvas Stage + Multi-Touch DualShock Overlay -->
+        <!-- Live PS1 Canvas Stage + Mobile/Tablet-Only Transparent Controls & Minimal Top Bar -->
         <div class="emu-stage-wrap" id="emuStageWrap">
           <div id="psxCanvasMount"></div>
-          <div class="psx-touch-layer" id="psxTouchLayer" aria-label="Controles Touch PlayStation 1">
-            <div class="touch-top-row">
+
+          <!-- Minimal Transparent Top Bar (Mobile & Tablet ONLY: Save, Load, Padlock, Fullscreen) -->
+          <div class="psx-top-quickbar" id="psxTopQuickBar" aria-label="Ações rápidas do console">
+            <div class="qt-group">
+              <button type="button" class="qt-btn" id="emuQuickSaveBtn" aria-label="Salvar jogo (Slot 1)" title="Salvar (Slot 1)" disabled>
+                <span aria-hidden="true">&#128190;</span><span>Salvar</span>
+              </button>
+              <button type="button" class="qt-btn" id="emuQuickLoadBtn" aria-label="Carregar jogo (Slot 1)" title="Load (Slot 1)" disabled>
+                <span aria-hidden="true">&#8634;</span><span>Load</span>
+              </button>
+            </div>
+            <div class="qt-group">
+              <button type="button" class="qt-btn qt-icon-btn qt-lock-btn" id="emuScreenLockBtn" aria-pressed="false" aria-label="Travar tela cheia" title="Travar / Destravar tela">
+                <span id="emuScreenLockIcon" aria-hidden="true">&#128275;</span>
+              </button>
+              <button type="button" class="qt-btn qt-icon-btn qt-fs-btn" id="emuStageFsBtn" aria-pressed="false" aria-label="Tela cheia horizontal" title="Tela cheia horizontal">
+                <span id="emuStageFsIcon" aria-hidden="true">&#9974;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="psx-stage-toast" id="emuStageToast" role="status" aria-live="polite"></div>
+
+          <!-- Transparent Multi-Touch PS1 Overlay (Mobile & Tablet ONLY — NEVER Desktop) -->
+          <div class="psx-touch-layer" id="psxTouchLayer" data-touch-stick="dpad" aria-label="Controles Touch PlayStation 1">
+            <div class="touch-shoulders-row">
               <div class="touch-shoulders">
-                <button class="tbtn tbtn-pill" data-psx-btn="l2">L2</button>
-                <button class="tbtn tbtn-pill" data-psx-btn="l">L1</button>
-              </div>
-              <div class="touch-mid-btns">
-                <button class="tbtn tbtn-pill" data-psx-btn="select">SEL</button>
-                <button class="tbtn tbtn-pill" data-psx-btn="start">START</button>
+                <button type="button" class="tbtn tbtn-shoulder" data-psx-btn="l2">L2</button>
+                <button type="button" class="tbtn tbtn-shoulder" data-psx-btn="l">L1</button>
               </div>
               <div class="touch-shoulders">
-                <button class="tbtn tbtn-pill" data-psx-btn="r">R1</button>
-                <button class="tbtn tbtn-pill" data-psx-btn="r2">R2</button>
+                <button type="button" class="tbtn tbtn-shoulder" data-psx-btn="r">R1</button>
+                <button type="button" class="tbtn tbtn-shoulder" data-psx-btn="r2">R2</button>
               </div>
             </div>
+
             <div class="touch-bottom-row">
-              <div class="touch-dpad">
-                <span></span><button class="tbtn" data-psx-btn="up">&#9650;</button><span></span>
-                <button class="tbtn" data-psx-btn="left">&#9664;</button><span></span><button class="tbtn" data-psx-btn="right">&#9654;</button>
-                <span></span><button class="tbtn" data-psx-btn="down">&#9660;</button><span></span>
+              <div class="touch-left-zone">
+                <!-- Mode A: Continuous 8-Way Sliding D-Pad -->
+                <div class="touch-dpad" id="psxTouchDpad" aria-label="Setinhas D-Pad 8 direções">
+                  <span></span><button type="button" class="tbtn tbtn-dir" data-psx-btn="up" aria-label="Cima">&#9650;</button><span></span>
+                  <button type="button" class="tbtn tbtn-dir" data-psx-btn="left" aria-label="Esquerda">&#9664;</button><span class="dpad-center"></span><button type="button" class="tbtn tbtn-dir" data-psx-btn="right" aria-label="Direita">&#9654;</button>
+                  <span></span><button type="button" class="tbtn tbtn-dir" data-psx-btn="down" aria-label="Baixo">&#9660;</button><span></span>
+                </div>
+
+                <!-- Mode B: Transparent 360° Left Analog Thumbstick -->
+                <div class="touch-analog" id="psxTouchAnalog" aria-label="Analógico esquerdo virtual">
+                  <div class="analog-ring"></div>
+                  <div class="analog-knob" id="psxAnalogKnob"><span>L</span></div>
+                </div>
               </div>
-              <div class="touch-face">
-                <span></span><button class="tbtn" data-psx-btn="x" title="Grind">&#9651;</button><span></span>
-                <button class="tbtn" data-psx-btn="y" title="Flip">&#9633;</button><span></span><button class="tbtn" data-psx-btn="a" title="Grab">&#9711;</button>
-                <span></span><button class="tbtn" data-psx-btn="b" title="Ollie">&times;</button><span></span>
+
+              <div class="touch-mid-btns">
+                <button type="button" class="tbtn tbtn-pill" data-psx-btn="select">SEL</button>
+                <button type="button" class="tbtn tbtn-pill" data-psx-btn="start">START</button>
+              </div>
+
+              <div class="touch-face" aria-label="Botões de ação PlayStation">
+                <span></span><button type="button" class="tbtn tbtn-face tbtn-tri" data-psx-btn="x" title="Grind (△)" aria-label="Triângulo Grind">&#9651;</button><span></span>
+                <button type="button" class="tbtn tbtn-face tbtn-sqr" data-psx-btn="y" title="Flip (□)" aria-label="Quadrado Flip">&#9633;</button><span></span><button type="button" class="tbtn tbtn-face tbtn-cir" data-psx-btn="a" title="Grab (○)" aria-label="Bola Grab">&#9711;</button>
+                <span></span><button type="button" class="tbtn tbtn-face tbtn-crs" data-psx-btn="b" title="Ollie (×)" aria-label="Xis Ollie">&times;</button><span></span>
               </div>
             </div>
           </div>
@@ -277,21 +313,24 @@
                 <option value="16:9">Aspecto: 16:9 Expandido</option>
               </select>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
-              <select class="select" id="emuPadTypeSelect" aria-label="Tipo de controle" style="flex:1;">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.45rem;">
+              <select class="select" id="emuPadTypeSelect" aria-label="Tipo de controle">
                 <option value="standard">Controle: PS1 Digital</option>
                 <option value="dualshock">Controle: DualShock Analógico</option>
               </select>
-              <button class="btn btn-sm" id="emuTouchToggleBtn">Touch: Auto</button>
+              <select class="select" id="emuTouchStickSelect" aria-label="Direcional touch para Mobile e Tablet">
+                <option value="dpad">Mobile/Tablet: Setinhas (D-Pad)</option>
+                <option value="analog">Mobile/Tablet: Analógico Esquerdo</option>
+              </select>
             </div>
             <div class="mono" style="font-size:0.71rem;color:var(--text-2);">
-              Manobras (Setas): <b>Z / Espaço</b>=Ollie(&times;) · <b>X</b>=Flip(&#9633;) · <b>C</b>=Grab(&#9711;) · <b>A</b>=Grind(&#9651;) · <b>Q/E</b>=Spin(L1/R1) · <b>Enter</b>=Start
+              Manobras (Teclado): <b>Z / Espaço</b>=Ollie(&times;) · <b>X</b>=Flip(&#9633;) · <b>C</b>=Grab(&#9711;) · <b>A</b>=Grind(&#9651;) · <b>Q/E</b>=Spin(L1/R1) · <b>Enter</b>=Start · <em>Controles touch aparecem apenas em Mobile/Tablet.</em>
             </div>
           </div>
         </div>
 
         <!-- Memory Card & 4 Save States -->
-        <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:14px;padding:0.9rem;">
+        <div id="emuMcPanel" style="background:var(--bg-0);border:1px solid var(--border);border-radius:14px;padding:0.9rem;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;margin-bottom:0.75rem;">
             <span class="mono" id="emuMcStatus" style="font-size:0.77rem;color:var(--cyan);">Memory Card 1: 128 KiB pronto</span>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
