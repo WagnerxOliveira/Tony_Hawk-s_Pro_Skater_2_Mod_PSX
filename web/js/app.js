@@ -21,7 +21,9 @@
 
   const HAS_MEDIA = () => Boolean(STATE.env && STATE.env.hasMediaLocal);
 
-  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const Sanitize = () => root.THPS2Sanitize;
+  const esc = (s) => (Sanitize() ? Sanitize().escapeHtml(s) : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const safeAssetUrl = (u, opts) => (Sanitize() ? Sanitize().safeUrl(u, opts) : "");
   const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
   const fmtMb = (b) => `${(Number(b || 0) / 1048576).toFixed(1).replace(".", ",")} MiB`;
 
@@ -76,12 +78,14 @@
     const mEl = document.getElementById("lbMeta");
     const dl = document.getElementById("lbDownload");
     if (!bd || !img) return;
+    const cleanUrl = safeAssetUrl(imgUrl, { allowRelative: true, allowHttps: true, allowHttp: true, allowDataImage: true, allowBlob: true });
+    if (!cleanUrl) return;
     lbZoom = 1;
-    img.src = imgUrl;
+    img.src = cleanUrl;
     img.style.transform = "scale(1)";
     if (tEl) tEl.textContent = title || "Imagem";
     if (mEl) mEl.textContent = meta || "";
-    if (dl) { dl.href = imgUrl; dl.download = (title || "texture").replace(/[^a-zA-Z0-9._-]+/g, "_") + ".png"; }
+    if (dl) { dl.href = cleanUrl; dl.download = (title || "texture").replace(/[^a-zA-Z0-9._-]+/g, "_") + ".png"; }
     bd.classList.add("open");
   }
   root.THPS2OpenLightbox = openLightbox;
@@ -94,7 +98,7 @@
     if (!slot) return;
     if (HAS_MEDIA()) {
       slot.innerHTML = `
-        <img src="media_local/renders/highlights/mural_13_skatistas_verificado.png" alt="Mural verificado dos skatistas customizados THPS2 PS1 Mod" onclick="THPS2OpenLightbox(this.src,'Mural Verificado dos Skatistas — THPS2 PSX Mod v2.0','build/mural_13_skatistas_verificado.png')" />
+        <img src="media_local/renders/highlights/mural_13_skatistas_verificado.png" alt="Mural verificado dos skatistas customizados THPS2 PS1 Mod" data-lb-src="media_local/renders/highlights/mural_13_skatistas_verificado.png" data-lb-title="Mural Verificado dos Skatistas — THPS2 PSX Mod v2.0" data-lb-meta="build/mural_13_skatistas_verificado.png" />
         <div class="hero-caption">
           <span>Mural real verificado dos skatistas customizados em hardware PS1</span>
           <a href="#personagens">Explorar os 21 Personagens &rarr;</a>
@@ -325,8 +329,8 @@
             <span class="pill">Stance: ${esc(c.stance)}</span>
           </div>
           <div style="display:flex;gap:1rem;align-items:center;margin-bottom:0.75rem;">
-            ${localMedia && fRec?.modUrl ? `<div><img src="${esc(fRec.modUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--amber);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.modUrl)}','${esc(c.name)} (${esc(c.faceBmp)} Mod)')" /><div class="mono" style="font-size:0.7rem;color:var(--amber);margin-top:0.2rem;">Mod v2.0</div></div>` : renderAvatarBadge(c.name, c.slot, c.status, 88)}
-            ${localMedia && fRec?.origUrl ? `<div><img src="${esc(fRec.origUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--border-strong);background:#000;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(fRec.origUrl)}','Original Redump: ${esc(c.origName)} (${esc(c.faceBmp)})')" /><div class="mono" style="font-size:0.7rem;color:var(--text-2);margin-top:0.2rem;">Original Redump</div></div>` : ""}
+            ${localMedia && fRec?.modUrl ? `<div><img src="${esc(fRec.modUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--amber);background:#000;cursor:pointer;" data-lb-src="${esc(fRec.modUrl)}" data-lb-title="${esc(c.name)} (${esc(c.faceBmp)} Mod)" /><div class="mono" style="font-size:0.7rem;color:var(--amber);margin-top:0.2rem;">Mod v2.0</div></div>` : renderAvatarBadge(c.name, c.slot, c.status, 88)}
+            ${localMedia && fRec?.origUrl ? `<div><img src="${esc(fRec.origUrl)}" style="width:93px;height:70px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--border-strong);background:#000;cursor:pointer;" data-lb-src="${esc(fRec.origUrl)}" data-lb-title="Original Redump: ${esc(c.origName)} (${esc(c.faceBmp)})" /><div class="mono" style="font-size:0.7rem;color:var(--text-2);margin-top:0.2rem;">Original Redump</div></div>` : ""}
           </div>
           ${c.faceMapping.mismatchWarning ? `<div style="font-size:0.76rem;color:#fcd34d;margin-bottom:0.5rem;">&#9888; Regra Neversoft: Slot ${c.slot} usa <code>${esc(c.faceBmp)}</code> (options.pre ${esc(c.faceMapping.optionsPreOff)}).</div>` : ""}
           <div class="mono" style="font-size:0.74rem;color:var(--cyan);line-height:1.6;">
@@ -364,7 +368,7 @@
               const imgUrl = localMedia ? getTextureUrlByName(d.bmpName) : null;
               return `
                 <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;text-align:center;">
-                  ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(d.name)}" style="height:78px;object-fit:contain;image-rendering:pixelated;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(imgUrl)}','${esc(d.name)} (${esc(d.bmpName)})')" />` : `<div style="height:56px;display:flex;align-items:center;justify-content:center;color:var(--amber);font-family:var(--font-mono);font-size:0.72rem;background:rgba(245,158,11,0.08);border-radius:6px;">&#128761; ${esc(d.bmpName)}</div>`}
+                  ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(d.name)}" style="height:78px;object-fit:contain;image-rendering:pixelated;cursor:pointer;" data-lb-src="${esc(imgUrl)}" data-lb-title="${esc(d.name)} (${esc(d.bmpName)})" />` : `<div style="height:56px;display:flex;align-items:center;justify-content:center;color:var(--amber);font-family:var(--font-mono);font-size:0.72rem;background:rgba(245,158,11,0.08);border-radius:6px;">&#128761; ${esc(d.bmpName)}</div>`}
                   <div style="font-size:0.76rem;font-weight:700;margin-top:0.3rem;">${esc(d.name)}</div>
                   <div class="mono" style="font-size:0.66rem;color:var(--text-2);">${esc(d.bmpName)}</div>
                 </div>`;
@@ -377,7 +381,7 @@
           <h4 style="margin:0 0 0.55rem;color:var(--cyan);">Renders 3D &amp; Provas Visuais (${renders.length})</h4>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.55rem;">
             ${renders.slice(0, 12).map((r) => `
-              <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.4rem;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(r.imgUrl)}','${esc(r.name)}','${esc(r.sourcePath)}')">
+              <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.4rem;cursor:pointer;" data-lb-src="${esc(r.imgUrl)}" data-lb-title="${esc(r.name)}" data-lb-meta="${esc(r.sourcePath)}">
                 <img src="${esc(r.imgUrl)}" alt="${esc(r.name)}" loading="lazy" style="width:100%;height:110px;object-fit:contain;border-radius:6px;" />
                 <div class="mono" style="font-size:0.68rem;color:var(--text-2);margin-top:0.25rem;word-break:break-all;">${esc(r.name)}</div>
               </div>`).join("")}
@@ -388,7 +392,7 @@
         <div style="margin-bottom:1rem;">
           <h4 style="margin:0 0 0.5rem;color:var(--green);">Vozes SPU-ADPCM na Seleção PlaySel (${c.voices.length} clipes @ 11.025 Hz)</h4>
           <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-            ${c.voices.map((v) => `<button class="btn btn-xs btn-green" onclick="THPS2AudioPlayer.playTrackById('voice_playsel_${v.globalIdx}')">▶ #${v.clipIdx + 1} (${v.durationSec}s)</button>`).join("")}
+            ${c.voices.map((v) => `<button class="btn btn-xs btn-green" data-play-track="voice_playsel_${v.globalIdx}">▶ #${v.clipIdx + 1} (${v.durationSec}s)</button>`).join("")}
           </div>
         </div>` : ""}
 
@@ -457,9 +461,9 @@
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.7rem;margin-bottom:1rem;">
-        ${levlUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(levlUrl)}','${esc(l.name)} (${esc(l.images.levlBmp)})')"><img src="${esc(levlUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--text-2);margin-top:0.25rem;">LevelSel: ${esc(l.images.levlBmp)}</div></div>` : ""}
-        ${rendUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(rendUrl)}','${esc(l.name)} (${esc(l.images.rendBmp)})')"><img src="${esc(rendUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--text-2);margin-top:0.25rem;">Render: ${esc(l.images.rendBmp)}</div></div>` : ""}
-        ${compUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" onclick="THPS2OpenLightbox('${esc(compUrl)}','Tela Competição ${esc(l.name)} (${esc(l.images.compBmp)})')"><img src="${esc(compUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--amber);margin-top:0.25rem;">Competição: ${esc(l.images.compBmp)}</div></div>` : ""}
+        ${levlUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" data-lb-src="${esc(levlUrl)}" data-lb-title="${esc(l.name)} (${esc(l.images.levlBmp)})"><img src="${esc(levlUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--text-2);margin-top:0.25rem;">LevelSel: ${esc(l.images.levlBmp)}</div></div>` : ""}
+        ${rendUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" data-lb-src="${esc(rendUrl)}" data-lb-title="${esc(l.name)} (${esc(l.images.rendBmp)})"><img src="${esc(rendUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--text-2);margin-top:0.25rem;">Render: ${esc(l.images.rendBmp)}</div></div>` : ""}
+        ${compUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;cursor:pointer;" data-lb-src="${esc(compUrl)}" data-lb-title="Tela Competição ${esc(l.name)} (${esc(l.images.compBmp)})"><img src="${esc(compUrl)}" style="width:100%;height:110px;object-fit:contain;image-rendering:pixelated;" /><div class="mono" style="font-size:0.68rem;color:var(--amber);margin-top:0.25rem;">Competição: ${esc(l.images.compBmp)}</div></div>` : ""}
         ${prevVid && prevVid.videoUrl ? `<div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:0.5rem;"><video controls loop muted preload="none" poster="${esc(prevVid.posterUrl)}" src="${esc(prevVid.videoUrl)}" style="width:100%;height:110px;object-fit:contain;background:#000;border-radius:6px;"></video><div class="mono" style="font-size:0.68rem;color:var(--cyan);margin-top:0.25rem;">Preview: ${esc(prevVid.relPath)}</div></div>` : ""}
       </div>
 
@@ -490,18 +494,18 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
           <h4 style="margin:0;color:var(--amber);">Mapa Top-Down 2D Real (.TRG v2.0 — ${esc(l.trg?.fileName || "N/A")})</h4>
           <div style="display:flex;flex-wrap:wrap;gap:0.45rem;font-size:0.76rem;">
-            <label><input type="checkbox" checked onchange="THPS2TrgMap.toggleLayer('rails',this.checked)" /> <span style="color:#06b6d4;">■ Rails</span></label>
-            <label><input type="checkbox" checked onchange="THPS2TrgMap.toggleLayer('powerups',this.checked)" /> <span style="color:#f59e0b;">● Coletáveis</span></label>
-            <label><input type="checkbox" checked onchange="THPS2TrgMap.toggleLayer('restarts',this.checked)" /> <span style="color:#10b981;">▲ Spawns</span></label>
-            <label><input type="checkbox" checked onchange="THPS2TrgMap.toggleLayer('baddies',this.checked)" /> <span style="color:#a855f7;">■ Objetos</span></label>
+            <label><input type="checkbox" checked data-trg-layer="rails" /> <span style="color:#06b6d4;">■ Rails</span></label>
+            <label><input type="checkbox" checked data-trg-layer="powerups" /> <span style="color:#f59e0b;">● Coletáveis</span></label>
+            <label><input type="checkbox" checked data-trg-layer="restarts" /> <span style="color:#10b981;">▲ Spawns</span></label>
+            <label><input type="checkbox" checked data-trg-layer="baddies" /> <span style="color:#a855f7;">■ Objetos</span></label>
           </div>
         </div>
         <div class="trg-canvas-shell">
           <canvas id="trgMapCanvas"></canvas>
           <div class="trg-hud">
-            <button class="btn btn-xs" onclick="THPS2TrgMap.setZoom(1.3)">+</button>
-            <button class="btn btn-xs" onclick="THPS2TrgMap.setZoom(0.77)">&minus;</button>
-            <button class="btn btn-xs" onclick="THPS2TrgMap.resetView()">Reset</button>
+            <button class="btn btn-xs" data-trg-zoom="1.3">+</button>
+            <button class="btn btn-xs" data-trg-zoom="0.77">&minus;</button>
+            <button class="btn btn-xs" data-trg-reset="1">Reset</button>
           </div>
           <div class="trg-tooltip" id="trgMapTooltip">Carregando coordenadas .TRG...</div>
         </div>
@@ -590,7 +594,7 @@
           <div style="display:flex;gap:0.4rem;margin-top:auto;padding-top:0.4rem;">
             ${localMedia && v.videoUrl
               ? `<button class="btn btn-xs btn-primary" data-open-vid="${v.idx}">&#9654; Assistir</button><a class="btn btn-xs btn-cyan" href="${esc(v.videoUrl)}" download="${esc(v.downloadName)}">&darr; MP4</a>`
-              : `<button class="btn btn-xs" onclick="THPS2CopyText('g_MovieTable[${v.idx}] ${esc(v.relPath)} @ ${esc(v.ram)} (SLUS +${esc(v.slusOff)}) LBA ${v.isoLba ?? "-"}')">Copiar Offsets</button><span class="pill">MP4 Local</span>`}
+              : `<button class="btn btn-xs" data-copy-text="${esc(`g_MovieTable[${v.idx}] ${v.relPath} @ ${v.ram} (SLUS +${v.slusOff}) LBA ${v.isoLba ?? "-"}`)}">Copiar Offsets</button><span class="pill">MP4 Local</span>`}
           </div>
         </div>
       </div>`).join("");
@@ -604,12 +608,15 @@
     const meta = document.getElementById("videoModalMeta");
     const dl = document.getElementById("videoModalDl");
     if (!v || !bd || !player) return;
+    const cleanVideoUrl = safeAssetUrl(v.videoUrl, { allowRelative: true, allowHttps: true, allowHttp: true, allowBlob: true });
+    if (!cleanVideoUrl) return;
+    const cleanPosterUrl = v.posterUrl ? safeAssetUrl(v.posterUrl, { allowRelative: true, allowHttps: true, allowHttp: true, allowDataImage: true }) : "";
     if (root.THPS2AudioPlayer) root.THPS2AudioPlayer.pause();
     title.textContent = `g_MovieTable[${v.idx}] — ${v.label} (${v.relPath})`;
     meta.textContent = `RAM ${v.ram} | SLUS +${v.slusOff} | ISO LBA ${v.isoLba} (${v.isoSectors} setores) | ${v.width}×${v.height} @ ${v.numFrames} frames | ${v.xaAudioSpec}`;
-    player.src = v.videoUrl;
-    player.poster = v.posterUrl || "";
-    dl.href = v.videoUrl;
+    player.src = cleanVideoUrl;
+    player.poster = cleanPosterUrl;
+    dl.href = cleanVideoUrl;
     dl.download = v.downloadName;
     bd.classList.add("open");
     player.play().catch(() => {});
@@ -639,7 +646,7 @@
       if (countEl) countEl.textContent = `${list.length} fontes .FNT catalogadas`;
       if (pager) pager.innerHTML = "";
       grid.innerHTML = cloudBanner + list.map((f) => `
-        <div class="tex-card" style="grid-column:span 2;" onclick="${localMedia ? `THPS2OpenLightbox('${esc(f.imgUrl)}','${esc(f.name)} (${f.numGlyphs} glifos)','CD.HED[${f.cdHedIdx}] ${esc(f.hashHex)} · ${esc(f.offsetHex)} · ${esc(f.note)}')` : `THPS2CopyText('${esc(f.name)} CD.HED[${f.cdHedIdx}] ${esc(f.hashHex)} ${esc(f.offsetHex)}')`}">
+        <div class="tex-card" style="grid-column:span 2;" ${localMedia ? `data-lb-src="${esc(f.imgUrl)}" data-lb-title="${esc(`${f.name} (${f.numGlyphs} glifos)`)}" data-lb-meta="${esc(`CD.HED[${f.cdHedIdx}] ${f.hashHex} · ${f.offsetHex} · ${f.note}`)}"` : `data-copy-text="${esc(`${f.name} CD.HED[${f.cdHedIdx}] ${f.hashHex} ${f.offsetHex}`)}"`}>
           <div class="tex-preview" style="height:${localMedia ? "170px" : "96px"};">${localMedia ? `<img src="${esc(f.imgUrl)}" alt="${esc(f.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;color:var(--amber);font-size:0.8rem;"><strong>.FNT 4bpp CLUT</strong><br/><span style="color:var(--cyan);">${f.numGlyphs} glifos · ${f.sizeBytes} B</span></div>`}</div>
           <div class="tex-name">${esc(f.name)} ${f.ptBrPatched ? `<span class="pill pill-green">PT-BR Patched</span>` : ""}</div>
           <div class="tex-meta">${f.numGlyphs} glifos · CD.HED[${f.cdHedIdx}] · ${esc(f.offsetHex)} · ${f.sizeBytes} B</div>
@@ -653,7 +660,7 @@
       if (countEl) countEl.textContent = `${list.length} renders 3D, capturas GPU & artes-fonte`;
       if (pager) pager.innerHTML = "";
       grid.innerHTML = cloudBanner + list.map((r) => `
-        <div class="tex-card" onclick="${localMedia ? `THPS2OpenLightbox('${esc(r.imgUrl)}','${esc(r.name)}','${esc(r.group)} · ${esc(r.sourcePath)}')` : `THPS2CopyText('${esc(r.sourcePath)}')`}">
+        <div class="tex-card" ${localMedia ? `data-lb-src="${esc(r.imgUrl)}" data-lb-title="${esc(r.name)}" data-lb-meta="${esc(`${r.group} · ${r.sourcePath}`)}"` : `data-copy-text="${esc(r.sourcePath)}"`}>
           <div class="tex-preview" style="height:${localMedia ? "145px" : "88px"};">${localMedia ? `<img src="${esc(r.imgUrl)}" alt="${esc(r.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;padding:0.4rem;color:var(--cyan);font-size:0.72rem;"><strong>RENDER PSX / GPU</strong><br/><span style="color:var(--text-2);">${esc(r.group)}</span></div>`}</div>
           <div class="tex-name">${esc(r.name)}</div>
           <div class="tex-meta">${esc(r.group)}</div>
@@ -673,7 +680,7 @@
 
     if (countEl) countEl.textContent = `${fmtInt(filtered.length)} texturas encontradas`;
     grid.innerHTML = cloudBanner + slice.map((t) => `
-      <div class="tex-card" onclick="${localMedia ? `THPS2OpenLightbox('${esc(t.imgUrl)}','${esc(t.name)}','${esc(t.origin)} · ${t.w}×${t.h} ${t.bpp}bpp · Offset ${esc(t.offsetHex)} · Hash ${esc(t.hashHex)}')` : `THPS2CopyText('${esc(t.name)} ${t.w}x${t.h} ${t.bpp}bpp ${esc(t.offsetHex)} ${esc(t.hashHex)}')`}">
+      <div class="tex-card" ${localMedia ? `data-lb-src="${esc(t.imgUrl)}" data-lb-title="${esc(t.name)}" data-lb-meta="${esc(`${t.origin} · ${t.w}×${t.h} ${t.bpp}bpp · Offset ${t.offsetHex} · Hash ${t.hashHex}`)}"` : `data-copy-text="${esc(`${t.name} ${t.w}x${t.h} ${t.bpp}bpp ${t.offsetHex} ${t.hashHex}`)}"`}>
         <div class="tex-preview" style="${localMedia ? "" : "height:82px;"}">${localMedia ? `<img src="${esc(t.imgUrl)}" alt="${esc(t.name)}" loading="lazy" />` : `<div class="mono" style="text-align:center;color:var(--amber);font-size:0.75rem;"><strong>${t.w}×${t.h}</strong><br/><span style="color:var(--cyan);">${t.bpp}bpp · ${esc(t.origin)}</span></div>`}</div>
         <div class="tex-name">${esc(t.name)}</div>
         <div class="tex-meta">${t.w}×${t.h} · ${t.bpp}bpp · ${esc(t.offsetHex)}</div>
@@ -911,7 +918,7 @@
             ${slice.map((r) => {
               const copyVal = r[r.length - 1];
               const cells = r.slice(0, -1);
-              return `<tr>${cells.map((c, ci) => `<td class="${ci === 0 || /^0x|^\+0x|^\d+$/.test(String(c)) ? "mono" : ""}">${esc(c)}</td>`).join("")}<td><button class="btn btn-xs" onclick="THPS2CopyText('${esc(copyVal).replace(/'/g, "\\'")}')">Copiar</button></td></tr>`;
+              return `<tr>${cells.map((c, ci) => `<td class="${ci === 0 || /^0x|^\+0x|^\d+$/.test(String(c)) ? "mono" : ""}">${esc(c)}</td>`).join("")}<td><button class="btn btn-xs" data-copy-text="${esc(copyVal)}">Copiar</button></td></tr>`;
             }).join("")}
           </tbody>
         </table>
@@ -1216,16 +1223,55 @@
         bd.addEventListener("click", (e) => { if (e.target === bd) closeAllModals(); });
       });
 
-      // Quick-Play 1-Click handler for Hero/Topbar/Drawer "Jogar THPS2" buttons
+      // Global CSP-safe delegated UI event handlers (zero inline onclick=/onchange= attributes)
       document.addEventListener("click", (e) => {
         const qp = e.target.closest("[data-psx-quickplay]");
-        if (!qp) return;
-        e.preventDefault();
-        drawer?.classList.remove("open");
-        if (root.PSXEmulatorBridge && typeof root.PSXEmulatorBridge.quickPlay === "function") {
-          root.PSXEmulatorBridge.quickPlay({ scroll: true });
-        } else {
-          document.getElementById("console-ps1")?.scrollIntoView({ behavior: "smooth" });
+        if (qp) {
+          e.preventDefault();
+          drawer?.classList.remove("open");
+          if (root.PSXEmulatorBridge && typeof root.PSXEmulatorBridge.quickPlay === "function") {
+            root.PSXEmulatorBridge.quickPlay({ scroll: true });
+          } else {
+            document.getElementById("console-ps1")?.scrollIntoView({ behavior: "smooth" });
+          }
+          return;
+        }
+
+        const lb = e.target.closest("[data-lb-src]");
+        if (lb) {
+          openLightbox(lb.dataset.lbSrc, lb.dataset.lbTitle || "", lb.dataset.lbMeta || "");
+          return;
+        }
+
+        const pt = e.target.closest("[data-play-track]");
+        if (pt && root.THPS2AudioPlayer && typeof root.THPS2AudioPlayer.playTrackById === "function") {
+          root.THPS2AudioPlayer.playTrackById(pt.dataset.playTrack);
+          return;
+        }
+
+        const trgZoom = e.target.closest("[data-trg-zoom]");
+        if (trgZoom && root.THPS2TrgMap) {
+          const factor = Number(trgZoom.dataset.trgZoom);
+          if (isFinite(factor) && factor > 0) root.THPS2TrgMap.setZoom(factor);
+          return;
+        }
+
+        const trgReset = e.target.closest("[data-trg-reset]");
+        if (trgReset && root.THPS2TrgMap) {
+          root.THPS2TrgMap.resetView();
+          return;
+        }
+
+        const copyBtn = e.target.closest("[data-copy-text]");
+        if (copyBtn && !copyBtn.closest("#audioListContainer")) {
+          root.THPS2CopyText(copyBtn.dataset.copyText || "");
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const trgLayer = e.target.closest("[data-trg-layer]");
+        if (trgLayer && root.THPS2TrgMap) {
+          root.THPS2TrgMap.toggleLayer(trgLayer.dataset.trgLayer, Boolean(trgLayer.checked));
         }
       });
 

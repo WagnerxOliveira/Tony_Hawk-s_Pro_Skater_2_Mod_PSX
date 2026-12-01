@@ -1664,3 +1664,10 @@ table.data-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
   }
   body { padding-bottom: 132px; }
 }
+
+
+/* Sanitized emulator diagnostics status tones (no inline styles required) */
+.diag-ok { color: #34d399; }
+.diag-err { color: #fda4af; }
+.diag-warn { color: #fcd34d; margin-top: 0.2rem; }
+.diag-line { margin-top: 0.2rem; }

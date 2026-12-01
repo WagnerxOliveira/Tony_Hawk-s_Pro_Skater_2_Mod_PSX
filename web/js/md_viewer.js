@@ -15,7 +15,9 @@
   let mermaidInited = false;
   const mdCache = new Map();
 
-  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const Sanitize = () => root.THPS2Sanitize;
+  const esc = (s) => (Sanitize() ? Sanitize().escapeHtml(s) : String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const safeDocUrl = (u) => (Sanitize() ? Sanitize().safeUrl(u, { allowRelative: true, allowHttps: true }) : "");
   const slugify = (text) => String(text || "")
     .toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -29,7 +31,7 @@
       root.mermaid.initialize({
         startOnLoad: false,
         theme: "dark",
-        securityLevel: "loose",
+        securityLevel: "strict",
         themeVariables: {
           primaryColor: "#151f33",
           primaryTextColor: "#f8fafc",
@@ -87,6 +89,7 @@
     const tableFilterWrap = document.getElementById("mdTableFilterWrap");
     const tableFilterInput = document.getElementById("mdTableFilterInput");
 
+    const cleanMdUrl = safeDocUrl(doc.mdUrl);
     if (headEl) {
       headEl.innerHTML = `
         <div style="min-width:0;">
@@ -99,7 +102,7 @@
           <h3 style="margin:0;font-family:var(--font-display);">${esc(doc.title)}</h3>
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <a class="btn btn-sm btn-cyan" href="${esc(doc.mdUrl)}" download="${esc(doc.fileName)}">&darr; Baixar .MD</a>
+          ${cleanMdUrl ? `<a class="btn btn-sm btn-cyan" href="${esc(cleanMdUrl)}" download="${esc(doc.fileName)}">&darr; Baixar .MD</a>` : ""}
         </div>`;
     }
 
@@ -131,8 +134,12 @@
 
     let mdText = mdCache.get(doc.slug);
     if (mdText === undefined) {
+      if (!cleanMdUrl) {
+        if (bodyEl) bodyEl.textContent = `URL inválida para ${doc.fileName}.`;
+        return;
+      }
       try {
-        const resp = await fetch(doc.mdUrl);
+        const resp = await fetch(cleanMdUrl);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         mdText = await resp.text();
         mdCache.set(doc.slug, mdText);
@@ -142,7 +149,7 @@
       }
     }
 
-    // Parse Markdown via local marked.min.js (offline-first)
+    // Parse Markdown via local marked.min.js (offline-first) and sanitize strictly via DOMParser allowlist
     let html = "";
     if (root.marked && typeof root.marked.parse === "function") {
       root.marked.setOptions({ gfm: true, breaks: false });
@@ -152,7 +159,12 @@
     }
 
     if (!bodyEl) return;
-    bodyEl.innerHTML = html;
+    if (Sanitize() && typeof Sanitize().sanitizeToFragment === "function") {
+      bodyEl.replaceChildren(Sanitize().sanitizeToFragment(html));
+    } else {
+      // Fail-closed: never inject unsanitized HTML if sanitizer module is missing
+      bodyEl.textContent = mdText;
+    }
 
     // 1. Assign stable heading IDs matching TOC
     const usedIds = new Map();

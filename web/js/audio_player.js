@@ -29,7 +29,9 @@
   let currentIndex = -1;
   let isLoop = false;
 
-  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const Sanitize = () => root.THPS2Sanitize;
+  const esc = (s) => (Sanitize() ? Sanitize().escapeHtml(s) : String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const safeMediaUrl = (u) => (Sanitize() ? Sanitize().safeUrl(u, { allowRelative: true, allowHttps: true, allowHttp: true, allowBlob: true }) : "");
   const fmtTime = (sec) => {
     if (!isFinite(sec) || sec < 0) return "0:00";
     const m = Math.floor(sec / 60);
@@ -89,8 +91,9 @@
       if (titleEl) titleEl.textContent = currentTrack.title;
       if (metaEl) metaEl.textContent = `${currentTrack.sampleRateHz.toLocaleString("pt-BR")} Hz · ${currentTrack.channels === 2 ? "Estéreo" : "Mono"} · ${currentTrack.address?.summary || currentTrack.bank}`;
       if (dlBtn) {
-        if (hasLocalAudio()) {
-          dlBtn.href = currentTrack.audioUrl;
+        const cleanDl = hasLocalAudio() ? safeMediaUrl(currentTrack.audioUrl) : "";
+        if (cleanDl) {
+          dlBtn.href = cleanDl;
           dlBtn.download = currentTrack.downloadName || `${currentTrack.id}.wav`;
           dlBtn.style.pointerEvents = "auto";
           dlBtn.style.opacity = "1";
@@ -134,8 +137,10 @@
       updateMiniPlayerUI();
       return;
     }
+    const cleanAudioUrl = safeMediaUrl(track.audioUrl);
+    if (!cleanAudioUrl) return;
     currentTrack = track;
-    audioEl.src = track.audioUrl;
+    audioEl.src = cleanAudioUrl;
     audioEl.loop = isLoop;
     audioEl.play().catch(() => {});
     updateMiniPlayerUI();
@@ -148,17 +153,19 @@
   }
 
   function playRawUrl(url, title, metaStr, downloadName) {
+    const cleanUrl = safeMediaUrl(url);
+    if (!cleanUrl) return;
     ensureAudioGraph();
     currentTrack = {
-      id: `custom_${url}`,
+      id: `custom_${cleanUrl}`,
       title,
-      audioUrl: url,
+      audioUrl: cleanUrl,
       downloadName: downloadName || "audio.wav",
       sampleRateHz: 11025,
       channels: 1,
-      address: { summary: metaStr || url },
+      address: { summary: metaStr || cleanUrl },
     };
-    audioEl.src = url;
+    audioEl.src = cleanUrl;
     audioEl.loop = isLoop;
     audioEl.play().catch(() => {});
     updateMiniPlayerUI();

@@ -96,8 +96,11 @@
 
   const Vault = () => root.PSXStorageVault;
   const Inspector = () => root.PSXDiscInspector;
+  const Sanitize = () => root.THPS2Sanitize;
   const fmtSize = (b) => (Inspector() ? Inspector().fmtBytes(b) : `${(b / 1048576).toFixed(2)} MiB`);
-  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const esc = (s) => (Sanitize() ? Sanitize().escapeHtml(s) : String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const safeRemoteUrl = (u) => (Sanitize() ? Sanitize().safeUrl(u, { requireHttpsOrLocal: true }) : "");
+  const safeThumbDataUrl = (u) => (Sanitize() ? Sanitize().safeUrl(u, { allowRelative: false, allowHttps: false, allowHttp: false, allowDataImage: true }) : "");
 
   function setStatus(msg, level = "info") {
     if (!els.status) return;
@@ -120,7 +123,11 @@
     if (!els.diagBox) return;
     if (!html) { els.diagBox.style.display = "none"; return; }
     els.diagBox.style.display = "block";
-    els.diagBox.innerHTML = html;
+    if (Sanitize() && typeof Sanitize().sanitizeToFragment === "function") {
+      els.diagBox.replaceChildren(Sanitize().sanitizeToFragment(html));
+    } else {
+      els.diagBox.textContent = String(html);
+    }
   }
 
   function updateToolbarState(running) {
@@ -605,8 +612,9 @@
       const timeStr = s.exists && s.savedAt
         ? new Date(s.savedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
         : "Vazio";
-      const thumb = s.thumbnail
-        ? `<img src="${s.thumbnail}" alt="Slot ${s.slot}" class="state-thumb" />`
+      const cleanThumb = s.thumbnail ? safeThumbDataUrl(s.thumbnail) : "";
+      const thumb = cleanThumb
+        ? `<img src="${esc(cleanThumb)}" alt="Slot ${s.slot}" class="state-thumb" />`
         : `<div class="state-thumb state-thumb-empty">Slot ${s.slot}</div>`;
       return `
         <div class="state-slot-card">
@@ -891,7 +899,7 @@
     setStatus("Inspecionando disco PlayStation 1 (SLUS-01066)...", "info");
     const result = await Inspector().inspectDiscSelection(fileList);
     if (!result.ok) {
-      setDiag(`<strong style="color:#fda4af;">Disco incompatível:</strong> ${esc(result.error)}`);
+      setDiag(`<strong class="diag-err">Disco incompatível:</strong> ${esc(result.error)}`);
       setStatus(result.error, "error");
       return;
     }
@@ -904,9 +912,9 @@
       }
     }
     const diagLines = [
-      `<div><strong style="color:#34d399;">Disco Verificado:</strong> ${esc(result.summary)}</div>`,
-      `<div class="mono" style="margin-top:0.2rem;">Serial: ${esc(result.meta?.bootSerial || "SLUS-01066")} · Modo: ${esc(result.mode)}</div>`,
-      ...(result.warnings || []).map((w) => `<div style="color:#fcd34d;margin-top:0.2rem;">&bull; ${esc(w)}</div>`),
+      `<div><strong class="diag-ok">Disco Verificado:</strong> ${esc(result.summary)}</div>`,
+      `<div class="mono diag-line">Serial: ${esc(result.meta?.bootSerial || "SLUS-01066")} · Modo: ${esc(result.mode)}</div>`,
+      ...(result.warnings || []).map((w) => `<div class="diag-warn">&bull; ${esc(w)}</div>`),
     ];
     setDiag(diagLines.join(""));
 
@@ -945,12 +953,13 @@
   }
 
   function buildShareableRemoteLink(romUrl, biosUrl = "") {
-    const cleanRom = String(romUrl || "").trim();
+    const cleanRom = safeRemoteUrl(romUrl);
     if (!cleanRom) return "";
+    const cleanBios = biosUrl ? safeRemoteUrl(biosUrl) : "";
     const base = `${root.location.origin}${root.location.pathname}`;
     const q = new URLSearchParams();
     q.set("romUrl", cleanRom);
-    if (biosUrl && String(biosUrl).trim()) q.set("biosUrl", String(biosUrl).trim());
+    if (cleanBios) q.set("biosUrl", cleanBios);
     return `${base}?${q.toString()}#console-ps1`;
   }
 
@@ -960,7 +969,7 @@
       els.remoteBanner.style.display = "none";
       return;
     }
-    const romUrl = String(els.remoteRomInput?.value || "").trim();
+    const romUrl = safeRemoteUrl(els.remoteRomInput?.value || "");
     if (!romUrl) {
       els.remoteBanner.style.display = "none";
       return;
@@ -979,12 +988,23 @@
   }
 
   async function bootFromRemoteUrl(romUrl, biosUrl = "") {
-    const cleanRom = String(romUrl || "").trim();
-    if (!cleanRom) {
+    const rawRom = String(romUrl || "").trim();
+    if (!rawRom) {
       setStatus("Informe a URL HTTPS do seu Cloudflare Worker / backup pessoal (.chd / .bin / .pbp).", "warn");
       return;
     }
-    if (Vault()) Vault().setRemoteConfig(cleanRom, biosUrl);
+    const cleanRom = safeRemoteUrl(rawRom);
+    if (!cleanRom) {
+      setStatus("URL remota bloqueada por política de segurança: use apenas HTTPS válido (ou localhost).", "error");
+      return;
+    }
+    const rawBios = String(biosUrl || "").trim();
+    const cleanBios = rawBios ? safeRemoteUrl(rawBios) : "";
+    if (rawBios && !cleanBios) {
+      setStatus("URL de BIOS remota bloqueada por política de segurança: use apenas HTTPS válido.", "error");
+      return;
+    }
+    if (Vault()) Vault().setRemoteConfig(cleanRom, cleanBios);
 
     if (els.setupBox) els.setupBox.style.display = "none";
     if (els.localBanner) els.localBanner.style.display = "none";
@@ -1040,12 +1060,12 @@
         launchEntries = inspectRes.launchFiles;
         summary = `${inspectRes.summary} · Origem: ${urlObj.host}`;
         modeTag = inspectRes.mode;
-        setDiag(`<div><strong style="color:#34d399;">Backup Remoto Verificado:</strong> ${esc(summary)}</div>`);
+        setDiag(`<div><strong class="diag-ok">Backup Remoto Verificado:</strong> ${esc(summary)}</div>`);
       }
 
       let explicitBios = null;
-      if (biosUrl && String(biosUrl).trim()) {
-        const bBlob = await fetchBlobWithProgress(String(biosUrl).trim(), "BIOS Remota");
+      if (cleanBios) {
+        const bBlob = await fetchBlobWithProgress(cleanBios, "BIOS Remota");
         const bFile = new File([bBlob], "scph5501.bin");
         const bInfo = Inspector() ? await Inspector().inspectBiosFile(bFile) : { ok: bBlob.size === 524288, label: "BIOS Remota" };
         if (bInfo.ok) {
@@ -1087,11 +1107,14 @@
       if (!resp.ok) return null;
       const info = await resp.json();
       if (info && info.available && info.romUrl) {
-        cloudRomInfo = info;
+        const verifiedRom = safeRemoteUrl(info.romUrl);
+        const verifiedBios = info.biosUrl ? safeRemoteUrl(info.biosUrl) : "";
+        if (!verifiedRom) return null;
+        cloudRomInfo = Object.assign({}, info, { romUrl: verifiedRom, biosUrl: verifiedBios });
         if (!userClearedRemote && els.remoteRomInput && !String(els.remoteRomInput.value || "").trim()) {
-          els.remoteRomInput.value = info.romUrl;
-          if (els.remoteBiosInput && info.biosUrl && !String(els.remoteBiosInput.value || "").trim()) {
-            els.remoteBiosInput.value = info.biosUrl;
+          els.remoteRomInput.value = verifiedRom;
+          if (els.remoteBiosInput && verifiedBios && !String(els.remoteBiosInput.value || "").trim()) {
+            els.remoteBiosInput.value = verifiedBios;
           }
         }
         refreshRemoteBanner();
@@ -1508,12 +1531,14 @@
     if (els.remoteRomInput && Vault()) {
       const cfg = Vault().getRemoteConfig();
       const params = new URLSearchParams(root.location.search);
-      const urlParamRom = params.get("romUrl") || params.get("rom") || "";
-      const urlParamBios = params.get("biosUrl") || "";
-      els.remoteRomInput.value = urlParamRom || cfg.romUrl || "";
-      if (els.remoteBiosInput) els.remoteBiosInput.value = urlParamBios || cfg.biosUrl || "";
+      const urlParamRom = safeRemoteUrl(params.get("romUrl") || params.get("rom") || "");
+      const urlParamBios = safeRemoteUrl(params.get("biosUrl") || "");
+      const savedRom = safeRemoteUrl(cfg.romUrl || "");
+      const savedBios = safeRemoteUrl(cfg.biosUrl || "");
+      els.remoteRomInput.value = urlParamRom || savedRom || "";
+      if (els.remoteBiosInput) els.remoteBiosInput.value = urlParamBios || savedBios || "";
       if (urlParamRom) {
-        Vault().setRemoteConfig(urlParamRom, urlParamBios || cfg.biosUrl || "");
+        Vault().setRemoteConfig(urlParamRom, urlParamBios || savedBios || "");
         if (els.remoteDetails) els.remoteDetails.open = true;
       }
       els.remoteRomInput.addEventListener("input", refreshRemoteBanner);

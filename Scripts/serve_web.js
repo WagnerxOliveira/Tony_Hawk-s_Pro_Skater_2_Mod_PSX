@@ -156,22 +156,50 @@ function buildLocalRomRegistry() {
   return { status, whitelist };
 }
 
+// Production-parity OWASP security headers & strict CSP (zero unsafe-inline / unsafe-eval in script-src)
+// Note: upgrade-insecure-requests and HSTS are applied on HTTPS production (repo/vercel.json), omitted on HTTP localhost.
+const LOCAL_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net",
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://img.shields.io https://drive.google.com https://*.googleusercontent.com",
+  "media-src 'self' blob: data:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data: https:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const SECURITY_HEADERS = {
+  'Content-Security-Policy': LOCAL_CSP,
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
 function streamFileWithRange(req, res, filePath, contentType) {
   let stat;
   try {
     stat = fs.statSync(filePath);
   } catch (_) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
     return;
   }
   const total = stat.size;
   const isHead = req.method === 'HEAD';
   const baseHeaders = {
+    ...SECURITY_HEADERS,
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-cache',
-    'X-Content-Type-Options': 'nosniff',
   };
 
   const rangeHdr = req.headers.range;
@@ -243,6 +271,7 @@ function startServer(opts = {}) {
         hasLocalDiscs: Boolean(status.available),
       }, null, 2);
       res.writeHead(200, {
+        ...SECURITY_HEADERS,
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': Buffer.byteLength(body),
@@ -255,6 +284,7 @@ function startServer(opts = {}) {
     if (pathname === '/api/cloud-rom') {
       const body = JSON.stringify({ available: false, romUrl: '', biosUrl: '', fileName: 'THPS2_MOD.chd' });
       res.writeHead(200, {
+        ...SECURITY_HEADERS,
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': Buffer.byteLength(body),
@@ -268,6 +298,7 @@ function startServer(opts = {}) {
       const { status } = buildLocalRomRegistry();
       const body = JSON.stringify(status, null, 2);
       res.writeHead(200, {
+        ...SECURITY_HEADERS,
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': String(Buffer.byteLength(body)),
