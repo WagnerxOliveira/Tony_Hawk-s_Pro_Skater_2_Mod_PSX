@@ -154,6 +154,7 @@
       await idbPut("meta", "disc", {
         backend: "opfs", savedAt: Date.now(), totalBytes, files: savedList,
         summary: meta.summary || list[0].fileName, mode: meta.mode || "disc",
+        sourceUrl: meta.sourceUrl || "", romVersion: meta.romVersion || "",
       });
       return { backend: "opfs", totalBytes };
     }
@@ -180,6 +181,7 @@
     await idbPut("meta", "disc", {
       backend: "idb-chunks", savedAt: Date.now(), totalBytes, files: savedList,
       summary: meta.summary || list[0].fileName, mode: meta.mode || "disc",
+      sourceUrl: meta.sourceUrl || "", romVersion: meta.romVersion || "",
     });
     return { backend: "idb-chunks", totalBytes };
   }
@@ -431,6 +433,8 @@
       files: [{ fileName, opfsName: safeKey, size: fileObj.size }],
       summary: meta.summary || `${fileName} (${(fileObj.size / 1048576).toFixed(2)} MiB · Cofre OPFS)`,
       mode: meta.mode || "chd",
+      sourceUrl: meta.sourceUrl || "",
+      romVersion: meta.romVersion || "",
     });
     return { fileName, blob: fileObj, totalBytes: fileObj.size, backend: "opfs-stream" };
   }

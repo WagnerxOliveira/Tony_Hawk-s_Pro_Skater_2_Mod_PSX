@@ -94,7 +94,7 @@ function buildLocalRomRegistry() {
   if (modChd) {
     slots.mod = {
       id: 'mod',
-      label: 'THPS2 Mod v2.0 (SLUS-01066 · 21 Skatistas · 22 Fases · 28 Músicas Crash 3)',
+      label: 'THPS2 Mod v2.1 (SLUS-01066 · 21 Skatistas · 30 Fases · 10 Especiais Crash 3 · 28 Músicas)',
       launch_mode: 'chd',
       primary_rom: modChd,
       paired_files: [modChd],

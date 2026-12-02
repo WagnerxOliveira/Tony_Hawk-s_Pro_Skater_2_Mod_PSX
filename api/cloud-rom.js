@@ -69,7 +69,9 @@ module.exports = function handler(req, res) {
     romUrl,
     biosUrl,
     fileName,
-    label: 'THPS2 Mod v2.0 (SLUS-01066 · 494,75 MiB · Google Drive + Cloudflare Worker)',
+    expectedBytes: 523773043,
+    romVersion: 'v2.1-30levels-crash3',
+    label: 'THPS2 Mod v2.1 (SLUS-01066 · 30 Fases · 10 Especiais Crash 3 · 499,50 MiB · Google Drive + Cloudflare Worker)',
   });
 
   res.statusCode = 200;

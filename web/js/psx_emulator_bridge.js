@@ -940,9 +940,56 @@
     });
   }
 
+  function getActiveRemoteUrls() {
+    const romUrl = String(els.remoteRomInput?.value || (!userClearedRemote && cloudRomInfo?.romUrl) || "").trim();
+    const biosUrl = String(els.remoteBiosInput?.value || (!userClearedRemote && cloudRomInfo?.biosUrl) || "").trim();
+    return { romUrl: safeRemoteUrl(romUrl), biosUrl: biosUrl ? safeRemoteUrl(biosUrl) : "" };
+  }
+
+  async function checkCloudVaultUpdate(discMeta, remoteUrl) {
+    if (!discMeta || !discMeta.files?.length || discMeta.backend === "fs-handle") return { stale: false };
+    const cleanRom = safeRemoteUrl(remoteUrl);
+    if (!cleanRom) return { stale: false };
+    try {
+      const u = new URL(cleanRom, root.location.href);
+      const remoteName = decodeURIComponent(u.pathname.split("/").pop() || "THPS2_MOD.chd").toLowerCase();
+      const cachedName = String(discMeta.files[0].fileName || "").toLowerCase();
+      if (cachedName !== remoteName && !cachedName.includes("thps2_mod.chd")) return { stale: false };
+      const cachedBytes = Number(discMeta.totalBytes || 0);
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      try {
+        const resp = await fetch(cleanRom, { method: "HEAD", cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (!resp.ok) return { stale: false };
+        const remoteBytes = Number(resp.headers.get("Content-Length") || 0);
+        if (remoteBytes > 1048576 && cachedBytes > 0 && remoteBytes !== cachedBytes) {
+          return { stale: true, remoteBytes, cachedBytes, remoteUrl: cleanRom };
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    } catch (_) {
+      // Offline or Worker unreachable -> keep offline OPFS boot seamlessly
+    }
+    return { stale: false };
+  }
+
   async function bootFromVault() {
     if (!Vault()) return;
     try {
+      const discMeta = await Vault().getDiscMeta().catch(() => null);
+      const { romUrl, biosUrl } = getActiveRemoteUrls();
+      if (discMeta && romUrl) {
+        setStatus("Verificando se há atualização do THPS2 Mod na nuvem...", "info");
+        const upd = await checkCloudVaultUpdate(discMeta, romUrl);
+        if (upd.stale) {
+          setStatus(`Nova versão do THPS2 Mod detectada (${fmtSize(upd.remoteBytes)})! Atualizando Cofre OPFS automaticamente...`, "info");
+          await Vault().clearDisc().catch(() => {});
+          await refreshVaultBanner();
+          await bootFromRemoteUrl(romUrl, biosUrl);
+          return;
+        }
+      }
       const loaded = await Vault().loadDiscFiles();
       if (!loaded || !loaded.entries?.length) { setStatus("Cofre vazio.", "warn"); return; }
       await launchDiscEntries(loaded.entries, {
@@ -1027,7 +1074,12 @@
         const streamed = await Vault().streamResponseToOpfsDisc(
           resp,
           rawName,
-          { summary: `${rawName} · Origem: ${urlObj.host}`, mode: rawName.toLowerCase().endsWith(".chd") ? "chd" : "remote" },
+          {
+            summary: `${rawName} · Origem: ${urlObj.host}`,
+            mode: rawName.toLowerCase().endsWith(".chd") ? "chd" : "remote",
+            sourceUrl: cleanRom,
+            romVersion: cloudRomInfo?.romVersion || "",
+          },
           (pct, rec, tot, mbps) => {
             const detail = tot > 0
               ? `Stream → OPFS (${rawName}): ${fmtSize(rec)} / ${fmtSize(tot)} (${mbps.toFixed(1)} MiB/s)`
@@ -1077,7 +1129,10 @@
       if (wantVault && !streamedToOpfs) {
         try {
           setStatus("Salvando no Cofre do navegador para abrir offline depois...", "info");
-          await Vault().saveDiscFiles(launchEntries, { summary, mode: modeTag }, (pct, mbps, bk) => {
+          await Vault().saveDiscFiles(
+            launchEntries,
+            { summary, mode: modeTag, sourceUrl: cleanRom, romVersion: cloudRomInfo?.romVersion || "" },
+            (pct, mbps, bk) => {
             setProgress(pct, `Salvando no cofre (${bk}): ${Math.round(pct)}% (${mbps.toFixed(1)} MiB/s)`);
           });
           setProgress(-1);
@@ -1118,6 +1173,7 @@
           }
         }
         refreshRemoteBanner();
+        refreshVaultBanner();
         if (!nostalInstance && !isBooting && (!localInfo || !localInfo.available)) {
           setStatus("Pronto! Clique em '▶ Jogar THPS2 da Nuvem' (ou '▶ Jogar THPS2 no Navegador') — salva no Cofre OPFS na 1ª vez.", "ok");
         }
@@ -1218,7 +1274,16 @@
     if (bios && els.biosLabel) els.biosLabel.textContent = `BIOS Ativa: ${bios.label} (cofre)`;
     if (disc && disc.files?.length) {
       els.vaultBanner.style.display = "flex";
-      if (els.vaultText) els.vaultText.textContent = `${disc.summary || disc.files[0].fileName} · ${fmtSize(disc.totalBytes)}`;
+      const fname = String(disc.files[0].fileName || "");
+      const hasCloudUpd = Boolean(
+        cloudRomInfo?.expectedBytes > 0
+        && disc.totalBytes > 0
+        && disc.totalBytes !== cloudRomInfo.expectedBytes
+        && /thps2_mod\.chd/i.test(fname)
+        && disc.backend !== "fs-handle"
+      );
+      const updSuffix = hasCloudUpd ? ` · Atualização disponível (${fmtSize(cloudRomInfo.expectedBytes)} · auto-update ao jogar)` : "";
+      if (els.vaultText) els.vaultText.textContent = `${disc.summary || fname} · ${fmtSize(disc.totalBytes)}${updSuffix}`;
     } else {
       els.vaultBanner.style.display = "none";
     }
@@ -1553,6 +1618,7 @@
         if (els.remoteBiosInput) els.remoteBiosInput.value = "";
         if (Vault()) Vault().setRemoteConfig("", "");
         refreshRemoteBanner();
+        refreshVaultBanner();
         setStatus("URL de backup remoto removida.", "info");
       });
     }
