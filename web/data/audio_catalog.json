@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T17:56:41.221Z",
+  "generatedAt": "2026-12-02T03:38:33.874Z",
   "totalItems": 983,
   "totalDurationSec": 8175.12,
   "byCategory": {
@@ -1320,13 +1320,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336467,
-        "isoLbaEnd": 343055,
+        "isoLbaStart": 341563,
+        "isoLbaEnd": 348151,
         "xaChannel": 4,
         "audioSectors": 414,
         "fileOffsetHex": "0x0238BE80",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 0 Sn01M Ch 4] · LBA 336467..343055 · Setores 15952..22544 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 0 Sn01M Ch 4] · LBA 341563..348151 · Setores 15952..22544 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1351,13 +1351,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336089,
-        "isoLbaEnd": 347919,
+        "isoLbaStart": 341185,
+        "isoLbaEnd": 353015,
         "xaChannel": 10,
         "audioSectors": 742,
         "fileOffsetHex": "0x022B4540",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 1 Sn02M Ch 10] · LBA 336089..347919 · Setores 15568..27408 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 1 Sn02M Ch 10] · LBA 341185..353015 · Setores 15568..27408 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1382,13 +1382,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320513,
-        "isoLbaEnd": 336447,
+        "isoLbaStart": 325609,
+        "isoLbaEnd": 341543,
         "xaChannel": 2,
         "audioSectors": 998,
         "fileOffsetHex": "0x00001240",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 2 Sn03M Ch 2] · LBA 320513..336447 · Setores 0..15936 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 2 Sn03M Ch 2] · LBA 325609..341543 · Setores 0..15936 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1413,13 +1413,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320522,
-        "isoLbaEnd": 335967,
+        "isoLbaStart": 325618,
+        "isoLbaEnd": 341063,
         "xaChannel": 11,
         "audioSectors": 968,
         "fileOffsetHex": "0x00006460",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 3 Sn04M Ch 11] · LBA 320522..335967 · Setores 0..15456 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 3 Sn04M Ch 11] · LBA 325618..341063 · Setores 0..15456 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1444,13 +1444,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320512,
-        "isoLbaEnd": 336495,
+        "isoLbaStart": 325608,
+        "isoLbaEnd": 341591,
         "xaChannel": 1,
         "audioSectors": 1001,
         "fileOffsetHex": "0x00000920",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 4 Sn05M Ch 1] · LBA 320512..336495 · Setores 0..15984 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 4 Sn05M Ch 1] · LBA 325608..341591 · Setores 0..15984 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1475,13 +1475,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336074,
-        "isoLbaEnd": 349247,
+        "isoLbaStart": 341170,
+        "isoLbaEnd": 354343,
         "xaChannel": 11,
         "audioSectors": 826,
         "fileOffsetHex": "0x022ABC60",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 5 Sn06M Ch 11] · LBA 336074..349247 · Setores 15552..28736 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 5 Sn06M Ch 11] · LBA 341170..354343 · Setores 15552..28736 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1506,13 +1506,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320511,
-        "isoLbaEnd": 336799,
+        "isoLbaStart": 325607,
+        "isoLbaEnd": 341895,
         "xaChannel": 0,
         "audioSectors": 1020,
         "fileOffsetHex": "0x00000000",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 6 Sn07M Ch 0] · LBA 320511..336799 · Setores 0..16288 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 6 Sn07M Ch 0] · LBA 325607..341895 · Setores 0..16288 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1537,13 +1537,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320524,
-        "isoLbaEnd": 335903,
+        "isoLbaStart": 325620,
+        "isoLbaEnd": 340999,
         "xaChannel": 13,
         "audioSectors": 964,
         "fileOffsetHex": "0x000076A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 7 Sn0aM Ch 13] · LBA 320524..335903 · Setores 0..15392 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 7 Sn0aM Ch 13] · LBA 325620..340999 · Setores 0..15392 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1568,13 +1568,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320518,
-        "isoLbaEnd": 336111,
+        "isoLbaStart": 325614,
+        "isoLbaEnd": 341207,
         "xaChannel": 7,
         "audioSectors": 977,
         "fileOffsetHex": "0x00003FE0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 8 Sn0bM Ch 7] · LBA 320518..336111 · Setores 0..15600 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 8 Sn0bM Ch 7] · LBA 325614..341207 · Setores 0..15600 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1599,13 +1599,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320519,
-        "isoLbaEnd": 336031,
+        "isoLbaStart": 325615,
+        "isoLbaEnd": 341127,
         "xaChannel": 8,
         "audioSectors": 972,
         "fileOffsetHex": "0x00004900",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 9 Sn0cM Ch 8] · LBA 320519..336031 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 9 Sn0cM Ch 8] · LBA 325615..341127 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1630,13 +1630,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320515,
-        "isoLbaEnd": 336367,
+        "isoLbaStart": 325611,
+        "isoLbaEnd": 341463,
         "xaChannel": 4,
         "audioSectors": 993,
         "fileOffsetHex": "0x00002480",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 10 Sn0dM Ch 4] · LBA 320515..336367 · Setores 0..15856 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 10 Sn0dM Ch 4] · LBA 325611..341463 · Setores 0..15856 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1661,13 +1661,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320523,
-        "isoLbaEnd": 335935,
+        "isoLbaStart": 325619,
+        "isoLbaEnd": 341031,
         "xaChannel": 12,
         "audioSectors": 966,
         "fileOffsetHex": "0x00006D80",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 11 Sn0eM Ch 12] · LBA 320523..335935 · Setores 0..15424 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 11 Sn0eM Ch 12] · LBA 325619..341031 · Setores 0..15424 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1692,13 +1692,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320520,
-        "isoLbaEnd": 336031,
+        "isoLbaStart": 325616,
+        "isoLbaEnd": 341127,
         "xaChannel": 9,
         "audioSectors": 972,
         "fileOffsetHex": "0x00005220",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 12 Sn0iM Ch 9] · LBA 320520..336031 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 12 Sn0iM Ch 9] · LBA 325616..341127 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1723,13 +1723,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320517,
-        "isoLbaEnd": 336175,
+        "isoLbaStart": 325613,
+        "isoLbaEnd": 341271,
         "xaChannel": 6,
         "audioSectors": 981,
         "fileOffsetHex": "0x000036C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 13 Sn0jM Ch 6] · LBA 320517..336175 · Setores 0..15664 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 13 Sn0jM Ch 6] · LBA 325613..341271 · Setores 0..15664 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1754,13 +1754,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320526,
-        "isoLbaEnd": 334655,
+        "isoLbaStart": 325622,
+        "isoLbaEnd": 339751,
         "xaChannel": 15,
         "audioSectors": 886,
         "fileOffsetHex": "0x000088E0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 14 Sn0lM Ch 15] · LBA 320526..334655 · Setores 0..14144 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 14 Sn0lM Ch 15] · LBA 325622..339751 · Setores 0..14144 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1785,13 +1785,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320516,
-        "isoLbaEnd": 336351,
+        "isoLbaStart": 325612,
+        "isoLbaEnd": 341447,
         "xaChannel": 5,
         "audioSectors": 992,
         "fileOffsetHex": "0x00002DA0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 15 Sn0mM Ch 5] · LBA 320516..336351 · Setores 0..15840 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 15 Sn0mM Ch 5] · LBA 325612..341447 · Setores 0..15840 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1816,13 +1816,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320525,
-        "isoLbaEnd": 335599,
+        "isoLbaStart": 325621,
+        "isoLbaEnd": 340695,
         "xaChannel": 14,
         "audioSectors": 945,
         "fileOffsetHex": "0x00007FC0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 16 Sn0nM Ch 14] · LBA 320525..335599 · Setores 0..15088 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 16 Sn0nM Ch 14] · LBA 325621..340695 · Setores 0..15088 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1847,13 +1847,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320521,
-        "isoLbaEnd": 335983,
+        "isoLbaStart": 325617,
+        "isoLbaEnd": 341079,
         "xaChannel": 10,
         "audioSectors": 969,
         "fileOffsetHex": "0x00005B40",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 17 Sn0rM Ch 10] · LBA 320521..335983 · Setores 0..15472 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 17 Sn0rM Ch 10] · LBA 325617..341079 · Setores 0..15472 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1878,13 +1878,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 320514,
-        "isoLbaEnd": 336399,
+        "isoLbaStart": 325610,
+        "isoLbaEnd": 341495,
         "xaChannel": 3,
         "audioSectors": 995,
         "fileOffsetHex": "0x00001B60",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 18 Sn0vM Ch 3] · LBA 320514..336399 · Setores 0..15888 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 18 Sn0vM Ch 3] · LBA 325610..341495 · Setores 0..15888 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1909,13 +1909,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336135,
-        "isoLbaEnd": 345279,
+        "isoLbaStart": 341231,
+        "isoLbaEnd": 350375,
         "xaChannel": 8,
         "audioSectors": 574,
         "fileOffsetHex": "0x022CE900",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 19 Sn1bM Ch 8] · LBA 336135..345279 · Setores 15616..24768 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 19 Sn1bM Ch 8] · LBA 341231..350375 · Setores 15616..24768 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1940,13 +1940,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336214,
-        "isoLbaEnd": 345359,
+        "isoLbaStart": 341310,
+        "isoLbaEnd": 350455,
         "xaChannel": 7,
         "audioSectors": 574,
         "fileOffsetHex": "0x022FB9E0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 20 Sn1cM Ch 7] · LBA 336214..345359 · Setores 15696..24848 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 20 Sn1cM Ch 7] · LBA 341310..350455 · Setores 15696..24848 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1971,13 +1971,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336136,
-        "isoLbaEnd": 345295,
+        "isoLbaStart": 341232,
+        "isoLbaEnd": 350391,
         "xaChannel": 9,
         "audioSectors": 575,
         "fileOffsetHex": "0x022CF220",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 21 Sn1iM Ch 9] · LBA 336136..345295 · Setores 15616..24784 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 21 Sn1iM Ch 9] · LBA 341232..350391 · Setores 15616..24784 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2002,13 +2002,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336277,
-        "isoLbaEnd": 345423,
+        "isoLbaStart": 341373,
+        "isoLbaEnd": 350519,
         "xaChannel": 6,
         "audioSectors": 574,
         "fileOffsetHex": "0x0231F8C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 22 Sn1mM Ch 6] · LBA 336277..345423 · Setores 15760..24912 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 22 Sn1mM Ch 6] · LBA 341373..350519 · Setores 15760..24912 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2033,13 +2033,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336452,
-        "isoLbaEnd": 345599,
+        "isoLbaStart": 341548,
+        "isoLbaEnd": 350695,
         "xaChannel": 5,
         "audioSectors": 574,
         "fileOffsetHex": "0x023835A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 23 Sn1rM Ch 5] · LBA 336452..345599 · Setores 15936..25088 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 23 Sn1rM Ch 5] · LBA 341548..350695 · Setores 15936..25088 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2064,13 +2064,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 334766,
-        "isoLbaEnd": 348767,
+        "isoLbaStart": 339862,
+        "isoLbaEnd": 353863,
         "xaChannel": 15,
         "audioSectors": 878,
         "fileOffsetHex": "0x01FC1CE0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 24 Sn2cM Ch 15] · LBA 334766..348767 · Setores 14240..28256 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 24 Sn2cM Ch 15] · LBA 339862..353863 · Setores 14240..28256 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2095,13 +2095,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 335709,
-        "isoLbaEnd": 349711,
+        "isoLbaStart": 340805,
+        "isoLbaEnd": 354807,
         "xaChannel": 14,
         "audioSectors": 878,
         "fileOffsetHex": "0x021DB9C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 25 Sn2iM Ch 14] · LBA 335709..349711 · Setores 15184..29200 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 25 Sn2iM Ch 14] · LBA 340805..354807 · Setores 15184..29200 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2126,13 +2126,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336012,
-        "isoLbaEnd": 350015,
+        "isoLbaStart": 341108,
+        "isoLbaEnd": 355111,
         "xaChannel": 13,
         "audioSectors": 878,
         "fileOffsetHex": "0x022886A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 26 Sn2mM Ch 13] · LBA 336012..350015 · Setores 15488..29504 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 26 Sn2mM Ch 13] · LBA 341108..355111 · Setores 15488..29504 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2157,13 +2157,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 336043,
-        "isoLbaEnd": 350047,
+        "isoLbaStart": 341139,
+        "isoLbaEnd": 355143,
         "xaChannel": 12,
         "audioSectors": 878,
         "fileOffsetHex": "0x0229A180",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 27 Sn2rM Ch 12] · LBA 336043..350047 · Setores 15520..29536 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 27 Sn2rM Ch 12] · LBA 341139..355143 · Setores 15520..29536 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2190,16 +2190,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 317916,
-        "isoLbaEnd": 317934,
-        "fileOffsetHex": "0x0000B800",
-        "sectorOffset": 23,
+        "isoLbaStart": 317923,
+        "isoLbaEnd": 317941,
+        "fileOffsetHex": "0x0000F000",
+        "sectorOffset": 30,
         "sectorCount": 19,
         "adpcmBytes": 38272,
         "voicetblRam": "0x800E3010",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0000B800 (Setor +23, LBA 317916) · VOICETBL[0] @ 0x800E3010 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0000F000 (Setor +30, LBA 317923) · VOICETBL[0] @ 0x800E3010 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2226,16 +2226,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 317935,
-        "isoLbaEnd": 317978,
-        "fileOffsetHex": "0x00015000",
-        "sectorOffset": 42,
+        "isoLbaStart": 317942,
+        "isoLbaEnd": 317985,
+        "fileOffsetHex": "0x00018800",
+        "sectorOffset": 49,
         "sectorCount": 44,
         "adpcmBytes": 89216,
         "voicetblRam": "0x800E3020",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00015000 (Setor +42, LBA 317935) · VOICETBL[1] @ 0x800E3020 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00018800 (Setor +49, LBA 317942) · VOICETBL[1] @ 0x800E3020 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2262,16 +2262,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 317979,
-        "isoLbaEnd": 317998,
-        "fileOffsetHex": "0x0002B000",
-        "sectorOffset": 86,
+        "isoLbaStart": 317986,
+        "isoLbaEnd": 318005,
+        "fileOffsetHex": "0x0002E800",
+        "sectorOffset": 93,
         "sectorCount": 20,
         "adpcmBytes": 38976,
         "voicetblRam": "0x800E3030",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0002B000 (Setor +86, LBA 317979) · VOICETBL[2] @ 0x800E3030 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0002E800 (Setor +93, LBA 317986) · VOICETBL[2] @ 0x800E3030 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2298,16 +2298,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 317999,
-        "isoLbaEnd": 318051,
-        "fileOffsetHex": "0x00035000",
-        "sectorOffset": 106,
+        "isoLbaStart": 318006,
+        "isoLbaEnd": 318058,
+        "fileOffsetHex": "0x00038800",
+        "sectorOffset": 113,
         "sectorCount": 53,
         "adpcmBytes": 108224,
         "voicetblRam": "0x800E3040",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00035000 (Setor +106, LBA 317999) · VOICETBL[3] @ 0x800E3040 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00038800 (Setor +113, LBA 318006) · VOICETBL[3] @ 0x800E3040 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2334,16 +2334,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318052,
-        "isoLbaEnd": 318069,
-        "fileOffsetHex": "0x0004F800",
-        "sectorOffset": 159,
+        "isoLbaStart": 318059,
+        "isoLbaEnd": 318076,
+        "fileOffsetHex": "0x00053000",
+        "sectorOffset": 166,
         "sectorCount": 18,
         "adpcmBytes": 36480,
         "voicetblRam": "0x800E3050",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0004F800 (Setor +159, LBA 318052) · VOICETBL[4] @ 0x800E3050 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00053000 (Setor +166, LBA 318059) · VOICETBL[4] @ 0x800E3050 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2370,16 +2370,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318070,
-        "isoLbaEnd": 318085,
-        "fileOffsetHex": "0x00058800",
-        "sectorOffset": 177,
+        "isoLbaStart": 318077,
+        "isoLbaEnd": 318092,
+        "fileOffsetHex": "0x0005C000",
+        "sectorOffset": 184,
         "sectorCount": 16,
         "adpcmBytes": 32448,
         "voicetblRam": "0x800E3060",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00058800 (Setor +177, LBA 318070) · VOICETBL[5] @ 0x800E3060 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0005C000 (Setor +184, LBA 318077) · VOICETBL[5] @ 0x800E3060 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2406,16 +2406,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318086,
-        "isoLbaEnd": 318095,
-        "fileOffsetHex": "0x00060800",
-        "sectorOffset": 193,
+        "isoLbaStart": 318093,
+        "isoLbaEnd": 318102,
+        "fileOffsetHex": "0x00064000",
+        "sectorOffset": 200,
         "sectorCount": 10,
         "adpcmBytes": 19008,
         "voicetblRam": "0x800E3070",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00060800 (Setor +193, LBA 318086) · VOICETBL[6] @ 0x800E3070 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00064000 (Setor +200, LBA 318093) · VOICETBL[6] @ 0x800E3070 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2442,16 +2442,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318096,
-        "isoLbaEnd": 318111,
-        "fileOffsetHex": "0x00065800",
-        "sectorOffset": 203,
+        "isoLbaStart": 318103,
+        "isoLbaEnd": 318118,
+        "fileOffsetHex": "0x00069000",
+        "sectorOffset": 210,
         "sectorCount": 16,
         "adpcmBytes": 32384,
         "voicetblRam": "0x800E3080",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00065800 (Setor +203, LBA 318096) · VOICETBL[7] @ 0x800E3080 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00069000 (Setor +210, LBA 318103) · VOICETBL[7] @ 0x800E3080 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2478,16 +2478,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318112,
-        "isoLbaEnd": 318119,
-        "fileOffsetHex": "0x0006D800",
-        "sectorOffset": 219,
+        "isoLbaStart": 318119,
+        "isoLbaEnd": 318126,
+        "fileOffsetHex": "0x00071000",
+        "sectorOffset": 226,
         "sectorCount": 8,
         "adpcmBytes": 15872,
         "voicetblRam": "0x800E3090",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0006D800 (Setor +219, LBA 318112) · VOICETBL[8] @ 0x800E3090 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00071000 (Setor +226, LBA 318119) · VOICETBL[8] @ 0x800E3090 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2514,16 +2514,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318120,
-        "isoLbaEnd": 318133,
-        "fileOffsetHex": "0x00071800",
-        "sectorOffset": 227,
+        "isoLbaStart": 318127,
+        "isoLbaEnd": 318140,
+        "fileOffsetHex": "0x00075000",
+        "sectorOffset": 234,
         "sectorCount": 14,
         "adpcmBytes": 26944,
         "voicetblRam": "0x800E30A0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00071800 (Setor +227, LBA 318120) · VOICETBL[9] @ 0x800E30A0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00075000 (Setor +234, LBA 318127) · VOICETBL[9] @ 0x800E30A0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2550,16 +2550,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318134,
-        "isoLbaEnd": 318172,
-        "fileOffsetHex": "0x00078800",
-        "sectorOffset": 241,
+        "isoLbaStart": 318141,
+        "isoLbaEnd": 318179,
+        "fileOffsetHex": "0x0007C000",
+        "sectorOffset": 248,
         "sectorCount": 39,
         "adpcmBytes": 79104,
         "voicetblRam": "0x800E30B0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00078800 (Setor +241, LBA 318134) · VOICETBL[10] @ 0x800E30B0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0007C000 (Setor +248, LBA 318141) · VOICETBL[10] @ 0x800E30B0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2586,16 +2586,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318173,
-        "isoLbaEnd": 318177,
-        "fileOffsetHex": "0x0008C000",
-        "sectorOffset": 280,
+        "isoLbaStart": 318180,
+        "isoLbaEnd": 318184,
+        "fileOffsetHex": "0x0008F800",
+        "sectorOffset": 287,
         "sectorCount": 5,
         "adpcmBytes": 8256,
         "voicetblRam": "0x800E30C0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0008C000 (Setor +280, LBA 318173) · VOICETBL[11] @ 0x800E30C0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0008F800 (Setor +287, LBA 318180) · VOICETBL[11] @ 0x800E30C0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2622,16 +2622,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318178,
-        "isoLbaEnd": 318203,
-        "fileOffsetHex": "0x0008E800",
-        "sectorOffset": 285,
+        "isoLbaStart": 318185,
+        "isoLbaEnd": 318210,
+        "fileOffsetHex": "0x00092000",
+        "sectorOffset": 292,
         "sectorCount": 26,
         "adpcmBytes": 51648,
         "voicetblRam": "0x800E30D0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0008E800 (Setor +285, LBA 318178) · VOICETBL[12] @ 0x800E30D0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00092000 (Setor +292, LBA 318185) · VOICETBL[12] @ 0x800E30D0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2658,16 +2658,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318204,
-        "isoLbaEnd": 318215,
-        "fileOffsetHex": "0x0009B800",
-        "sectorOffset": 311,
+        "isoLbaStart": 318211,
+        "isoLbaEnd": 318222,
+        "fileOffsetHex": "0x0009F000",
+        "sectorOffset": 318,
         "sectorCount": 12,
         "adpcmBytes": 23232,
         "voicetblRam": "0x800E30E0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0009B800 (Setor +311, LBA 318204) · VOICETBL[13] @ 0x800E30E0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0009F000 (Setor +318, LBA 318211) · VOICETBL[13] @ 0x800E30E0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2694,16 +2694,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318216,
-        "isoLbaEnd": 318226,
-        "fileOffsetHex": "0x000A1800",
-        "sectorOffset": 323,
+        "isoLbaStart": 318223,
+        "isoLbaEnd": 318233,
+        "fileOffsetHex": "0x000A5000",
+        "sectorOffset": 330,
         "sectorCount": 11,
         "adpcmBytes": 22016,
         "voicetblRam": "0x800E30F0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000A1800 (Setor +323, LBA 318216) · VOICETBL[14] @ 0x800E30F0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000A5000 (Setor +330, LBA 318223) · VOICETBL[14] @ 0x800E30F0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2730,16 +2730,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318227,
-        "isoLbaEnd": 318230,
-        "fileOffsetHex": "0x000A7000",
-        "sectorOffset": 334,
+        "isoLbaStart": 318234,
+        "isoLbaEnd": 318237,
+        "fileOffsetHex": "0x000AA800",
+        "sectorOffset": 341,
         "sectorCount": 4,
         "adpcmBytes": 8000,
         "voicetblRam": "0x800E3100",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000A7000 (Setor +334, LBA 318227) · VOICETBL[15] @ 0x800E3100 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000AA800 (Setor +341, LBA 318234) · VOICETBL[15] @ 0x800E3100 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2766,16 +2766,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318231,
-        "isoLbaEnd": 318243,
-        "fileOffsetHex": "0x000A9000",
-        "sectorOffset": 338,
+        "isoLbaStart": 318238,
+        "isoLbaEnd": 318250,
+        "fileOffsetHex": "0x000AC800",
+        "sectorOffset": 345,
         "sectorCount": 13,
         "adpcmBytes": 25280,
         "voicetblRam": "0x800E3110",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000A9000 (Setor +338, LBA 318231) · VOICETBL[16] @ 0x800E3110 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000AC800 (Setor +345, LBA 318238) · VOICETBL[16] @ 0x800E3110 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2802,16 +2802,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318244,
-        "isoLbaEnd": 318306,
-        "fileOffsetHex": "0x000AF800",
-        "sectorOffset": 351,
+        "isoLbaStart": 318251,
+        "isoLbaEnd": 318313,
+        "fileOffsetHex": "0x000B3000",
+        "sectorOffset": 358,
         "sectorCount": 63,
         "adpcmBytes": 128320,
         "voicetblRam": "0x800E3120",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000AF800 (Setor +351, LBA 318244) · VOICETBL[17] @ 0x800E3120 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000B3000 (Setor +358, LBA 318251) · VOICETBL[17] @ 0x800E3120 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2838,16 +2838,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318307,
-        "isoLbaEnd": 318351,
-        "fileOffsetHex": "0x000CF000",
-        "sectorOffset": 414,
+        "isoLbaStart": 318314,
+        "isoLbaEnd": 318358,
+        "fileOffsetHex": "0x000D2800",
+        "sectorOffset": 421,
         "sectorCount": 45,
         "adpcmBytes": 91840,
         "voicetblRam": "0x800E3130",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000CF000 (Setor +414, LBA 318307) · VOICETBL[18] @ 0x800E3130 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000D2800 (Setor +421, LBA 318314) · VOICETBL[18] @ 0x800E3130 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2874,16 +2874,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318352,
-        "isoLbaEnd": 318391,
-        "fileOffsetHex": "0x000E5800",
-        "sectorOffset": 459,
+        "isoLbaStart": 318359,
+        "isoLbaEnd": 318398,
+        "fileOffsetHex": "0x000E9000",
+        "sectorOffset": 466,
         "sectorCount": 40,
         "adpcmBytes": 81920,
         "voicetblRam": "0x800E3140",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000E5800 (Setor +459, LBA 318352) · VOICETBL[19] @ 0x800E3140 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000E9000 (Setor +466, LBA 318359) · VOICETBL[19] @ 0x800E3140 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2910,16 +2910,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318392,
-        "isoLbaEnd": 318401,
-        "fileOffsetHex": "0x000F9800",
-        "sectorOffset": 499,
+        "isoLbaStart": 318399,
+        "isoLbaEnd": 318408,
+        "fileOffsetHex": "0x000FD000",
+        "sectorOffset": 506,
         "sectorCount": 10,
         "adpcmBytes": 19456,
         "voicetblRam": "0x800E3150",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000F9800 (Setor +499, LBA 318392) · VOICETBL[20] @ 0x800E3150 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x000FD000 (Setor +506, LBA 318399) · VOICETBL[20] @ 0x800E3150 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2946,16 +2946,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318402,
-        "isoLbaEnd": 318406,
-        "fileOffsetHex": "0x000FE800",
-        "sectorOffset": 509,
+        "isoLbaStart": 318409,
+        "isoLbaEnd": 318413,
+        "fileOffsetHex": "0x00102000",
+        "sectorOffset": 516,
         "sectorCount": 5,
         "adpcmBytes": 9856,
         "voicetblRam": "0x800E3160",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x000FE800 (Setor +509, LBA 318402) · VOICETBL[21] @ 0x800E3160 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00102000 (Setor +516, LBA 318409) · VOICETBL[21] @ 0x800E3160 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -2982,16 +2982,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318407,
-        "isoLbaEnd": 318427,
-        "fileOffsetHex": "0x00101000",
-        "sectorOffset": 514,
+        "isoLbaStart": 318414,
+        "isoLbaEnd": 318434,
+        "fileOffsetHex": "0x00104800",
+        "sectorOffset": 521,
         "sectorCount": 21,
         "adpcmBytes": 41216,
         "voicetblRam": "0x800E3170",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00101000 (Setor +514, LBA 318407) · VOICETBL[22] @ 0x800E3170 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00104800 (Setor +521, LBA 318414) · VOICETBL[22] @ 0x800E3170 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3018,16 +3018,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318428,
-        "isoLbaEnd": 318436,
-        "fileOffsetHex": "0x0010B800",
-        "sectorOffset": 535,
+        "isoLbaStart": 318435,
+        "isoLbaEnd": 318443,
+        "fileOffsetHex": "0x0010F000",
+        "sectorOffset": 542,
         "sectorCount": 9,
         "adpcmBytes": 17920,
         "voicetblRam": "0x800E3180",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0010B800 (Setor +535, LBA 318428) · VOICETBL[23] @ 0x800E3180 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0010F000 (Setor +542, LBA 318435) · VOICETBL[23] @ 0x800E3180 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3054,16 +3054,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318437,
-        "isoLbaEnd": 318450,
-        "fileOffsetHex": "0x00110000",
-        "sectorOffset": 544,
+        "isoLbaStart": 318444,
+        "isoLbaEnd": 318457,
+        "fileOffsetHex": "0x00113800",
+        "sectorOffset": 551,
         "sectorCount": 14,
         "adpcmBytes": 27264,
         "voicetblRam": "0x800E3190",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00110000 (Setor +544, LBA 318437) · VOICETBL[24] @ 0x800E3190 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00113800 (Setor +551, LBA 318444) · VOICETBL[24] @ 0x800E3190 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3090,16 +3090,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318451,
-        "isoLbaEnd": 318455,
-        "fileOffsetHex": "0x00117000",
-        "sectorOffset": 558,
+        "isoLbaStart": 318458,
+        "isoLbaEnd": 318462,
+        "fileOffsetHex": "0x0011A800",
+        "sectorOffset": 565,
         "sectorCount": 5,
         "adpcmBytes": 8576,
         "voicetblRam": "0x800E31A0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00117000 (Setor +558, LBA 318451) · VOICETBL[25] @ 0x800E31A0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0011A800 (Setor +565, LBA 318458) · VOICETBL[25] @ 0x800E31A0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3126,16 +3126,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318456,
-        "isoLbaEnd": 318468,
-        "fileOffsetHex": "0x00119800",
-        "sectorOffset": 563,
+        "isoLbaStart": 318463,
+        "isoLbaEnd": 318475,
+        "fileOffsetHex": "0x0011D000",
+        "sectorOffset": 570,
         "sectorCount": 13,
         "adpcmBytes": 26240,
         "voicetblRam": "0x800E31B0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00119800 (Setor +563, LBA 318456) · VOICETBL[26] @ 0x800E31B0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0011D000 (Setor +570, LBA 318463) · VOICETBL[26] @ 0x800E31B0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3162,16 +3162,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318469,
-        "isoLbaEnd": 318480,
-        "fileOffsetHex": "0x00120000",
-        "sectorOffset": 576,
+        "isoLbaStart": 318476,
+        "isoLbaEnd": 318487,
+        "fileOffsetHex": "0x00123800",
+        "sectorOffset": 583,
         "sectorCount": 12,
         "adpcmBytes": 22720,
         "voicetblRam": "0x800E31C0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00120000 (Setor +576, LBA 318469) · VOICETBL[27] @ 0x800E31C0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00123800 (Setor +583, LBA 318476) · VOICETBL[27] @ 0x800E31C0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3198,16 +3198,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318481,
-        "isoLbaEnd": 318529,
-        "fileOffsetHex": "0x00126000",
-        "sectorOffset": 588,
+        "isoLbaStart": 318488,
+        "isoLbaEnd": 318536,
+        "fileOffsetHex": "0x00129800",
+        "sectorOffset": 595,
         "sectorCount": 49,
         "adpcmBytes": 98752,
         "voicetblRam": "0x800E31D0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00126000 (Setor +588, LBA 318481) · VOICETBL[28] @ 0x800E31D0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00129800 (Setor +595, LBA 318488) · VOICETBL[28] @ 0x800E31D0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3234,16 +3234,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318530,
-        "isoLbaEnd": 318575,
-        "fileOffsetHex": "0x0013E800",
-        "sectorOffset": 637,
+        "isoLbaStart": 318537,
+        "isoLbaEnd": 318582,
+        "fileOffsetHex": "0x00142000",
+        "sectorOffset": 644,
         "sectorCount": 46,
         "adpcmBytes": 93440,
         "voicetblRam": "0x800E31E0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0013E800 (Setor +637, LBA 318530) · VOICETBL[29] @ 0x800E31E0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00142000 (Setor +644, LBA 318537) · VOICETBL[29] @ 0x800E31E0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3270,16 +3270,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318576,
-        "isoLbaEnd": 318581,
-        "fileOffsetHex": "0x00155800",
-        "sectorOffset": 683,
+        "isoLbaStart": 318583,
+        "isoLbaEnd": 318588,
+        "fileOffsetHex": "0x00159000",
+        "sectorOffset": 690,
         "sectorCount": 6,
         "adpcmBytes": 11456,
         "voicetblRam": "0x800E31F0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00155800 (Setor +683, LBA 318576) · VOICETBL[30] @ 0x800E31F0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00159000 (Setor +690, LBA 318583) · VOICETBL[30] @ 0x800E31F0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3306,16 +3306,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318582,
-        "isoLbaEnd": 318585,
-        "fileOffsetHex": "0x00158800",
-        "sectorOffset": 689,
+        "isoLbaStart": 318589,
+        "isoLbaEnd": 318592,
+        "fileOffsetHex": "0x0015C000",
+        "sectorOffset": 696,
         "sectorCount": 4,
         "adpcmBytes": 7680,
         "voicetblRam": "0x800E3200",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00158800 (Setor +689, LBA 318582) · VOICETBL[31] @ 0x800E3200 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0015C000 (Setor +696, LBA 318589) · VOICETBL[31] @ 0x800E3200 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3342,16 +3342,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318586,
-        "isoLbaEnd": 318591,
-        "fileOffsetHex": "0x0015A800",
-        "sectorOffset": 693,
+        "isoLbaStart": 318593,
+        "isoLbaEnd": 318598,
+        "fileOffsetHex": "0x0015E000",
+        "sectorOffset": 700,
         "sectorCount": 6,
         "adpcmBytes": 11776,
         "voicetblRam": "0x800E3210",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0015A800 (Setor +693, LBA 318586) · VOICETBL[32] @ 0x800E3210 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0015E000 (Setor +700, LBA 318593) · VOICETBL[32] @ 0x800E3210 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3378,16 +3378,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318592,
-        "isoLbaEnd": 318595,
-        "fileOffsetHex": "0x0015D800",
-        "sectorOffset": 699,
+        "isoLbaStart": 318599,
+        "isoLbaEnd": 318602,
+        "fileOffsetHex": "0x00161000",
+        "sectorOffset": 706,
         "sectorCount": 4,
         "adpcmBytes": 8000,
         "voicetblRam": "0x800E3220",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0015D800 (Setor +699, LBA 318592) · VOICETBL[33] @ 0x800E3220 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00161000 (Setor +706, LBA 318599) · VOICETBL[33] @ 0x800E3220 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3414,16 +3414,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318596,
-        "isoLbaEnd": 318599,
-        "fileOffsetHex": "0x0015F800",
-        "sectorOffset": 703,
+        "isoLbaStart": 318603,
+        "isoLbaEnd": 318606,
+        "fileOffsetHex": "0x00163000",
+        "sectorOffset": 710,
         "sectorCount": 4,
         "adpcmBytes": 7040,
         "voicetblRam": "0x800E3230",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x0015F800 (Setor +703, LBA 318596) · VOICETBL[34] @ 0x800E3230 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00163000 (Setor +710, LBA 318603) · VOICETBL[34] @ 0x800E3230 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3450,16 +3450,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318600,
-        "isoLbaEnd": 318643,
-        "fileOffsetHex": "0x00161800",
-        "sectorOffset": 707,
+        "isoLbaStart": 318607,
+        "isoLbaEnd": 318650,
+        "fileOffsetHex": "0x00165000",
+        "sectorOffset": 714,
         "sectorCount": 44,
         "adpcmBytes": 89664,
         "voicetblRam": "0x800E3240",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00161800 (Setor +707, LBA 318600) · VOICETBL[35] @ 0x800E3240 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00165000 (Setor +714, LBA 318607) · VOICETBL[35] @ 0x800E3240 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3486,16 +3486,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318644,
-        "isoLbaEnd": 318661,
-        "fileOffsetHex": "0x00177800",
-        "sectorOffset": 751,
+        "isoLbaStart": 318651,
+        "isoLbaEnd": 318668,
+        "fileOffsetHex": "0x0017B000",
+        "sectorOffset": 758,
         "sectorCount": 18,
         "adpcmBytes": 36480,
         "voicetblRam": "0x800E3250",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00177800 (Setor +751, LBA 318644) · VOICETBL[36] @ 0x800E3250 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x0017B000 (Setor +758, LBA 318651) · VOICETBL[36] @ 0x800E3250 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3522,16 +3522,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318662,
-        "isoLbaEnd": 318734,
-        "fileOffsetHex": "0x00180800",
-        "sectorOffset": 769,
+        "isoLbaStart": 318669,
+        "isoLbaEnd": 318741,
+        "fileOffsetHex": "0x00184000",
+        "sectorOffset": 776,
         "sectorCount": 73,
         "adpcmBytes": 148928,
         "voicetblRam": "0x800E3260",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00180800 (Setor +769, LBA 318662) · VOICETBL[37] @ 0x800E3260 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00184000 (Setor +776, LBA 318669) · VOICETBL[37] @ 0x800E3260 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3558,16 +3558,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318735,
-        "isoLbaEnd": 318755,
-        "fileOffsetHex": "0x001A5000",
-        "sectorOffset": 842,
+        "isoLbaStart": 318742,
+        "isoLbaEnd": 318762,
+        "fileOffsetHex": "0x001A8800",
+        "sectorOffset": 849,
         "sectorCount": 21,
         "adpcmBytes": 41280,
         "voicetblRam": "0x800E3270",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001A5000 (Setor +842, LBA 318735) · VOICETBL[38] @ 0x800E3270 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001A8800 (Setor +849, LBA 318742) · VOICETBL[38] @ 0x800E3270 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3594,16 +3594,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318756,
-        "isoLbaEnd": 318762,
-        "fileOffsetHex": "0x001AF800",
-        "sectorOffset": 863,
+        "isoLbaStart": 318763,
+        "isoLbaEnd": 318769,
+        "fileOffsetHex": "0x001B3000",
+        "sectorOffset": 870,
         "sectorCount": 7,
         "adpcmBytes": 13632,
         "voicetblRam": "0x800E3280",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001AF800 (Setor +863, LBA 318756) · VOICETBL[39] @ 0x800E3280 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001B3000 (Setor +870, LBA 318763) · VOICETBL[39] @ 0x800E3280 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3630,16 +3630,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318763,
-        "isoLbaEnd": 318786,
-        "fileOffsetHex": "0x001B3000",
-        "sectorOffset": 870,
+        "isoLbaStart": 318770,
+        "isoLbaEnd": 318793,
+        "fileOffsetHex": "0x001B6800",
+        "sectorOffset": 877,
         "sectorCount": 24,
         "adpcmBytes": 47808,
         "voicetblRam": "0x800E3290",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001B3000 (Setor +870, LBA 318763) · VOICETBL[40] @ 0x800E3290 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001B6800 (Setor +877, LBA 318770) · VOICETBL[40] @ 0x800E3290 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3666,16 +3666,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318787,
-        "isoLbaEnd": 318794,
-        "fileOffsetHex": "0x001BF000",
-        "sectorOffset": 894,
+        "isoLbaStart": 318794,
+        "isoLbaEnd": 318801,
+        "fileOffsetHex": "0x001C2800",
+        "sectorOffset": 901,
         "sectorCount": 8,
         "adpcmBytes": 15552,
         "voicetblRam": "0x800E32A0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001BF000 (Setor +894, LBA 318787) · VOICETBL[41] @ 0x800E32A0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001C2800 (Setor +901, LBA 318794) · VOICETBL[41] @ 0x800E32A0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3702,16 +3702,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318795,
-        "isoLbaEnd": 318796,
-        "fileOffsetHex": "0x001C3000",
-        "sectorOffset": 902,
+        "isoLbaStart": 318802,
+        "isoLbaEnd": 318803,
+        "fileOffsetHex": "0x001C6800",
+        "sectorOffset": 909,
         "sectorCount": 2,
         "adpcmBytes": 3712,
         "voicetblRam": "0x800E32B0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001C3000 (Setor +902, LBA 318795) · VOICETBL[42] @ 0x800E32B0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001C6800 (Setor +909, LBA 318802) · VOICETBL[42] @ 0x800E32B0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3738,16 +3738,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318797,
-        "isoLbaEnd": 318801,
-        "fileOffsetHex": "0x001C4000",
-        "sectorOffset": 904,
+        "isoLbaStart": 318804,
+        "isoLbaEnd": 318808,
+        "fileOffsetHex": "0x001C7800",
+        "sectorOffset": 911,
         "sectorCount": 5,
         "adpcmBytes": 10176,
         "voicetblRam": "0x800E32C0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001C4000 (Setor +904, LBA 318797) · VOICETBL[43] @ 0x800E32C0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001C7800 (Setor +911, LBA 318804) · VOICETBL[43] @ 0x800E32C0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3774,16 +3774,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318802,
-        "isoLbaEnd": 318817,
-        "fileOffsetHex": "0x001C6800",
-        "sectorOffset": 909,
+        "isoLbaStart": 318809,
+        "isoLbaEnd": 318824,
+        "fileOffsetHex": "0x001CA000",
+        "sectorOffset": 916,
         "sectorCount": 16,
         "adpcmBytes": 32576,
         "voicetblRam": "0x800E32D0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001C6800 (Setor +909, LBA 318802) · VOICETBL[44] @ 0x800E32D0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001CA000 (Setor +916, LBA 318809) · VOICETBL[44] @ 0x800E32D0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3810,16 +3810,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318818,
-        "isoLbaEnd": 318831,
-        "fileOffsetHex": "0x001CE800",
-        "sectorOffset": 925,
+        "isoLbaStart": 318825,
+        "isoLbaEnd": 318838,
+        "fileOffsetHex": "0x001D2000",
+        "sectorOffset": 932,
         "sectorCount": 14,
         "adpcmBytes": 27776,
         "voicetblRam": "0x800E32E0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001CE800 (Setor +925, LBA 318818) · VOICETBL[45] @ 0x800E32E0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001D2000 (Setor +932, LBA 318825) · VOICETBL[45] @ 0x800E32E0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3846,16 +3846,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318832,
-        "isoLbaEnd": 318846,
-        "fileOffsetHex": "0x001D5800",
-        "sectorOffset": 939,
+        "isoLbaStart": 318839,
+        "isoLbaEnd": 318853,
+        "fileOffsetHex": "0x001D9000",
+        "sectorOffset": 946,
         "sectorCount": 15,
         "adpcmBytes": 28800,
         "voicetblRam": "0x800E32F0",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001D5800 (Setor +939, LBA 318832) · VOICETBL[46] @ 0x800E32F0 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001D9000 (Setor +946, LBA 318839) · VOICETBL[46] @ 0x800E32F0 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3882,16 +3882,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318847,
-        "isoLbaEnd": 318864,
-        "fileOffsetHex": "0x001DD000",
-        "sectorOffset": 954,
+        "isoLbaStart": 318854,
+        "isoLbaEnd": 318871,
+        "fileOffsetHex": "0x001E0800",
+        "sectorOffset": 961,
         "sectorCount": 18,
         "adpcmBytes": 35584,
         "voicetblRam": "0x800E3300",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001DD000 (Setor +954, LBA 318847) · VOICETBL[47] @ 0x800E3300 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001E0800 (Setor +961, LBA 318854) · VOICETBL[47] @ 0x800E3300 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3918,16 +3918,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318865,
-        "isoLbaEnd": 318879,
-        "fileOffsetHex": "0x001E6000",
-        "sectorOffset": 972,
+        "isoLbaStart": 318872,
+        "isoLbaEnd": 318886,
+        "fileOffsetHex": "0x001E9800",
+        "sectorOffset": 979,
         "sectorCount": 15,
         "adpcmBytes": 29120,
         "voicetblRam": "0x800E3310",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001E6000 (Setor +972, LBA 318865) · VOICETBL[48] @ 0x800E3310 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001E9800 (Setor +979, LBA 318872) · VOICETBL[48] @ 0x800E3310 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3954,16 +3954,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318880,
-        "isoLbaEnd": 318889,
-        "fileOffsetHex": "0x001ED800",
-        "sectorOffset": 987,
+        "isoLbaStart": 318887,
+        "isoLbaEnd": 318896,
+        "fileOffsetHex": "0x001F1000",
+        "sectorOffset": 994,
         "sectorCount": 10,
         "adpcmBytes": 20288,
         "voicetblRam": "0x800E3320",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001ED800 (Setor +987, LBA 318880) · VOICETBL[49] @ 0x800E3320 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001F1000 (Setor +994, LBA 318887) · VOICETBL[49] @ 0x800E3320 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -3990,16 +3990,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318890,
-        "isoLbaEnd": 318904,
-        "fileOffsetHex": "0x001F2800",
-        "sectorOffset": 997,
+        "isoLbaStart": 318897,
+        "isoLbaEnd": 318911,
+        "fileOffsetHex": "0x001F6000",
+        "sectorOffset": 1004,
         "sectorCount": 15,
         "adpcmBytes": 29120,
         "voicetblRam": "0x800E3330",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001F2800 (Setor +997, LBA 318890) · VOICETBL[50] @ 0x800E3330 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001F6000 (Setor +1004, LBA 318897) · VOICETBL[50] @ 0x800E3330 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -4026,16 +4026,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318905,
-        "isoLbaEnd": 318913,
-        "fileOffsetHex": "0x001FA000",
-        "sectorOffset": 1012,
+        "isoLbaStart": 318912,
+        "isoLbaEnd": 318920,
+        "fileOffsetHex": "0x001FD800",
+        "sectorOffset": 1019,
         "sectorCount": 9,
         "adpcmBytes": 17152,
         "voicetblRam": "0x800E3340",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001FA000 (Setor +1012, LBA 318905) · VOICETBL[51] @ 0x800E3340 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x001FD800 (Setor +1019, LBA 318912) · VOICETBL[51] @ 0x800E3340 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -4062,16 +4062,16 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (49º arquivo ISO)",
-        "isoLbaStart": 318914,
-        "isoLbaEnd": 318915,
-        "fileOffsetHex": "0x001FE800",
-        "sectorOffset": 1021,
+        "isoLbaStart": 318921,
+        "isoLbaEnd": 318922,
+        "fileOffsetHex": "0x00202000",
+        "sectorOffset": 1028,
         "sectorCount": 2,
         "adpcmBytes": 3072,
         "voicetblRam": "0x800E3350",
         "spuRamAddr": "0x58000",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x001FE800 (Setor +1021, LBA 318914) · VOICETBL[52] @ 0x800E3350 · SPU RAM 0x58000 · Pitch 0x0400"
+        "summary": "VOICES.DAT +0x00202000 (Setor +1028, LBA 318921) · VOICETBL[52] @ 0x800E3350 · SPU RAM 0x58000 · Pitch 0x0400"
       }
     },
     {
@@ -4099,14 +4099,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318916,
-        "fileOffsetHex": "0x001FF800",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318923,
+        "fileOffsetHex": "0x00203000",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x000000",
         "adpcmBytes": 4320,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x001FF800 (LULAO_GPBANK +0x00000, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00203000 (LULAO_GPBANK +0x00000, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4134,14 +4134,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318918,
-        "fileOffsetHex": "0x002008E0",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318925,
+        "fileOffsetHex": "0x002040E0",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x0010E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002008E0 (LULAO_GPBANK +0x010E0, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x002040E0 (LULAO_GPBANK +0x010E0, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4169,14 +4169,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318923,
-        "fileOffsetHex": "0x002034E0",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318930,
+        "fileOffsetHex": "0x00206CE0",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x003CE0",
         "adpcmBytes": 9856,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002034E0 (LULAO_GPBANK +0x03CE0, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00206CE0 (LULAO_GPBANK +0x03CE0, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4204,14 +4204,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318928,
-        "fileOffsetHex": "0x00205B60",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318935,
+        "fileOffsetHex": "0x00209360",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x006360",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00205B60 (LULAO_GPBANK +0x06360, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00209360 (LULAO_GPBANK +0x06360, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4239,14 +4239,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318933,
-        "fileOffsetHex": "0x00208760",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318940,
+        "fileOffsetHex": "0x0020BF60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x008F60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00208760 (LULAO_GPBANK +0x08F60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0020BF60 (LULAO_GPBANK +0x08F60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4274,14 +4274,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318939,
-        "fileOffsetHex": "0x0020B360",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318946,
+        "fileOffsetHex": "0x0020EB60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x00BB60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0020B360 (LULAO_GPBANK +0x0BB60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0020EB60 (LULAO_GPBANK +0x0BB60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4309,14 +4309,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318944,
-        "fileOffsetHex": "0x0020DF60",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318951,
+        "fileOffsetHex": "0x00211760",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x00E760",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0020DF60 (LULAO_GPBANK +0x0E760, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00211760 (LULAO_GPBANK +0x0E760, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4344,14 +4344,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318950,
-        "fileOffsetHex": "0x00210B60",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318957,
+        "fileOffsetHex": "0x00214360",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x011360",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00210B60 (LULAO_GPBANK +0x11360, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00214360 (LULAO_GPBANK +0x11360, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4379,14 +4379,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318955,
-        "fileOffsetHex": "0x00213760",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318962,
+        "fileOffsetHex": "0x00216F60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x013F60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00213760 (LULAO_GPBANK +0x13F60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00216F60 (LULAO_GPBANK +0x13F60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4414,14 +4414,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318961,
-        "fileOffsetHex": "0x00216360",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318968,
+        "fileOffsetHex": "0x00219B60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x016B60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00216360 (LULAO_GPBANK +0x16B60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00219B60 (LULAO_GPBANK +0x16B60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4449,14 +4449,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318966,
-        "fileOffsetHex": "0x00218F60",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318973,
+        "fileOffsetHex": "0x0021C760",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x019760",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00218F60 (LULAO_GPBANK +0x19760, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0021C760 (LULAO_GPBANK +0x19760, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4484,14 +4484,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318972,
-        "fileOffsetHex": "0x0021BB60",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318979,
+        "fileOffsetHex": "0x0021F360",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x01C360",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0021BB60 (LULAO_GPBANK +0x1C360, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0021F360 (LULAO_GPBANK +0x1C360, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4519,14 +4519,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318977,
-        "fileOffsetHex": "0x0021E760",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318984,
+        "fileOffsetHex": "0x00221F60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x01EF60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0021E760 (LULAO_GPBANK +0x1EF60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00221F60 (LULAO_GPBANK +0x1EF60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4554,14 +4554,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 318983,
-        "fileOffsetHex": "0x00221360",
-        "bankStartSector": 1023,
+        "isoLbaStart": 318990,
+        "fileOffsetHex": "0x00224B60",
+        "bankStartSector": 1030,
         "offsetInBankHex": "0x021B60",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00221360 (LULAO_GPBANK +0x21B60, LBA 318916) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00224B60 (LULAO_GPBANK +0x21B60, LBA 318923) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4589,14 +4589,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319062,
-        "fileOffsetHex": "0x00248800",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319069,
+        "fileOffsetHex": "0x0024C000",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x000000",
         "adpcmBytes": 5664,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00248800 (BOLSO_GPBANK +0x00000, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0024C000 (BOLSO_GPBANK +0x00000, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4624,14 +4624,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319064,
-        "fileOffsetHex": "0x00249E20",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319071,
+        "fileOffsetHex": "0x0024D620",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x001620",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00249E20 (BOLSO_GPBANK +0x01620, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0024D620 (BOLSO_GPBANK +0x01620, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4659,14 +4659,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319070,
-        "fileOffsetHex": "0x0024CA20",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319077,
+        "fileOffsetHex": "0x00250220",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x004220",
         "adpcmBytes": 5104,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0024CA20 (BOLSO_GPBANK +0x04220, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00250220 (BOLSO_GPBANK +0x04220, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4694,14 +4694,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319072,
-        "fileOffsetHex": "0x0024DE10",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319079,
+        "fileOffsetHex": "0x00251610",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x005610",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0024DE10 (BOLSO_GPBANK +0x05610, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00251610 (BOLSO_GPBANK +0x05610, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4729,14 +4729,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319078,
-        "fileOffsetHex": "0x00250A10",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319085,
+        "fileOffsetHex": "0x00254210",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x008210",
         "adpcmBytes": 11184,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00250A10 (BOLSO_GPBANK +0x08210, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00254210 (BOLSO_GPBANK +0x08210, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4764,14 +4764,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319083,
-        "fileOffsetHex": "0x002535C0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319090,
+        "fileOffsetHex": "0x00256DC0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x00ADC0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002535C0 (BOLSO_GPBANK +0x0ADC0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00256DC0 (BOLSO_GPBANK +0x0ADC0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4799,14 +4799,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319089,
-        "fileOffsetHex": "0x002561C0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319096,
+        "fileOffsetHex": "0x002599C0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x00D9C0",
         "adpcmBytes": 4896,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002561C0 (BOLSO_GPBANK +0x0D9C0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x002599C0 (BOLSO_GPBANK +0x0D9C0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4834,14 +4834,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319091,
-        "fileOffsetHex": "0x002574E0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319098,
+        "fileOffsetHex": "0x0025ACE0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x00ECE0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002574E0 (BOLSO_GPBANK +0x0ECE0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0025ACE0 (BOLSO_GPBANK +0x0ECE0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4869,14 +4869,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319097,
-        "fileOffsetHex": "0x0025A0E0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319104,
+        "fileOffsetHex": "0x0025D8E0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x0118E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0025A0E0 (BOLSO_GPBANK +0x118E0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0025D8E0 (BOLSO_GPBANK +0x118E0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4904,14 +4904,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319102,
-        "fileOffsetHex": "0x0025CCE0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319109,
+        "fileOffsetHex": "0x002604E0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x0144E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0025CCE0 (BOLSO_GPBANK +0x144E0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x002604E0 (BOLSO_GPBANK +0x144E0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4939,14 +4939,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319108,
-        "fileOffsetHex": "0x0025F8E0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319115,
+        "fileOffsetHex": "0x002630E0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x0170E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x0025F8E0 (BOLSO_GPBANK +0x170E0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x002630E0 (BOLSO_GPBANK +0x170E0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -4974,14 +4974,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319113,
-        "fileOffsetHex": "0x002624E0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319120,
+        "fileOffsetHex": "0x00265CE0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x019CE0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002624E0 (BOLSO_GPBANK +0x19CE0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x00265CE0 (BOLSO_GPBANK +0x19CE0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -5009,14 +5009,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319119,
-        "fileOffsetHex": "0x002650E0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319126,
+        "fileOffsetHex": "0x002688E0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x01C8E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x002650E0 (BOLSO_GPBANK +0x1C8E0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x002688E0 (BOLSO_GPBANK +0x1C8E0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -5044,14 +5044,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1",
-        "isoLbaStart": 319124,
-        "fileOffsetHex": "0x00267CE0",
-        "bankStartSector": 1169,
+        "isoLbaStart": 319131,
+        "fileOffsetHex": "0x0026B4E0",
+        "bankStartSector": 1176,
         "offsetInBankHex": "0x01F4E0",
         "adpcmBytes": 11264,
         "spuRamAddr": "0x7F400..0x7FBFF",
         "spuPitchHex": "0x0280",
-        "summary": "VOICES.DAT +0x00267CE0 (BOLSO_GPBANK +0x1F4E0, LBA 319062) · Pitch 0x0280 (6890.625 Hz)"
+        "summary": "VOICES.DAT +0x0026B4E0 (BOLSO_GPBANK +0x1F4E0, LBA 319069) · Pitch 0x0280 (6890.625 Hz)"
       }
     },
     {
@@ -5078,14 +5078,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319199,
-        "fileOffsetHex": "0x0028D080",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319206,
+        "fileOffsetHex": "0x00290880",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x00080",
         "adpcmBytes": 1216,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x03A0",
-        "summary": "VOICES.DAT +0x0028D080 (CRASH_SFXBANK slot 0, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
+        "summary": "VOICES.DAT +0x00290880 (CRASH_SFXBANK slot 0, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
       }
     },
     {
@@ -5112,14 +5112,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319199,
-        "fileOffsetHex": "0x0028D540",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319206,
+        "fileOffsetHex": "0x00290D40",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x00540",
         "adpcmBytes": 6080,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x0343",
-        "summary": "VOICES.DAT +0x0028D540 (CRASH_SFXBANK slot 1, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0343 (8990 Hz)"
+        "summary": "VOICES.DAT +0x00290D40 (CRASH_SFXBANK slot 1, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0343 (8990 Hz)"
       }
     },
     {
@@ -5146,14 +5146,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319202,
-        "fileOffsetHex": "0x0028ED00",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319209,
+        "fileOffsetHex": "0x00292500",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x01D00",
         "adpcmBytes": 8384,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x045A",
-        "summary": "VOICES.DAT +0x0028ED00 (CRASH_SFXBANK slot 2, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x045A (11994 Hz)"
+        "summary": "VOICES.DAT +0x00292500 (CRASH_SFXBANK slot 2, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x045A (11994 Hz)"
       }
     },
     {
@@ -5180,14 +5180,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319206,
-        "fileOffsetHex": "0x00290DC0",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319213,
+        "fileOffsetHex": "0x002945C0",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x03DC0",
         "adpcmBytes": 9136,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x03A0",
-        "summary": "VOICES.DAT +0x00290DC0 (CRASH_SFXBANK slot 3, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
+        "summary": "VOICES.DAT +0x002945C0 (CRASH_SFXBANK slot 3, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
       }
     },
     {
@@ -5214,14 +5214,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319211,
-        "fileOffsetHex": "0x00293170",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319218,
+        "fileOffsetHex": "0x00296970",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x06170",
         "adpcmBytes": 2928,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x0340",
-        "summary": "VOICES.DAT +0x00293170 (CRASH_SFXBANK slot 4, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0340 (8958 Hz)"
+        "summary": "VOICES.DAT +0x00296970 (CRASH_SFXBANK slot 4, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0340 (8958 Hz)"
       }
     },
     {
@@ -5248,14 +5248,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319212,
-        "fileOffsetHex": "0x00293CE0",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319219,
+        "fileOffsetHex": "0x002974E0",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x06CE0",
         "adpcmBytes": 1040,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x0400",
-        "summary": "VOICES.DAT +0x00293CE0 (CRASH_SFXBANK slot 5, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0400 (11025 Hz)"
+        "summary": "VOICES.DAT +0x002974E0 (CRASH_SFXBANK slot 5, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0400 (11025 Hz)"
       }
     },
     {
@@ -5282,14 +5282,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319213,
-        "fileOffsetHex": "0x002940F0",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319220,
+        "fileOffsetHex": "0x002978F0",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x070F0",
         "adpcmBytes": 1296,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x03A0",
-        "summary": "VOICES.DAT +0x002940F0 (CRASH_SFXBANK slot 6, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
+        "summary": "VOICES.DAT +0x002978F0 (CRASH_SFXBANK slot 6, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
       }
     },
     {
@@ -5316,14 +5316,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319213,
-        "fileOffsetHex": "0x00294600",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319220,
+        "fileOffsetHex": "0x00297E00",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x07600",
         "adpcmBytes": 1952,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x03A0",
-        "summary": "VOICES.DAT +0x00294600 (CRASH_SFXBANK slot 7, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
+        "summary": "VOICES.DAT +0x00297E00 (CRASH_SFXBANK slot 7, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03A0 (9991 Hz)"
       }
     },
     {
@@ -5350,14 +5350,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319214,
-        "fileOffsetHex": "0x00294DA0",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319221,
+        "fileOffsetHex": "0x002985A0",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x07DA0",
         "adpcmBytes": 2992,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x03FF",
-        "summary": "VOICES.DAT +0x00294DA0 (CRASH_SFXBANK slot 8, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03FF (11014 Hz)"
+        "summary": "VOICES.DAT +0x002985A0 (CRASH_SFXBANK slot 8, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x03FF (11014 Hz)"
       }
     },
     {
@@ -5384,14 +5384,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319216,
-        "fileOffsetHex": "0x00295950",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319223,
+        "fileOffsetHex": "0x00299150",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x08950",
         "adpcmBytes": 4608,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x02E0",
-        "summary": "VOICES.DAT +0x00295950 (CRASH_SFXBANK slot 9, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x02E0 (7924 Hz)"
+        "summary": "VOICES.DAT +0x00299150 (CRASH_SFXBANK slot 9, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x02E0 (7924 Hz)"
       }
     },
     {
@@ -5418,14 +5418,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319218,
-        "fileOffsetHex": "0x00296B50",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319225,
+        "fileOffsetHex": "0x0029A350",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x09B50",
         "adpcmBytes": 4640,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x0299",
-        "summary": "VOICES.DAT +0x00296B50 (CRASH_SFXBANK slot 10, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0299 (7160 Hz)"
+        "summary": "VOICES.DAT +0x0029A350 (CRASH_SFXBANK slot 10, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x0299 (7160 Hz)"
       }
     },
     {
@@ -5452,14 +5452,14 @@
       },
       "address": {
         "container": "\\VOICES.DAT;1 (CRASH_SFXBANK)",
-        "isoLbaStart": 319220,
-        "fileOffsetHex": "0x00297D70",
-        "bankStartSector": 1306,
+        "isoLbaStart": 319227,
+        "fileOffsetHex": "0x0029B570",
+        "bankStartSector": 1313,
         "offsetInBankHex": "0x0AD70",
         "adpcmBytes": 3328,
         "engineRam": "0x800E5B40 (CRASH_SFX_CODE)",
         "spuPitchHex": "0x039B",
-        "summary": "VOICES.DAT +0x00297D70 (CRASH_SFXBANK slot 11, LBA 319199) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x039B (9938 Hz)"
+        "summary": "VOICES.DAT +0x0029B570 (CRASH_SFXBANK slot 11, LBA 319206) · CRASH_SFX_CODE @ 0x800E5B40 · Pitch 0x039B (9938 Hz)"
       }
     },
     {

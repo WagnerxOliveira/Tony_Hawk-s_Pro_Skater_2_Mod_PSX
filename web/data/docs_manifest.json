@@ -1,7 +1,7 @@
 {
   "totalDocs": 29,
-  "totalBytes": 1075972,
-  "totalLines": 7730,
+  "totalBytes": 1078531,
+  "totalLines": 7744,
   "categories": [
     "Principal",
     "Enciclopédia MAPA 01–14",
@@ -2188,8 +2188,8 @@
         "EXTRAIDOS_ARQUIVOS_THPS1/MAPA_COMPLETO_ARQUIVOS_THPS1.md"
       ],
       "mdUrl": "data/docs/mapa-14.md",
-      "lines": 1292,
-      "bytes": 193570,
+      "lines": 1306,
+      "bytes": 196129,
       "toc": [
         {
           "level": 1,
@@ -2223,270 +2223,270 @@
         },
         {
           "level": 3,
-          "text": "Solução Cirúrgica: Alojamento Zero-Seek In-Place em CD.WAD (37 Ativos) + THPS1.WAD Ultraleve (116 Ativos Exclusivos)",
-          "id": "solucao-cirurgica-alojamento-zero-seek-in-place-em-cd-wad-37-ativos-thps1-wad-ultraleve-116-ativos-exclusivos",
+          "text": "Solução Cirúrgica: Alojamento Zero-Seek In-Place em CD.WAD (37 Ativos) + THPS1.WAD Ultraleve (130 Ativos Exclusivos)",
+          "id": "solucao-cirurgica-alojamento-zero-seek-in-place-em-cd-wad-37-ativos-thps1-wad-ultraleve-130-ativos-exclusivos",
           "line": 123
         },
         {
           "level": 3,
-          "text": "Tabela dos 116 Arquivos Empacotados em THPS1.WAD",
-          "id": "tabela-dos-116-arquivos-empacotados-em-thps1-wad",
+          "text": "Tabela dos 130 Arquivos Empacotados em THPS1.WAD",
+          "id": "tabela-dos-130-arquivos-empacotados-em-thps1-wad",
           "line": 134
         },
         {
           "level": 2,
           "text": "5. Anatomia Binária da Conversão .TRG v2.0 (Trilhos + Moedas → $100 Cash)",
           "id": "5-anatomia-binaria-da-conversao-trg-v2-0-trilhos-moedas-100-cash",
-          "line": 257
+          "line": 271
         },
         {
           "level": 3,
           "text": "5.1 Conversão de Trilhos (Type 10 RailDef & Type 11 RailPoint) — 2.301 / 2.301 Convertidos",
           "id": "5-1-conversao-de-trilhos-type-10-raildef-type-11-railpoint-2-301-2-301-convertidos",
-          "line": 259
+          "line": 273
         },
         {
           "level": 3,
           "text": "5.2 Conversão de Todas as Moedas do THPS1 em Notas de $100 do THPS2 (Type 5 PowerUp)",
           "id": "5-2-conversao-de-todas-as-moedas-do-thps1-em-notas-de-100-do-thps2-type-5-powerup",
-          "line": 269
+          "line": 283
         },
         {
           "level": 3,
           "text": "Resumo das 9 Fases Convertidas (60 Objetivos Satíricos Completos G0..G9, 30 Objetos 3D Esculpidos, Trilhos e Moedas → $100 Cash)",
           "id": "resumo-das-9-fases-convertidas-60-objetivos-satiricos-completos-g0-g9-30-objetos-3d-esculpidos-trilhos-e-moedas-100-cash",
-          "line": 276
+          "line": 290
         },
         {
           "level": 3,
           "text": "5.3 Tabela dos 24 Gaps Ao Vivo do THPS1 (gThps1GapList @ 0x800E7E60, EntrySetGapList @ 0x80083848)",
           "id": "5-3-tabela-dos-24-gaps-ao-vivo-do-thps1-gthps1gaplist-0x800e7e60-entrysetgaplist-0x80083848",
-          "line": 290
+          "line": 304
         },
         {
           "level": 2,
           "text": "6. Progressão Intercalada das 19 Fases & Arquitetura do Motor Residente MIPS",
           "id": "6-progressao-intercalada-das-19-fases-arquitetura-do-motor-residente-mips",
-          "line": 362
+          "line": 376
         },
         {
           "level": 3,
           "text": "Mapa da Arena Residente MIPS (0x800E6000..0x800EC7FF — VOICES.DAT Setores 7..19, 26.624 B)",
           "id": "mapa-da-arena-residente-mips-0x800e6000-0x800ec7ff-voices-dat-setores-7-19-26-624-b",
-          "line": 389
+          "line": 403
         },
         {
           "level": 2,
           "text": "7. Anatomia dos 6 Pacotes .PRE do THPS1 (58 Sub-Arquivos Desempacotados)",
           "id": "7-anatomia-dos-6-pacotes-pre-do-thps1-58-sub-arquivos-desempacotados",
-          "line": 411
+          "line": 425
         },
         {
           "level": 3,
           "text": "sprites.pre (CD.WAD[0], 14.356 B, 4 sub-arquivos)",
           "id": "sprites-pre-cd-wad0-14-356-b-4-sub-arquivos",
-          "line": 415
+          "line": 429
         },
         {
           "level": 3,
           "text": "player1.pre (CD.WAD[1], 47.412 B, 12 sub-arquivos)",
           "id": "player1-pre-cd-wad1-47-412-b-12-sub-arquivos",
-          "line": 423
+          "line": 437
         },
         {
           "level": 3,
           "text": "player2.pre (CD.WAD[2], 22.676 B, 9 sub-arquivos)",
           "id": "player2-pre-cd-wad2-22-676-b-9-sub-arquivos",
-          "line": 439
+          "line": 453
         },
         {
           "level": 3,
           "text": "equip1.pre (CD.WAD[3], 95.456 B, 9 sub-arquivos)",
           "id": "equip1-pre-cd-wad3-95-456-b-9-sub-arquivos",
-          "line": 452
+          "line": 466
         },
         {
           "level": 3,
           "text": "equip2.pre (CD.WAD[4], 32.544 B, 9 sub-arquivos)",
           "id": "equip2-pre-cd-wad4-32-544-b-9-sub-arquivos",
-          "line": 465
+          "line": 479
         },
         {
           "level": 3,
           "text": "level.pre (CD.WAD[5], 105.520 B, 15 sub-arquivos)",
           "id": "level-pre-cd-wad5-105-520-b-15-sub-arquivos",
-          "line": 478
+          "line": 492
         },
         {
           "level": 2,
           "text": "8. Catálogo Forense Integral de Todos os 669 Arquivos de CD.WAD do THPS1 (Por Categoria)",
           "id": "8-catalogo-forense-integral-de-todos-os-669-arquivos-de-cd-wad-do-thps1-por-categoria",
-          "line": 499
+          "line": 513
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/01WarehouseWoodlandHills/ (6 arquivos — 638.038 B)",
           "id": "02fasesdojogo-01warehousewoodlandhills-6-arquivos-638-038-b",
-          "line": 503
+          "line": 517
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/02SchoolMiami/ (7 arquivos — 1.429.064 B)",
           "id": "02fasesdojogo-02schoolmiami-7-arquivos-1-429-064-b",
-          "line": 513
+          "line": 527
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/03MallNewYork/ (8 arquivos — 1.483.136 B)",
           "id": "02fasesdojogo-03mallnewyork-8-arquivos-1-483-136-b",
-          "line": 524
+          "line": 538
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/04SkateParkChicagoComp/ (7 arquivos — 803.844 B)",
           "id": "02fasesdojogo-04skateparkchicagocomp-7-arquivos-803-844-b",
-          "line": 536
+          "line": 550
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/05DowntownMinneapolis/ (8 arquivos — 1.445.232 B)",
           "id": "02fasesdojogo-05downtownminneapolis-8-arquivos-1-445-232-b",
-          "line": 547
+          "line": 561
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/06DownhillJamPhoenix/ (8 arquivos — 1.502.876 B)",
           "id": "02fasesdojogo-06downhilljamphoenix-8-arquivos-1-502-876-b",
-          "line": 559
+          "line": 573
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/07BurnsidePortlandComp/ (6 arquivos — 724.120 B)",
           "id": "02fasesdojogo-07burnsideportlandcomp-6-arquivos-724-120-b",
-          "line": 571
+          "line": 585
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/08StreetsSanFrancisco/ (8 arquivos — 1.380.760 B)",
           "id": "02fasesdojogo-08streetssanfrancisco-8-arquivos-1-380-760-b",
-          "line": 581
+          "line": 595
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/09RoswellNewMexicoComp/ (8 arquivos — 977.768 B)",
           "id": "02fasesdojogo-09roswellnewmexicocomp-8-arquivos-977-768-b",
-          "line": 593
+          "line": 607
         },
         {
           "level": 3,
           "text": "📂 02FasesdoJogo/10VeiculoseObjetosCompartilhados/ (7 arquivos — 167.494 B)",
           "id": "02fasesdojogo-10veiculoseobjetoscompartilhados-7-arquivos-167-494-b",
-          "line": 605
+          "line": 619
         },
         {
           "level": 3,
           "text": "📂 03SkatistasModelos3D/FrontendSelecao/ (12 arquivos — 595.132 B)",
           "id": "03skatistasmodelos3d-frontendselecao-12-arquivos-595-132-b",
-          "line": 616
+          "line": 630
         },
         {
           "level": 3,
           "text": "📂 03SkatistasModelos3D/Multiplayer2P/ (9 arquivos — 2.013.216 B)",
           "id": "03skatistasmodelos3d-multiplayer2p-9-arquivos-2-013-216-b",
-          "line": 632
+          "line": 646
         },
         {
           "level": 3,
           "text": "📂 03SkatistasModelos3D/Singleplayer1P/ (12 arquivos — 2.748.260 B)",
           "id": "03skatistasmodelos3d-singleplayer1p-12-arquivos-2-748-260-b",
-          "line": 645
+          "line": 659
         },
         {
           "level": 3,
           "text": "📂 04AudioBancosVAB/ (10 arquivos — 2.234.272 B)",
           "id": "04audiobancosvab-10-arquivos-2-234-272-b",
-          "line": 661
+          "line": 675
         },
         {
           "level": 3,
           "text": "📂 05PacotesPRE/ArquivosPREOriginais/ (6 arquivos — 317.964 B)",
           "id": "05pacotespre-arquivospreoriginais-6-arquivos-317-964-b",
-          "line": 675
+          "line": 689
         },
         {
           "level": 3,
           "text": "📂 06FontesFNT/ (11 arquivos — 61.972 B)",
           "id": "06fontesfnt-11-arquivos-61-972-b",
-          "line": 685
+          "line": 699
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/HUDIconeseMedalhas/ (39 arquivos — 247.380 B)",
           "id": "07imagensuieequipamentosbmp-hudiconesemedalhas-39-arquivos-247-380-b",
-          "line": 700
+          "line": 714
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/MenuseFundos/ (25 arquivos — 1.791.648 B)",
           "id": "07imagensuieequipamentosbmp-menusefundos-25-arquivos-1-791-648-b",
-          "line": 743
+          "line": 757
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/RodasWheels/ (60 arquivos — 112.408 B)",
           "id": "07imagensuieequipamentosbmp-rodaswheels-60-arquivos-112-408-b",
-          "line": 772
+          "line": 786
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/SelecaodeFases/ (17 arquivos — 892.348 B)",
           "id": "07imagensuieequipamentosbmp-selecaodefases-17-arquivos-892-348-b",
-          "line": 836
+          "line": 850
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/ShapesDecks/ (369 arquivos — 3.059.252 B)",
           "id": "07imagensuieequipamentosbmp-shapesdecks-369-arquivos-3-059-252-b",
-          "line": 857
+          "line": 871
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/TelasdeLoading/ (7 arquivos — 747.868 B)",
           "id": "07imagensuieequipamentosbmp-telasdeloading-7-arquivos-747-868-b",
-          "line": 1230
+          "line": 1244
         },
         {
           "level": 3,
           "text": "📂 07ImagensUIeEquipamentosBMP/Trucks/ (6 arquivos — 51.144 B)",
           "id": "07imagensuieequipamentosbmp-trucks-6-arquivos-51-144-b",
-          "line": 1241
+          "line": 1255
         },
         {
           "level": 3,
           "text": "📂 08DemosReplaysREC/ (10 arquivos — 245.760 B)",
           "id": "08demosreplaysrec-10-arquivos-245-760-b",
-          "line": 1251
+          "line": 1265
         },
         {
           "level": 3,
           "text": "📂 09TextoseOutros/ (3 arquivos — 180.191 B)",
           "id": "09textoseoutros-3-arquivos-180-191-b",
-          "line": 1265
+          "line": 1279
         },
         {
           "level": 2,
           "text": "9. Verificação Ao Vivo no DuckStation (Prova Empírica Completa)",
           "id": "9-verificacao-ao-vivo-no-duckstation-prova-empirica-completa",
-          "line": 1274
+          "line": 1288
         }
       ],
       "totalHeadings": 48,
       "mermaidCount": 1,
       "codeBlockCount": 2,
-      "tableRows": 1095,
+      "tableRows": 1109,
       "isLarge": true,
       "excerpt": "🏛️ MAPA 14 — Enciclopédia Forense Completa de Tony Hawk's Pro Skater 1 SLUS-00860 & Integração Intercalada das 9 Fases no Motor do THPS2 Disco Analisado: Tony Hawk's Pro Skater USA / NTSC-U SLUS-00860 — Neversoft / Activision Agosto de 1999 Pasta de Extração Categorizada Local: EXTRAIDOS ARQUIVOS THPS1/ Escopo Documen",
-      "searchBlob": "🏛️ mapa 14 — enciclopédia forense completa de tony hawk's pro skater 1 (slus-00860) & integração intercalada das 9 fases no motor do thps2 1. visão geral didática: como o disco do thps1 é construído 2. estrutura de pastas criada em extraidosarquivosthps1/ 3. catálogo completo dos 31 arquivos da raiz da iso (01isoraiz/) 4. a descoberta forense em cd.wad[1127..1183] & o compacto thps1.wad solução cirúrgica: alojamento zero-seek in-place em cd.wad (37 ativos) + thps1.wad ultraleve (116 ativos exclusivos) tabela dos 116 arquivos empacotados em thps1.wad 5. anatomia binária da conversão .trg v2.0 (trilhos + moedas → $100 cash) 5.1 conversão de trilhos (type 10 raildef & type 11 railpoint) — 2.301 / 2.301 convertidos 5.2 conversão de todas as moedas do thps1 em notas de $100 do thps2 (type 5 powerup) resumo das 9 fases convertidas (60 objetivos satíricos completos g0..g9, 30 objetos 3d esculpidos, trilhos e moedas → $100 cash) 5.3 tabela dos 24 gaps ao vivo do thps1 (gthps1gaplist @ 0x800e7e60, entrysetgaplist @ 0x80083848) 6. progressão intercalada das 19 fases & arquitetura do motor residente mips mapa da arena residente mips (0x800e6000..0x800ec7ff — voices.dat setores 7..19, 26.624 b) 7. anatomia dos 6 pacotes .pre do thps1 (58 sub-arquivos desempacotados) sprites.pre (cd.wad[0], 14.356 b, 4 sub-arquivos) player1.pre (cd.wad[1], 47.412 b, 12 sub-arquivos) player2.pre (cd.wad[2], 22.676 b, 9 sub-arquivos) equip1.pre (cd.wad[3], 95.456 b, 9 sub-arquivos) equip2.pre (cd.wad[4], 32.544 b, 9 sub-arquivos) level.pre (cd.wad[5], 105.520 b, 15 sub-arquivos) 8. catálogo forense integral de todos os 669 arquivos de cd.wad do thps1 (por categoria) 📂 02fasesdojogo/01warehousewoodlandhills/ (6 arquivos — 638.038 b) 📂 02fasesdojogo/02schoolmiami/ (7 arquivos — 1.429.064 b) 📂 02fasesdojogo/03mallnewyork/ (8 arquivos — 1.483.136 b) 📂 02fasesdojogo/04skateparkchicagocomp/ (7 arquivos — 803.844 b) 📂 02fasesdojogo/05downtownminneapolis/ (8 arquivos — 1.445.232 b) 📂 02fasesdojogo/06downhilljamphoenix/ (8 arquivos — 1.502.876 b) 📂 02fasesdojogo/07burnsideportlandcomp/ (6 arquivos — 724.120 b) 📂 02fasesdojogo/08streetssanfrancisco/ (8 arquivos — 1.380.760 b) 📂 02fasesdojogo/09roswellnewmexicocomp/ (8 arquivos — 977.768 b) 📂 02fasesdojogo/10veiculoseobjetoscompartilhados/ (7 arquivos — 167.494 b) 📂 03skatistasmodelos3d/frontendselecao/ (12 arquivos — 595.132 b) 📂 03skatistasmodelos3d/multiplayer2p/ (9 arquivos — 2.013.216 b) 📂 03skatistasmodelos3d/singleplayer1p/ (12 arquivos — 2.748.260 b) 📂 04audiobancosvab/ (10 arquivos — 2.234.272 b) 📂 05pacotespre/arquivospreoriginais/ (6 arquivos — 317.964 b) 📂 06fontesfnt/ (11 arquivos — 61.972 b) 📂 07imagensuieequipamentosbmp/hudiconesemedalhas/ (39 arquivos — 247.380 b) 📂 07imagensuieequipamentosbmp/menusefundos/ (25 arquivos — 1.791.648 b) 📂 07imagensuieequipamentosbmp/rodaswheels/ (60 arquivos — 112.408 b) 📂 07imagensuieequipamentosbmp/selecaodefases/ (17 arquivos — 892.348 b) 📂 07imagensuieequipamentosbmp/shapesdecks/ (369 arquivos — 3.059.252 b) 📂 07imagensuieequipamentosbmp/telasdeloading/ (7 arquivos — 747.868 b) 📂 07imagensuieequipamentosbmp/trucks/ (6 arquivos — 51.144 b) 📂 08demosreplaysrec/ (10 arquivos — 245.760 b) 📂 09textoseoutros/ (3 arquivos — 180.191 b) 9. verificação ao vivo no duckstation (prova empírica completa) 🏛️ mapa 14 — enciclopédia forense completa de tony hawk's pro skater 1 slus-00860 & integração intercalada das 9 fases no motor do thps2 disco analisado: tony hawk's pro skater usa / ntsc-u slus-00860 — neversoft / activision agosto de 1999 pasta de extração categorizada local: extraidos arquivos thps1/ escopo documentado: 31 arquivos da raiz da iso + 669 arquivos internos do cd.wad + 58 sub-arquivos desempacotados dos 6 pacotes .pre + arquitetura binária completa da integração das 9 fases do thps1 intercaladas no modo carreira do thps2 slus-01066 . --- 1. visão geral didática: como o disco do thps1 é construído se você já explorou o mapa 01 mapa 01 memoria e executavel.md e o mapa 06 mapa 06 texturas fontes e wad.md do thps2 , vai reconhecer imediatamente o \"dna\" da engine da neversoft no thps1 — mas com três diferenças arquiteturais fascinantes que explicam por que os dois jogos são irmãos quase gêmeos e, ao mesmo tempo, exigem engenharia cirúrgica para rodarem juntos no playstation 1: característica técnica tony hawk's pro skater 1 slus-00860 , 1999 tony hawk's pro skater 2 slus-01066 , 2000 impacto na integração thps1 → thps2 :--- :--- :--- :--- tamanho total do disco 31 arquivos na raiz ~621,87 mb de dados úteis 48 arquivos redump + voices.dat + thps1.wad 50º arquivo preserva 48/48 lbas redump do thps2 sem mover 1 setor original! executável ps-x exe slus 008.60 841.728 b slus 010.66 864.256 b motor residente mips de 20 fases em 0x800e6000..0x800eafff . índice cd.hed ascii em texto puro 15.461 b , nome \\0 alinhado a 4 b + offset + size hashes neversoft 32-bit 0x80053f10 , 12 b/entrada, sem nomes extração do thps1 revela 100% dos 669 nomes reais de fábrica! contêiner cd.wad 26.630.144 b 669 arquivos 86.173.696 b 1.531 arquivos descoberta forense: 43 .psx do thps1 já estão idênticos em cd.wad 1127..1183 do thps2! trilha sonora 10 arquivos .str separados dk.str , goldfing.str , primus.str ... 1 arquivo compiled.xa de 8 canais intercalados hook em xa getleveltrack @ 0x80038c98 andi v1,v1,0xf toca faixas reais do thps2 nas 9 fases! geometria 3d .psx versão 0x00020004 com supersectors chunk 0x0a , faces 32 b versão 0x00020004 — 100% compatível no nível da gpu/gte! as malhas e texturas 4bpp/8bpp das 9 fases rodam nativamente a 60 fps no thps2! gatilhos .trg v2.0 trilhos type 10/11 têm +6 b angles + 0xffff ; moedas giratórias type 5 21/22/23 trilhos type 10/11 sem angles /terminador ; dinheiro type 5 26 = $100 scripts/port thps1 levels.js converte 2.301 trilhos + 68 nós de moedas → $100 cash ! fases do modo carreira 9 fases 6 regulares com 5 metas cada + 3 competições de medalhas 10 fases 5 regulares com 10 metas + 3 comp. + 2 bônus + custom park 19 fases jogáveis intercaladas thps2 ↔ thps1 + custom park! --- 2. estrutura de pastas criada em extraidos arquivos thps1/ todos os 31 arquivos da raiz , 669 arquivos do cd.wad e 58 sub-arquivos dos 6 .pre foram extraídos e categorizados automaticamente por scripts/extract thps1.js ../scripts/extract thps1.js : subpasta dentro de extraidos arquivos thps1/ qtd. arquivos conteúdo :--- :---: :--- 01 iso raiz/ 31 imagem iso bruta extraída system.cnf , slus 008.60 , cd.hed , cd.wad , 27 .str + license data.dat . 02 fases do jogo/01 warehouse woodlandhills/ 6 fase 1 warehouse : 4 .psx + skware t.trg + load war.bmp . 02 fases do jogo/02 school miami/ 7 fase 2 school : 5 .psx + skschl t.trg + load sch.bmp . 02 fases do jogo/03 mall newyork/ 8 fase 3 mall : 6 .psx + skmall t.trg + load mal.bmp . 02 fases do jogo/04 skatepark chicago comp/ 7 fase 4 skate park chicago — comp : 5 .psx + skvans t.trg + loadcp1.bmp . 02 fases do jogo/05 downtown minneapolis/ 8 fase 5 downtown : 6 .psx + skdown t.trg + load dow.bmp . 02 fases do jogo/06 downhilljam phoenix/ 8 fase 6 downhill jam : 6 .psx + skjam t.trg + load dhj.bmp . 02 fases do jogo/07 burnside portland comp/ 6 fase 7 burnside — comp : 4 .psx + skburn t.trg + loadcp2.bmp . 02 fases do jogo/08 streets sanfrancisco/ 8 fase 8 streets san francisco : 6 .psx + sksf t.trg + load san.bmp . 02 fases do jogo/09 roswell newmexico comp/ 8 fase 9 roswell — comp : 6 .psx + skros t.trg + loadcp3.bmp . 02 fases do jogo/10 veiculos e objetos compartilhados/ 7 veículos c taxi , c van , c police , c cable + items.psx , bits.psx , skmedals.psx . 03 skatistas modelos 3d/singleplayer 1p/ 12 modelos 3d .psx de gameplay dos 10 pros + officer dick + private carrera. 03 skatistas modelos 3d/frontend selecao/ 12 modelos 3d .psx de alta resolução exibidos na tela de "
+      "searchBlob": "🏛️ mapa 14 — enciclopédia forense completa de tony hawk's pro skater 1 (slus-00860) & integração intercalada das 9 fases no motor do thps2 1. visão geral didática: como o disco do thps1 é construído 2. estrutura de pastas criada em extraidosarquivosthps1/ 3. catálogo completo dos 31 arquivos da raiz da iso (01isoraiz/) 4. a descoberta forense em cd.wad[1127..1183] & o compacto thps1.wad solução cirúrgica: alojamento zero-seek in-place em cd.wad (37 ativos) + thps1.wad ultraleve (130 ativos exclusivos) tabela dos 130 arquivos empacotados em thps1.wad 5. anatomia binária da conversão .trg v2.0 (trilhos + moedas → $100 cash) 5.1 conversão de trilhos (type 10 raildef & type 11 railpoint) — 2.301 / 2.301 convertidos 5.2 conversão de todas as moedas do thps1 em notas de $100 do thps2 (type 5 powerup) resumo das 9 fases convertidas (60 objetivos satíricos completos g0..g9, 30 objetos 3d esculpidos, trilhos e moedas → $100 cash) 5.3 tabela dos 24 gaps ao vivo do thps1 (gthps1gaplist @ 0x800e7e60, entrysetgaplist @ 0x80083848) 6. progressão intercalada das 19 fases & arquitetura do motor residente mips mapa da arena residente mips (0x800e6000..0x800ec7ff — voices.dat setores 7..19, 26.624 b) 7. anatomia dos 6 pacotes .pre do thps1 (58 sub-arquivos desempacotados) sprites.pre (cd.wad[0], 14.356 b, 4 sub-arquivos) player1.pre (cd.wad[1], 47.412 b, 12 sub-arquivos) player2.pre (cd.wad[2], 22.676 b, 9 sub-arquivos) equip1.pre (cd.wad[3], 95.456 b, 9 sub-arquivos) equip2.pre (cd.wad[4], 32.544 b, 9 sub-arquivos) level.pre (cd.wad[5], 105.520 b, 15 sub-arquivos) 8. catálogo forense integral de todos os 669 arquivos de cd.wad do thps1 (por categoria) 📂 02fasesdojogo/01warehousewoodlandhills/ (6 arquivos — 638.038 b) 📂 02fasesdojogo/02schoolmiami/ (7 arquivos — 1.429.064 b) 📂 02fasesdojogo/03mallnewyork/ (8 arquivos — 1.483.136 b) 📂 02fasesdojogo/04skateparkchicagocomp/ (7 arquivos — 803.844 b) 📂 02fasesdojogo/05downtownminneapolis/ (8 arquivos — 1.445.232 b) 📂 02fasesdojogo/06downhilljamphoenix/ (8 arquivos — 1.502.876 b) 📂 02fasesdojogo/07burnsideportlandcomp/ (6 arquivos — 724.120 b) 📂 02fasesdojogo/08streetssanfrancisco/ (8 arquivos — 1.380.760 b) 📂 02fasesdojogo/09roswellnewmexicocomp/ (8 arquivos — 977.768 b) 📂 02fasesdojogo/10veiculoseobjetoscompartilhados/ (7 arquivos — 167.494 b) 📂 03skatistasmodelos3d/frontendselecao/ (12 arquivos — 595.132 b) 📂 03skatistasmodelos3d/multiplayer2p/ (9 arquivos — 2.013.216 b) 📂 03skatistasmodelos3d/singleplayer1p/ (12 arquivos — 2.748.260 b) 📂 04audiobancosvab/ (10 arquivos — 2.234.272 b) 📂 05pacotespre/arquivospreoriginais/ (6 arquivos — 317.964 b) 📂 06fontesfnt/ (11 arquivos — 61.972 b) 📂 07imagensuieequipamentosbmp/hudiconesemedalhas/ (39 arquivos — 247.380 b) 📂 07imagensuieequipamentosbmp/menusefundos/ (25 arquivos — 1.791.648 b) 📂 07imagensuieequipamentosbmp/rodaswheels/ (60 arquivos — 112.408 b) 📂 07imagensuieequipamentosbmp/selecaodefases/ (17 arquivos — 892.348 b) 📂 07imagensuieequipamentosbmp/shapesdecks/ (369 arquivos — 3.059.252 b) 📂 07imagensuieequipamentosbmp/telasdeloading/ (7 arquivos — 747.868 b) 📂 07imagensuieequipamentosbmp/trucks/ (6 arquivos — 51.144 b) 📂 08demosreplaysrec/ (10 arquivos — 245.760 b) 📂 09textoseoutros/ (3 arquivos — 180.191 b) 9. verificação ao vivo no duckstation (prova empírica completa) 🏛️ mapa 14 — enciclopédia forense completa de tony hawk's pro skater 1 slus-00860 & integração intercalada das 9 fases no motor do thps2 disco analisado: tony hawk's pro skater usa / ntsc-u slus-00860 — neversoft / activision agosto de 1999 pasta de extração categorizada local: extraidos arquivos thps1/ escopo documentado: 31 arquivos da raiz da iso + 669 arquivos internos do cd.wad + 58 sub-arquivos desempacotados dos 6 pacotes .pre + arquitetura binária completa da integração das 9 fases do thps1 intercaladas no modo carreira do thps2 slus-01066 . --- 1. visão geral didática: como o disco do thps1 é construído se você já explorou o mapa 01 mapa 01 memoria e executavel.md e o mapa 06 mapa 06 texturas fontes e wad.md do thps2 , vai reconhecer imediatamente o \"dna\" da engine da neversoft no thps1 — mas com três diferenças arquiteturais fascinantes que explicam por que os dois jogos são irmãos quase gêmeos e, ao mesmo tempo, exigem engenharia cirúrgica para rodarem juntos no playstation 1: característica técnica tony hawk's pro skater 1 slus-00860 , 1999 tony hawk's pro skater 2 slus-01066 , 2000 impacto na integração thps1 → thps2 :--- :--- :--- :--- tamanho total do disco 31 arquivos na raiz ~621,87 mb de dados úteis 48 arquivos redump + voices.dat + thps1.wad 50º arquivo preserva 48/48 lbas redump do thps2 sem mover 1 setor original! executável ps-x exe slus 008.60 841.728 b slus 010.66 864.256 b motor residente mips de 20 fases em 0x800e6000..0x800eafff . índice cd.hed ascii em texto puro 15.461 b , nome \\0 alinhado a 4 b + offset + size hashes neversoft 32-bit 0x80053f10 , 12 b/entrada, sem nomes extração do thps1 revela 100% dos 669 nomes reais de fábrica! contêiner cd.wad 26.630.144 b 669 arquivos 86.173.696 b 1.531 arquivos descoberta forense: 43 .psx do thps1 já estão idênticos em cd.wad 1127..1183 do thps2! trilha sonora 10 arquivos .str separados dk.str , goldfing.str , primus.str ... 1 arquivo compiled.xa de 8 canais intercalados hook em xa getleveltrack @ 0x80038c98 andi v1,v1,0xf toca faixas reais do thps2 nas 9 fases! geometria 3d .psx versão 0x00020004 com supersectors chunk 0x0a , faces 32 b versão 0x00020004 — 100% compatível no nível da gpu/gte! as malhas e texturas 4bpp/8bpp das 9 fases rodam nativamente a 60 fps no thps2! gatilhos .trg v2.0 trilhos type 10/11 têm +6 b angles + 0xffff ; moedas giratórias type 5 21/22/23 trilhos type 10/11 sem angles /terminador ; dinheiro type 5 26 = $100 scripts/port thps1 levels.js converte 2.301 trilhos + 68 nós de moedas → $100 cash ! fases do modo carreira 9 fases 6 regulares com 5 metas cada + 3 competições de medalhas 10 fases 5 regulares com 10 metas + 3 comp. + 2 bônus + custom park 19 fases jogáveis intercaladas thps2 ↔ thps1 + custom park! --- 2. estrutura de pastas criada em extraidos arquivos thps1/ todos os 31 arquivos da raiz , 669 arquivos do cd.wad e 58 sub-arquivos dos 6 .pre foram extraídos e categorizados automaticamente por scripts/extract thps1.js ../scripts/extract thps1.js : subpasta dentro de extraidos arquivos thps1/ qtd. arquivos conteúdo :--- :---: :--- 01 iso raiz/ 31 imagem iso bruta extraída system.cnf , slus 008.60 , cd.hed , cd.wad , 27 .str + license data.dat . 02 fases do jogo/01 warehouse woodlandhills/ 6 fase 1 warehouse : 4 .psx + skware t.trg + load war.bmp . 02 fases do jogo/02 school miami/ 7 fase 2 school : 5 .psx + skschl t.trg + load sch.bmp . 02 fases do jogo/03 mall newyork/ 8 fase 3 mall : 6 .psx + skmall t.trg + load mal.bmp . 02 fases do jogo/04 skatepark chicago comp/ 7 fase 4 skate park chicago — comp : 5 .psx + skvans t.trg + loadcp1.bmp . 02 fases do jogo/05 downtown minneapolis/ 8 fase 5 downtown : 6 .psx + skdown t.trg + load dow.bmp . 02 fases do jogo/06 downhilljam phoenix/ 8 fase 6 downhill jam : 6 .psx + skjam t.trg + load dhj.bmp . 02 fases do jogo/07 burnside portland comp/ 6 fase 7 burnside — comp : 4 .psx + skburn t.trg + loadcp2.bmp . 02 fases do jogo/08 streets sanfrancisco/ 8 fase 8 streets san francisco : 6 .psx + sksf t.trg + load san.bmp . 02 fases do jogo/09 roswell newmexico comp/ 8 fase 9 roswell — comp : 6 .psx + skros t.trg + loadcp3.bmp . 02 fases do jogo/10 veiculos e objetos compartilhados/ 7 veículos c taxi , c van , c police , c cable + items.psx , bits.psx , skmedals.psx . 03 skatistas modelos 3d/singleplayer 1p/ 12 modelos 3d .psx de gameplay dos 10 pros + officer dick + private carrera. 03 skatistas modelos 3d/frontend selecao/ 12 modelos 3d .psx de alta resolução exibidos na tela de "
     },
     {
       "slug": "slus-reverse-map",

@@ -717,19 +717,21 @@ function main() {
   console.log('');
   buildAllSpecialWorlds();
 
-  // Pack Tomb Time (ID 20, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Mummies + G5 Royal Cobra!)
+  // Pack Tomb Time (ID 20, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Mummies + G5 Giant Scarab + Compact 2P!)
   addFile('t1rend09.bmp', egyptRes.rendBmp);
   addFile('t1levl09.bmp', egyptRes.levlBmp);
   addFile('SkEgyp_T.trg', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_t.trg')));
   addFile('skegyp_l.psx', egyptRes.texBuf);
   addFile('skegyp_o.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_o.psx')));
   addFile('skegyp.psx',   egyptRes.levelBuf);
-  addFile('skegyp_2.psx', egyptRes.level2Buf || egyptRes.levelBuf);
+  addFile('skegyp_2.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_2.psx')));
+  addFile('skegyp_l2.psx',fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_l2.psx')));
+  addFile('skegyp_o2.psx',fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_o2.psx')));
   for (const wk of SPECIAL_WORLDS_CATALOG[0].walkers) {
     addFile(`${wk.model}.psx`, fs.readFileSync(path.join(CRASH3_WALKERS_DIR, `${wk.model}.psx`)));
   }
 
-  // Pack Flaming Passion (ID 21, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Guards + G5 Desert Scorpion!)
+  // Pack Flaming Passion (ID 21, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Guards + G5 Desert Scorpion + Compact 2P!)
   addFile('t1rend10.bmp', fpRes.rendBmp);
   addFile('t1levl10.bmp', fpRes.levlBmp);
   addFile('SkFlm_T.trg',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_t.trg')));
@@ -737,13 +739,14 @@ function main() {
   addFile('skflm_o.psx',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_o.psx')));
   addFile('skflm.psx',    fpRes.levelBuf);
   addFile('skflm_2.psx',  fpRes.level2Buf);
+  addFile('skflm_o2.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_o2.psx')));
   for (const wk of SPECIAL_WORLDS_CATALOG[1].walkers) {
     addFile(`${wk.model}.psx`, fs.readFileSync(path.join(CRASH3_WALKERS_DIR, `${wk.model}.psx`)));
   }
 
   // Pack ALL 8 New Crash 3 Special Worlds (IDs 22..29) in exact linear engine load order:
-  //   _t.trg -> _l.psx -> _o.psx -> 4x c_crXX*.psx -> .psx -> _2.psx!
-  //   Plus their 16 LevelSel preview BMPs (t1rend11..18.bmp & t1levl11..18.bmp) right inside THPS1.WAD!
+  //   _t.trg -> _l.psx -> _o.psx -> 4x c_crXX*.psx -> .psx -> _2.psx (+ compact 2P _l2.psx / _o2.psx)!
+  //   Plus their 16 3D-rendered LevelSel preview BMPs (t1rend11..18.bmp & t1levl11..18.bmp) right inside THPS1.WAD!
   for (const w of SPECIAL_WORLDS_CATALOG.filter(x => x.id >= 22)) {
     addFile(w.rendBmp, fs.readFileSync(path.join(CRASH3_SPEC_DIR, w.rendBmp)));
     addFile(w.levlBmp, fs.readFileSync(path.join(CRASH3_SPEC_DIR, w.levlBmp)));
@@ -755,6 +758,8 @@ function main() {
     }
     addFile(`${w.prefix}.psx`,   fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}.psx`)));
     addFile(`${w.prefix}_2.psx`, fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_2.psx`)));
+    if (w.keepL2) addFile(`${w.prefix}_l2.psx`, fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_l2.psx`)));
+    if (w.keepO2) addFile(`${w.prefix}_o2.psx`, fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_o2.psx`)));
   }
   console.log(`  [CRASH3-10]  10 Fases Especiais (20..29) + 40 Personagens Andando + 16 BMPs integrados em ordem linear no THPS1.WAD!`);
 

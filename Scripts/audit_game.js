@@ -1177,14 +1177,14 @@ try {
     const totalInjectedCol = thps1Man.levels.reduce((s, l) => s + ((l.trgStats && l.trgStats.g5Injected) || 0), 0);
     const inPlaceCrashFiles = (inPlace && Array.isArray(inPlace.crashFiles)) ? inPlace.crashFiles : [];
     const totalThps1Assets = thps1Man.totalFiles + (inPlace ? inPlace.bmps.length + inPlace.levelFiles.length + inPlaceCrashFiles.length : 0);
-    if (totalThps1Goals !== 160 || THPS1_GAPS.length !== 64 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 116 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 185) {
-      fail('THPS1', `Invariante 160 metas/64 gaps/116 THPS1.WAD/28 Crash CD.WAD/185 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
+    if (totalThps1Goals !== 160 || THPS1_GAPS.length !== 64 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 130 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 199) {
+      fail('THPS1', `Invariante 160 metas/64 gaps/130 THPS1.WAD (+14 compactos 2P)/28 Crash CD.WAD/199 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
       t1Err++;
     }
-    // Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, v2 Upgraded with Walking NPCs + Evil Villains!) Forensic Validation:
+    // Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, v2 Upgraded with Walking NPCs + Evil Villains + Compact 2P!) Forensic Validation:
     {
       let egErr = 0;
-      const reqEgypt = ['skegyp_t.trg', 'skegyp_l.psx', 'skegyp_o.psx', 'skegyp.psx', 'skegyp_2.psx'];
+      const reqEgypt = ['skegyp_t.trg', 'skegyp_l.psx', 'skegyp_o.psx', 'skegyp.psx', 'skegyp_2.psx', 'skegyp_l2.psx', 'skegyp_o2.psx'];
       let prevRel = -1;
       for (const ef of reqEgypt) {
         const en = thps1Man.entries.find(e => e.name.toLowerCase() === ef);
@@ -1192,9 +1192,9 @@ try {
         if (en.relOffset < prevRel) { fail('EGYPT20', `Arquivo ${ef} fora da ordem linear de carregamento em THPS1.WAD!`); egErr++; }
         prevRel = en.relOffset;
         const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
-        if (ef === 'skegyp.psx' || ef === 'skegyp_2.psx') {
+        if (ef === 'skegyp.psx') {
           const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
-          const nOrig = ef === 'skegyp.psx' ? 470 : 356;
+          const nOrig = 470;
           let p = pm, okRgbs = false, okGrid = false;
           while (p + 4 <= raw.length) {
             const tag = raw.readUInt32LE(p); p += 4;
@@ -1237,6 +1237,12 @@ try {
           }
           if (!okRgbs || !okGrid || nObj < nOrig + 35 || raw.length < 240000 || raw.length > 360000 || leakZ > 0 || bigQuad > 0) {
             fail('EGYPT20', `${ef} invalido (objs=${nObj}, sz=${raw.length}, rgbs=${okRgbs}, grid=${okGrid}, leakZ=${leakZ}, bigQuad=${bigQuad})`); egErr++;
+          }
+        }
+        if (ef === 'skegyp_2.psx') {
+          const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
+          if (raw.readUInt32LE(0) !== 0x00020004 || nObj !== 356 || raw.length > 185000) {
+            fail('EGYPT20', `skegyp_2.psx 2P compacto invalido (objs=${nObj}, sz=${raw.length})`); egErr++;
           }
         }
         if (ef === 'skegyp_l.psx') {
@@ -1432,6 +1438,33 @@ try {
             fail('SPECIAL30', `${fname} invalido (anim=${hasAnim}, zeroClut=${zeroClut}, badFlag=${badFlag}, nv=${nv}, nf=${nf})`); spErr++;
           } else {
             walkerOk++;
+          }
+        }
+        // Verify exact shatter5 === 5 in TRG and compact 2P _l2/_o2 files on ALL 10 special worlds (20..29)!
+        {
+          const trgEn = thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_t.trg`);
+          if (trgEn) {
+            const rawTrg = thps1Iso.subarray(trgEn.relOffset, trgEn.relOffset + trgEn.size);
+            const nn = rawTrg.readUInt32LE(8);
+            let sh5 = 0;
+            for (let ni = 0; ni < nn; ni++) {
+              const s = rawTrg.readUInt32LE(12 + ni * 4);
+              const e = (ni + 1 < nn) ? rawTrg.readUInt32LE(12 + (ni + 1) * 4) : rawTrg.length;
+              if (rawTrg.readUInt16LE(s) === 1) {
+                for (let p = s + 12; p + 4 <= e; p += 2) {
+                  if (rawTrg.readUInt16LE(p) === 0x4309 && rawTrg.readUInt16LE(p + 2) === 5) sh5++;
+                }
+              }
+            }
+            if (sh5 !== 5) {
+              fail('SPECIAL30', `${w.prefix}_t.trg possui ${sh5} viloes G4 shatter=5 (esperado exatamente 5)!`); spErr++;
+            }
+          }
+          if (w.keepL2 && !thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_l2.psx`)) {
+            fail('SPECIAL30', `Arquivo 2P compacto ausente em THPS1.WAD: ${w.prefix}_l2.psx`); spErr++;
+          }
+          if (w.keepO2 && !thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_o2.psx`)) {
+            fail('SPECIAL30', `Arquivo 2P compacto ausente em THPS1.WAD: ${w.prefix}_o2.psx`); spErr++;
           }
         }
         // Check worlds 22..29 level files & BMPs

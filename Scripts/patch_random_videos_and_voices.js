@@ -3804,7 +3804,7 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.jal(req('Heap1_LargestFree'));
   a.nop();
   a.sll(R.s0, R.s5, 11);                 // s0 = fullBytes (49,152 B)
-  a.ori(R.t1, R.zero, 25600);            // 1 KB stage + 24 KB safety margin
+  a.ori(R.t1, R.zero, 41984);            // 1 KB stage + 40 KB safety margin (covers 18.5KB 1P & 32.5KB 2P AnimRender!)
   a.addu(R.t1, R.s0, R.t1);
   a.sltu(R.t0, R.v0, R.t1);
   a.beq(R.t0, R.zero, 'csa_do_alloc');
@@ -3813,7 +3813,7 @@ function assembleCrashSfxCode(gpMeta, L) {
   // Tight-level adaptive fallback: 16 sectors (32 KB = Core Slots 0..7: ALL 4 pickups + 4 Crash bails!)
   a.addiu(R.s5, R.zero, 16);
   a.sll(R.s0, R.s5, 11);                 // s0 = 32,768 B
-  a.ori(R.t1, R.zero, 49152);            // 32,768 + 16,384 B safety margin (keeps >=14 KB free even in Flaming Passion!)
+  a.lui(R.t1, 1);                        // 65,536 B = 32KB + 1KB stage + 31KB margin (NEVER starves 18.5KB AnimRender!)
   a.sltu(R.t0, R.v0, R.t1);
   a.bne(R.t0, R.zero, 'csa_fail');
   a.addiu(R.s3, R.zero, 8);              // delay slot: core 8 clips!

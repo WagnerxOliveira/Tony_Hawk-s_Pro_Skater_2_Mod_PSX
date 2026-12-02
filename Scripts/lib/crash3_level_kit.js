@@ -399,7 +399,8 @@ class PsxMeshBuilder {
     const fz = clamp(Math.round((nz / len) * 4095), -4095, 4095);
     for (let i = 0; i < this.norms.length; i++) {
       const n = this.norms[i];
-      if (Math.abs(n[0] - fx) < 64 && Math.abs(n[1] - fy) < 64 && Math.abs(n[2] - fz) < 64) return i;
+      // Quantize normals tightly (~26-42 unit directions, <=336 B instead of ~2.6 KB!) — fl=0x1003 uses direct RGB!
+      if (Math.abs(n[0] - fx) < 680 && Math.abs(n[1] - fy) < 680 && Math.abs(n[2] - fz) < 680) return i;
     }
     this.norms.push([fx, fy, fz]);
     return this.norms.length - 1;
@@ -607,6 +608,37 @@ function weldVerticesToLimit(verts, vcols, faces, maxVerts = 244) {
   return { verts: outV, vcols: outC, faces: outF };
 }
 
+function dilateOpaqueRgba(src, iterations = 12) {
+  const { w, h } = src;
+  let cur = Buffer.from(src.rgba);
+  let nxt = Buffer.alloc(cur.length);
+  for (let it = 0; it < iterations; it++) {
+    cur.copy(nxt);
+    let filled = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (cur[i + 3] >= 128) continue;
+        let rS = 0, gS = 0, bS = 0, cnt = 0;
+        if (x > 0     && cur[i - 4 + 3] >= 128)     { rS += cur[i - 4];     gS += cur[i - 3];     bS += cur[i - 2];     cnt++; }
+        if (x + 1 < w && cur[i + 4 + 3] >= 128)     { rS += cur[i + 4];     gS += cur[i + 5];     bS += cur[i + 6];     cnt++; }
+        if (y > 0     && cur[i - w * 4 + 3] >= 128) { rS += cur[i - w * 4]; gS += cur[i - w * 4 + 1]; bS += cur[i - w * 4 + 2]; cnt++; }
+        if (y + 1 < h && cur[i + w * 4 + 3] >= 128) { rS += cur[i + w * 4]; gS += cur[i + w * 4 + 1]; bS += cur[i + w * 4 + 2]; cnt++; }
+        if (cnt > 0) {
+          nxt[i] = Math.round(rS / cnt);
+          nxt[i + 1] = Math.round(gS / cnt);
+          nxt[i + 2] = Math.round(bS / cnt);
+          nxt[i + 3] = 255;
+          filled++;
+        }
+      }
+    }
+    const tmp = cur; cur = nxt; nxt = tmp;
+    if (filled === 0) break;
+  }
+  return { w, h, rgba: cur };
+}
+
 function buildCrash3ObjMeshAndTex(objPrefix, {
   targetHeight = 2250,
   feetY = 1760,
@@ -616,28 +648,69 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
   texH = 64,
   bpp = 8,
   yawDeg = 0,
-  brighten = 1.12,
-  maxVerts = 172,
-  maxFaces = 260,
+  brighten = 1.14,
+  maxVerts = 232,
+  maxFaces = 380,
 } = {}) {
   const obj = loadCrash3ObjByPrefix(objPrefix);
-  const welded = weldVerticesToLimit(obj.verts, obj.vcols, obj.faces, maxVerts);
 
-  // Build authentic 4bpp (16-color) or 8bpp (256-color) texture from the OBJ's real Crash 3 PNG sheet
+  // Smooth silhouette-preserving vertex welding: NEVER delete triangles (prevents hole-punching!).
+  // If welded face count still exceeds PS1 OT budget (maxFaces), gently weld vertex budget down cleanly.
+  let curMaxV = Math.min(244, maxVerts);
+  let welded = weldVerticesToLimit(obj.verts, obj.vcols, obj.faces, curMaxV);
+  while (welded.faces.length > maxFaces && curMaxV > 108) {
+    curMaxV = Math.max(108, curMaxV - 16);
+    welded = weldVerticesToLimit(obj.verts, obj.vcols, obj.faces, curMaxV);
+  }
+
+  // Measure TRUE interior triangle alpha coverage on the original high-res Crash 3 atlas!
+  // Crash 3 atlases pack opaque UV islands over alpha=0 blank gutters; naive resize bled gutter alpha over islands!
   const mat = Object.values(obj.matTex)[0] || null;
   let hasAlpha = false;
   let texRgba;
   if (mat) {
-    texRgba = resizeRgba(mat, texW, texH, true);
+    let totalTriSamples = 0, transTriSamples = 0;
+    const sampleSrcAlpha = (u, v) => {
+      const px = clamp(Math.round(u * (mat.w - 1)), 0, mat.w - 1);
+      const py = clamp(Math.round((1 - v) * (mat.h - 1)), 0, mat.h - 1);
+      return mat.rgba[(py * mat.w + px) * 4 + 3];
+    };
+    for (const f of obj.faces) {
+      if (f.a.vt < 0 || f.b.vt < 0 || f.c.vt < 0) continue;
+      if (f.a.vt >= obj.uvs.length || f.b.vt >= obj.uvs.length || f.c.vt >= obj.uvs.length) continue;
+      const ua = obj.uvs[f.a.vt], ub = obj.uvs[f.b.vt], uc = obj.uvs[f.c.vt];
+      const cu = (ua[0] + ub[0] + uc[0]) / 3;
+      const cv = (ua[1] + ub[1] + uc[1]) / 3;
+      totalTriSamples++;
+      if (sampleSrcAlpha(cu, cv) < 128) transTriSamples++;
+    }
+    const useCutout = totalTriSamples > 0 && (transTriSamples / totalTriSamples) > 0.025;
+
+    // Dilate opaque island colors into alpha=0 gutters so bilinear downsampling NEVER bleeds black/transparent holes!
+    const dilated = dilateOpaqueRgba(mat, 14);
+    texRgba = resizeRgba(dilated, texW, texH, false);
+
+    if (useCutout) {
+      // Transfer ONLY genuine cutout alpha from original source while preserving clean dilated RGB
+      const alphaMask = resizeRgba(mat, texW, texH, true);
+      for (let i = 0; i < texW * texH; i++) {
+        const o = i * 4;
+        if (alphaMask[o + 3] < 128) {
+          texRgba[o + 3] = 0;
+          hasAlpha = true;
+        }
+      }
+    }
+
     for (let i = 0; i < texW * texH; i++) {
       const o = i * 4;
-      if (texRgba[o + 3] < 128) { hasAlpha = true; continue; }
-      texRgba[o + 0] = clamp(Math.round(texRgba[o + 0] * brighten + 6), 10, 255);
-      texRgba[o + 1] = clamp(Math.round(texRgba[o + 1] * brighten + 6), 10, 255);
-      texRgba[o + 2] = clamp(Math.round(texRgba[o + 2] * brighten + 6), 10, 255);
+      if (hasAlpha && texRgba[o + 3] < 128) continue;
+      texRgba[o + 0] = clamp(Math.round(texRgba[o + 0] * brighten + 6), 12, 255);
+      texRgba[o + 1] = clamp(Math.round(texRgba[o + 1] * brighten + 6), 12, 255);
+      texRgba[o + 2] = clamp(Math.round(texRgba[o + 2] * brighten + 6), 12, 255);
+      texRgba[o + 3] = 255;
     }
   } else {
-    // Pure vertex-colored fallback: crisp neutral bright white 16x16 4bpp card
     texW = 16; texH = 16;
     texRgba = Buffer.alloc(texW * texH * 4, 240);
     for (let i = 3; i < texRgba.length; i += 4) texRgba[i] = 255;
@@ -660,8 +733,6 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
   const cosY = Math.cos(radYaw), sinY = Math.sin(radYaw);
 
   const mb = new PsxMeshBuilder();
-  // Crash 3 (+Y up, +Z fwd) -> THPS2 (-Y up, -Z fwd, +X left): 180 deg X-rot (det = +1)
-  // Feet = lowest Crash3 Y (minY) -> becomes highest THPS2 Y (+max)!
   const yShift = (centerY !== null)
     ? (centerY + cy * sc)
     : (feetY + minY * sc);
@@ -675,20 +746,6 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
     mb.addV(rx, ly, rz, false);
   }
 
-  // If face count is very high (rare large bosses), drop tiniest area triangles cleanly to keep PS1 OT fast
-  let facesToEmit = welded.faces;
-  if (facesToEmit.length > maxFaces) {
-    const scored = facesToEmit.map(f => {
-      const p0 = mb.verts[f.a.v], p1 = mb.verts[f.b.v], p2 = mb.verts[f.c.v];
-      const ex = p1[0] - p0[0], ey = p1[1] - p0[1], ez = p1[2] - p0[2];
-      const fx = p2[0] - p0[0], fy = p2[1] - p0[1], fz = p2[2] - p0[2];
-      const area2 = Math.hypot(ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx);
-      return { f, area2 };
-    });
-    scored.sort((a, b) => b.area2 - a.area2);
-    facesToEmit = scored.slice(0, maxFaces).map(x => x.f);
-  }
-
   const mapUv = (vtIdx) => {
     if (vtIdx < 0 || vtIdx >= obj.uvs.length || !mat) return [Math.floor(texW / 2), Math.floor(texH / 2)];
     const uv = obj.uvs[vtIdx];
@@ -697,7 +754,7 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
     return [u, v];
   };
 
-  for (const f of facesToEmit) {
+  for (const f of welded.faces) {
     const p0 = mb.verts[f.a.v], p1 = mb.verts[f.b.v], p2 = mb.verts[f.c.v];
     const ex = p1[0] - p0[0], ey = p1[1] - p0[1], ez = p1[2] - p0[2];
     const fx = p2[0] - p0[0], fy = p2[1] - p0[1], fz = p2[2] - p0[2];
@@ -710,15 +767,14 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
     const avgR = (c0[0] + c1[0] + c2[0]) / 3;
     const avgG = (c0[1] + c1[1] + c2[1]) / 3;
     const avgB = (c0[2] + c1[2] + c2[2]) / 3;
-    const shade = 128 + (-ny) * 18 + Math.abs(nz) * 10;
+    const shade = 132 + (-ny) * 18 + Math.abs(nz) * 10;
     const rgb = [
-      clamp(Math.round(shade * (0.45 + 0.65 * avgR)), 78, 178),
-      clamp(Math.round(shade * (0.45 + 0.65 * avgG)), 78, 178),
-      clamp(Math.round(shade * (0.45 + 0.65 * avgB)), 78, 178),
+      clamp(Math.round(shade * (0.48 + 0.62 * avgR)), 82, 182),
+      clamp(Math.round(shade * (0.48 + 0.62 * avgG)), 82, 182),
+      clamp(Math.round(shade * (0.48 + 0.62 * avgB)), 82, 182),
     ];
 
     const uv0 = mapUv(f.a.vt), uv1 = mapUv(f.b.vt), uv2 = mapUv(f.c.vt);
-    // Check if center UV pixel is alpha cutout (only make cutout faces double-sided to save OT budget)
     let isCutout = false;
     if (hasAlpha) {
       const mu = Math.round((uv0[0] + uv1[0] + uv2[0]) / 3);
@@ -733,7 +789,7 @@ function buildCrash3ObjMeshAndTex(objPrefix, {
     });
   }
 
-  return { mb, tex, origVerts: obj.verts.length, outVerts: mb.verts.length, outFaces: mb.faces.length, bboxDiv };
+  return { mb, tex, origVerts: obj.verts.length, outVerts: mb.verts.length, outFaces: mb.faces.length, bboxDiv, hasAlpha };
 }
 
 // ============================================================================
@@ -784,10 +840,10 @@ function compileCrash3WalkingCharPsx(objPrefix, modelName, outPath, opts = {}) {
     rollDeg = 4.5,
     texW = 64,
     texH = 64,
-    bpp = 4,
+    bpp = 8,
     brighten = 1.15,
-    maxVerts = 148,
-    maxFaces = 220,
+    maxVerts = 152,
+    maxFaces = 225,
   } = opts;
 
   const built = buildCrash3ObjMeshAndTex(objPrefix, {
@@ -893,10 +949,12 @@ function buildCollectibleEvilVillainSpec(objPrefix, hashName, { mode = 'g4', tar
     centerY: mode === 'g5' ? 0 : null,
     bboxDiv: 1,
     texW: 64,
-    texH: 64, // compact 64x64 8bpp (4 KB!) keeps _o.psx ultra-lean for PS1 RAM & VRAM!
+    texH: 64, // compact 64x64 8bpp (4.6 KB!) keeps _o.psx ultra-lean & crisp 256-color for PS1 RAM & VRAM!
+    bpp: 8,
     yawDeg,
     brighten: 1.18,
-    maxFaces: 360,
+    maxVerts: 136,
+    maxFaces: 196,
   });
   return {
     hash: nsHash(hashName),
@@ -1503,10 +1561,14 @@ function extractFloorTriangles(geoPsxBuf) {
       const fl = geoPsxBuf.readUInt16LE(fp);
       const flen = geoPsxBuf.readUInt16LE(fp + 2);
       const ni = geoPsxBuf.readUInt16LE(fp + 12);
-      // Skip invisible bounding faces (0x0083) and pure vertical walls (|ny| < 0.65)
-      if (fl !== 0x0083 && ni < nc) {
-        const ny = Math.abs(geoPsxBuf.readInt16LE(nOff + ni * 8 + 2)) / 4096;
-        if (ny >= 0.65) {
+      const sf = geoPsxBuf.readUInt16LE(fp + 14);
+      // ONLY true solid visible skateable floors:
+      //   - exclude invisible bounds/triggers (fl & 0x0080)
+      //   - exclude non-collidable deco/water planes (sf & 1) and kill/trigger planes (sf & 2)
+      //   - require upward-facing normal (ny <= -0.65 in THPS2 -Y-up space; excludes ceilings & vertical walls!)
+      if ((fl & 0x0080) === 0 && (sf & 0x0003) === 0 && ni < nc) {
+        const ny = geoPsxBuf.readInt16LE(nOff + ni * 8 + 2) / 4096;
+        if (ny <= -0.65) {
           const i0 = geoPsxBuf[fp + 4], i1 = geoPsxBuf[fp + 5], i2 = geoPsxBuf[fp + 6], i3 = geoPsxBuf[fp + 7];
           const a = getV(i0), b = getV(i1), c = getV(i2);
           tris.push([a, b, c]);
@@ -1520,6 +1582,33 @@ function extractFloorTriangles(geoPsxBuf) {
     }
   }
   return tris;
+}
+
+function findFloorYStrict(floorTris, x, z, refY, maxVerticalDelta = 650, label = '') {
+  let bestY = null, bestErr = 1e12;
+  for (let i = 0; i < floorTris.length; i++) {
+    const [a, b, c] = floorTris[i];
+    const minX = Math.min(a[0], b[0], c[0]), maxX = Math.max(a[0], b[0], c[0]);
+    if (x < minX || x > maxX) continue;
+    const minZ = Math.min(a[2], b[2], c[2]), maxZ = Math.max(a[2], b[2], c[2]);
+    if (z < minZ || z > maxZ) continue;
+    const denom = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(denom) < 1e-4) continue;
+    const w0 = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / denom;
+    const w1 = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / denom;
+    const w2 = 1 - w0 - w1;
+    if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
+    const y = w0 * a[1] + w1 * b[1] + w2 * c[1];
+    const err = Math.abs(y - refY);
+    if (err <= maxVerticalDelta && err < bestErr) {
+      bestErr = err;
+      bestY = Math.round(y);
+    }
+  }
+  if (bestY === null) {
+    throw new Error(`findFloorYStrict MISS ${label ? `[${label}] ` : ''}em (${x}, ${z}) refY=${refY} +/-${maxVerticalDelta} — sem piso solido skateavel!`);
+  }
+  return bestY;
 }
 
 function findFloorYAt(floorTris, x, z, refY, maxVerticalDelta = 900) {
@@ -1647,9 +1736,9 @@ function rebuildType4Preloads(t4Buf, { oldPrefix, newPrefix, stripCars = true, e
   return Buffer.concat(outParts);
 }
 
-function rebuildType15Prefix(t15Buf, oldPrefix, newPrefix, stripCars = true) {
-  // Rewrite Type 15 (2P AutoExec): replace OldPrefix_L2 -> NewPrefix_L, OldPrefix_O2 -> NewPrefix_O
-  // (shares reskinned 1P _l.psx/_o.psx, saving >2 MB and preventing missing _o2.psx in 2P Split-Screen!)
+function rebuildType15Prefix(t15Buf, oldPrefix, newPrefix, stripCars = true, { keepL2 = false, keepO2 = false } = {}) {
+  // Rewrite Type 15 (2P AutoExec): preserves lightweight _L2 / _O2 when present so 2P Split-Screen
+  // matches exact vanilla 2P Heap[1] RAM budget (ZERO OOM panic in 2P Split-Screen!).
   const outParts = [Buffer.from([0x0F, 0x00])];
   let p = 2;
   const oldLo = oldPrefix.toLowerCase();
@@ -1673,8 +1762,8 @@ function rebuildType15Prefix(t15Buf, oldPrefix, newPrefix, stripCars = true) {
       if ((op === 0x007E || op === 0x008E) && s.toLowerCase().startsWith(oldLo)) {
         let suf = s.slice(oldPrefix.length);
         const sufLo = suf.toLowerCase();
-        if (sufLo === '_l2') suf = '_L';
-        else if (sufLo === '_o2') suf = '_O';
+        if (sufLo === '_l2') suf = keepL2 ? '_L2' : '_L';
+        else if (sufLo === '_o2') suf = keepO2 ? '_O2' : '_O';
         s = newPrefix + suf;
       }
       const opB = Buffer.alloc(2); opB.writeUInt16LE(op, 0);
@@ -1796,6 +1885,10 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
     oldPrefix, newPrefix,
     walkerPreloads = [],
     stripOldCars = true,
+    stripVanillaShatter5 = true,
+    disableTriggerHashes = [],
+    keepL2 = false,
+    keepO2 = false,
     walkerLoops = [],
     g4Villains = [],
     extraPickups = [],
@@ -1829,13 +1922,42 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
       }
       nodes[i] = rebuildType4Preloads(nodes[i], { oldPrefix, newPrefix, stripCars: stripOldCars, extraPreloads: walkerPreloads, fogBgr });
     } else if (t === 15) {
-      nodes[i] = rebuildType15Prefix(nodes[i], oldPrefix, newPrefix, stripOldCars);
+      nodes[i] = rebuildType15Prefix(nodes[i], oldPrefix, newPrefix, stripOldCars, { keepL2, keepO2 });
     } else if (t === 8) {
       nodes[i] = rewriteType8LevelPrefix(nodes[i], origOffs[i] & 3, oldPrefix, newPrefix);
+    } else if (t === 6 && disableTriggerHashes.length > 0) {
+      // Neuter unwanted vanilla level boundary teleport triggers (e.g. Chopper Drop Dock End wall 0x5060165a!)
+      let matched = false;
+      for (const h of disableTriggerHashes) {
+        const hb = Buffer.alloc(4); hb.writeUInt32LE(h >>> 0, 0);
+        if (nodes[i].indexOf(hb) >= 0) { matched = true; break; }
+      }
+      if (matched) {
+        nodes[i] = Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+      }
     }
   }
 
   patchEnvInRestartOrT4(nodes, { drawDist, fogBgr, clearRgb });
+
+  // Strip pre-existing vanilla shatterType=5 (0x4309 0x0005 -> 0x4309 0x0001) BEFORE appending our 5 Evil Villains
+  // so EVERY special world has strictly exact G4 = 5/5 Evil Villains (prevents skven's 2 vanilla shatter=5 props!)
+  if (stripVanillaShatter5) {
+    for (let i = 0; i < termIdx; i++) {
+      if (nodes[i].readUInt16LE(0) === 1) {
+        const nl = nodes[i].readUInt16LE(6);
+        const posRel = ((origOffs[i] + 12 + nl * 2 + 3) & ~3) - origOffs[i];
+        const scStart = posRel + 18;
+        if (scStart >= 30) {
+          for (let p = scStart; p + 4 <= nodes[i].length; p += 2) {
+            if (nodes[i].readUInt16LE(p) === 0x4309 && nodes[i].readUInt16LE(p + 2) === 0x0005) {
+              nodes[i].writeUInt16LE(0x0001, p + 2);
+            }
+          }
+        }
+      }
+    }
+  }
 
   let gapPatched = 0;
   if (gapRemap && gapRemap.size > 0) {
@@ -2112,6 +2234,297 @@ function buildBmp8bpp(rgba, w, h, outPath) {
   return out;
 }
 
+function decodePsxTexturesByHash(psxBuf, targetMap = new Map()) {
+  const info = psxLib.parsePsxStructure(psxBuf);
+  let mp = info.ptrMeta;
+  while (mp + 4 <= psxBuf.length) {
+    const t = psxBuf.readUInt32LE(mp); mp += 4;
+    if (t === 0xFFFFFFFF) break;
+    mp += 4 + psxBuf.readUInt32LE(mp);
+  }
+  mp += info.numMeshes * 4;
+  if (mp + 4 > psxBuf.length) return targetMap;
+  const numTexRefs = psxBuf.readUInt32LE(mp); mp += 4;
+  const texHashes = [];
+  for (let i = 0; i < numTexRefs && mp + 4 <= psxBuf.length; i++) {
+    texHashes.push(psxBuf.readUInt32LE(mp)); mp += 4;
+  }
+  if (mp + 4 > psxBuf.length) return targetMap;
+  const numPal16 = psxBuf.readUInt32LE(mp); mp += 4;
+  const pal16 = new Map();
+  for (let i = 0; i < numPal16 && mp + 36 <= psxBuf.length; i++) {
+    pal16.set(psxBuf.readUInt32LE(mp), mp + 4); mp += 36;
+  }
+  if (mp + 4 > psxBuf.length) return targetMap;
+  const numPal256 = psxBuf.readUInt32LE(mp); mp += 4;
+  const pal256 = new Map();
+  for (let i = 0; i < numPal256 && mp + 516 <= psxBuf.length; i++) {
+    pal256.set(psxBuf.readUInt32LE(mp), mp + 4); mp += 516;
+  }
+  if (mp + 4 > psxBuf.length) return targetMap;
+  const numTex = psxBuf.readUInt32LE(mp); mp += 4;
+  const texOffs = [];
+  for (let i = 0; i < numTex && mp + 4 <= psxBuf.length; i++) {
+    texOffs.push(psxBuf.readUInt32LE(mp)); mp += 4;
+  }
+  for (let i = 0; i < texOffs.length; i++) {
+    const to = texOffs[i];
+    if (to + 20 > psxBuf.length) continue;
+    const palSize = psxBuf.readUInt32LE(to + 4);
+    const palId = psxBuf.readUInt32LE(to + 8);
+    const ti = psxBuf.readUInt32LE(to + 12);
+    const w = psxBuf.readUInt16LE(to + 16), h = psxBuf.readUInt16LE(to + 18);
+    const pOff = (palSize === 256) ? pal256.get(palId) : pal16.get(palId);
+    if (pOff === undefined || w === 0 || h === 0) continue;
+    const stride = (palSize === 256) ? ((w + 3) & ~3) : ((Math.ceil(w / 2) + 3) & ~3);
+    const rgba = Buffer.alloc(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      const rOff = to + 20 + y * stride;
+      for (let x = 0; x < w; x++) {
+        let ci = 0;
+        if (palSize === 256) ci = psxBuf[rOff + x];
+        else {
+          const b = psxBuf[rOff + (x >> 1)];
+          ci = (x & 1) ? ((b >> 4) & 0xF) : (b & 0xF);
+        }
+        const v = psxBuf.readUInt16LE(pOff + ci * 2);
+        const di = (y * w + x) * 4;
+        if (v === 0x7C1F || v === 0x0000) {
+          rgba[di + 3] = 0;
+        } else {
+          const [r, g, b] = bgr555ToRgb(v);
+          rgba[di] = r; rgba[di + 1] = g; rgba[di + 2] = b; rgba[di + 3] = 255;
+        }
+      }
+    }
+    const hash = texHashes[ti] || 0;
+    if (hash) targetMap.set(hash, { w, h, rgba });
+  }
+  return targetMap;
+}
+
+function parseLevelForRender(levelBuf, texByHash) {
+  const metaOff = levelBuf.readUInt32LE(4);
+  const numObjs = levelBuf.readUInt32LE(8);
+  const objs = [];
+  let p = 12;
+  for (let i = 0; i < numObjs; i++) {
+    objs.push({
+      x: levelBuf.readInt32LE(p + 4) >> 12,
+      y: levelBuf.readInt32LE(p + 8) >> 12,
+      z: levelBuf.readInt32LE(p + 12) >> 12,
+      meshIdx: levelBuf.readUInt16LE(p + 22),
+    });
+    p += 36;
+  }
+  const numMeshes = levelBuf.readUInt32LE(p); p += 4;
+  const meshOffs = [];
+  for (let i = 0; i < numMeshes; i++) { meshOffs.push(levelBuf.readUInt32LE(p)); p += 4; }
+
+  let mp = metaOff;
+  const rgbs = [];
+  while (mp + 4 <= levelBuf.length) {
+    const tag = levelBuf.readUInt32LE(mp);
+    if (tag === 0xFFFFFFFF) { mp += 4; break; }
+    const len = levelBuf.readUInt32LE(mp + 4);
+    if (tag === 0x73424752) {
+      for (let i = 0; i < (len >> 2); i++) {
+        rgbs.push([levelBuf[mp + 8 + i * 4], levelBuf[mp + 8 + i * 4 + 1], levelBuf[mp + 8 + i * 4 + 2]]);
+      }
+    }
+    mp += 8 + len;
+  }
+  mp += numMeshes * 4;
+  const nRefs = (mp + 4 <= levelBuf.length) ? levelBuf.readUInt32LE(mp) : 0; mp += 4;
+  const texList = [];
+  for (let i = 0; i < nRefs && mp + 4 <= levelBuf.length; i++) {
+    texList.push(texByHash.get(levelBuf.readUInt32LE(mp)) || null);
+    mp += 4;
+  }
+
+  const meshes = [];
+  for (const obj of objs) {
+    if (obj.meshIdx >= numMeshes) continue;
+    let o = meshOffs[obj.meshIdx];
+    const nv = levelBuf.readUInt16LE(o + 2), nn = levelBuf.readUInt16LE(o + 4), np = levelBuf.readUInt16LE(o + 6);
+    o += 28;
+    const verts = [];
+    for (let i = 0; i < nv; i++) {
+      verts.push([obj.x + levelBuf.readInt16LE(o), obj.y + levelBuf.readInt16LE(o + 2), obj.z + levelBuf.readInt16LE(o + 4)]);
+      o += 8;
+    }
+    o += nn * 8;
+    const faces = [];
+    for (let i = 0; i < np; i++) {
+      const fl = levelBuf.readUInt16LE(o), sz = levelBuf.readUInt16LE(o + 2);
+      if ((fl & 0x0080) === 0 && (fl & 0x0001) && sz >= 28) {
+        const isTri = (fl & 0x0010) !== 0;
+        const v = [levelBuf[o + 4], levelBuf[o + 5], levelBuf[o + 6], levelBuf[o + 7]];
+        const c = [levelBuf[o + 8], levelBuf[o + 9], levelBuf[o + 10], levelBuf[o + 11]];
+        const ti = levelBuf.readUInt32LE(o + 16);
+        const uv = [
+          levelBuf[o + 20], levelBuf[o + 21], levelBuf[o + 22], levelBuf[o + 23],
+          levelBuf[o + 24], levelBuf[o + 25], levelBuf[o + 26], levelBuf[o + 27],
+        ];
+        faces.push({ isTri, v, c, ti, uv });
+      }
+      o += sz;
+    }
+    meshes.push({ verts, faces });
+  }
+  return { meshes, texList, rgbs };
+}
+
+function renderPsxView(scene, theme, camPos, lookAt, width, height, fovDeg = 78) {
+  const rgba = makePanoramicSkyRgba(width, height, theme.skyStops, theme.skyOpts || {});
+  const zbuf = new Float32Array(width * height).fill(1e9);
+  const fogRgb = theme.skyStops[theme.skyStops.length - 1][1];
+  const fogFar = (theme.drawDist && theme.drawDist.far) ? Math.max(7500, theme.drawDist.far * 1.15) : 9500;
+
+  let fx = lookAt[0] - camPos[0], fy = lookAt[1] - camPos[1], fz = lookAt[2] - camPos[2];
+  const flen = Math.hypot(fx, fy, fz) || 1;
+  fx /= flen; fy /= flen; fz /= flen;
+  const up = [0, -1, 0];
+  let rx = up[1] * fz - up[2] * fy, ry = up[2] * fx - up[0] * fz, rz = up[0] * fy - up[1] * fx;
+  const rlen = Math.hypot(rx, ry, rz) || 1;
+  rx /= rlen; ry /= rlen; rz /= rlen;
+  const ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;
+  const focal = (width * 0.5) / Math.tan((fovDeg * Math.PI) / 360);
+
+  const toCam = (p) => {
+    const dx = p[0] - camPos[0], dy = p[1] - camPos[1], dz = p[2] - camPos[2];
+    return [dx * rx + dy * ry + dz * rz, dx * ux + dy * uy + dz * uz, dx * fx + dy * fy + dz * fz];
+  };
+  const proj = (c) => [width * 0.5 + (c[0] * focal) / c[2], height * 0.5 - (c[1] * focal) / c[2], c[2]];
+
+  const rasterTri = (p0, p1, p2, uv0, uv1, uv2, tex, lit) => {
+    const c0 = toCam(p0), c1 = toCam(p1), c2 = toCam(p2);
+    if (c0[2] < 32 || c1[2] < 32 || c2[2] < 32) return;
+    if (c0[2] > fogFar * 1.6 && c1[2] > fogFar * 1.6 && c2[2] > fogFar * 1.6) return;
+    const s0 = proj(c0), s1 = proj(c1), s2 = proj(c2);
+    const minX = Math.max(0, Math.floor(Math.min(s0[0], s1[0], s2[0])));
+    const maxX = Math.min(width - 1, Math.ceil(Math.max(s0[0], s1[0], s2[0])));
+    const minY = Math.max(0, Math.floor(Math.min(s0[1], s1[1], s2[1])));
+    const maxY = Math.min(height - 1, Math.ceil(Math.max(s0[1], s1[1], s2[1])));
+    if (minX > maxX || minY > maxY) return;
+    const area = (s1[0] - s0[0]) * (s2[1] - s0[1]) - (s2[0] - s0[0]) * (s1[1] - s0[1]);
+    if (Math.abs(area) < 0.25) return;
+    const invA = 1 / area;
+    const iz0 = 1 / s0[2], iz1 = 1 / s1[2], iz2 = 1 / s2[2];
+    for (let y = minY; y <= maxY; y++) {
+      const py = y + 0.5;
+      for (let x = minX; x <= maxX; x++) {
+        const px = x + 0.5;
+        const w0 = ((s1[0] - px) * (s2[1] - py) - (s2[0] - px) * (s1[1] - py)) * invA;
+        const w1 = ((s2[0] - px) * (s0[1] - py) - (s0[0] - px) * (s2[1] - py)) * invA;
+        const w2 = 1 - w0 - w1;
+        if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+        const iz = w0 * iz0 + w1 * iz1 + w2 * iz2;
+        if (iz <= 0) continue;
+        const z = 1 / iz;
+        const pi = y * width + x;
+        if (z >= zbuf[pi]) continue;
+        const u = clamp(Math.floor((w0 * uv0[0] * iz0 + w1 * uv1[0] * iz1 + w2 * uv2[0] * iz2) * z), 0, tex.w - 1);
+        const v = clamp(Math.floor((w0 * uv0[1] * iz0 + w1 * uv1[1] * iz1 + w2 * uv2[1] * iz2) * z), 0, tex.h - 1);
+        const ti = (v * tex.w + u) * 4;
+        if (tex.rgba[ti + 3] < 128) continue;
+        zbuf[pi] = z;
+        const fogK = clamp((z - fogFar * 0.48) / (fogFar * 0.85), 0, 0.55);
+        const r = clamp(tex.rgba[ti] * lit[0], 0, 255);
+        const g = clamp(tex.rgba[ti + 1] * lit[1], 0, 255);
+        const b = clamp(tex.rgba[ti + 2] * lit[2], 0, 255);
+        const di = pi * 4;
+        rgba[di]     = clamp(Math.round(lerp(r, fogRgb[0], fogK)), 0, 255);
+        rgba[di + 1] = clamp(Math.round(lerp(g, fogRgb[1], fogK)), 0, 255);
+        rgba[di + 2] = clamp(Math.round(lerp(b, fogRgb[2], fogK)), 0, 255);
+        rgba[di + 3] = 255;
+      }
+    }
+  };
+
+  for (const m of scene.meshes) {
+    for (const f of m.faces) {
+      const tex = scene.texList[f.ti];
+      if (!tex) continue;
+      const cRgb = scene.rgbs[f.c[0]] || [142, 138, 132];
+      const lit = [clamp(cRgb[0] / 118, 0.45, 1.38), clamp(cRgb[1] / 118, 0.45, 1.38), clamp(cRgb[2] / 118, 0.45, 1.38)];
+      const p0 = m.verts[f.v[0]], p1 = m.verts[f.v[1]], p2 = m.verts[f.v[2]];
+      if (!p0 || !p1 || !p2) continue;
+      rasterTri(p0, p1, p2, [f.uv[0], f.uv[1]], [f.uv[2], f.uv[3]], [f.uv[4], f.uv[5]], tex, lit);
+      if (!f.isTri) {
+        const p3 = m.verts[f.v[3]];
+        if (p3) rasterTri(p1, p3, p2, [f.uv[2], f.uv[3]], [f.uv[6], f.uv[7]], [f.uv[4], f.uv[5]], tex, lit);
+      }
+    }
+  }
+  return rgba;
+}
+
+function buildThps2BmpFromRgba(rgba, srcW, srcH, outBmpPath, width, height) {
+  fs.mkdirSync(path.dirname(outBmpPath), { recursive: true });
+  const srcPng = outBmpPath + '.src.png';
+  const palPng = outBmpPath + '.pal.png';
+  const rawBmp = outBmpPath + '.raw.bmp';
+  psxLib.writePng(srcPng, srcW, srcH, rgba);
+  const vfBase = `scale=${width}:${height}:flags=lanczos,drawbox=x=0:y=0:w=${width}:h=${height}:color=0x101018:t=1`;
+  const r1 = spawnSync(FFMPEG, [
+    '-y', '-loglevel', 'error', '-i', srcPng,
+    '-vf', `${vfBase},palettegen=max_colors=256:reserve_transparent=0:stats_mode=single`,
+    palPng,
+  ]);
+  if (r1.status !== 0) throw new Error(`ffmpeg palettegen failed: ${r1.stderr?.toString()}`);
+  const r2 = spawnSync(FFMPEG, [
+    '-y', '-loglevel', 'error', '-i', srcPng, '-i', palPng,
+    '-lavfi', `${vfBase} [x]; [x][1:v] paletteuse=dither=floyd_steinberg`,
+    '-pix_fmt', 'pal8', '-f', 'image2', rawBmp,
+  ]);
+  if (r2.status !== 0) throw new Error(`ffmpeg paletteuse failed: ${r2.stderr?.toString()}`);
+
+  const b = fs.readFileSync(rawBmp);
+  const offBits = b.readUInt32LE(10);
+  const w = b.readInt32LE(18), h = b.readInt32LE(22), bpp = b.readUInt16LE(28);
+  if (w !== width || Math.abs(h) !== height || bpp !== 8) {
+    throw new Error(`BMP verify failed for ${outBmpPath}: got ${w}x${h} ${bpp}bpp`);
+  }
+  const stride = (width + 3) & ~3;
+  const imgSize = stride * height;
+  const out = Buffer.alloc(1078 + imgSize);
+  out.write('BM', 0, 'ascii');
+  out.writeUInt32LE(out.length, 2);
+  out.writeUInt32LE(1078, 10);
+  out.writeUInt32LE(40, 14);
+  out.writeInt32LE(width, 18);
+  out.writeInt32LE(height, 22);
+  out.writeUInt16LE(1, 26);
+  out.writeUInt16LE(8, 28);
+  out.writeUInt32LE(0, 30);
+  out.writeUInt32LE(imgSize, 34);
+  out.writeUInt32LE(256, 46);
+  b.copy(out, 54, 54, 54 + Math.min(1024, offBits - 54));
+  if (h > 0) {
+    b.copy(out, 1078, offBits, offBits + imgSize);
+  } else {
+    for (let y = 0; y < height; y++) {
+      b.copy(out, 1078 + y * stride, offBits + (height - 1 - y) * stride, offBits + (height - y) * stride);
+    }
+  }
+  fs.writeFileSync(outBmpPath, out);
+  for (const tmp of [srcPng, palPng, rawBmp]) { try { fs.unlinkSync(tmp); } catch {} }
+  return out;
+}
+
+function renderLevelPreviewBmpPair(geoBuf, lPsxBuf, theme, camRend, camLevl, rendOutPath, levlOutPath) {
+  const texByHash = decodePsxTexturesByHash(lPsxBuf, new Map());
+  decodePsxTexturesByHash(geoBuf, texByHash); // also include embedded textures (skh51.psx!)
+  const scene = parseLevelForRender(geoBuf, texByHash);
+  const rgbaRend = renderPsxView(scene, theme, camRend.pos, camRend.look, 352, 96, camRend.fov || 78);
+  const rgbaLevl = renderPsxView(scene, theme, camLevl.pos, camLevl.look, 424, 104, camLevl.fov || 80);
+  return {
+    rendBmp: buildThps2BmpFromRgba(rgbaRend, 352, 96, rendOutPath, 176, 48),
+    levlBmp: buildThps2BmpFromRgba(rgbaLevl, 424, 104, levlOutPath, 212, 52),
+  };
+}
+
 function buildSpecialLevelBmpPair(theme, rendOutPath, levlOutPath) {
   const swatches = loadCrash3TpagSwatches(theme.tpagPrefixes, 4);
   const accentSw = swatches[0].rgba64;
@@ -2141,11 +2554,12 @@ function buildSpecialLevelBmpPair(theme, rendOutPath, levlOutPath) {
 module.exports = {
   ROOT, C3_BASE, SHEETS_DIR, OBJ_DIR, BACKUP_DIR,
   clamp, lerp, nsHash,
-  getOriginalWadFile, decodePngRgba, resizeRgba, cropResizeRgba, makeSeamlessBlend,
+  getOriginalWadFile, decodePngRgba, resizeRgba, cropResizeRgba, makeSeamlessBlend, dilateOpaqueRgba,
   rgbToPs1Bgr555Opaque, bgr555ToRgb, make4BitTex, make8BitTex,
   PsxMeshBuilder, loadCrash3ObjByPrefix, weldVerticesToLimit,
   compileCrash3WalkingCharPsx, buildCollectibleEvilVillainSpec, buildSecretColoredGemSpec,
   injectModelsAndSkyIntoObjPsx, loadCrash3TpagSwatches, makePanoramicSkyRgba, reskinLevelPsx,
-  extractFloorTriangles, findFloorYAt, upgradeTrgForSpecialLevel,
+  extractFloorTriangles, findFloorYAt, findFloorYStrict, upgradeTrgForSpecialLevel,
+  decodePsxTexturesByHash, parseLevelForRender, renderPsxView, buildThps2BmpFromRgba, renderLevelPreviewBmpPair,
   buildBmp8bpp, buildSpecialLevelBmpPair,
 };

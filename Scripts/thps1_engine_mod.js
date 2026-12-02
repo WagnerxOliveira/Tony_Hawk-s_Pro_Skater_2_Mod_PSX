@@ -419,7 +419,7 @@ const THPS1_DEFS = [
       return {
         id: w.id, name: w.name, loc: m.loc, vab: m.vab, isComp: 0, trg: `${w.trgPrefix}_T`,
         rend: w.rendBmp, levl: w.levlBmp, globeLon: m.lon, globeLat: m.lat,
-        lightFrom: m.lightFrom, primBufDelta: w.primBufDelta,
+        lightFrom: m.lightFrom, primBufDelta: w.primBufDelta, primBufDelta2P: w.primBufDelta2P || -28000,
         gapMin: w.gapBase, gapMax: w.gapBase + 99,
         scores: [s0, s1, s2], par: [20000, 7000, 3000],
         goals: [
@@ -429,7 +429,7 @@ const THPS1_DEFS = [
           { type: 1, p1: 0,      p2: 0,                        text: 'Formar C-R-A-S-H',                         cash: 600 },
           { type: 4, p1: 5,      p2: w.g4Villain.short.toUpperCase(), text: w.g4Villain.label,                   cash: 800 },
           { type: 3, p1: g5Hash, p2: w.g5Villain.short.toUpperCase(), text: w.g5Villain.label,                   cash: 900 },
-          { type: 5, p1: 0,      p2: 'Kickflip',               text: `Kickflip ${w.gaps[0].name}`,               cash: 850 },
+          { type: 5, p1: 0,      p2: w.g6Trick || 'Kickflip',  text: `${w.g6Trick || 'Kickflip'} ${w.gaps[0].name}`, cash: 850 },
           { type: 2, p1: 0,      p2: '3 GAPS CRASH',           text: `3 Gaps ${w.shortName}`,                    cash: 950 },
           { type: 6, p1: 0,      p2: 0,                        text: w.secretGem.label,                          cash: 1000 },
           { type: 7, p1: 0,      p2: 0,                        text: `100% ${w.shortName}!`,                     cash: 1800 },
@@ -471,9 +471,9 @@ const THPS1_GAPS = [
   { f0: 19, gt: 1, gapId:  3311, pts: 300, name: '[CANTEIRO DA FUGA]'  },
   { f0: 19, gt: 1, gapId:  3314, pts: 500, name: '[RAMPA DO HABEAS]'   },
   { f0: 19, gt: 1, gapId:  3320, pts: 500, name: '[KICKER DO INDULTO]' },
-  // [20..29] ALL 40 Special Crash 3 Gaps (4 per world, exact match to SPECIAL_WORLDS_CATALOG!)
+  // [20..29] ALL 40 Special Crash 3 Gaps (4 per world, exact retail f0 cancellation mask per gap!)
   ...SPECIAL_WORLDS_CATALOG.flatMap((w) => w.gaps.map((g, gi) => ({
-    f0: gi === 0 ? 25 : 19,
+    f0: g.f0 !== undefined ? g.f0 : (gi === 0 ? 25 : 19),
     gt: gi === 0 ? 2 : 1,
     gapId: g.id,
     pts: Math.min(g.pts, 1000),
@@ -693,6 +693,13 @@ function buildThps1ResidentBlock() {
     const baseOff = i * 0x174;
     ext30.writeUInt32LE(req.cash >>> 0, baseOff + 0x44);
     ext30.writeUInt32LE(req.medals >>> 0, baseOff + 0x48);
+    // Compensate NewHeapStart +22.5 KB (0x800EC000 -> 0x800F1800) AND Crash B. (+23 KB skater) across ALL 11 THPS2 levels
+    // by trimming primBufDelta1P (+0x50) by -28,000 (clamped >= -52,000 -> >=44.2 KB/frame!) and 2P (+0x54) by -24,000
+    // (clamped >= -48,000 -> >=48.1 KB/frame!), restoring +56 KB Heap[1] so School II, NY City, Philadelphia & Bullring never OOM!
+    const origP1 = ext30.readInt32LE(baseOff + 0x50);
+    const origP2 = ext30.readInt32LE(baseOff + 0x54);
+    ext30.writeInt32LE(Math.max(-52000, origP1 - 28000), baseOff + 0x50);
+    ext30.writeInt32LE(Math.max(-48000, origP2 - 24000), baseOff + 0x54);
   }
 
   for (const def of THPS1_DEFS) {
@@ -722,8 +729,10 @@ function buildThps1ResidentBlock() {
     ext30.writeUInt32LE(req.cash >>> 0,            dstOff + 0x44);
     ext30.writeUInt32LE(req.medals >>> 0,          dstOff + 0x48);
     ext30.writeUInt32LE(def.isComp ? 1 : 0,        dstOff + 0x4C);
-    ext30.writeInt32LE(def.primBufDelta || 0,      dstOff + 0x50);
-    ext30.writeUInt32LE(0,                         dstOff + 0x54);
+    const p1Delta = (def.id < 20) ? Math.max(-64000, (def.primBufDelta || 0) - 22000) : (def.primBufDelta || 0);
+    const p2Delta = (def.primBufDelta2P !== undefined) ? def.primBufDelta2P : -32000;
+    ext30.writeInt32LE(p1Delta,                    dstOff + 0x50);
+    ext30.writeInt32LE(p2Delta,                    dstOff + 0x54);
     ext30.writeUInt32LE(0,                         dstOff + 0x58);
     ext30.writeUInt32LE(0,                         dstOff + 0x5C);
     ext30.writeInt32LE(-18,                        dstOff + 0x60);
@@ -937,8 +946,10 @@ function assembleSpecialHooksCode() {
   // 1. SpecialCarDispatch (Hook @ SLUS 0x800619FC: s0 = sub - 213 [0..7], s1 = CCar* this)
   a.label('SpecialCarDispatch');
   a.lui(R.v0, 0x800D);
+  a.lw(R.t8, 25204, R.v0);         // g_NumPlayers (0x800D6274 == gp + 14984): guard 2P Split-Screen!
   a.lw(R.v0, 25200, R.v0);         // g_CurrentLevel (0x800D6270)
-  a.nop();
+  a.addiu(R.t9, R.zero, 1);
+  a.bne(R.t8, R.t9, 'scd_orig');   // Only spawn 1P Crash 3 walkers when g_NumPlayers == 1!
   a.addiu(R.v1, R.v0, -20);
   a.sltiu(R.t8, R.v1, 10);         // Special world 20..29?
   a.beq(R.t8, R.zero, 'scd_orig');
@@ -2641,7 +2652,7 @@ function assembleTurboBurstCode() {
   a.sll(R.t5, R.s6, 11);           // allocBytes = nSec * 2048
   a.lui(R.t0, 0x800E);
   a.lw(R.t0, 0x27DC, R.t0);        // g_InPlaySel (bit 0 = inside Skater Select)
-  a.lui(R.t2, 0x0001);             // default 65,536 B (64 KB) gameplay safety margin (fills lw delay!)
+  a.lui(R.t2, 0x0003);             // 196,608 B (192 KB) gameplay safety margin -> zero late-load fragmentation!
   a.andi(R.t0, R.t0, 1);
   a.beq(R.t0, R.zero, 'bco_m_ok');
   a.nop();
@@ -2669,9 +2680,9 @@ function assembleTurboBurstCode() {
   a.sltu(R.t2, R.t6, R.t5);
   a.bne(R.t2, R.zero, 'bco_miss0');
   a.sll(R.a0, R.s6, 11);           // allocBytes = nSec * 2048
-  a.addiu(R.a1, R.zero, 1);
+  a.move(R.a1, R.zero);            // HIGH-END allocation (top-down) -> ZERO trapped 18KB+ low-end Heap[1] holes!
   a.addiu(R.a2, R.zero, 1);
-  a.jal(0x8005515C);               // Mem_Alloc(bytes, 1, 1, 0)
+  a.jal(0x8005515C);               // Mem_Alloc(bytes, 0=HIGH, 1, 0)
   a.move(R.a3, R.zero);
   a.beq(R.v0, R.zero, 'bco_miss0');
   a.move(R.s7, R.v0);              // s7 = buf

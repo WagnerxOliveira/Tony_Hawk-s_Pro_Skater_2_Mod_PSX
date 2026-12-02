@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-01T23:56:25.463Z",
+  "generatedAt": "2026-12-02T03:38:23.718Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
   "kpis": {
     "isoFiles": 51,
-    "isoSectors": 354464,
-    "isoBytes": 833699328,
+    "isoSectors": 355389,
+    "isoBytes": 835874928,
     "chdBytes": 522531822,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
@@ -21,7 +21,7 @@
     "auditScore": "10/10 PASSED"
   },
   "patchManifest": {
-    "generatedAt": "2026-12-01T23:54:27.028Z",
+    "generatedAt": "2026-12-02T00:07:29.648Z",
     "targetGame": "Tony Hawk's Pro Skater 2 (USA) [SLUS-01066]",
     "originalBin": {
       "file": "Tony Hawk's Pro Skater 2.bin",
@@ -34,13 +34,13 @@
       "file": "THPS2_MOD.bin",
       "sizeBytes": 833699328,
       "sectors": 354464,
-      "sha256": "53BC2814C325672BA312CF0365AE5BD273BD10919F3AC0AB90FC7337BEC7FEA6"
+      "sha256": "DF10D13CB98DB65E9486B16B2C5A86613AB459933B97E31732DE12504310BF37"
     },
     "patch": {
       "file": "THPS2_MOD_NTSC-U.xdelta",
-      "sizeBytes": 447944358,
+      "sizeBytes": 447944365,
       "sizeMB": 427.19,
-      "sha256": "7CA5E60D7D737CD06A81C07FC7A2A26D0C7822EEFD292147324E943F1ABADFDD",
+      "sha256": "52FE6DD7FB96542C3F1F47B1ACC71899748AD6A407AFFBE6E6B4A204C5166C74",
       "roundTripVerified": true
     }
   },
@@ -99,7 +99,7 @@
   "toolScripts": [
     {
       "name": "audit_game.js",
-      "bytes": 119232
+      "bytes": 121063
     },
     {
       "name": "build_crash3_music_xa.js",
@@ -107,7 +107,7 @@
     },
     {
       "name": "build_crash3_special_levels.js",
-      "bytes": 63195
+      "bytes": 75779
     },
     {
       "name": "build_iso.js",
@@ -231,11 +231,11 @@
     },
     {
       "name": "patch_random_videos_and_voices.js",
-      "bytes": 163719
+      "bytes": 163761
     },
     {
       "name": "port_thps1_levels.js",
-      "bytes": 51284
+      "bytes": 51874
     },
     {
       "name": "psx_media.js",
@@ -255,11 +255,11 @@
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 27149
+      "bytes": 27207
     },
     {
       "name": "thps1_engine_mod.js",
-      "bytes": 234930
+      "bytes": 236153
     },
     {
       "name": "thps2_build.xml",

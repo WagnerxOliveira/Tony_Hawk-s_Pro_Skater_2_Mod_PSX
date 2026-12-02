@@ -3,8 +3,8 @@
   "levelName": "Colosseum Chaos",
   "trgName": "skcol_t.trg",
   "container": "THPS1.WAD",
-  "offsetHex": "0x00877800",
-  "isoLba": 323565,
+  "offsetHex": "0x009DB000",
+  "isoLba": 324276,
   "version": "2.0",
   "sizeBytes": 42282,
   "numNodes": 1547,
@@ -29,7 +29,8 @@
     "C_CR28A",
     "C_CR28B",
     "C_CR28C",
-    "C_CR28D"
+    "C_CR28D",
+    "SkCol_L2"
   ],
   "bounds": {
     "minX": -8159,
@@ -47,7 +48,7 @@
       "y": -1259,
       "z": 851,
       "trgOff": "0x18C0",
-      "wadOff": "0x008790C0",
+      "wadOff": "0x009DC8C0",
       "links": [
         559,
         1097,
@@ -68,7 +69,7 @@
       "y": -749,
       "z": -680,
       "trgOff": "0x19B0",
-      "wadOff": "0x008791B0",
+      "wadOff": "0x009DC9B0",
       "links": []
     },
     {
@@ -78,7 +79,7 @@
       "y": -902,
       "z": 6141,
       "trgOff": "0x56AC",
-      "wadOff": "0x0087CEAC",
+      "wadOff": "0x009E06AC",
       "links": []
     },
     {
@@ -88,7 +89,7 @@
       "y": -1259,
       "z": 851,
       "trgOff": "0x6520",
-      "wadOff": "0x0087DD20",
+      "wadOff": "0x009E1520",
       "links": []
     },
     {
@@ -98,7 +99,7 @@
       "y": -1259,
       "z": 851,
       "trgOff": "0x679C",
-      "wadOff": "0x0087DF9C",
+      "wadOff": "0x009E179C",
       "links": []
     },
     {
@@ -108,7 +109,7 @@
       "y": -323,
       "z": -883,
       "trgOff": "0x85F0",
-      "wadOff": "0x0087FDF0",
+      "wadOff": "0x009E35F0",
       "links": []
     },
     {
@@ -118,7 +119,7 @@
       "y": -187,
       "z": 5466,
       "trgOff": "0x8D68",
-      "wadOff": "0x00880568",
+      "wadOff": "0x009E3D68",
       "links": []
     }
   ],
@@ -131,7 +132,7 @@
       "y": -1000,
       "z": 6141,
       "trgOff": "0xA334",
-      "wadOff": "0x00881B34"
+      "wadOff": "0x009E5334"
     },
     {
       "node": 1526,
@@ -141,7 +142,7 @@
       "y": -1201,
       "z": 0,
       "trgOff": "0xA34C",
-      "wadOff": "0x00881B4C"
+      "wadOff": "0x009E534C"
     },
     {
       "node": 1527,
@@ -151,7 +152,7 @@
       "y": -1378,
       "z": -5903,
       "trgOff": "0xA364",
-      "wadOff": "0x00881B64"
+      "wadOff": "0x009E5364"
     },
     {
       "node": 1528,
@@ -161,7 +162,7 @@
       "y": -1201,
       "z": 0,
       "trgOff": "0xA37C",
-      "wadOff": "0x00881B7C"
+      "wadOff": "0x009E537C"
     },
     {
       "node": 1529,
@@ -171,17 +172,17 @@
       "y": -1140,
       "z": -6896,
       "trgOff": "0xA394",
-      "wadOff": "0x00881B94"
+      "wadOff": "0x009E5394"
     },
     {
       "node": 1530,
       "subtype": 4,
       "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
-      "x": 2020,
-      "y": -1324,
-      "z": 851,
+      "x": 0,
+      "y": -105,
+      "z": 2400,
       "trgOff": "0xA3AC",
-      "wadOff": "0x00881BAC"
+      "wadOff": "0x009E53AC"
     },
     {
       "node": 1531,
@@ -191,7 +192,7 @@
       "y": -114,
       "z": 4800,
       "trgOff": "0xA3C4",
-      "wadOff": "0x00881BC4"
+      "wadOff": "0x009E53C4"
     },
     {
       "node": 1532,
@@ -201,7 +202,7 @@
       "y": -111,
       "z": 0,
       "trgOff": "0xA3DC",
-      "wadOff": "0x00881BDC"
+      "wadOff": "0x009E53DC"
     },
     {
       "node": 1533,
@@ -211,7 +212,7 @@
       "y": -110,
       "z": -4800,
       "trgOff": "0xA3F4",
-      "wadOff": "0x00881BF4"
+      "wadOff": "0x009E53F4"
     },
     {
       "node": 1534,
@@ -221,17 +222,17 @@
       "y": -263,
       "z": 0,
       "trgOff": "0xA40C",
-      "wadOff": "0x00881C0C"
+      "wadOff": "0x009E540C"
     },
     {
       "node": 1535,
       "subtype": 16,
       "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
       "x": 0,
-      "y": -2217,
+      "y": -2223,
       "z": -8163,
       "trgOff": "0xA424",
-      "wadOff": "0x00881C24"
+      "wadOff": "0x009E5424"
     },
     {
       "node": 1536,
@@ -241,7 +242,7 @@
       "y": -95,
       "z": 2200,
       "trgOff": "0xA43C",
-      "wadOff": "0x00881C3C"
+      "wadOff": "0x009E543C"
     },
     {
       "node": 1537,
@@ -251,7 +252,7 @@
       "y": -95,
       "z": 2200,
       "trgOff": "0xA454",
-      "wadOff": "0x00881C54"
+      "wadOff": "0x009E5454"
     },
     {
       "node": 1538,
@@ -261,7 +262,7 @@
       "y": -309,
       "z": -2200,
       "trgOff": "0xA46C",
-      "wadOff": "0x00881C6C"
+      "wadOff": "0x009E546C"
     },
     {
       "node": 1539,
@@ -271,7 +272,7 @@
       "y": -95,
       "z": -2200,
       "trgOff": "0xA484",
-      "wadOff": "0x00881C84"
+      "wadOff": "0x009E5484"
     },
     {
       "node": 1540,
@@ -281,7 +282,7 @@
       "y": -756,
       "z": 5291,
       "trgOff": "0xA49C",
-      "wadOff": "0x00881C9C"
+      "wadOff": "0x009E549C"
     },
     {
       "node": 1541,
@@ -291,7 +292,7 @@
       "y": -382,
       "z": -1566,
       "trgOff": "0xA4B4",
-      "wadOff": "0x00881CB4"
+      "wadOff": "0x009E54B4"
     },
     {
       "node": 1542,
@@ -301,37 +302,37 @@
       "y": -722,
       "z": -5908,
       "trgOff": "0xA4CC",
-      "wadOff": "0x00881CCC"
+      "wadOff": "0x009E54CC"
     },
     {
       "node": 1543,
       "subtype": 24,
       "label": "Coletável Subtipo 24",
       "x": -8159,
-      "y": -2202,
+      "y": -2208,
       "z": -3,
       "trgOff": "0xA4E4",
-      "wadOff": "0x00881CE4"
+      "wadOff": "0x009E54E4"
     },
     {
       "node": 1544,
       "subtype": 24,
       "label": "Coletável Subtipo 24",
       "x": 8159,
-      "y": -2202,
+      "y": -2208,
       "z": -3,
       "trgOff": "0xA4FC",
-      "wadOff": "0x00881CFC"
+      "wadOff": "0x009E54FC"
     },
     {
       "node": 1545,
       "subtype": 24,
       "label": "Coletável Subtipo 24",
       "x": 0,
-      "y": -2202,
+      "y": -2208,
       "z": 8156,
       "trgOff": "0xA514",
-      "wadOff": "0x00881D14"
+      "wadOff": "0x009E5514"
     }
   ],
   "baddies": [
@@ -342,7 +343,7 @@
       "y": -2040,
       "z": -3400,
       "trgOff": "0x75B8",
-      "wadOff": "0x0087EDB8"
+      "wadOff": "0x009E25B8"
     },
     {
       "node": 1098,
@@ -351,7 +352,7 @@
       "y": -2040,
       "z": -3400,
       "trgOff": "0x767C",
-      "wadOff": "0x0087EE7C"
+      "wadOff": "0x009E267C"
     },
     {
       "node": 1104,
@@ -360,7 +361,7 @@
       "y": 0,
       "z": 6478,
       "trgOff": "0x776C",
-      "wadOff": "0x0087EF6C"
+      "wadOff": "0x009E276C"
     },
     {
       "node": 1105,
@@ -369,7 +370,7 @@
       "y": 0,
       "z": 6253,
       "trgOff": "0x7790",
-      "wadOff": "0x0087EF90"
+      "wadOff": "0x009E2790"
     },
     {
       "node": 1106,
@@ -378,7 +379,7 @@
       "y": 0,
       "z": 6030,
       "trgOff": "0x77B4",
-      "wadOff": "0x0087EFB4"
+      "wadOff": "0x009E27B4"
     },
     {
       "node": 1107,
@@ -387,7 +388,7 @@
       "y": 0,
       "z": 4879,
       "trgOff": "0x77D8",
-      "wadOff": "0x0087EFD8"
+      "wadOff": "0x009E27D8"
     },
     {
       "node": 1108,
@@ -396,7 +397,7 @@
       "y": 0,
       "z": 3696,
       "trgOff": "0x77FC",
-      "wadOff": "0x0087EFFC"
+      "wadOff": "0x009E27FC"
     },
     {
       "node": 1109,
@@ -405,7 +406,7 @@
       "y": 0,
       "z": 1089,
       "trgOff": "0x7820",
-      "wadOff": "0x0087F020"
+      "wadOff": "0x009E2820"
     },
     {
       "node": 1110,
@@ -414,7 +415,7 @@
       "y": 0,
       "z": 141,
       "trgOff": "0x7844",
-      "wadOff": "0x0087F044"
+      "wadOff": "0x009E2844"
     },
     {
       "node": 1111,
@@ -423,7 +424,7 @@
       "y": 0,
       "z": 173,
       "trgOff": "0x7868",
-      "wadOff": "0x0087F068"
+      "wadOff": "0x009E2868"
     },
     {
       "node": 1112,
@@ -432,7 +433,7 @@
       "y": 0,
       "z": -105,
       "trgOff": "0x788C",
-      "wadOff": "0x0087F08C"
+      "wadOff": "0x009E288C"
     },
     {
       "node": 1113,
@@ -441,7 +442,7 @@
       "y": 0,
       "z": -901,
       "trgOff": "0x78B0",
-      "wadOff": "0x0087F0B0"
+      "wadOff": "0x009E28B0"
     },
     {
       "node": 1114,
@@ -450,7 +451,7 @@
       "y": 0,
       "z": -2268,
       "trgOff": "0x78D4",
-      "wadOff": "0x0087F0D4"
+      "wadOff": "0x009E28D4"
     },
     {
       "node": 1115,
@@ -459,7 +460,7 @@
       "y": 0,
       "z": -2652,
       "trgOff": "0x78F8",
-      "wadOff": "0x0087F0F8"
+      "wadOff": "0x009E28F8"
     },
     {
       "node": 1116,
@@ -468,7 +469,7 @@
       "y": 0,
       "z": -5015,
       "trgOff": "0x791C",
-      "wadOff": "0x0087F11C"
+      "wadOff": "0x009E291C"
     },
     {
       "node": 1117,
@@ -477,7 +478,7 @@
       "y": 0,
       "z": -5526,
       "trgOff": "0x7940",
-      "wadOff": "0x0087F140"
+      "wadOff": "0x009E2940"
     },
     {
       "node": 1118,
@@ -486,7 +487,7 @@
       "y": 0,
       "z": -5828,
       "trgOff": "0x7964",
-      "wadOff": "0x0087F164"
+      "wadOff": "0x009E2964"
     },
     {
       "node": 1119,
@@ -495,7 +496,7 @@
       "y": 0,
       "z": -6526,
       "trgOff": "0x7988",
-      "wadOff": "0x0087F188"
+      "wadOff": "0x009E2988"
     },
     {
       "node": 1120,
@@ -504,7 +505,7 @@
       "y": 0,
       "z": -6212,
       "trgOff": "0x79AC",
-      "wadOff": "0x0087F1AC"
+      "wadOff": "0x009E29AC"
     },
     {
       "node": 1121,
@@ -513,7 +514,7 @@
       "y": 0,
       "z": -6010,
       "trgOff": "0x79D0",
-      "wadOff": "0x0087F1D0"
+      "wadOff": "0x009E29D0"
     },
     {
       "node": 1122,
@@ -522,7 +523,7 @@
       "y": 0,
       "z": -5410,
       "trgOff": "0x79F4",
-      "wadOff": "0x0087F1F4"
+      "wadOff": "0x009E29F4"
     },
     {
       "node": 1123,
@@ -531,7 +532,7 @@
       "y": 0,
       "z": -5121,
       "trgOff": "0x7A18",
-      "wadOff": "0x0087F218"
+      "wadOff": "0x009E2A18"
     },
     {
       "node": 1124,
@@ -540,7 +541,7 @@
       "y": 0,
       "z": -4792,
       "trgOff": "0x7A3C",
-      "wadOff": "0x0087F23C"
+      "wadOff": "0x009E2A3C"
     },
     {
       "node": 1125,
@@ -549,7 +550,7 @@
       "y": 0,
       "z": -4009,
       "trgOff": "0x7A60",
-      "wadOff": "0x0087F260"
+      "wadOff": "0x009E2A60"
     },
     {
       "node": 1126,
@@ -558,7 +559,7 @@
       "y": 0,
       "z": -2180,
       "trgOff": "0x7A84",
-      "wadOff": "0x0087F284"
+      "wadOff": "0x009E2A84"
     },
     {
       "node": 1127,
@@ -567,7 +568,7 @@
       "y": 0,
       "z": -287,
       "trgOff": "0x7AA8",
-      "wadOff": "0x0087F2A8"
+      "wadOff": "0x009E2AA8"
     },
     {
       "node": 1128,
@@ -576,7 +577,7 @@
       "y": 0,
       "z": -103,
       "trgOff": "0x7ACC",
-      "wadOff": "0x0087F2CC"
+      "wadOff": "0x009E2ACC"
     },
     {
       "node": 1129,
@@ -585,7 +586,7 @@
       "y": 0,
       "z": 119,
       "trgOff": "0x7AF0",
-      "wadOff": "0x0087F2F0"
+      "wadOff": "0x009E2AF0"
     },
     {
       "node": 1130,
@@ -594,7 +595,7 @@
       "y": 0,
       "z": 2147,
       "trgOff": "0x7B14",
-      "wadOff": "0x0087F314"
+      "wadOff": "0x009E2B14"
     },
     {
       "node": 1131,
@@ -603,7 +604,7 @@
       "y": 0,
       "z": 3081,
       "trgOff": "0x7B38",
-      "wadOff": "0x0087F338"
+      "wadOff": "0x009E2B38"
     },
     {
       "node": 1132,
@@ -612,7 +613,7 @@
       "y": 0,
       "z": 3824,
       "trgOff": "0x7B5C",
-      "wadOff": "0x0087F35C"
+      "wadOff": "0x009E2B5C"
     },
     {
       "node": 1133,
@@ -621,7 +622,7 @@
       "y": 0,
       "z": 5255,
       "trgOff": "0x7B80",
-      "wadOff": "0x0087F380"
+      "wadOff": "0x009E2B80"
     },
     {
       "node": 1134,
@@ -630,7 +631,7 @@
       "y": 0,
       "z": 6128,
       "trgOff": "0x7BA4",
-      "wadOff": "0x0087F3A4"
+      "wadOff": "0x009E2BA4"
     },
     {
       "node": 1135,
@@ -639,7 +640,7 @@
       "y": 0,
       "z": 6480,
       "trgOff": "0x7BC8",
-      "wadOff": "0x0087F3C8"
+      "wadOff": "0x009E2BC8"
     },
     {
       "node": 1136,
@@ -648,7 +649,7 @@
       "y": 0,
       "z": -433,
       "trgOff": "0x7BEC",
-      "wadOff": "0x0087F3EC"
+      "wadOff": "0x009E2BEC"
     },
     {
       "node": 1137,
@@ -657,7 +658,7 @@
       "y": 0,
       "z": -845,
       "trgOff": "0x7C10",
-      "wadOff": "0x0087F410"
+      "wadOff": "0x009E2C10"
     },
     {
       "node": 1138,
@@ -666,7 +667,7 @@
       "y": 0,
       "z": -705,
       "trgOff": "0x7C34",
-      "wadOff": "0x0087F434"
+      "wadOff": "0x009E2C34"
     },
     {
       "node": 1139,
@@ -675,7 +676,7 @@
       "y": 0,
       "z": -572,
       "trgOff": "0x7C58",
-      "wadOff": "0x0087F458"
+      "wadOff": "0x009E2C58"
     },
     {
       "node": 1140,
@@ -684,7 +685,7 @@
       "y": 0,
       "z": -432,
       "trgOff": "0x7C80",
-      "wadOff": "0x0087F480"
+      "wadOff": "0x009E2C80"
     },
     {
       "node": 1141,
@@ -693,7 +694,7 @@
       "y": 0,
       "z": -569,
       "trgOff": "0x7CA4",
-      "wadOff": "0x0087F4A4"
+      "wadOff": "0x009E2CA4"
     },
     {
       "node": 1143,
@@ -702,7 +703,7 @@
       "y": 0,
       "z": -1133,
       "trgOff": "0x7D48",
-      "wadOff": "0x0087F548"
+      "wadOff": "0x009E2D48"
     },
     {
       "node": 1144,
@@ -711,7 +712,7 @@
       "y": 0,
       "z": -432,
       "trgOff": "0x7D6C",
-      "wadOff": "0x0087F56C"
+      "wadOff": "0x009E2D6C"
     },
     {
       "node": 1417,
@@ -720,7 +721,7 @@
       "y": 0,
       "z": -574,
       "trgOff": "0x98AC",
-      "wadOff": "0x008810AC"
+      "wadOff": "0x009E48AC"
     },
     {
       "node": 1500,
@@ -729,7 +730,7 @@
       "y": -3400,
       "z": 0,
       "trgOff": "0x9FFC",
-      "wadOff": "0x008817FC"
+      "wadOff": "0x009E4FFC"
     },
     {
       "node": 1505,
@@ -738,7 +739,7 @@
       "y": 0,
       "z": 0,
       "trgOff": "0xA090",
-      "wadOff": "0x00881890"
+      "wadOff": "0x009E5090"
     },
     {
       "node": 1510,
@@ -747,7 +748,7 @@
       "y": -4400,
       "z": -68,
       "trgOff": "0xA124",
-      "wadOff": "0x00881924"
+      "wadOff": "0x009E5124"
     },
     {
       "node": 1515,
@@ -756,7 +757,7 @@
       "y": -2400,
       "z": 0,
       "trgOff": "0xA1B8",
-      "wadOff": "0x008819B8"
+      "wadOff": "0x009E51B8"
     },
     {
       "node": 1520,
@@ -765,7 +766,7 @@
       "y": -62,
       "z": 3800,
       "trgOff": "0xA24C",
-      "wadOff": "0x00881A4C"
+      "wadOff": "0x009E524C"
     },
     {
       "node": 1521,
@@ -774,7 +775,7 @@
       "y": -62,
       "z": 0,
       "trgOff": "0xA27C",
-      "wadOff": "0x00881A7C"
+      "wadOff": "0x009E527C"
     },
     {
       "node": 1522,
@@ -783,7 +784,7 @@
       "y": -62,
       "z": -3800,
       "trgOff": "0xA2AC",
-      "wadOff": "0x00881AAC"
+      "wadOff": "0x009E52AC"
     },
     {
       "node": 1523,
@@ -792,7 +793,7 @@
       "y": -62,
       "z": 0,
       "trgOff": "0xA2DC",
-      "wadOff": "0x00881ADC"
+      "wadOff": "0x009E52DC"
     },
     {
       "node": 1524,
@@ -801,7 +802,7 @@
       "y": -62,
       "z": 0,
       "trgOff": "0xA30C",
-      "wadOff": "0x00881B0C"
+      "wadOff": "0x009E530C"
     }
   ],
   "railsCount": 673,

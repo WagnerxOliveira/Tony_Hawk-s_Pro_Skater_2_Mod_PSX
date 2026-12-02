@@ -3,10 +3,10 @@
   "levelName": "Cortex Warp Finale",
   "trgName": "skctx_t.trg",
   "container": "THPS1.WAD",
-  "offsetHex": "0x00976800",
-  "isoLba": 324075,
+  "offsetHex": "0x00B1E800",
+  "isoLba": 324923,
   "version": "2.0",
-  "sizeBytes": 40750,
+  "sizeBytes": 40754,
   "numNodes": 1336,
   "counts": {
     "1": 28,
@@ -29,13 +29,15 @@
     "C_CR29A",
     "C_CR29B",
     "C_CR29C",
-    "C_CR29D"
+    "C_CR29D",
+    "SkCtx_L2",
+    "SkCtx_O2"
   ],
   "bounds": {
     "minX": -3187,
     "maxX": 74731,
     "minY": -2400,
-    "maxY": 8400,
+    "maxY": 7300,
     "minZ": -47793,
     "maxZ": 20571
   },
@@ -47,7 +49,7 @@
       "y": 824,
       "z": -46911,
       "trgOff": "0x2A6C",
-      "wadOff": "0x0097926C",
+      "wadOff": "0x00B2126C",
       "links": [
         817
       ]
@@ -59,7 +61,7 @@
       "y": 1198,
       "z": 8229,
       "trgOff": "0x303C",
-      "wadOff": "0x0097983C",
+      "wadOff": "0x00B2183C",
       "links": [
         817
       ]
@@ -71,7 +73,7 @@
       "y": -33,
       "z": 6302,
       "trgOff": "0x3168",
-      "wadOff": "0x00979968",
+      "wadOff": "0x00B21968",
       "links": [
         817
       ]
@@ -83,7 +85,7 @@
       "y": -34,
       "z": -2702,
       "trgOff": "0x3294",
-      "wadOff": "0x00979A94",
+      "wadOff": "0x00B21A94",
       "links": [
         817
       ]
@@ -95,7 +97,7 @@
       "y": 109,
       "z": -64,
       "trgOff": "0x33C0",
-      "wadOff": "0x00979BC0",
+      "wadOff": "0x00B21BC0",
       "links": [
         817
       ]
@@ -107,7 +109,7 @@
       "y": -1,
       "z": 2577,
       "trgOff": "0x6240",
-      "wadOff": "0x0097CA40",
+      "wadOff": "0x00B24A40",
       "links": [
         817
       ]
@@ -118,8 +120,8 @@
       "x": -1210,
       "y": -1,
       "z": 2435,
-      "trgOff": "0x62E0",
-      "wadOff": "0x0097CAE0",
+      "trgOff": "0x62E4",
+      "wadOff": "0x00B24AE4",
       "links": [
         817
       ]
@@ -130,8 +132,8 @@
       "x": 6931,
       "y": 65,
       "z": -2699,
-      "trgOff": "0x7360",
-      "wadOff": "0x0097DB60",
+      "trgOff": "0x7364",
+      "wadOff": "0x00B25B64",
       "links": [
         817
       ]
@@ -142,8 +144,8 @@
       "x": 13254,
       "y": 822,
       "z": -7140,
-      "trgOff": "0x7700",
-      "wadOff": "0x0097DF00",
+      "trgOff": "0x7704",
+      "wadOff": "0x00B25F04",
       "links": [
         817
       ]
@@ -154,8 +156,8 @@
       "x": 13518,
       "y": 822,
       "z": 400,
-      "trgOff": "0x8DBC",
-      "wadOff": "0x0097F5BC",
+      "trgOff": "0x8DC0",
+      "wadOff": "0x00B275C0",
       "links": [
         817
       ]
@@ -166,8 +168,8 @@
       "x": 13077,
       "y": 283,
       "z": -2742,
-      "trgOff": "0x8EA4",
-      "wadOff": "0x0097F6A4",
+      "trgOff": "0x8EA8",
+      "wadOff": "0x00B276A8",
       "links": [
         817
       ]
@@ -178,8 +180,8 @@
       "x": 9073,
       "y": 283,
       "z": -2742,
-      "trgOff": "0x8F8C",
-      "wadOff": "0x0097F78C",
+      "trgOff": "0x8F90",
+      "wadOff": "0x00B27790",
       "links": [
         817
       ]
@@ -190,8 +192,8 @@
       "x": 13254,
       "y": -693,
       "z": -9726,
-      "trgOff": "0x9074",
-      "wadOff": "0x0097F874",
+      "trgOff": "0x9078",
+      "wadOff": "0x00B27878",
       "links": [
         817
       ]
@@ -202,8 +204,8 @@
       "x": 12743,
       "y": -508,
       "z": 4746,
-      "trgOff": "0x915C",
-      "wadOff": "0x0097F95C",
+      "trgOff": "0x9160",
+      "wadOff": "0x00B27960",
       "links": [
         817
       ]
@@ -215,10 +217,10 @@
       "subtype": 33,
       "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
       "x": -2576,
-      "y": -977,
+      "y": -657,
       "z": 2371,
-      "trgOff": "0x9D38",
-      "wadOff": "0x00980538"
+      "trgOff": "0x9D3C",
+      "wadOff": "0x00B2853C"
     },
     {
       "node": 1315,
@@ -227,8 +229,8 @@
       "x": 4296,
       "y": -120,
       "z": -2769,
-      "trgOff": "0x9D50",
-      "wadOff": "0x00980550"
+      "trgOff": "0x9D54",
+      "wadOff": "0x00B28554"
     },
     {
       "node": 1316,
@@ -237,8 +239,8 @@
       "x": 6931,
       "y": -36,
       "z": -2699,
-      "trgOff": "0x9D68",
-      "wadOff": "0x00980568"
+      "trgOff": "0x9D6C",
+      "wadOff": "0x00B2856C"
     },
     {
       "node": 1317,
@@ -247,8 +249,8 @@
       "x": 12032,
       "y": 23,
       "z": -222,
-      "trgOff": "0x9D80",
-      "wadOff": "0x00980580"
+      "trgOff": "0x9D84",
+      "wadOff": "0x00B28584"
     },
     {
       "node": 1318,
@@ -257,18 +259,18 @@
       "x": 18297,
       "y": 722,
       "z": 6796,
-      "trgOff": "0x9D98",
-      "wadOff": "0x00980598"
+      "trgOff": "0x9D9C",
+      "wadOff": "0x00B2859C"
     },
     {
       "node": 1319,
       "subtype": 4,
       "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -1087,
-      "y": -100,
-      "z": 1500,
-      "trgOff": "0x9DB0",
-      "wadOff": "0x009805B0"
+      "y": -139,
+      "z": 1400,
+      "trgOff": "0x9DB4",
+      "wadOff": "0x00B285B4"
     },
     {
       "node": 1320,
@@ -277,8 +279,8 @@
       "x": 1128,
       "y": -110,
       "z": 6302,
-      "trgOff": "0x9DC8",
-      "wadOff": "0x009805C8"
+      "trgOff": "0x9DCC",
+      "wadOff": "0x00B285CC"
     },
     {
       "node": 1321,
@@ -287,8 +289,8 @@
       "x": 4296,
       "y": -115,
       "z": -2769,
-      "trgOff": "0x9DE0",
-      "wadOff": "0x009805E0"
+      "trgOff": "0x9DE4",
+      "wadOff": "0x00B285E4"
     },
     {
       "node": 1322,
@@ -297,8 +299,8 @@
       "x": 7667,
       "y": -115,
       "z": -2702,
-      "trgOff": "0x9DF8",
-      "wadOff": "0x009805F8"
+      "trgOff": "0x9DFC",
+      "wadOff": "0x00B285FC"
     },
     {
       "node": 1323,
@@ -307,18 +309,18 @@
       "x": 12026,
       "y": 23,
       "z": -64,
-      "trgOff": "0x9E10",
-      "wadOff": "0x00980610"
+      "trgOff": "0x9E14",
+      "wadOff": "0x00B28614"
     },
     {
       "node": 1324,
       "subtype": 16,
       "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
       "x": -3187,
-      "y": -992,
+      "y": -675,
       "z": 4786,
-      "trgOff": "0x9E28",
-      "wadOff": "0x00980628"
+      "trgOff": "0x9E2C",
+      "wadOff": "0x00B2862C"
     },
     {
       "node": 1325,
@@ -327,18 +329,18 @@
       "x": -400,
       "y": -95,
       "z": 3200,
-      "trgOff": "0x9E40",
-      "wadOff": "0x00980640"
+      "trgOff": "0x9E44",
+      "wadOff": "0x00B28644"
     },
     {
       "node": 1326,
       "subtype": 25,
       "label": "Coletável Subtipo 25",
-      "x": 2200,
-      "y": 28,
-      "z": 2800,
-      "trgOff": "0x9E58",
-      "wadOff": "0x00980658"
+      "x": 1091,
+      "y": -160,
+      "z": 3259,
+      "trgOff": "0x9E5C",
+      "wadOff": "0x00B2865C"
     },
     {
       "node": 1327,
@@ -347,8 +349,8 @@
       "x": 4800,
       "y": 444,
       "z": -800,
-      "trgOff": "0x9E70",
-      "wadOff": "0x00980670"
+      "trgOff": "0x9E74",
+      "wadOff": "0x00B28674"
     },
     {
       "node": 1328,
@@ -357,18 +359,18 @@
       "x": 6800,
       "y": -95,
       "z": -1800,
-      "trgOff": "0x9E88",
-      "wadOff": "0x00980688"
+      "trgOff": "0x9E8C",
+      "wadOff": "0x00B2868C"
     },
     {
       "node": 1329,
       "subtype": 26,
       "label": "Coletável Subtipo 26",
-      "x": 10200,
-      "y": -125,
-      "z": -400,
-      "trgOff": "0x9EA0",
-      "wadOff": "0x009806A0"
+      "x": 10583,
+      "y": 203,
+      "z": -1324,
+      "trgOff": "0x9EA4",
+      "wadOff": "0x00B286A4"
     },
     {
       "node": 1330,
@@ -377,18 +379,18 @@
       "x": 9200,
       "y": 692,
       "z": 6200,
-      "trgOff": "0x9EB8",
-      "wadOff": "0x009806B8"
+      "trgOff": "0x9EBC",
+      "wadOff": "0x00B286BC"
     },
     {
       "node": 1331,
       "subtype": 26,
       "label": "Coletável Subtipo 26",
       "x": -2823,
-      "y": -972,
+      "y": -655,
       "z": 5770,
-      "trgOff": "0x9ED0",
-      "wadOff": "0x009806D0"
+      "trgOff": "0x9ED4",
+      "wadOff": "0x00B286D4"
     },
     {
       "node": 1332,
@@ -397,8 +399,8 @@
       "x": 18297,
       "y": 727,
       "z": 6796,
-      "trgOff": "0x9EE8",
-      "wadOff": "0x009806E8"
+      "trgOff": "0x9EEC",
+      "wadOff": "0x00B286EC"
     },
     {
       "node": 1333,
@@ -407,18 +409,18 @@
       "x": 28769,
       "y": 1108,
       "z": 10869,
-      "trgOff": "0x9F00",
-      "wadOff": "0x00980700"
+      "trgOff": "0x9F04",
+      "wadOff": "0x00B28704"
     },
     {
       "node": 1334,
       "subtype": 24,
       "label": "Coletável Subtipo 24",
       "x": -3088,
-      "y": -972,
+      "y": -635,
       "z": 3628,
-      "trgOff": "0x9F18",
-      "wadOff": "0x00980718"
+      "trgOff": "0x9F1C",
+      "wadOff": "0x00B2871C"
     }
   ],
   "baddies": [
@@ -429,7 +431,7 @@
       "y": 0,
       "z": 3864,
       "trgOff": "0x6088",
-      "wadOff": "0x0097C888"
+      "wadOff": "0x00B24888"
     },
     {
       "node": 818,
@@ -438,7 +440,7 @@
       "y": 0,
       "z": 4250,
       "trgOff": "0x60BC",
-      "wadOff": "0x0097C8BC"
+      "wadOff": "0x00B248BC"
     },
     {
       "node": 1038,
@@ -446,8 +448,8 @@
       "x": 5600,
       "y": 596,
       "z": 3495,
-      "trgOff": "0x7BE8",
-      "wadOff": "0x0097E3E8"
+      "trgOff": "0x7BEC",
+      "wadOff": "0x00B263EC"
     },
     {
       "node": 1179,
@@ -455,8 +457,8 @@
       "x": 11220,
       "y": 0,
       "z": 4254,
-      "trgOff": "0x8A3C",
-      "wadOff": "0x0097F23C"
+      "trgOff": "0x8A40",
+      "wadOff": "0x00B27240"
     },
     {
       "node": 1180,
@@ -464,8 +466,8 @@
       "x": 11346,
       "y": 0,
       "z": 4254,
-      "trgOff": "0x8A60",
-      "wadOff": "0x0097F260"
+      "trgOff": "0x8A64",
+      "wadOff": "0x00B27264"
     },
     {
       "node": 1191,
@@ -473,8 +475,8 @@
       "x": 11220,
       "y": 0,
       "z": 4113,
-      "trgOff": "0x8B94",
-      "wadOff": "0x0097F394"
+      "trgOff": "0x8B98",
+      "wadOff": "0x00B27398"
     },
     {
       "node": 1204,
@@ -482,8 +484,8 @@
       "x": 10536,
       "y": 0,
       "z": 3643,
-      "trgOff": "0x8D78",
-      "wadOff": "0x0097F578"
+      "trgOff": "0x8D7C",
+      "wadOff": "0x00B2757C"
     },
     {
       "node": 1271,
@@ -491,17 +493,17 @@
       "x": 11346,
       "y": 0,
       "z": 4405,
-      "trgOff": "0x983C",
-      "wadOff": "0x0098003C"
+      "trgOff": "0x9840",
+      "wadOff": "0x00B28040"
     },
     {
       "node": 1289,
       "subtype": 213,
       "x": 65284,
-      "y": -1800,
-      "z": 630,
-      "trgOff": "0x9A00",
-      "wadOff": "0x00980200"
+      "y": 200,
+      "z": -275,
+      "trgOff": "0x9A04",
+      "wadOff": "0x00B28204"
     },
     {
       "node": 1294,
@@ -509,26 +511,26 @@
       "x": 65284,
       "y": 3400,
       "z": 0,
-      "trgOff": "0x9A94",
-      "wadOff": "0x00980294"
+      "trgOff": "0x9A98",
+      "wadOff": "0x00B28298"
     },
     {
       "node": 1299,
       "subtype": 215,
       "x": 65284,
-      "y": 8400,
-      "z": 471,
-      "trgOff": "0x9B28",
-      "wadOff": "0x00980328"
+      "y": 7300,
+      "z": 476,
+      "trgOff": "0x9B2C",
+      "wadOff": "0x00B2832C"
     },
     {
       "node": 1304,
       "subtype": 216,
       "x": 65284,
       "y": -2400,
-      "z": 90,
-      "trgOff": "0x9BBC",
-      "wadOff": "0x009803BC"
+      "z": -226,
+      "trgOff": "0x9BC0",
+      "wadOff": "0x00B283C0"
     },
     {
       "node": 1309,
@@ -536,8 +538,8 @@
       "x": -600,
       "y": -62,
       "z": 1200,
-      "trgOff": "0x9C50",
-      "wadOff": "0x00980450"
+      "trgOff": "0x9C54",
+      "wadOff": "0x00B28454"
     },
     {
       "node": 1310,
@@ -545,8 +547,8 @@
       "x": 1128,
       "y": -62,
       "z": 6302,
-      "trgOff": "0x9C80",
-      "wadOff": "0x00980480"
+      "trgOff": "0x9C84",
+      "wadOff": "0x00B28484"
     },
     {
       "node": 1311,
@@ -554,8 +556,8 @@
       "x": 7667,
       "y": -62,
       "z": -2702,
-      "trgOff": "0x9CB0",
-      "wadOff": "0x009804B0"
+      "trgOff": "0x9CB4",
+      "wadOff": "0x00B284B4"
     },
     {
       "node": 1312,
@@ -563,8 +565,8 @@
       "x": 12026,
       "y": 81,
       "z": -64,
-      "trgOff": "0x9CE0",
-      "wadOff": "0x009804E0"
+      "trgOff": "0x9CE4",
+      "wadOff": "0x00B284E4"
     },
     {
       "node": 1313,
@@ -572,8 +574,8 @@
       "x": 9238,
       "y": 1187,
       "z": 8229,
-      "trgOff": "0x9D10",
-      "wadOff": "0x00980510"
+      "trgOff": "0x9D14",
+      "wadOff": "0x00B28514"
     }
   ],
   "railsCount": 758,

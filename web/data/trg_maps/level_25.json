@@ -3,10 +3,10 @@
   "levelName": "Future Frenzy",
   "trgName": "skfut_t.trg",
   "container": "THPS1.WAD",
-  "offsetHex": "0x005B3800",
-  "isoLba": 322149,
+  "offsetHex": "0x006A4000",
+  "isoLba": 322630,
   "version": "2.0",
-  "sizeBytes": 29648,
+  "sizeBytes": 29656,
   "numNodes": 1041,
   "counts": {
     "1": 54,
@@ -25,7 +25,8 @@
     "1000": 16
   },
   "autoexecMeshes": [
-    "SkFut_L",
+    "SkFut_L2",
+    "SkFut_O2",
     "SkFut_O",
     "SkFut_l",
     "C_CR25A",
@@ -49,7 +50,7 @@
       "y": -2275,
       "z": 29197,
       "trgOff": "0x16E8",
-      "wadOff": "0x005B4EE8",
+      "wadOff": "0x006A56E8",
       "links": [
         7,
         670,
@@ -67,7 +68,7 @@
       "y": 384,
       "z": 27379,
       "trgOff": "0x18E4",
-      "wadOff": "0x005B50E4",
+      "wadOff": "0x006A58E4",
       "links": []
     },
     {
@@ -77,7 +78,7 @@
       "y": 0,
       "z": 16197,
       "trgOff": "0x1A50",
-      "wadOff": "0x005B5250",
+      "wadOff": "0x006A5A50",
       "links": []
     },
     {
@@ -86,8 +87,8 @@
       "x": -60477,
       "y": 1,
       "z": 30043,
-      "trgOff": "0x49C0",
-      "wadOff": "0x005B81C0",
+      "trgOff": "0x49C8",
+      "wadOff": "0x006A89C8",
       "links": [
         330,
         688,
@@ -102,8 +103,8 @@
       "x": -58221,
       "y": 0,
       "z": 13016,
-      "trgOff": "0x4EB8",
-      "wadOff": "0x005B86B8",
+      "trgOff": "0x4EC0",
+      "wadOff": "0x006A8EC0",
       "links": []
     },
     {
@@ -112,8 +113,8 @@
       "x": -61658,
       "y": 1,
       "z": 29461,
-      "trgOff": "0x5D84",
-      "wadOff": "0x005B9584",
+      "trgOff": "0x5D8C",
+      "wadOff": "0x006A9D8C",
       "links": [
         330,
         670,
@@ -126,8 +127,8 @@
       "x": -57071,
       "y": 13,
       "z": 31280,
-      "trgOff": "0x5E28",
-      "wadOff": "0x005B9628",
+      "trgOff": "0x5E30",
+      "wadOff": "0x006A9E30",
       "links": [
         7,
         670,
@@ -140,8 +141,8 @@
       "x": -63722,
       "y": -50,
       "z": 27373,
-      "trgOff": "0x5ECC",
-      "wadOff": "0x005B96CC",
+      "trgOff": "0x5ED4",
+      "wadOff": "0x006A9ED4",
       "links": [
         7,
         670,
@@ -154,8 +155,8 @@
       "x": -70656,
       "y": -1073,
       "z": 19697,
-      "trgOff": "0x6010",
-      "wadOff": "0x005B9810",
+      "trgOff": "0x6018",
+      "wadOff": "0x006AA018",
       "links": [
         330,
         670,
@@ -168,8 +169,8 @@
       "x": -61883,
       "y": -2132,
       "z": 31467,
-      "trgOff": "0x60B8",
-      "wadOff": "0x005B98B8",
+      "trgOff": "0x60C0",
+      "wadOff": "0x006AA0C0",
       "links": [
         330,
         670,
@@ -186,7 +187,7 @@
       "y": -1087,
       "z": 14637,
       "trgOff": "0x2F8C",
-      "wadOff": "0x005B678C"
+      "wadOff": "0x006A6F8C"
     },
     {
       "node": 334,
@@ -196,7 +197,7 @@
       "y": -607,
       "z": 31280,
       "trgOff": "0x302C",
-      "wadOff": "0x005B682C"
+      "wadOff": "0x006A702C"
     },
     {
       "node": 608,
@@ -205,8 +206,8 @@
       "x": -56045,
       "y": 104,
       "z": 20847,
-      "trgOff": "0x4228",
-      "wadOff": "0x005B7A28"
+      "trgOff": "0x4230",
+      "wadOff": "0x006A8230"
     },
     {
       "node": 609,
@@ -215,8 +216,8 @@
       "x": -60221,
       "y": -472,
       "z": 24697,
-      "trgOff": "0x4240",
-      "wadOff": "0x005B7A40"
+      "trgOff": "0x4248",
+      "wadOff": "0x006A8248"
     },
     {
       "node": 610,
@@ -225,8 +226,8 @@
       "x": -54571,
       "y": 138,
       "z": 27847,
-      "trgOff": "0x4258",
-      "wadOff": "0x005B7A58"
+      "trgOff": "0x4260",
+      "wadOff": "0x006A8260"
     },
     {
       "node": 611,
@@ -235,8 +236,8 @@
       "x": -57756,
       "y": -1029,
       "z": 606,
-      "trgOff": "0x4270",
-      "wadOff": "0x005B7A70"
+      "trgOff": "0x4278",
+      "wadOff": "0x006A8278"
     },
     {
       "node": 672,
@@ -245,8 +246,8 @@
       "x": -70686,
       "y": -1061,
       "z": 27683,
-      "trgOff": "0x4C34",
-      "wadOff": "0x005B8434"
+      "trgOff": "0x4C3C",
+      "wadOff": "0x006A8C3C"
     },
     {
       "node": 673,
@@ -255,8 +256,8 @@
       "x": -56212,
       "y": -854,
       "z": -7200,
-      "trgOff": "0x4C4C",
-      "wadOff": "0x005B844C"
+      "trgOff": "0x4C54",
+      "wadOff": "0x006A8C54"
     },
     {
       "node": 674,
@@ -265,8 +266,8 @@
       "x": -57071,
       "y": -375,
       "z": 20848,
-      "trgOff": "0x4C64",
-      "wadOff": "0x005B8464"
+      "trgOff": "0x4C6C",
+      "wadOff": "0x006A8C6C"
     },
     {
       "node": 675,
@@ -275,8 +276,8 @@
       "x": -63208,
       "y": -1121,
       "z": 11157,
-      "trgOff": "0x4C7C",
-      "wadOff": "0x005B847C"
+      "trgOff": "0x4C84",
+      "wadOff": "0x006A8C84"
     },
     {
       "node": 676,
@@ -285,8 +286,8 @@
       "x": -62729,
       "y": -540,
       "z": 22682,
-      "trgOff": "0x4C94",
-      "wadOff": "0x005B8494"
+      "trgOff": "0x4C9C",
+      "wadOff": "0x006A8C9C"
     },
     {
       "node": 677,
@@ -295,8 +296,8 @@
       "x": -66221,
       "y": -862,
       "z": 32197,
-      "trgOff": "0x4CAC",
-      "wadOff": "0x005B84AC"
+      "trgOff": "0x4CB4",
+      "wadOff": "0x006A8CB4"
     },
     {
       "node": 678,
@@ -305,8 +306,8 @@
       "x": -61882,
       "y": -2202,
       "z": 26637,
-      "trgOff": "0x4CC4",
-      "wadOff": "0x005B84C4"
+      "trgOff": "0x4CCC",
+      "wadOff": "0x006A8CCC"
     },
     {
       "node": 679,
@@ -315,8 +316,8 @@
       "x": -59945,
       "y": -928,
       "z": 3290,
-      "trgOff": "0x4CDC",
-      "wadOff": "0x005B84DC"
+      "trgOff": "0x4CE4",
+      "wadOff": "0x006A8CE4"
     },
     {
       "node": 680,
@@ -325,8 +326,8 @@
       "x": -52752,
       "y": 42,
       "z": 24287,
-      "trgOff": "0x4CF4",
-      "wadOff": "0x005B84F4"
+      "trgOff": "0x4CFC",
+      "wadOff": "0x006A8CFC"
     },
     {
       "node": 681,
@@ -335,8 +336,8 @@
       "x": -54115,
       "y": -974,
       "z": 3813,
-      "trgOff": "0x4D0C",
-      "wadOff": "0x005B850C"
+      "trgOff": "0x4D14",
+      "wadOff": "0x006A8D14"
     }
   ],
   "baddies": [
@@ -347,7 +348,7 @@
       "y": -87,
       "z": 32626,
       "trgOff": "0x1C7C",
-      "wadOff": "0x005B547C"
+      "wadOff": "0x006A5C7C"
     },
     {
       "node": 372,
@@ -356,7 +357,7 @@
       "y": 30,
       "z": -3468,
       "trgOff": "0x33BC",
-      "wadOff": "0x005B6BBC"
+      "wadOff": "0x006A73BC"
     },
     {
       "node": 624,
@@ -364,8 +365,8 @@
       "x": -65391,
       "y": 384,
       "z": -9607,
-      "trgOff": "0x43AC",
-      "wadOff": "0x005B7BAC"
+      "trgOff": "0x43B4",
+      "wadOff": "0x006A83B4"
     },
     {
       "node": 628,
@@ -373,8 +374,8 @@
       "x": -68498,
       "y": 218,
       "z": 17218,
-      "trgOff": "0x4458",
-      "wadOff": "0x005B7C58"
+      "trgOff": "0x4460",
+      "wadOff": "0x006A8460"
     },
     {
       "node": 629,
@@ -382,8 +383,8 @@
       "x": -55325,
       "y": 218,
       "z": 24104,
-      "trgOff": "0x4514",
-      "wadOff": "0x005B7D14"
+      "trgOff": "0x451C",
+      "wadOff": "0x006A851C"
     },
     {
       "node": 630,
@@ -391,8 +392,8 @@
       "x": -67819,
       "y": 218,
       "z": 29859,
-      "trgOff": "0x45D0",
-      "wadOff": "0x005B7DD0"
+      "trgOff": "0x45D8",
+      "wadOff": "0x006A85D8"
     },
     {
       "node": 631,
@@ -400,8 +401,8 @@
       "x": -54434,
       "y": 218,
       "z": 16307,
-      "trgOff": "0x468C",
-      "wadOff": "0x005B7E8C"
+      "trgOff": "0x4694",
+      "wadOff": "0x006A8694"
     },
     {
       "node": 775,
@@ -409,8 +410,8 @@
       "x": -72755,
       "y": 0,
       "z": 33956,
-      "trgOff": "0x546C",
-      "wadOff": "0x005B8C6C"
+      "trgOff": "0x5474",
+      "wadOff": "0x006A9474"
     },
     {
       "node": 781,
@@ -418,8 +419,8 @@
       "x": -74630,
       "y": 0,
       "z": 22167,
-      "trgOff": "0x5500",
-      "wadOff": "0x005B8D00"
+      "trgOff": "0x5508",
+      "wadOff": "0x006A9508"
     },
     {
       "node": 800,
@@ -427,8 +428,8 @@
       "x": 65284,
       "y": -63176,
       "z": -754,
-      "trgOff": "0x5830",
-      "wadOff": "0x005B9030"
+      "trgOff": "0x5838",
+      "wadOff": "0x006A9838"
     },
     {
       "node": 804,
@@ -436,8 +437,8 @@
       "x": 65284,
       "y": -62624,
       "z": -518,
-      "trgOff": "0x58A4",
-      "wadOff": "0x005B90A4"
+      "trgOff": "0x58AC",
+      "wadOff": "0x006A98AC"
     },
     {
       "node": 807,
@@ -445,8 +446,8 @@
       "x": 65284,
       "y": -60494,
       "z": -754,
-      "trgOff": "0x5904",
-      "wadOff": "0x005B9104"
+      "trgOff": "0x590C",
+      "wadOff": "0x006A990C"
     },
     {
       "node": 811,
@@ -454,8 +455,8 @@
       "x": 65284,
       "y": -63687,
       "z": -754,
-      "trgOff": "0x5988",
-      "wadOff": "0x005B9188"
+      "trgOff": "0x5990",
+      "wadOff": "0x006A9990"
     },
     {
       "node": 895,
@@ -463,8 +464,8 @@
       "x": 65284,
       "y": -56525,
       "z": 16,
-      "trgOff": "0x63F0",
-      "wadOff": "0x005B9BF0"
+      "trgOff": "0x63F8",
+      "wadOff": "0x006AA3F8"
     },
     {
       "node": 896,
@@ -472,8 +473,8 @@
       "x": 65284,
       "y": -70255,
       "z": 16,
-      "trgOff": "0x6418",
-      "wadOff": "0x005B9C18"
+      "trgOff": "0x6420",
+      "wadOff": "0x006AA420"
     },
     {
       "node": 897,
@@ -481,8 +482,8 @@
       "x": 65284,
       "y": -69548,
       "z": 16,
-      "trgOff": "0x6440",
-      "wadOff": "0x005B9C40"
+      "trgOff": "0x6448",
+      "wadOff": "0x006AA448"
     },
     {
       "node": 898,
@@ -490,8 +491,8 @@
       "x": -69757,
       "y": 16,
       "z": 17389,
-      "trgOff": "0x6468",
-      "wadOff": "0x005B9C68"
+      "trgOff": "0x6470",
+      "wadOff": "0x006AA470"
     },
     {
       "node": 918,
@@ -499,8 +500,8 @@
       "x": -65853,
       "y": 0,
       "z": 22009,
-      "trgOff": "0x66B8",
-      "wadOff": "0x005B9EB8"
+      "trgOff": "0x66C0",
+      "wadOff": "0x006AA6C0"
     },
     {
       "node": 1015,
@@ -508,17 +509,17 @@
       "x": 65284,
       "y": -66500,
       "z": 25,
-      "trgOff": "0x709C",
-      "wadOff": "0x005BA89C"
+      "trgOff": "0x70A4",
+      "wadOff": "0x006AB0A4"
     },
     {
       "node": 1020,
       "subtype": 214,
       "x": 65284,
-      "y": -64500,
-      "z": 119,
-      "trgOff": "0x7130",
-      "wadOff": "0x005BA930"
+      "y": -64200,
+      "z": -20,
+      "trgOff": "0x7138",
+      "wadOff": "0x006AB138"
     },
     {
       "node": 1025,
@@ -526,8 +527,8 @@
       "x": 65284,
       "y": -62500,
       "z": -170,
-      "trgOff": "0x71C4",
-      "wadOff": "0x005BA9C4"
+      "trgOff": "0x71CC",
+      "wadOff": "0x006AB1CC"
     },
     {
       "node": 1030,
@@ -535,8 +536,8 @@
       "x": 65284,
       "y": -69500,
       "z": -8,
-      "trgOff": "0x7258",
-      "wadOff": "0x005BAA58"
+      "trgOff": "0x7260",
+      "wadOff": "0x006AB260"
     },
     {
       "node": 1035,
@@ -544,17 +545,17 @@
       "x": -60613,
       "y": -33,
       "z": 27200,
-      "trgOff": "0x72EC",
-      "wadOff": "0x005BAAEC"
+      "trgOff": "0x72F4",
+      "wadOff": "0x006AB2F4"
     },
     {
       "node": 1036,
       "subtype": 402,
-      "x": -63320,
-      "y": -82,
-      "z": 23718,
-      "trgOff": "0x731C",
-      "wadOff": "0x005BAB1C"
+      "x": -62400,
+      "y": -322,
+      "z": 22400,
+      "trgOff": "0x7324",
+      "wadOff": "0x006AB324"
     },
     {
       "node": 1037,
@@ -562,8 +563,8 @@
       "x": -54229,
       "y": 351,
       "z": 24394,
-      "trgOff": "0x734C",
-      "wadOff": "0x005BAB4C"
+      "trgOff": "0x7354",
+      "wadOff": "0x006AB354"
     },
     {
       "node": 1038,
@@ -571,8 +572,8 @@
       "x": -59707,
       "y": -33,
       "z": 14018,
-      "trgOff": "0x737C",
-      "wadOff": "0x005BAB7C"
+      "trgOff": "0x7384",
+      "wadOff": "0x006AB384"
     },
     {
       "node": 1039,
@@ -580,8 +581,8 @@
       "x": -69356,
       "y": -37,
       "z": 16197,
-      "trgOff": "0x73AC",
-      "wadOff": "0x005BABAC"
+      "trgOff": "0x73B4",
+      "wadOff": "0x006AB3B4"
     }
   ],
   "railsCount": 388,
