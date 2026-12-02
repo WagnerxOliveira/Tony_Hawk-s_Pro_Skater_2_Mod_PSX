@@ -52,7 +52,7 @@
       <a href="#console-ps1" data-psx-quickplay="1" style="border-color:var(--amber);color:#fcd34d;">02 · &#9654; Jogar THPS2 (Console PS1 WASM)</a>
       <a href="#historia-timeline">03 · História Original &amp; 29 Capítulos</a>
       <a href="#personagens">04 · Todos os 21 Personagens</a>
-      <a href="#fases-jogo">05 · Todas as 22 Fases &amp; Mapas .TRG</a>
+      <a href="#fases-jogo">05 · Todas as 39 Fases &amp; Mapas .TRG</a>
       <a href="#central-audio">06 · Central de Áudio Forense (983 WAVs)</a>
       <a href="#cinema-str">07 · Vídeos .STR &amp; g_MovieTable (33)</a>
       <a href="#museu-texturas">08 · Museu de Texturas, Fontes &amp; 3D</a>
@@ -77,15 +77,15 @@
           <h1>Tony Hawk's Pro Skater 2 (PS1) — Enciclopédia Forense, Engenharia Reversa &amp; Mod v2.0</h1>
           <p>
             Tudo o que foi descoberto, esculpido em 3D, programado em <strong>Assembly MIPS R3000A</strong> e validado ao vivo no hardware do PlayStation 1:
-            <strong>21 skatistas</strong> (7 customizados + <em>Crash B.</em> v3 no Slot 20 sem excluir ninguém), <strong>22 fases</strong> em 3 camadas
-            (<em>THPS2</em> + <em>▲ THPS1</em> + <em>▼ Especiais Crash 3</em>), <strong>983 áudios na frequência exata PS1</strong>,
+            <strong>21 skatistas</strong> (7 customizados + <em>Crash B.</em> v3 no Slot 20 sem excluir ninguém), <strong>39 fases</strong> em 4 camadas
+            (<em>▲ THPS1</em> + <em>THPS2</em> + <em>▼ THPS3</em> + <em>▼▼ Especiais Crash 3</em>), <strong>trilhas CD-XA aleatórias (THPS3MUS.XA &amp; CRASHMUS.XA)</strong> e <strong>áudios na frequência exata PS1</strong>,
             <strong>33 vídeos <code>.STR</code></strong>, <strong>1.807 texturas</strong>, <strong>todos os 29 arquivos <code>.MD</code></strong> e um
             <strong>Console PlayStation 1 Real em WebAssembly</strong> para jogar direto no navegador.
           </p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="#console-ps1" data-psx-quickplay="1">&#9654; Jogar THPS2 no Navegador</a>
             <a class="btn btn-cyan" href="#central-audio">Ouvir / Baixar 983 Áudios</a>
-            <a class="btn" href="#fases-jogo">Atlas 22 Fases &amp; .TRG</a>
+            <a class="btn" href="#fases-jogo">Atlas 39 Fases &amp; .TRG</a>
             <a class="btn" href="#biblioteca-md">Ler Todos os 29 .MD</a>
           </div>
         </div>
@@ -400,21 +400,22 @@
     <section id="fases-jogo" class="section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Módulo 05 · LevelSel em 3 Camadas (g_ExtLevelTable @ 0x800E6000) &amp; Decodificador _TRG v2.0</span>
-          <h2>Atlas das 22 Fases — Objetivos, Coletáveis 3D, Gaps &amp; Mapa Top-Down .TRG</h2>
-          <p class="section-desc">Explore todas as fases de THPS2, THPS1 integradas e as 2 fases especiais do Crash 3 (<em>Tomb Time v4</em> &amp; <em>Flaming Passion v2</em>) com mapa interativo real das coordenadas <code>(X, Y, Z)</code>.</p>
+          <span class="section-kicker">Módulo 05 · LevelSel em 4 Camadas (g_ExtLevelTable[39] @ 0x800EE000) &amp; Decodificador _TRG v2.0</span>
+          <h2>Atlas das 39 Fases — Objetivos, Coletáveis 3D, Gaps &amp; Mapa Top-Down .TRG</h2>
+          <p class="section-desc">Explore todas as fases de THPS2 (0..10), THPS1 (11..19), THPS3 (30..38) e as 10 Fases Especiais do Crash 3 (20..29) com mapa interativo real das coordenadas <code>(X, Y, Z)</code>.</p>
         </div>
       </div>
 
       <div class="tabs-bar" id="levelLayerTabs">
-        <button class="tab-btn active" data-lvl-layer="all">Todas as Camadas <span class="cnt">22</span></button>
-        <button class="tab-btn" data-lvl-layer="thps2">Camada 1 — THPS2 Padrão <span class="cnt">11</span></button>
-        <button class="tab-btn" data-lvl-layer="thps1">Camada 2 — ▲ THPS1 <span class="cnt">9</span></button>
-        <button class="tab-btn" data-lvl-layer="special">Camada 3 — ▼ Especiais Crash 3 <span class="cnt">2</span></button>
+        <button class="tab-btn active" data-lvl-layer="all">Todas as Camadas <span class="cnt">39</span></button>
+        <button class="tab-btn" data-lvl-layer="thps2">THPS2 Padrão <span class="cnt">11</span></button>
+        <button class="tab-btn" data-lvl-layer="thps1">▲ THPS1 <span class="cnt">9</span></button>
+        <button class="tab-btn" data-lvl-layer="thps3">▼ THPS3 <span class="cnt">9</span></button>
+        <button class="tab-btn" data-lvl-layer="special">▼▼ Especiais Crash 3 <span class="cnt">10</span></button>
       </div>
 
       <div class="levels-layout">
-        <aside class="levels-sidebar" id="levelsSidebar" aria-label="Lista das 22 fases"></aside>
+        <aside class="levels-sidebar" id="levelsSidebar" aria-label="Lista das 39 fases"></aside>
         <div class="panel" id="levelDetailBody" style="min-width:0;"></div>
       </div>
     </section>

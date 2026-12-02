@@ -4,7 +4,7 @@
   "trgName": "skegyp_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x00065000",
-  "isoLba": 319432,
+  "isoLba": 319442,
   "version": "2.0",
   "sizeBytes": 25832,
   "numNodes": 784,
@@ -291,7 +291,7 @@
     {
       "node": 329,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -6677,
       "y": -1104,
       "z": -2037,
@@ -301,7 +301,7 @@
     {
       "node": 330,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 2000,
       "y": 60,
       "z": -12600,
@@ -311,7 +311,7 @@
     {
       "node": 331,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -4876,
       "y": -998,
       "z": -3501,
@@ -321,7 +321,7 @@
     {
       "node": 332,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -6665,
       "y": -1104,
       "z": -5012,
@@ -331,7 +331,7 @@
     {
       "node": 333,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -5000,
       "y": 40,
       "z": -13100,
@@ -341,7 +341,7 @@
     {
       "node": 334,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -6654,
       "y": -1104,
       "z": -3501,
@@ -351,7 +351,7 @@
     {
       "node": 335,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -5400,
       "y": -540,
       "z": -17400,

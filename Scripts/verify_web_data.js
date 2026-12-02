@@ -42,10 +42,10 @@ for (const c of chars.characters) {
 if (badChars === 0) ok('Todos os 21 skatistas possuem nome, rosto, 10 stats e offsets validos');
 else fail(`${badChars} skatistas com campos invalidos`);
 
-// 3. Levels (30/30) + TRG maps
+// 3. Levels (39/39) + TRG maps
 const lvls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'levels.json'), 'utf8'));
-if (lvls.totalLevels === 30 && lvls.levels.length === 30) ok('30/30 fases (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3) presentes');
-else fail(`Esperado 30 fases, obtido ${lvls.totalLevels}`);
+if (lvls.totalLevels === 39 && lvls.levels.length === 39) ok('39/39 fases (11 THPS2 + 9 THPS1 + 9 THPS3 + 10 Especiais Crash 3) presentes');
+else fail(`Esperado 39 fases, obtido ${lvls.totalLevels}`);
 
 let missingTrg = 0;
 for (const l of lvls.levels) {
@@ -55,16 +55,19 @@ for (const l of lvls.levels) {
   const tm = JSON.parse(fs.readFileSync(tp, 'utf8'));
   if (!tm.numNodes || tm.numNodes <= 0) missingTrg++;
 }
-if (missingTrg === 0) ok('30/30 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
+if (missingTrg === 0) ok('39/39 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
 else fail(`${missingTrg} fases sem mapa .TRG valido`);
 
-// 4. Offsets Master: 1,531 CD.HED + 51 ISO + nsHash check
+// 4. Offsets Master: 1,531 CD.HED + 53 ISO + THPS3.WAD (99) + nsHash check
 const offM = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'offsets_master.json'), 'utf8'));
 if (offM.cdHedCount === 1531) ok('1.531/1.531 entradas CD.HED catalogadas');
 else fail(`Esperado 1531 entradas CD.HED, obtido ${offM.cdHedCount}`);
 
-if (offM.iso.totalFiles === 51) ok(`51/51 arquivos ISO-9660 catalogados (${offM.iso.totalSectors} setores)`);
-else fail(`Esperado 51 arquivos ISO, obtido ${offM.iso.totalFiles}`);
+if (offM.iso.totalFiles === 53) ok(`53/53 arquivos ISO-9660 catalogados (${offM.iso.totalSectors} setores)`);
+else fail(`Esperado 53 arquivos ISO, obtido ${offM.iso.totalFiles}`);
+
+if (offM.thps3Wad && offM.thps3Wad.totalFiles === 99) ok(`THPS3.WAD catalogado (${offM.thps3Wad.totalFiles} arquivos, LBA ${offM.thps3Wad.isoLba})`);
+else fail(`THPS3.WAD ausente ou divergente em offsets_master.json (got ${offM.thps3Wad && offM.thps3Wad.totalFiles})`);
 
 let badHash = 0;
 for (const e of offM.cdHedEntries) {

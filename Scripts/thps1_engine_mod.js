@@ -985,8 +985,9 @@ function assembleSpecialHooksCode() {
   a.lui(R.t8, 0x800D);
   a.lw(R.t8, 25200, R.t8);         // g_CurrentLevel (0x800D6270)
   a.nop();
-  a.sltiu(R.t9, R.t8, 20);
-  a.bne(R.t9, R.zero, 'scc_orig');
+  a.addiu(R.t8, R.t8, -20);
+  a.sltiu(R.t9, R.t8, 10);         // strictly Special Worlds 20..29 (NEVER THPS3 30..38 e.g. Rio cars!)
+  a.beq(R.t9, R.zero, 'scc_orig');
   a.nop();
   // Special World: friendly interaction with walking Crash 3 character (ZERO bail, ZERO wipeout, 45-frame SFX cooldown!)
   a.jal(0x800A38C4);               // VSync(-1)
@@ -1021,8 +1022,9 @@ function assembleSpecialHooksCode() {
   a.lui(R.t9, 0x800D);
   a.lw(R.t9, 25200, R.t9);         // g_CurrentLevel (0x800D6270)
   a.nop();
-  a.sltiu(R.t8, R.t9, 20);
-  a.bne(R.t8, R.zero, 'skd_orig');
+  a.addiu(R.t9, R.t9, -20);
+  a.sltiu(R.t8, R.t9, 10);         // strictly Special Worlds 20..29 (NEVER THPS3 30..38 props!)
+  a.beq(R.t8, R.zero, 'skd_orig');
   a.nop();
   // Save ra on tiny 24B stack frame (s0=CModel*, s1=CSkater* preserved by callees!)
   a.addiu(R.sp, R.sp, -24);
@@ -2328,8 +2330,9 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.lui(R.t8, 0x800D);
   a.lw(R.t8, 25200, R.t8);         // t8 = g_CurrentLevel (0x800D6270)
   a.nop();
-  a.sltiu(R.t9, R.t8, 11);
-  a.bne(R.t9, R.zero, 'car_orig');
+  a.addiu(R.t8, R.t8, -11);
+  a.sltiu(R.t9, R.t8, 9);          // strictly THPS1 levels 11..19 (NEVER Special Worlds 20..29 or THPS3 30..38!)
+  a.beq(R.t9, R.zero, 'car_orig');
   a.nop();
   a.move(R.a1, R.t7);              // THPS1: 215 -> "c_van", 216 -> "c_cabl1"!
   a.label('car_orig');

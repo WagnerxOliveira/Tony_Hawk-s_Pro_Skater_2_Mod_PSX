@@ -281,7 +281,8 @@ function runExtractAudio(opts = {}) {
   const wadLba = isoMap.get('CD.WAD')?.lba || 455;
   const compiledXaLba = isoMap.get('COMPILED.XA')?.lba || 29112;
   const voicesLba = isoMap.get('VOICES.DAT')?.lba || 317893;
-  const crashMusLba = isoMap.get('CRASHMUS.XA')?.lba || 320511;
+  const crashMusLba = isoMap.get('CRASHMUS.XA')?.lba || 325298;
+  const thps3MusLba = isoMap.get('THPS3MUS.XA')?.lba || 361834;
 
   const slusOrig = fs.readFileSync(path.join(ORIG_DIR, 'SLUS_010.66'));
   const wadBuf = fs.readFileSync(path.join(ROOT, 'CD.WAD'));
@@ -478,6 +479,72 @@ function runExtractAudio(opts = {}) {
     });
   }
   if (cmFd !== null) fs.closeSync(cmFd);
+
+  // -------------------------------------------------------------------------
+  // 2B. THPS3MUS.XA — 12 Licensed THPS3 Songs @ 18.900 Hz Stereo (16 ch)
+  // -------------------------------------------------------------------------
+  const t3mManifestPath = path.join(BUILD_DIR, 'thps3_music_manifest.json');
+  const t3mRawPath = path.join(BUILD_DIR, 'staging_raw', 'THPS3MUS.XA');
+  if (fs.existsSync(t3mManifestPath) && fs.existsSync(t3mRawPath)) {
+    console.log('  [2B/6] THPS3MUS.XA (12 musicas licenciadas THPS3 @ 18.900 Hz Estereo)...');
+    const t3mDir = path.join(audioRoot, 'thps3mus_xa');
+    ensureDir(t3mDir);
+    const t3mManifest = JSON.parse(fs.readFileSync(t3mManifestPath, 'utf8'));
+    const needT3mDecode = force || t3mManifest.tracks.some(tr => !fs.existsSync(path.join(t3mDir, `thps3mus_${String(tr.id).padStart(2, '0')}.wav`)));
+    let t3mFd = null;
+    if (needT3mDecode) t3mFd = fs.openSync(t3mRawPath, 'r');
+
+    for (const tr of t3mManifest.tracks) {
+      const fileName = `thps3mus_${String(tr.id).padStart(2, '0')}.wav`;
+      const wavPath = path.join(t3mDir, fileName);
+      let dsp;
+      if (needT3mDecode) {
+        const payloads = [];
+        const secBuf = Buffer.alloc(2336);
+        for (let i = 0; i < tr.audioSectors; i++) {
+          const discSec = tr.startOff + i * 16 + tr.ch;
+          fs.readSync(t3mFd, secBuf, 0, 2336, discSec * 2336);
+          const p = Buffer.allocUnsafe(2304);
+          secBuf.copy(p, 0, 8, 8 + 2304);
+          payloads.push(p);
+        }
+        const pcm = decodeXaPayloadSectorsToPcm16(payloads, true);
+        writeWavPcm16(wavPath, pcm, 18900, 2);
+        dsp = { fileBytes: fs.statSync(wavPath).size, ...analyzePcm16(pcm, 18900, 2) };
+      } else {
+        dsp = readWavQuickStats(wavPath);
+      }
+
+      const prettyWav = (tr.wav || '').replace(/^xa_\d+_/i, '').replace(/\.wav$/i, '').replace(/_-_/g, ' — ').replace(/_/g, ' ');
+      items.push({
+        id: `thps3mus_${tr.id}`,
+        category: 'music_thps3',
+        categoryLabel: 'Música THPS3 (THPS3MUS.XA)',
+        bank: 'THPS3MUS.XA',
+        title: `THPS3 OST #${String(tr.id + 1).padStart(2, '0')} — ${prettyWav || tr.title}`,
+        subtitle: `Slot THPS3 #${tr.slot} · Canal XA ${tr.ch}/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel`,
+        audioUrl: `media_local/audio/thps3mus_xa/${fileName}`,
+        downloadName: `THPS3_${String(tr.id + 1).padStart(2, '0')}_${tr.wav || fileName}`,
+        sampleRateHz: 18900,
+        channels: 2,
+        codec: 'XA-ADPCM 4-bit (Coding=0x05)',
+        durationSec: dsp.durationSec,
+        wavBytes: dsp.fileBytes,
+        dsp: { peakAbs: dsp.peakAbs, rms: dsp.rms, dcMean: dsp.dcMean, clippedRatio: dsp.clippedRatio },
+        address: {
+          container: '\\THPS3MUS.XA;1 (53º arquivo ISO)',
+          isoLbaStart: thps3MusLba + tr.startOff + tr.ch,
+          isoLbaEnd: thps3MusLba + tr.endOff,
+          xaChannel: tr.ch,
+          audioSectors: tr.audioSectors,
+          fileOffsetHex: hex((tr.startOff + tr.ch) * 2336),
+          engineRam: '0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)',
+          summary: `THPS3MUS.XA [ID ${tr.id} Ch ${tr.ch}] · LBA ${thps3MusLba + tr.startOff + tr.ch}..${thps3MusLba + tr.endOff} · Setores ${tr.startOff}..${tr.endOff} · THPS3_CODE @ 0x800F3770`,
+        },
+      });
+    }
+    if (t3mFd !== null) fs.closeSync(t3mFd);
+  }
 
   // -------------------------------------------------------------------------
   // 3. VOICES.DAT — 53 PlaySel Voices (11.025 Hz) + LULAO_GPBANK (6.891 Hz)
@@ -936,6 +1003,7 @@ function runExtractAudio(opts = {}) {
     categories: [
       { id: 'music_thps2', label: 'Músicas THPS2 (COMPILED.XA)', count: byCategory.music_thps2 || 0 },
       { id: 'ambience_thps2', label: 'Ambiente de Fases (COMPILED.XA)', count: byCategory.ambience_thps2 || 0 },
+      { id: 'music_thps3', label: '12 Músicas THPS3 (THPS3MUS.XA)', count: byCategory.music_thps3 || 0 },
       { id: 'music_crash3', label: '28 Músicas Crash 3 (CRASHMUS.XA)', count: byCategory.music_crash3 || 0 },
       { id: 'voices_playsel', label: '53 Vozes Seleção (VOICES.DAT)', count: byCategory.voices_playsel || 0 },
       { id: 'voices_gameplay', label: '28 Vozes Gameplay Zero-Stall', count: byCategory.voices_gameplay || 0 },

@@ -150,7 +150,7 @@
     {
       "node": 219,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 5181,
       "y": -285,
       "z": 22438,
@@ -160,7 +160,7 @@
     {
       "node": 220,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -1449,
       "y": -680,
       "z": 15846,
@@ -170,7 +170,7 @@
     {
       "node": 221,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 15721,
       "y": 251,
       "z": 6731,
@@ -180,7 +180,7 @@
     {
       "node": 235,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -939,
       "y": -935,
       "z": 10066,
@@ -190,7 +190,7 @@
     {
       "node": 295,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 11385,
       "y": 132,
       "z": 31570,
@@ -200,7 +200,7 @@
     {
       "node": 296,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 13208,
       "y": -700,
       "z": 19849,
@@ -220,7 +220,7 @@
     {
       "node": 395,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 10553,
       "y": -292,
       "z": 15506,
@@ -250,7 +250,7 @@
     {
       "node": 652,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 2840,
       "y": 285,
       "z": 33129,
@@ -260,7 +260,7 @@
     {
       "node": 653,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 6710,
       "y": 391,
       "z": 16186,
@@ -270,7 +270,7 @@
     {
       "node": 654,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 18271,
       "y": 138,
       "z": 31858,
@@ -280,7 +280,7 @@
     {
       "node": 655,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 3736,
       "y": -938,
       "z": 10576,

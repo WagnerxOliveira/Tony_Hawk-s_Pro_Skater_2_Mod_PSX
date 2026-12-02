@@ -880,12 +880,20 @@ try {
     const bolsoMeta = voicesManifest && voicesManifest.bolsoGameplayBank;
     const cashMeta = voicesManifest && voicesManifest.cashArt;
     const crashSfxMeta = voicesManifest && voicesManifest.crashSfxBank;
+    let expLulaoCodeRef = null;
     if (!gpMeta || gpMeta.clipCount !== 14 || !Array.isArray(gpMeta.ringEntries) || gpMeta.ringEntries.length !== 28 || gpMeta.spuPitch !== 0x0280 || !bolsoMeta || bolsoMeta.clipCount !== 14 || bolsoMeta.ringEntries.length !== 28 || !cashMeta || !cashMeta.startSector || !crashSfxMeta || crashSfxMeta.clipCount !== 12 || !crashSfxMeta.perClipPitch || !Array.isArray(crashSfxMeta.pitches) || crashSfxMeta.pitches.length !== 12) {
       fail('VOICES', 'Manifesto build/voices_manifest.json sem gameplayBank/bolsoGameplayBank/cashArt/crashSfxBank validos!');
     } else {
       const fullGpMeta = { ...gpMeta, bolso: bolsoMeta, cashArt: cashMeta, crash: crashSfxMeta };
       const { buf: expLulaoCode, labels: lulaoLabels } = assembleLulaoEngine(fullGpMeta);
-      if (!voicesBuf.subarray(4096, 10240).equals(expLulaoCode)) fail('VOICES', 'Setores 2..4 (LULAO_CODE 6144 B) em VOICES.DAT diferem do assembly esperado!');
+      expLulaoCodeRef = expLulaoCode;
+      const expLulaoCmp = Buffer.from(expLulaoCode);
+      if (hasThps3) {
+        // applyThps3EngineAddon redirects fixed jump-table slots 0x800E3810 & 0x800E3878 (verified bit-exact in expVoices39 too!)
+        expLulaoCmp.writeUInt32LE((0x08000000 | ((THPS3_ADDR.Entry_CollectCashGuard >>> 2) & 0x03FFFFFF)) >>> 0, 0x800E3810 - ADDR.LulaoCodeBase);
+        expLulaoCmp.writeUInt32LE((0x08000000 | ((THPS3_ADDR.Entry_SyncStringsGameplay39 >>> 2) & 0x03FFFFFF)) >>> 0, 0x800E3878 - ADDR.LulaoCodeBase);
+      }
+      if (!voicesBuf.subarray(4096, 10240).equals(expLulaoCmp)) fail('VOICES', 'Setores 2..4 (LULAO_CODE 6144 B) em VOICES.DAT diferem do assembly esperado!');
 
       // Static MIPS invariant audit on LULAO_CODE:
       //  1) LulaoStream_StartFromCache MUST have ZERO calls to CdRead/CdControl/CDWAD_WaitIdle/XA_Pause/Mem_Alloc/Mem_Free!
@@ -1084,6 +1092,7 @@ try {
             const baseVoicesSectors = voicesSectors - THPS3_ADDR.ExtSectors;
             const voices30Ref = Buffer.from(voicesBuf.subarray(0, baseVoicesSectors * 2048));
             expModCode.copy(voices30Ref, 0);
+            if (expLulaoCodeRef) expLulaoCodeRef.copy(voices30Ref, 4096);
             const t1b = Buffer.from(expThps1Res.block);
             t1b.writeUInt32LE(baseVoicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
             t1b.copy(voices30Ref, 14336);
@@ -1103,7 +1112,31 @@ try {
           if (!voicesBuf.equals(expVoices39)) {
             fail('VOICES', 'VOICES.DAT (39-Fases THPS3: Boot 0..29 + 10 setores THPS3 Ext no EOF) difere do binario deterministico esperado!');
           } else {
-            pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 5 guardas coletaveis) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
+            // Explicitly assert THPS3 isolation & competition screen jump-table redirects in VOICES.DAT!
+            const jCheck = [
+              [0x800E3810, THPS3_ADDR.Entry_CollectCashGuard,       'Entry_CollectCashGuard'],
+              [0x800E3878, THPS3_ADDR.Entry_SyncStringsGameplay39,  'Entry_SyncStringsGameplay39'],
+              [0x800EA068, THPS3_ADDR.Entry_CompLoadBmp39,          'Entry_CompLoadBmp39'],
+            ];
+            let jErr = 0;
+            for (const [ramSite, tgt, lbl] of jCheck) {
+              const got = voicesBuf.readUInt32LE(ramSite - 0x800E2800);
+              const exp = (0x08000000 | ((tgt >>> 2) & 0x03FFFFFF)) >>> 0;
+              if (got !== exp) {
+                fail('VOICES', `THPS3 jump-table ${lbl} @ 0x${ramSite.toString(16)} divergente: 0x${got.toString(16)} != 0x${exp.toString(16)}`);
+                jErr++;
+              }
+            }
+            const auxBlock = voicesBuf.subarray(THPS3_ADDR.Thps3AuxStringsBase - 0x800E2800, THPS3_ADDR.Thps3AuxStringsEnd - 0x800E2800).toString('latin1');
+            for (const reqStr of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp', 'NEW DECK!!!', 'STAT POINT!!!', 'ALL STATS & DECK!']) {
+              if (!auxBlock.includes(reqStr + '\0')) {
+                fail('VOICES', `String auxiliar THPS3 ausente em 0x800E7E80: "${reqStr}"`);
+                jErr++;
+              }
+            }
+            if (jErr === 0) {
+              pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 8 guardas coletaveis/HUD/comp) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
+            }
           }
         } else {
           const expThps1Blk = expThps1Res.block;
@@ -1323,7 +1356,7 @@ try {
       }
       const slusGemSfxHook = slusIso.readUInt32LE(0x800 + (0x800367E4 - 0x80010000));
       const expGemSfxHook = (0x0C000000 | ((0x800E2FB4 >>> 2) & 0x03FFFFFF)) >>> 0;
-      const expGemSfxHookT3 = (0x0C000000 | ((0x800F37E0 >>> 2) & 0x03FFFFFF)) >>> 0; // THPS3 Guard -> chains 0x800E2FB4!
+      const expGemSfxHookT3 = (0x0C000000 | ((THPS3_ADDR.Entry_SecretGemCollectGuard >>> 2) & 0x03FFFFFF)) >>> 0; // THPS3 Guard -> chains 0x800E2FB4!
       if (slusGemSfxHook !== expGemSfxHook && slusGemSfxHook !== expGemSfxHookT3) {
         fail('EGYPT20', `SLUS 0x800367E4 hook Fanfarra Gema 3D divergente: 0x${slusGemSfxHook.toString(16)} != 0x${expGemSfxHook.toString(16)}`); egErr++;
       }
@@ -1902,10 +1935,23 @@ try {
         const itOk = itEnt && itEnt.size === 33616 && thps3Disk.readUInt32LE(itEnt.relOffset + 8) === 13;
         const lvCount = Array.isArray(thps3Man.levels) ? thps3Man.levels.length : 0;
         const gapCount = Array.isArray(thps3Man.gaps) ? thps3Man.gaps.length : 0;
-        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 96) {
-          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}`);
+        let t3CompErr = 0;
+        for (const cBmp of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp']) {
+          const en = thps3Man.entries.find(e => e.name === cBmp);
+          if (!en || en.size !== 123960) {
+            fail('THPS3', `Tela de competicao THPS3 ${cBmp} ausente ou tamanho invalido (${en ? en.size : 'missing'} != 123960)!`);
+            t3CompErr++; continue;
+          }
+          const cb = thps3Disk.subarray(en.relOffset, en.relOffset + en.size);
+          if (cb.subarray(0, 2).toString('ascii') !== 'BM' || cb.readInt32LE(18) !== 512 || cb.readInt32LE(22) !== 240 || cb.readUInt16LE(28) !== 8 || cb.readUInt32LE(10) !== 1078) {
+            fail('THPS3', `${cBmp} cabecalho BMP fora do padrao s2bgd7/8/9.bmp (512x240 8bpp offBits=1078)!`);
+            t3CompErr++;
+          }
+        }
+        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 99 || t3CompErr > 0) {
+          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}`);
         } else {
-          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 96 arquivos + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
+          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 99 arquivos (+ 3 telas competicao t3comp0..2.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
         }
       }
     }

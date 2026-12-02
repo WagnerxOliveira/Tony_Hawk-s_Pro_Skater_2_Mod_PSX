@@ -159,6 +159,7 @@ const ADDR = {
   Entry_GoalPickupSfx: 0x800E3860,
   Entry_GoalListAsync: 0x800E3868, // Hooks 0x80034890 (jal GoalList_Loop): starts async DMA LulaoCache during Goal List!
   Entry_GoalListTick:  0x800E3870, // Hooks 0x800230D4 (jal Pad_Update inside GoalList_Loop): polls DMA & chains BOLSO_GPBANK!
+  Entry_SyncStringsGameplay: 0x800E3878, // Gameplay/GoalList string sync trampoline (intercepted by THPS3 Add-On for levels 30..38!)
   Entry_BurstFree:     0x800E9F48, // TurboAux safe g_BurstBuf free helper (preserves all $s* regs)
   // Sectors 5..6 of VOICES.DAT (4096 B): Lulao Career Goal/Medal/Cash Pointer Table, Orig Backup, Strings, Crash SFX Code & GP Ring Tables
   LulaoStrDataBase:    0x800E5000,
@@ -1948,6 +1949,7 @@ function assembleLulaoEngine(gpMeta) {
   a.j(ADDR.Entry_CrashGoalPickup); a.nop(); // 0x800E3860 (Crash Wumpa/Crystal/Diamond/AkuAku + School Miami Box SFX!)
   a.j('Hook_GoalListAsync');  a.nop(); // 0x800E3868
   a.j('Hook_GoalListTick');   a.nop(); // 0x800E3870
+  a.j('Lulao_SyncStrings');   a.nop(); // 0x800E3878 (Entry_SyncStringsGameplay — THPS3 add-on wraps for levels 30..38!)
 
   // --------------------------------------------------------------------------
   // 1. Lulao_SyncStrings() — Backs up original pointers once for BOTH Lulao & Crash B.,
@@ -2207,6 +2209,8 @@ function assembleLulaoEngine(gpMeta) {
   a.label('Hook_GoalListAsync');
   a.addiu(R.sp, R.sp, -24);
   a.sw(R.ra, 20, R.sp);
+  a.jal(ADDR.Entry_SyncStringsGameplay);
+  a.nop();
   a.jal(ADDR.Entry_BurstFree);
   a.nop();
   a.jal('LulaoCache_StartAsync');
@@ -2243,7 +2247,7 @@ function assembleLulaoEngine(gpMeta) {
   a.swSym(R.zero, R.t0, 'g_PendingVoiceMode');
   a.lui(R.t0, 0x800E);
   a.sw(R.zero, ADDR.g_CrashPendingMode & 0xffff, R.t0);
-  a.jal('Lulao_SyncStrings');
+  a.jal(ADDR.Entry_SyncStringsGameplay);
   a.nop();
   // Ensure RAM voice cache is loaded (0 frames when already preloaded asynchronously during GoalList_Loop!)
   a.jal('LulaoCache_StartAsync');
@@ -2261,6 +2265,8 @@ function assembleLulaoEngine(gpMeta) {
   a.jal(ADDR.Entry_BurstFree);
   a.nop();
   a.jal('LulaoCache_Free');
+  a.nop();
+  a.jal('Lulao_SyncStrings');            // Always restore skater frontend strings cleanly upon leaving any level!
   a.nop();
   a.lw(R.ra, 20, R.sp);
   a.nop();
@@ -3753,8 +3759,9 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.beq(R.t0, R.zero, 'cgp_fire');       // Level 0 = Hangar (5 Aku Aku!)
   a.addiu(R.t1, R.zero, 12);             // delay slot: 12 = School Miami
   a.beq(R.t0, R.t1, 'cgp_fire');
-  a.sltiu(R.t1, R.t0, 20);               // delay slot: 0 if level >= 20 (Tomb Time 20 / Flaming Passion 21)!
-  a.beq(R.t1, R.zero, 'cgp_fire');
+  a.addiu(R.t1, R.t0, -20);              // delay slot: level - 20
+  a.sltiu(R.t1, R.t1, 10);               // 1 ONLY if 20..29 (strictly Special Worlds, NEVER THPS3 30..38!)
+  a.bne(R.t1, R.zero, 'cgp_fire');
   a.nop();
 
   a.label('cgp_not_crash');
@@ -3847,9 +3854,8 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.sw(R.t2, ADDR.g_CrashLastBail & 0xffff, R.t7);
   a.sw(R.t2, ADDR.g_CrashLastSfxSlot & 0xffff, R.t7);
   a.sw(R.zero, ADDR.g_CrashPlayCount & 0xffff, R.t7);
-  a.sw(R.zero, ADDR.g_CrashPendingMode & 0xffff, R.t7);
   a.j(req('lcl_kick_cd'));
-  a.nop();
+  a.sw(R.zero, ADDR.g_CrashPendingMode & 0xffff, R.t7); // delay slot
 
   a.label('csa_fail');
   a.j(req('lcl_ret'));
@@ -3899,9 +3905,8 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.sll(R.t1, R.s2, 3);                  // slot * 8
   a.addu(R.t1, R.t4, R.t1);
   a.lw(R.t2, 8, R.t1);                   // byteOffsetInBank
-  a.lw(R.s3, 12, R.t1);                  // byteSize
-  a.nop();
-  a.addu(R.t2, R.t4, R.t2);              // g_StreamSrc = bankBase + byteOffsetInBank
+  a.lw(R.s3, 12, R.t1);                  // byteSize (fills t2 load delay!)
+  a.addu(R.t2, R.t4, R.t2);              // g_StreamSrc = bankBase + byteOffsetInBank (fills s3 load delay!)
   a.swSym(R.t2, R.t0, req('g_StreamSrc'));
   a.swSym(R.s3, R.t0, req('g_StreamTotalBytes'));
 
@@ -3915,11 +3920,10 @@ function assembleCrashSfxCode(gpMeta, L) {
   a.multu(R.t1, R.t2);
   a.mflo(R.t2);
   a.srl(R.t2, R.t2, 10);
-  a.sw(R.t2, ADDR.g_StreamRateCenti & 0xffff, R.t7);
 
   // Jump directly to lsf_duck_ok (skips XA music ducking so soundtrack stays vibrant!)
   a.j(req('lsf_duck_ok'));
-  a.nop();
+  a.sw(R.t2, ADDR.g_StreamRateCenti & 0xffff, R.t7); // delay slot
 
   a.label('crc_abort');
   a.j(req('lsf_done'));

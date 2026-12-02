@@ -158,7 +158,7 @@
     {
       "node": 682,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": -56920,
       "y": -3676,
       "z": 16059,
@@ -168,7 +168,7 @@
     {
       "node": 683,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -50412,
       "y": -3209,
       "z": 33541,
@@ -178,7 +178,7 @@
     {
       "node": 684,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -51689,
       "y": -3849,
       "z": 15747,
@@ -188,7 +188,7 @@
     {
       "node": 685,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -61210,
       "y": -3919,
       "z": 28849,
@@ -198,7 +198,7 @@
     {
       "node": 686,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": -62078,
       "y": -4027,
       "z": 22508,
@@ -208,7 +208,7 @@
     {
       "node": 687,
       "subtype": 24,
-      "label": "Coletável Subtipo 24",
+      "label": "Hidden Deck (THPS3) / Nota $250 (THPS2)",
       "x": -50413,
       "y": -3919,
       "z": 27388,
@@ -218,7 +218,7 @@
     {
       "node": 688,
       "subtype": 24,
-      "label": "Coletável Subtipo 24",
+      "label": "Hidden Deck (THPS3) / Nota $250 (THPS2)",
       "x": -67542,
       "y": -4355,
       "z": 23398,

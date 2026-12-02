@@ -1,27 +1,29 @@
 {
-  "generatedAt": "2026-12-02T03:38:23.718Z",
+  "generatedAt": "2026-12-02T19:57:17.652Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
   "kpis": {
-    "isoFiles": 51,
-    "isoSectors": 355389,
-    "isoBytes": 835874928,
-    "chdBytes": 522531822,
+    "isoFiles": 53,
+    "isoSectors": 398912,
+    "isoBytes": 938241024,
+    "chdBytes": 575559120,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
     "skatersCustom": 7,
     "skatersBrandNew": 1,
-    "levelsTotal": 30,
-    "residentSectors": 30,
-    "newHeapStart": "0x800EE000",
+    "levelsTotal": 39,
+    "residentSectors": 40,
+    "newHeapStart": "0x800F6800",
     "crash3Songs": 28,
+    "thps3Songs": 12,
+    "thps3Gaps": 237,
     "playSelVoices": 53,
     "docsCount": 29,
     "auditScore": "10/10 PASSED"
   },
   "patchManifest": {
-    "generatedAt": "2026-12-02T00:07:29.648Z",
+    "generatedAt": "2026-12-02T19:57:16.782Z",
     "targetGame": "Tony Hawk's Pro Skater 2 (USA) [SLUS-01066]",
     "originalBin": {
       "file": "Tony Hawk's Pro Skater 2.bin",
@@ -32,15 +34,15 @@
     },
     "patchedBin": {
       "file": "THPS2_MOD.bin",
-      "sizeBytes": 833699328,
-      "sectors": 354464,
-      "sha256": "DF10D13CB98DB65E9486B16B2C5A86613AB459933B97E31732DE12504310BF37"
+      "sizeBytes": 938241024,
+      "sectors": 398912,
+      "sha256": "4BEEB449FC9975A32283806665A5796FEC8AE34DCDAB1817043C72561F26F060"
     },
     "patch": {
       "file": "THPS2_MOD_NTSC-U.xdelta",
-      "sizeBytes": 447944365,
-      "sizeMB": 427.19,
-      "sha256": "52FE6DD7FB96542C3F1F47B1ACC71899748AD6A407AFFBE6E6B4A204C5166C74",
+      "sizeBytes": 506967890,
+      "sizeMB": 483.48,
+      "sha256": "1E50367902B819CB33BDE09E7069798E0E992711389FC73EB1CB5077D652C04E",
       "roundTripVerified": true
     }
   },
@@ -99,7 +101,7 @@
   "toolScripts": [
     {
       "name": "audit_game.js",
-      "bytes": 121063
+      "bytes": 139645
     },
     {
       "name": "build_crash3_music_xa.js",
@@ -107,7 +109,7 @@
     },
     {
       "name": "build_crash3_special_levels.js",
-      "bytes": 75779
+      "bytes": 78737
     },
     {
       "name": "build_iso.js",
@@ -116,6 +118,10 @@
     {
       "name": "build_skater_voices.js",
       "bytes": 46952
+    },
+    {
+      "name": "build_thps3_music_xa.js",
+      "bytes": 13447
     },
     {
       "name": "build_web_portal.js",
@@ -231,15 +237,19 @@
     },
     {
       "name": "patch_random_videos_and_voices.js",
-      "bytes": 163761
+      "bytes": 165510
     },
     {
       "name": "port_thps1_levels.js",
-      "bytes": 51874
+      "bytes": 51964
+    },
+    {
+      "name": "port_thps3_levels.js",
+      "bytes": 24149
     },
     {
       "name": "psx_media.js",
-      "bytes": 15299
+      "bytes": 15620
     },
     {
       "name": "psx_skater_lib.js",
@@ -251,23 +261,27 @@
     },
     {
       "name": "serve_web.js",
-      "bytes": 13782
+      "bytes": 13798
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 27207
+      "bytes": 28906
     },
     {
       "name": "thps1_engine_mod.js",
-      "bytes": 236153
+      "bytes": 241382
     },
     {
       "name": "thps2_build.xml",
-      "bytes": 5901
+      "bytes": 6105
     },
     {
       "name": "thps2_wad.js",
       "bytes": 17073
+    },
+    {
+      "name": "thps3_engine_addon.js",
+      "bytes": 94780
     },
     {
       "name": "verify_web_audio.js",
@@ -275,7 +289,7 @@
     },
     {
       "name": "verify_web_data.js",
-      "bytes": 6371
+      "bytes": 6669
     },
     {
       "name": "verify_web_media.js",

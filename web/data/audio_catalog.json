@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-02T03:38:33.874Z",
-  "totalItems": 983,
-  "totalDurationSec": 8175.12,
+  "generatedAt": "2026-12-02T19:52:32.368Z",
+  "totalItems": 995,
+  "totalDurationSec": 10465.79,
   "byCategory": {
     "ambience_thps2": 11,
     "music_thps2": 15,
     "music_crash3": 28,
+    "music_thps3": 12,
     "voices_playsel": 53,
     "voices_gameplay": 28,
     "sfx_crash3": 12,
@@ -25,6 +26,11 @@
       "id": "ambience_thps2",
       "label": "Ambiente de Fases (COMPILED.XA)",
       "count": 11
+    },
+    {
+      "id": "music_thps3",
+      "label": "12 Músicas THPS3 (THPS3MUS.XA)",
+      "count": 12
     },
     {
       "id": "music_crash3",
@@ -1320,13 +1326,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341563,
-        "isoLbaEnd": 348151,
+        "isoLbaStart": 341254,
+        "isoLbaEnd": 347842,
         "xaChannel": 4,
         "audioSectors": 414,
         "fileOffsetHex": "0x0238BE80",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 0 Sn01M Ch 4] · LBA 341563..348151 · Setores 15952..22544 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 0 Sn01M Ch 4] · LBA 341254..347842 · Setores 15952..22544 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1351,13 +1357,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341185,
-        "isoLbaEnd": 353015,
+        "isoLbaStart": 340876,
+        "isoLbaEnd": 352706,
         "xaChannel": 10,
         "audioSectors": 742,
         "fileOffsetHex": "0x022B4540",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 1 Sn02M Ch 10] · LBA 341185..353015 · Setores 15568..27408 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 1 Sn02M Ch 10] · LBA 340876..352706 · Setores 15568..27408 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1382,13 +1388,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325609,
-        "isoLbaEnd": 341543,
+        "isoLbaStart": 325300,
+        "isoLbaEnd": 341234,
         "xaChannel": 2,
         "audioSectors": 998,
         "fileOffsetHex": "0x00001240",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 2 Sn03M Ch 2] · LBA 325609..341543 · Setores 0..15936 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 2 Sn03M Ch 2] · LBA 325300..341234 · Setores 0..15936 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1413,13 +1419,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325618,
-        "isoLbaEnd": 341063,
+        "isoLbaStart": 325309,
+        "isoLbaEnd": 340754,
         "xaChannel": 11,
         "audioSectors": 968,
         "fileOffsetHex": "0x00006460",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 3 Sn04M Ch 11] · LBA 325618..341063 · Setores 0..15456 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 3 Sn04M Ch 11] · LBA 325309..340754 · Setores 0..15456 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1444,13 +1450,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325608,
-        "isoLbaEnd": 341591,
+        "isoLbaStart": 325299,
+        "isoLbaEnd": 341282,
         "xaChannel": 1,
         "audioSectors": 1001,
         "fileOffsetHex": "0x00000920",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 4 Sn05M Ch 1] · LBA 325608..341591 · Setores 0..15984 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 4 Sn05M Ch 1] · LBA 325299..341282 · Setores 0..15984 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1475,13 +1481,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341170,
-        "isoLbaEnd": 354343,
+        "isoLbaStart": 340861,
+        "isoLbaEnd": 354034,
         "xaChannel": 11,
         "audioSectors": 826,
         "fileOffsetHex": "0x022ABC60",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 5 Sn06M Ch 11] · LBA 341170..354343 · Setores 15552..28736 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 5 Sn06M Ch 11] · LBA 340861..354034 · Setores 15552..28736 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1506,13 +1512,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325607,
-        "isoLbaEnd": 341895,
+        "isoLbaStart": 325298,
+        "isoLbaEnd": 341586,
         "xaChannel": 0,
         "audioSectors": 1020,
         "fileOffsetHex": "0x00000000",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 6 Sn07M Ch 0] · LBA 325607..341895 · Setores 0..16288 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 6 Sn07M Ch 0] · LBA 325298..341586 · Setores 0..16288 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1537,13 +1543,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325620,
-        "isoLbaEnd": 340999,
+        "isoLbaStart": 325311,
+        "isoLbaEnd": 340690,
         "xaChannel": 13,
         "audioSectors": 964,
         "fileOffsetHex": "0x000076A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 7 Sn0aM Ch 13] · LBA 325620..340999 · Setores 0..15392 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 7 Sn0aM Ch 13] · LBA 325311..340690 · Setores 0..15392 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1568,13 +1574,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325614,
-        "isoLbaEnd": 341207,
+        "isoLbaStart": 325305,
+        "isoLbaEnd": 340898,
         "xaChannel": 7,
         "audioSectors": 977,
         "fileOffsetHex": "0x00003FE0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 8 Sn0bM Ch 7] · LBA 325614..341207 · Setores 0..15600 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 8 Sn0bM Ch 7] · LBA 325305..340898 · Setores 0..15600 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1599,13 +1605,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325615,
-        "isoLbaEnd": 341127,
+        "isoLbaStart": 325306,
+        "isoLbaEnd": 340818,
         "xaChannel": 8,
         "audioSectors": 972,
         "fileOffsetHex": "0x00004900",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 9 Sn0cM Ch 8] · LBA 325615..341127 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 9 Sn0cM Ch 8] · LBA 325306..340818 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1630,13 +1636,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325611,
-        "isoLbaEnd": 341463,
+        "isoLbaStart": 325302,
+        "isoLbaEnd": 341154,
         "xaChannel": 4,
         "audioSectors": 993,
         "fileOffsetHex": "0x00002480",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 10 Sn0dM Ch 4] · LBA 325611..341463 · Setores 0..15856 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 10 Sn0dM Ch 4] · LBA 325302..341154 · Setores 0..15856 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1661,13 +1667,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325619,
-        "isoLbaEnd": 341031,
+        "isoLbaStart": 325310,
+        "isoLbaEnd": 340722,
         "xaChannel": 12,
         "audioSectors": 966,
         "fileOffsetHex": "0x00006D80",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 11 Sn0eM Ch 12] · LBA 325619..341031 · Setores 0..15424 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 11 Sn0eM Ch 12] · LBA 325310..340722 · Setores 0..15424 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1692,13 +1698,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325616,
-        "isoLbaEnd": 341127,
+        "isoLbaStart": 325307,
+        "isoLbaEnd": 340818,
         "xaChannel": 9,
         "audioSectors": 972,
         "fileOffsetHex": "0x00005220",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 12 Sn0iM Ch 9] · LBA 325616..341127 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 12 Sn0iM Ch 9] · LBA 325307..340818 · Setores 0..15520 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1723,13 +1729,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325613,
-        "isoLbaEnd": 341271,
+        "isoLbaStart": 325304,
+        "isoLbaEnd": 340962,
         "xaChannel": 6,
         "audioSectors": 981,
         "fileOffsetHex": "0x000036C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 13 Sn0jM Ch 6] · LBA 325613..341271 · Setores 0..15664 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 13 Sn0jM Ch 6] · LBA 325304..340962 · Setores 0..15664 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1754,13 +1760,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325622,
-        "isoLbaEnd": 339751,
+        "isoLbaStart": 325313,
+        "isoLbaEnd": 339442,
         "xaChannel": 15,
         "audioSectors": 886,
         "fileOffsetHex": "0x000088E0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 14 Sn0lM Ch 15] · LBA 325622..339751 · Setores 0..14144 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 14 Sn0lM Ch 15] · LBA 325313..339442 · Setores 0..14144 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1785,13 +1791,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325612,
-        "isoLbaEnd": 341447,
+        "isoLbaStart": 325303,
+        "isoLbaEnd": 341138,
         "xaChannel": 5,
         "audioSectors": 992,
         "fileOffsetHex": "0x00002DA0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 15 Sn0mM Ch 5] · LBA 325612..341447 · Setores 0..15840 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 15 Sn0mM Ch 5] · LBA 325303..341138 · Setores 0..15840 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1816,13 +1822,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325621,
-        "isoLbaEnd": 340695,
+        "isoLbaStart": 325312,
+        "isoLbaEnd": 340386,
         "xaChannel": 14,
         "audioSectors": 945,
         "fileOffsetHex": "0x00007FC0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 16 Sn0nM Ch 14] · LBA 325621..340695 · Setores 0..15088 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 16 Sn0nM Ch 14] · LBA 325312..340386 · Setores 0..15088 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1847,13 +1853,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325617,
-        "isoLbaEnd": 341079,
+        "isoLbaStart": 325308,
+        "isoLbaEnd": 340770,
         "xaChannel": 10,
         "audioSectors": 969,
         "fileOffsetHex": "0x00005B40",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 17 Sn0rM Ch 10] · LBA 325617..341079 · Setores 0..15472 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 17 Sn0rM Ch 10] · LBA 325308..340770 · Setores 0..15472 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1878,13 +1884,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 325610,
-        "isoLbaEnd": 341495,
+        "isoLbaStart": 325301,
+        "isoLbaEnd": 341186,
         "xaChannel": 3,
         "audioSectors": 995,
         "fileOffsetHex": "0x00001B60",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 18 Sn0vM Ch 3] · LBA 325610..341495 · Setores 0..15888 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 18 Sn0vM Ch 3] · LBA 325301..341186 · Setores 0..15888 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1909,13 +1915,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341231,
-        "isoLbaEnd": 350375,
+        "isoLbaStart": 340922,
+        "isoLbaEnd": 350066,
         "xaChannel": 8,
         "audioSectors": 574,
         "fileOffsetHex": "0x022CE900",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 19 Sn1bM Ch 8] · LBA 341231..350375 · Setores 15616..24768 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 19 Sn1bM Ch 8] · LBA 340922..350066 · Setores 15616..24768 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1940,13 +1946,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341310,
-        "isoLbaEnd": 350455,
+        "isoLbaStart": 341001,
+        "isoLbaEnd": 350146,
         "xaChannel": 7,
         "audioSectors": 574,
         "fileOffsetHex": "0x022FB9E0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 20 Sn1cM Ch 7] · LBA 341310..350455 · Setores 15696..24848 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 20 Sn1cM Ch 7] · LBA 341001..350146 · Setores 15696..24848 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -1971,13 +1977,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341232,
-        "isoLbaEnd": 350391,
+        "isoLbaStart": 340923,
+        "isoLbaEnd": 350082,
         "xaChannel": 9,
         "audioSectors": 575,
         "fileOffsetHex": "0x022CF220",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 21 Sn1iM Ch 9] · LBA 341232..350391 · Setores 15616..24784 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 21 Sn1iM Ch 9] · LBA 340923..350082 · Setores 15616..24784 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2002,13 +2008,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341373,
-        "isoLbaEnd": 350519,
+        "isoLbaStart": 341064,
+        "isoLbaEnd": 350210,
         "xaChannel": 6,
         "audioSectors": 574,
         "fileOffsetHex": "0x0231F8C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 22 Sn1mM Ch 6] · LBA 341373..350519 · Setores 15760..24912 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 22 Sn1mM Ch 6] · LBA 341064..350210 · Setores 15760..24912 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2033,13 +2039,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341548,
-        "isoLbaEnd": 350695,
+        "isoLbaStart": 341239,
+        "isoLbaEnd": 350386,
         "xaChannel": 5,
         "audioSectors": 574,
         "fileOffsetHex": "0x023835A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 23 Sn1rM Ch 5] · LBA 341548..350695 · Setores 15936..25088 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 23 Sn1rM Ch 5] · LBA 341239..350386 · Setores 15936..25088 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2064,13 +2070,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 339862,
-        "isoLbaEnd": 353863,
+        "isoLbaStart": 339553,
+        "isoLbaEnd": 353554,
         "xaChannel": 15,
         "audioSectors": 878,
         "fileOffsetHex": "0x01FC1CE0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 24 Sn2cM Ch 15] · LBA 339862..353863 · Setores 14240..28256 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 24 Sn2cM Ch 15] · LBA 339553..353554 · Setores 14240..28256 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2095,13 +2101,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 340805,
-        "isoLbaEnd": 354807,
+        "isoLbaStart": 340496,
+        "isoLbaEnd": 354498,
         "xaChannel": 14,
         "audioSectors": 878,
         "fileOffsetHex": "0x021DB9C0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 25 Sn2iM Ch 14] · LBA 340805..354807 · Setores 15184..29200 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 25 Sn2iM Ch 14] · LBA 340496..354498 · Setores 15184..29200 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2126,13 +2132,13 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341108,
-        "isoLbaEnd": 355111,
+        "isoLbaStart": 340799,
+        "isoLbaEnd": 354802,
         "xaChannel": 13,
         "audioSectors": 878,
         "fileOffsetHex": "0x022886A0",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 26 Sn2mM Ch 13] · LBA 341108..355111 · Setores 15488..29504 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 26 Sn2mM Ch 13] · LBA 340799..354802 · Setores 15488..29504 · CRASH_MUS3 @ 0x800ED800"
       }
     },
     {
@@ -2157,13 +2163,385 @@
       },
       "address": {
         "container": "\\CRASHMUS.XA;1 (51º arquivo ISO)",
-        "isoLbaStart": 341139,
-        "isoLbaEnd": 355143,
+        "isoLbaStart": 340830,
+        "isoLbaEnd": 354834,
         "xaChannel": 12,
         "audioSectors": 878,
         "fileOffsetHex": "0x0229A180",
         "engineRam": "0x800ED800 (Setor 22 CRASH_MUS3)",
-        "summary": "CRASHMUS.XA [ID 27 Sn2rM Ch 12] · LBA 341139..355143 · Setores 15520..29536 · CRASH_MUS3 @ 0x800ED800"
+        "summary": "CRASHMUS.XA [ID 27 Sn2rM Ch 12] · LBA 340830..354834 · Setores 15520..29536 · CRASH_MUS3 @ 0x800ED800"
+      }
+    },
+    {
+      "id": "thps3mus_0",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #01 — bodyjar — not the same",
+      "subtitle": "Slot THPS3 #16 · Canal XA 0/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_00.wav",
+      "downloadName": "THPS3_01_xa_09_bodyjar_-_not_the_same.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 130.88,
+      "wavBytes": 9894572,
+      "dsp": {
+        "peakAbs": 27734,
+        "rms": 4793,
+        "dcMean": 8,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361834,
+        "isoLbaEnd": 381434,
+        "xaChannel": 0,
+        "audioSectors": 1227,
+        "fileOffsetHex": "0x00000000",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 0 Ch 0] · LBA 361834..381434 · Setores 0..19600 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_1",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #02 — rollins band — what s the matter man",
+      "subtitle": "Slot THPS3 #17 · Canal XA 1/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_01.wav",
+      "downloadName": "THPS3_02_xa_10_rollins_band_-_what_s_the_matter_man.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 194.56,
+      "wavBytes": 14708780,
+      "dsp": {
+        "peakAbs": 26639,
+        "rms": 5191,
+        "dcMean": 9,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361835,
+        "isoLbaEnd": 390986,
+        "xaChannel": 1,
+        "audioSectors": 1824,
+        "fileOffsetHex": "0x00000920",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 1 Ch 1] · LBA 361835..390986 · Setores 0..29152 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_2",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #03 — redman — let s get dirty",
+      "subtitle": "Slot THPS3 #18 · Canal XA 2/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_02.wav",
+      "downloadName": "THPS3_03_xa_11_redman_-_let_s_get_dirty.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 226.773,
+      "wavBytes": 17144108,
+      "dsp": {
+        "peakAbs": 21103,
+        "rms": 4516,
+        "dcMean": 6,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361836,
+        "isoLbaEnd": 395818,
+        "xaChannel": 2,
+        "audioSectors": 2126,
+        "fileOffsetHex": "0x00001240",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 2 Ch 2] · LBA 361836..395818 · Setores 0..33984 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_3",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #04 — afi — the boy who destroyed the world",
+      "subtitle": "Slot THPS3 #19 · Canal XA 3/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_03.wav",
+      "downloadName": "THPS3_04_xa_12_afi_-_the_boy_who_destroyed_the_world.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 187.84,
+      "wavBytes": 14200748,
+      "dsp": {
+        "peakAbs": 24475,
+        "rms": 4981,
+        "dcMean": 11,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361837,
+        "isoLbaEnd": 389978,
+        "xaChannel": 3,
+        "audioSectors": 1761,
+        "fileOffsetHex": "0x00001B60",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 3 Ch 3] · LBA 361837..389978 · Setores 0..28144 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_4",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #05 — the mad capsule markets — pulse",
+      "subtitle": "Slot THPS3 #20 · Canal XA 4/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_04.wav",
+      "downloadName": "THPS3_05_xa_13_the_mad_capsule_markets_-_pulse.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 245.76,
+      "wavBytes": 18579500,
+      "dsp": {
+        "peakAbs": 30584,
+        "rms": 5339,
+        "dcMean": 12,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361838,
+        "isoLbaEnd": 398666,
+        "xaChannel": 4,
+        "audioSectors": 2304,
+        "fileOffsetHex": "0x00002480",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 4 Ch 4] · LBA 361838..398666 · Setores 0..36832 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_5",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #06 — adolescents — amoeba",
+      "subtitle": "Slot THPS3 #21 · Canal XA 5/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_05.wav",
+      "downloadName": "THPS3_06_xa_14_adolescents_-_amoeba.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 176,
+      "wavBytes": 13305644,
+      "dsp": {
+        "peakAbs": 19640,
+        "rms": 4513,
+        "dcMean": 8,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361839,
+        "isoLbaEnd": 388202,
+        "xaChannel": 5,
+        "audioSectors": 1650,
+        "fileOffsetHex": "0x00002DA0",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 5 Ch 5] · LBA 361839..388202 · Setores 0..26368 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_6",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #07 — red hot chili peppers — fight like a brave",
+      "subtitle": "Slot THPS3 #22 · Canal XA 6/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_06.wav",
+      "downloadName": "THPS3_07_xa_15_red_hot_chili_peppers_-_fight_like_a_brave.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 182.4,
+      "wavBytes": 13789484,
+      "dsp": {
+        "peakAbs": 28672,
+        "rms": 4738,
+        "dcMean": 6,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361840,
+        "isoLbaEnd": 389162,
+        "xaChannel": 6,
+        "audioSectors": 1710,
+        "fileOffsetHex": "0x000036C0",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 6 Ch 6] · LBA 361840..389162 · Setores 0..27328 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_7",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #08 — xzibit — paparazzi",
+      "subtitle": "Slot THPS3 #23 · Canal XA 7/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_07.wav",
+      "downloadName": "THPS3_08_xa_16_xzibit_-_paparazzi.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 236.373,
+      "wavBytes": 17869868,
+      "dsp": {
+        "peakAbs": 32149,
+        "rms": 5005,
+        "dcMean": 15,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361841,
+        "isoLbaEnd": 397258,
+        "xaChannel": 7,
+        "audioSectors": 2216,
+        "fileOffsetHex": "0x00003FE0",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 7 Ch 7] · LBA 361841..397258 · Setores 0..35424 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_8",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #09 — house of pain — i m a swing it",
+      "subtitle": "Slot THPS3 #24 · Canal XA 8/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_08.wav",
+      "downloadName": "THPS3_09_xa_17_house_of_pain_-_i_m_a_swing_it.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 225.387,
+      "wavBytes": 17039276,
+      "dsp": {
+        "peakAbs": 30057,
+        "rms": 5343,
+        "dcMean": 13,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361842,
+        "isoLbaEnd": 395610,
+        "xaChannel": 8,
+        "audioSectors": 2113,
+        "fileOffsetHex": "0x00004900",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 8 Ch 8] · LBA 361842..395610 · Setores 0..33776 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_9",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #10 — mot rhead — ace of spades",
+      "subtitle": "Slot THPS3 #25 · Canal XA 9/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_09.wav",
+      "downloadName": "THPS3_10_xa_18_mot_rhead_-_ace_of_spades.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 143.253,
+      "wavBytes": 10829996,
+      "dsp": {
+        "peakAbs": 26549,
+        "rms": 5131,
+        "dcMean": 7,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361843,
+        "isoLbaEnd": 383290,
+        "xaChannel": 9,
+        "audioSectors": 1343,
+        "fileOffsetHex": "0x00005220",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 9 Ch 9] · LBA 361843..383290 · Setores 0..21456 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_10",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #11 — krs one — hush",
+      "subtitle": "Slot THPS3 #26 · Canal XA 10/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_10.wav",
+      "downloadName": "THPS3_11_xa_19_krs_one_-_hush.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 164.907,
+      "wavBytes": 12466988,
+      "dsp": {
+        "peakAbs": 24859,
+        "rms": 4498,
+        "dcMean": 7,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361844,
+        "isoLbaEnd": 386538,
+        "xaChannel": 10,
+        "audioSectors": 1546,
+        "fileOffsetHex": "0x00005B40",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 10 Ch 10] · LBA 361844..386538 · Setores 0..24704 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps3mus_11",
+      "category": "music_thps3",
+      "categoryLabel": "Música THPS3 (THPS3MUS.XA)",
+      "bank": "THPS3MUS.XA",
+      "title": "THPS3 OST #12 — nextmen — amongst madness",
+      "subtitle": "Slot THPS3 #27 · Canal XA 11/15 · 18.900 Hz Estéreo (-14 LUFS) · Sorteio Aleatório LevelSel",
+      "audioUrl": "media_local/audio/thps3mus_xa/thps3mus_11.wav",
+      "downloadName": "THPS3_12_xa_20_nextmen_-_amongst_madness.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 176.533,
+      "wavBytes": 13345964,
+      "dsp": {
+        "peakAbs": 29923,
+        "rms": 4771,
+        "dcMean": 7,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS3MUS.XA;1 (53º arquivo ISO)",
+        "isoLbaStart": 361845,
+        "isoLbaEnd": 388282,
+        "xaChannel": 11,
+        "audioSectors": 1655,
+        "fileOffsetHex": "0x00006460",
+        "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS3MUS.XA [ID 11 Ch 11] · LBA 361845..388282 · Setores 0..26448 · THPS3_CODE @ 0x800F3770"
       }
     },
     {

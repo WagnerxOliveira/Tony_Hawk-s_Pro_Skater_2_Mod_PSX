@@ -73,7 +73,9 @@ const THPS3_ADDR = {
   ExtShadowTable39:        0x800E7B98, // 39 * 16     =   624 B -> 0x800E7E08
   Thps3MusTable:           0x800E7E08, // 12 * 4      =    48 B -> 0x800E7E38
   Thps3MusExtState:        0x800E7E38, // 32 B (+0 thps3BaseLba, +4 thps3MusBaseLba, +8 thps3LastTrack, +12 thps3PickCount, +16 savedThps3Lv) -> 0x800E7E58
-  LevelSelPromptCfg4:      0x800E7E58, // 5 * 8       =    40 B -> 0x800E7E80 (164 B spare before 0x800E7F24!)
+  LevelSelPromptCfg4:      0x800E7E58, // 5 * 8       =    40 B -> 0x800E7E80
+  Thps3AuxStringsBase:     0x800E7E80, // 164 B spare -> 0x800E7F24 (t3comp0..2 + NEW DECK / STAT POINT / ALL STATS!)
+  Thps3AuxStringsEnd:      0x800E7F24,
 
   // Extended 10-sector resident region appended cleanly at EOF of VOICES.DAT (0x800F1800..0x800F67FF = 20,480 B)
   ExtBase:                 0x800F1800,
@@ -84,36 +86,39 @@ const THPS3_ADDR = {
   ExtLevelTable:           0x800EE000, // 39 * 0x174 = 14,508 B -> 0x800F18AC (0..29 in Sec 23..29, 30..38 spans 0x800F0B98..0x800F18AB!)
   ExtLightTable39:         0x800F18B0, // 39 * 52    =  2,028 B -> 0x800F209C
   ExtSkyTable39:           0x800F209C, // 28 * 64    =  1,792 B -> 0x800F279C (levels 11..38!)
-  Thps3Hed:                0x800F279C, // 96 * 12+4  =  1,156 B -> 0x800F2C20
-  Thps3GapList:            0x800F2C20, // 238 * 12   =  2,856 B -> 0x800F3748 (aligned 0x800F3750)
+  Thps3Hed:                0x800F279C, // 99 * 12+4  =  1,192 B -> 0x800F2C44 (96 base + 3 t3comp0..2.bmp!)
+  Thps3GapList:            0x800F2C44, // 238 * 12   =  2,856 B -> 0x800F376C (aligned 0x800F3770)
 
-  CodeBase:                0x800F3750, // 4,704 B code -> 0x800F49B0 (actual ~4,232 B, ~472 B spare!)
-  CodeEnd:                 0x800F49B0,
+  CodeBase:                0x800F3770, // 4,768 B code -> 0x800F4A10 (~200+ B spare!)
+  CodeEnd:                 0x800F4A10,
 
-  StringsBase:             0x800F49B0, // 7,760 B -> 0x800F6800 (0x800F49B0..0x800F5347 = trimmed Spill4 2,456 B; 0x800F5348..0x800F67FF = 5,304 B THPS3 strings!)
-  Spill4RelocBase:         0x800F49B0,
-  Thps3StringsStart:       0x800F5348,
+  StringsBase:             0x800F4A10, // 7,664 B -> 0x800F6800 (0x800F4A10..0x800F53A7 = Spill4 2,456 B; 0x800F53A8..0x800F67FF = 5,208 B THPS3 strings!)
+  Spill4RelocBase:         0x800F4A10,
+  Thps3StringsStart:       0x800F53A8,
 
-  // Fixed Entry Jump Table @ 0x800F3750 (8 B per entry)
-  Entry_BootInit:             0x800F3750,
-  Entry_CdWadFallback39:      0x800F3758,
-  Entry_CdWadItemsGuard:      0x800F3760,
-  Entry_LevelSelUpDown4:      0x800F3768,
-  Entry_LevelSelMoveCursor4:  0x800F3770,
-  Entry_MusicEnterThps3:      0x800F3778,
-  Entry_MusicEnterSpecial:    0x800F3780,
-  Entry_MusicTickDual:        0x800F3788,
-  Entry_EnsureLevelBmps39:    0x800F3790,
-  Entry_SpecialCareerPtr39:   0x800F3798,
-  Entry_CareerResetAux39:     0x800F37A0,
-  Entry_SetGapList39:         0x800F37A8,
-  Entry_UpdatePrompt4:        0x800F37B0,
-  Entry_LevelSelFastRend39:   0x800F37B8,
-  Entry_LevelSelFastMap39:    0x800F37C0,
-  Entry_SpawnLetterGuard:     0x800F37C8,
-  Entry_PsxUploadGuard:       0x800F37D0,
-  Entry_CrashGoalPickupGuard: 0x800F37D8,
-  Entry_SecretGemCollectGuard:0x800F37E0,
+  // Fixed Entry Jump Table @ 0x800F3770 (8 B per entry)
+  Entry_BootInit:                0x800F3770,
+  Entry_CdWadFallback39:         0x800F3778,
+  Entry_CdWadItemsGuard:         0x800F3780,
+  Entry_LevelSelUpDown4:         0x800F3788,
+  Entry_LevelSelMoveCursor4:     0x800F3790,
+  Entry_MusicEnterThps3:         0x800F3798,
+  Entry_MusicEnterSpecial:       0x800F37A0,
+  Entry_MusicTickDual:           0x800F37A8,
+  Entry_EnsureLevelBmps39:       0x800F37B0,
+  Entry_SpecialCareerPtr39:      0x800F37B8,
+  Entry_CareerResetAux39:        0x800F37C0,
+  Entry_SetGapList39:            0x800F37C8,
+  Entry_UpdatePrompt4:           0x800F37D0,
+  Entry_LevelSelFastRend39:      0x800F37D8,
+  Entry_LevelSelFastMap39:       0x800F37E0,
+  Entry_SpawnLetterGuard:        0x800F37E8,
+  Entry_PsxUploadGuard:          0x800F37F0,
+  Entry_CrashGoalPickupGuard:    0x800F37F8,
+  Entry_SecretGemCollectGuard:   0x800F3800,
+  Entry_CompLoadBmp39:           0x800F3808,
+  Entry_CollectCashGuard:        0x800F3810,
+  Entry_SyncStringsGameplay39:   0x800F3818,
 
   // Existing fixed addresses in 30-level engine (verified in SLUS_010.66 & VOICES.DAT!)
   Old_SpecialCareer:          0x800E6000,
@@ -401,31 +406,35 @@ function assembleThps3Code(cfg) {
     nsHashFn:                0x80053F00,
     MenuPreloadAbortCd:      0x800ECA68,
     Career_GiveGoal:         0x80024524,
+    Career_CollectCash:      0x80024F1C,
   };
 
   const a = new MipsAsm(THPS3_ADDR.CodeBase);
 
-  // Fixed Entry Jump Table @ 0x800F39E0..0x800F3A77
+  // Fixed Entry Jump Table @ 0x800F3770..0x800F381F
   const entries = [
-    [THPS3_ADDR.Entry_BootInit,              'Thps3_BootInit'],
-    [THPS3_ADDR.Entry_CdWadFallback39,       'Thps3_CdWadFallback39'],
-    [THPS3_ADDR.Entry_CdWadItemsGuard,       'Thps3_CdWadItemsGuard'],
-    [THPS3_ADDR.Entry_LevelSelUpDown4,       'Thps3_LevelSelUpDown4'],
-    [THPS3_ADDR.Entry_LevelSelMoveCursor4,   'Thps3_LevelSelMoveCursor4'],
-    [THPS3_ADDR.Entry_MusicEnterThps3,       'Thps3_MusicEnterThps3'],
-    [THPS3_ADDR.Entry_MusicEnterSpecial,     'Thps3_MusicEnterSpecial'],
-    [THPS3_ADDR.Entry_MusicTickDual,         'Thps3_MusicTickDual'],
-    [THPS3_ADDR.Entry_EnsureLevelBmps39,     'Thps3_EnsureLevelBmps39'],
-    [THPS3_ADDR.Entry_SpecialCareerPtr39,    'Thps3_SpecialCareerPtr39'],
-    [THPS3_ADDR.Entry_CareerResetAux39,      'Thps3_CareerResetAux39'],
-    [THPS3_ADDR.Entry_SetGapList39,          'Thps3_SetGapList39'],
-    [THPS3_ADDR.Entry_UpdatePrompt4,         'Thps3_UpdatePrompt4'],
-    [THPS3_ADDR.Entry_LevelSelFastRend39,    'Thps3_LevelSelFastRend39'],
-    [THPS3_ADDR.Entry_LevelSelFastMap39,     'Thps3_LevelSelFastMap39'],
-    [THPS3_ADDR.Entry_SpawnLetterGuard,      'Thps3_SpawnLetterGuard'],
-    [THPS3_ADDR.Entry_PsxUploadGuard,        'Thps3_PsxUploadGuard'],
-    [THPS3_ADDR.Entry_CrashGoalPickupGuard,  'Thps3_CrashGoalPickupGuard'],
-    [THPS3_ADDR.Entry_SecretGemCollectGuard, 'Thps3_SecretGemCollectGuard'],
+    [THPS3_ADDR.Entry_BootInit,                'Thps3_BootInit'],
+    [THPS3_ADDR.Entry_CdWadFallback39,         'Thps3_CdWadFallback39'],
+    [THPS3_ADDR.Entry_CdWadItemsGuard,         'Thps3_CdWadItemsGuard'],
+    [THPS3_ADDR.Entry_LevelSelUpDown4,         'Thps3_LevelSelUpDown4'],
+    [THPS3_ADDR.Entry_LevelSelMoveCursor4,     'Thps3_LevelSelMoveCursor4'],
+    [THPS3_ADDR.Entry_MusicEnterThps3,         'Thps3_MusicEnterThps3'],
+    [THPS3_ADDR.Entry_MusicEnterSpecial,       'Thps3_MusicEnterSpecial'],
+    [THPS3_ADDR.Entry_MusicTickDual,           'Thps3_MusicTickDual'],
+    [THPS3_ADDR.Entry_EnsureLevelBmps39,       'Thps3_EnsureLevelBmps39'],
+    [THPS3_ADDR.Entry_SpecialCareerPtr39,      'Thps3_SpecialCareerPtr39'],
+    [THPS3_ADDR.Entry_CareerResetAux39,        'Thps3_CareerResetAux39'],
+    [THPS3_ADDR.Entry_SetGapList39,            'Thps3_SetGapList39'],
+    [THPS3_ADDR.Entry_UpdatePrompt4,           'Thps3_UpdatePrompt4'],
+    [THPS3_ADDR.Entry_LevelSelFastRend39,      'Thps3_LevelSelFastRend39'],
+    [THPS3_ADDR.Entry_LevelSelFastMap39,       'Thps3_LevelSelFastMap39'],
+    [THPS3_ADDR.Entry_SpawnLetterGuard,        'Thps3_SpawnLetterGuard'],
+    [THPS3_ADDR.Entry_PsxUploadGuard,          'Thps3_PsxUploadGuard'],
+    [THPS3_ADDR.Entry_CrashGoalPickupGuard,    'Thps3_CrashGoalPickupGuard'],
+    [THPS3_ADDR.Entry_SecretGemCollectGuard,   'Thps3_SecretGemCollectGuard'],
+    [THPS3_ADDR.Entry_CompLoadBmp39,           'Thps3_CompLoadBmp39'],
+    [THPS3_ADDR.Entry_CollectCashGuard,        'Thps3_CollectCashGuard'],
+    [THPS3_ADDR.Entry_SyncStringsGameplay39,   'Thps3_SyncStringsGameplay39'],
   ];
   for (const [addr, lbl] of entries) {
     a.padTo(addr);
@@ -1717,6 +1726,110 @@ function assembleThps3Code(cfg) {
   a.j(origTargets.secretGemCollect);
   a.nop();
 
+  // 15. Thps3_CompLoadBmp39 (replaces Entry_CompLoadBmp @ 0x800EA068 -> SLUS 0x80022E2C)
+  //     Loads authentic THPS3 512x240 8bpp Competition Invitation screens for Rio (32),
+  //     Skater Island (35), and Tokyo (37); chains original Hook_CompLoadBmp for THPS1 (14/17/19) & fallback!
+  a.label('Thps3_CompLoadBmp39');
+  a.addiu(R.v0, R.zero, 32);       // Rio De Janeiro
+  a.beq(R.a1, R.v0, 'clb39_rio');
+  a.addiu(R.v0, R.zero, 35);       // Skater Island
+  a.beq(R.a1, R.v0, 'clb39_skil');
+  a.addiu(R.v0, R.zero, 37);       // Tokyo
+  a.beq(R.a1, R.v0, 'clb39_tok');
+  a.nop();
+  a.j(origTargets.compLoadBmp);
+  a.nop();
+  a.label('clb39_rio');
+  a.la(R.a0, strAddrs.t3comp0);
+  a.j(0x80022E50);
+  a.nop();
+  a.label('clb39_skil');
+  a.la(R.a0, strAddrs.t3comp1);
+  a.j(0x80022E50);
+  a.nop();
+  a.label('clb39_tok');
+  a.la(R.a0, strAddrs.t3comp2);
+  a.j(0x80022E50);
+  a.nop();
+
+  // 16. Thps3_CollectCashGuard (replaces Entry_CollectCash @ 0x800E3810 -> SLUS 0x800368D4/914/954)
+  //     On THPS3 levels (30..38), bypasses Lulao cash-stealing voice trigger (g_PendingVoiceMode = 1)
+  //     and calls native Career_CollectCash directly so THPS3 Decks (sub=24) & Stat Points (sub=26) have ZERO voice leak!
+  a.label('Thps3_CollectCashGuard');
+  a.lui(R.t8, 0x800D);
+  a.lw(R.t8, 25200, R.t8);
+  a.nop();
+  a.sltiu(R.t9, R.t8, 30);
+  a.bne(R.t9, R.zero, 'ccg_orig');
+  a.nop();
+  a.j(SYM.Career_CollectCash);
+  a.nop();
+  a.label('ccg_orig');
+  a.j(origTargets.collectCash);
+  a.nop();
+
+  // 17. Thps3_SyncStringsGameplay39 (replaces Entry_SyncStringsGameplay @ 0x800E3878)
+  //     Called from Hook_GoalListAsync & Hook_GameplayStart!
+  //     Runs Lulao_SyncStrings first (backs up pristine originals once + handles levels 0..29).
+  //     On THPS3 levels (30..38), restores 100% of pristine THPS2 strings for ALL 21 skaters
+  //     (wiping Lulao T-A-X-A-S/cash/podium AND Crash C-R-A-S-H/Wumpa overrides completely!)
+  //     and installs authentic THPS3 HUD collectible banners ("NEW DECK!!!", "STAT POINT!!!", "ALL STATS & DECK!").
+  a.label('Thps3_SyncStringsGameplay39');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.ra, 28, R.sp);
+  a.sw(R.s0, 24, R.sp);
+  a.sw(R.s1, 20, R.sp);
+  a.jal(origTargets.lulaoSyncStrings);
+  a.nop();
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t1, 25200, R.t0);         // g_CurrentLevel (0x800D6270)
+  a.nop();
+  a.sltiu(R.t2, R.t1, 30);
+  a.bne(R.t2, R.zero, 'ssg39_ret');
+  a.nop();
+
+  // Restore ALL original pointers from LulaoStrDataBase & Crash StrMapBase!
+  a.la(R.s0, 0x800E5000);          // ADDR.LulaoStrDataBase
+  a.la(R.s1, 0x800E5300);          // ADDR.LulaoOrigBackup
+  a.label('ssg39_lp1');
+  a.lw(R.t0, 0, R.s0);
+  a.lw(R.t1, 0, R.s1);
+  a.beq(R.t0, R.zero, 'ssg39_cr');
+  a.addiu(R.s0, R.s0, 8);
+  a.sw(R.t1, 0, R.t0);
+  a.j('ssg39_lp1');
+  a.addiu(R.s1, R.s1, 4);
+
+  a.label('ssg39_cr');
+  a.la(R.s0, 0x800B8F30);          // CRASH_ADDR.StrMapBase
+  a.la(R.s1, 0x800B90C8);          // CRASH_ADDR.StrOrigBackup
+  a.label('ssg39_lp2');
+  a.lw(R.t0, 0, R.s0);
+  a.lw(R.t1, 0, R.s1);
+  a.beq(R.t0, R.zero, 'ssg39_hud');
+  a.addiu(R.s0, R.s0, 8);
+  a.sw(R.t1, 0, R.t0);
+  a.j('ssg39_lp2');
+  a.addiu(R.s1, R.s1, 4);
+
+  // Apply authentic THPS3 HUD pickup strings (ALL 21 skaters!)
+  a.label('ssg39_hud');
+  a.lui(R.t0, 0x800C);
+  a.la(R.t1, strAddrs.t3NewDeck);   // "NEW DECK!!!" (sub=24 -> 0x800C030C)
+  a.sw(R.t1, 0x030C, R.t0);
+  a.la(R.t1, strAddrs.t3StatPoint); // "STAT POINT!!!" (sub=26 -> 0x800C0314)
+  a.sw(R.t1, 0x0314, R.t0);
+  a.la(R.t1, strAddrs.t3AllStats);  // "ALL STATS & DECK!" (all cleared -> 0x800C01D4)
+  a.sw(R.t1, 0x01D4, R.t0);
+
+  a.label('ssg39_ret');
+  a.lw(R.s1, 20, R.sp);
+  a.lw(R.s0, 24, R.sp);
+  a.lw(R.ra, 28, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 32);
+
   const codeUsed = a.pc() - THPS3_ADDR.CodeBase;
   const codeMax = THPS3_ADDR.CodeEnd - THPS3_ADDR.CodeBase;
   if (codeUsed > codeMax) {
@@ -1782,6 +1895,9 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     cdWadFallback:       decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800EA000))),
     cdWadCrashIntercept: decodeJumpTarget(slusOut.readUInt32LE(r2f(0x800B8A08))),
     careerResetAux:      decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800EA0C8))),
+    compLoadBmp:         decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800EA068))),
+    collectCash:         decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800E3810))),
+    lulaoSyncStrings:    decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800E3800))),
     spawnLetter:         decodeJumpTarget(slusOut.readUInt32LE(r2f(0x80035D68))),
     psxUpload:           origPsxUploadCall,
     psxParseAndUpload:   0x80067F2C, // verified below from originals_backup/SLUS_010.66!
@@ -2014,8 +2130,31 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   voicesBoot.writeUInt32LE(((220 << 16) | 67)  >>> 0, pOff + 24); voicesBoot.writeUInt32LE(strAddrs.pCap   >>> 0, pOff + 28);
   voicesBoot.writeUInt32LE(((201 << 16) | 124) >>> 0, pOff + 32); voicesBoot.writeUInt32LE(strAddrs.pThps3 >>> 0, pOff + 36);
 
-  // --- Step 6: Populate g_Thps3Hed (96 THPS3.WAD entries + 0 terminator) ---
+  // Place compact THPS3 Competition & HUD strings into freed 164 B slack @ 0x800E7E80..0x800E7F24!
+  let auxCur = THPS3_ADDR.Thps3AuxStringsBase;
+  function putAuxStr(s) {
+    const raw = Buffer.from(s + '\0', 'latin1');
+    if (auxCur + raw.length > THPS3_ADDR.Thps3AuxStringsEnd) {
+      throw new Error(`Thps3AuxStrings overflow at "${s}" (cur=0x${auxCur.toString(16)})`);
+    }
+    const addr = auxCur;
+    raw.copy(voicesBoot, vOff(addr));
+    auxCur += raw.length;
+    return addr;
+  }
+  strAddrs.t3comp0     = putAuxStr('t3comp0.bmp');
+  strAddrs.t3comp1     = putAuxStr('t3comp1.bmp');
+  strAddrs.t3comp2     = putAuxStr('t3comp2.bmp');
+  strAddrs.t3NewDeck   = putAuxStr('NEW DECK!!!');
+  strAddrs.t3StatPoint = putAuxStr('STAT POINT!!!');
+  strAddrs.t3AllStats  = putAuxStr('ALL STATS & DECK!');
+
+  // --- Step 6: Populate g_Thps3Hed (99 THPS3.WAD entries + 0 terminator) ---
   let hOff = eOff(THPS3_ADDR.Thps3Hed);
+  const hedMaxEnd = eOff(THPS3_ADDR.Thps3GapList);
+  if (hOff + thps3Manifest.entries.length * 12 + 4 > hedMaxEnd) {
+    throw new Error(`g_Thps3Hed overflow: ${thps3Manifest.entries.length} entries > capacity ${(hedMaxEnd - hOff - 4) / 12}`);
+  }
   for (const e of thps3Manifest.entries) {
     extBuf.writeUInt32LE(e.hash >>> 0, hOff + 0);
     extBuf.writeUInt32LE(e.relOffset >>> 0, hOff + 4);
@@ -2092,7 +2231,10 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
 
   // --- Step 10: Patch Fixed Entry Jump Tables & 30->39 Constants in VOICES.DAT Sectors 0..22 ---
   const voiceEntries = [
+    [0x800E3810, THPS3_ADDR.Entry_CollectCashGuard],
+    [0x800E3878, THPS3_ADDR.Entry_SyncStringsGameplay39],
     [0x800EA000, THPS3_ADDR.Entry_CdWadFallback39],
+    [0x800EA068, THPS3_ADDR.Entry_CompLoadBmp39],
     [0x800EA078, THPS3_ADDR.Entry_LevelSelMoveCursor4],
     [0x800EA0C8, THPS3_ADDR.Entry_CareerResetAux39],
     [0x800EA108, THPS3_ADDR.Entry_LevelSelFastRend39],

@@ -118,17 +118,17 @@
             <line x1="108" y1="0" x2="108" y2="240"/><line x1="216" y1="0" x2="216" y2="240"/><line x1="324" y1="0" x2="324" y2="240"/><line x1="432" y1="0" x2="432" y2="240"/>
           </g>
           <rect x="18" y="18" width="504" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="url(#gAmb)" stroke-width="1.2"/>
-          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · 350.293 SETORES · 10/10 AUDIT PASS</text>
+          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · 398.912 SETORES · 10/10 AUDIT PASS</text>
           <rect x="18" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(6,182,212,0.45)"/>
           <text x="32" y="92" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">PLAYSTATION 1 REAL EM WASM</text>
           <text x="32" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">PCSX-ReARMed + OpenBIOS MIT</text>
           <text x="32" y="128" fill="#94a3b8" font-family="monospace" font-size="10">Memory Card .MCR · 4 Save States · Touch</text>
           <rect x="278" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(245,158,11,0.45)"/>
           <text x="292" y="92" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">CONTEÚDO EXPANDIDO v2.0</text>
-          <text x="292" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">21 Skatistas · 22 Fases · 28 Crash 3</text>
-          <text x="292" y="128" fill="#94a3b8" font-family="monospace" font-size="10">THPS2 + ▲ THPS1 + ▼ Egito &amp; Arábia</text>
+          <text x="292" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">21 Skatistas · 39 Fases · 40 OST XA</text>
+          <text x="292" y="128" fill="#94a3b8" font-family="monospace" font-size="10">▲ THPS1 · THPS2 · ▼ THPS3 · ▼▼ Crash 3</text>
           <rect x="18" y="152" width="160" height="70" rx="10" fill="rgba(16,185,129,0.11)" stroke="rgba(16,185,129,0.45)"/>
-          <text x="30" y="176" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">22 MAPAS .TRG</text>
+          <text x="30" y="176" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">39 MAPAS .TRG</text>
           <text x="30" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Canvas Top-Down 2D</text>
           <text x="30" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Rails, Spawns, Colet.</text>
           <rect x="190" y="152" width="160" height="70" rx="10" fill="rgba(168,85,247,0.11)" stroke="rgba(168,85,247,0.45)"/>
@@ -137,8 +137,8 @@
           <text x="202" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Mermaid + Offsets RAM</text>
           <rect x="362" y="152" width="160" height="70" rx="10" fill="rgba(244,63,94,0.11)" stroke="rgba(244,63,94,0.45)"/>
           <text x="374" y="176" fill="#fda4af" font-family="monospace" font-size="11" font-weight="700">ARENA RESIDENTE</text>
-          <text x="374" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">23 Setores (46 KB)</text>
-          <text x="374" y="212" fill="#94a3b8" font-family="monospace" font-size="10">0x800E2800..EDFFF</text>
+          <text x="374" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">40 Setores (80 KB)</text>
+          <text x="374" y="212" fill="#94a3b8" font-family="monospace" font-size="10">0x800E2800..F67FF</text>
         </svg>
       </div>
       <div class="hero-caption">
@@ -154,11 +154,11 @@
     const kpiCards = [
       { label: "ISO-9660 MODE2/2352", val: `${k.isoFiles} arqs · ${fmtInt(k.isoSectors)} set.`, sub: `${fmtMb(k.isoBytes)} (.bin) · ${fmtMb(k.chdBytes)} (.chd lossless)` },
       { label: "Elenco Expandido", val: `${k.skatersTotal} Skatistas`, sub: `${k.skatersCustom} Customizados 3D + Slot 20 Crash B. (Zero-Heap)` },
-      { label: "Fases em 3 Camadas", val: `${k.levelsTotal} Fases Jogáveis`, sub: `11 THPS2 + 9 ▲ THPS1 + 2 ▼ Especiais Crash 3` },
-      { label: "Central de Áudio Forense", val: `${fmtInt(STATE.audio.totalItems)} Áudios WAV`, sub: `15 Músicas THPS2 + 28 Crash 3 + 53 Vozes + 27 .VAB` },
+      { label: "Fases em 4 Camadas", val: `${k.levelsTotal} Fases Jogáveis`, sub: `11 THPS2 + 9 ▲ THPS1 + 9 ▼ THPS3 + 10 ▼▼ Crash 3` },
+      { label: "Central de Áudio Forense", val: `${fmtInt(STATE.audio.totalItems)} Áudios WAV`, sub: `15 THPS2 + 12 THPS3 + 28 Crash 3 + 53 Vozes + 27 .VAB` },
       { label: "Cinema PS1 (.STR → MP4)", val: `${STATE.videos.totalPlayableFiles} Vídeos Reais`, sub: `35 registros g_MovieTable + Boot Aleatório Setor 60` },
-      { label: "Museu Visual & Fontes", val: `${fmtInt(STATE.textures.totalTextures)} Texturas`, sub: `1.037 BMP + VRAM .PSX + 18 .FNT + ${STATE.textures.totalRenders} Renders 3D` },
-      { label: "Engine Residente MIPS", val: `${k.residentSectors} Setores (46 KB)`, sub: `0x800E2800..0x800EDFFF · Heap em ${k.newHeapStart}` },
+      { label: "Museu Visual & Fontes", val: `${fmtInt(STATE.textures.totalTextures)} Texturas`, sub: `1.037 BMP + THPS3/Crash + VRAM .PSX + 18 .FNT + ${STATE.textures.totalRenders} Renders` },
+      { label: "Engine Residente MIPS", val: `${k.residentSectors} Setores (80 KB)`, sub: `0x800E2800..0x800F67FF · Heap em ${k.newHeapStart}` },
       { label: "Documentação & QA", val: `${k.docsCount} Docs · ${k.auditScore}`, sub: `1.531 entradas CD.HED · 100% hash verificado` },
     ];
     document.getElementById("kpiGrid").innerHTML = kpiCards.map((c) => `
@@ -416,14 +416,14 @@
     const sb = document.getElementById("levelsSidebar");
     if (!sb || !STATE.levels) return;
     const list = STATE.levels.levels.filter((l) => activeLevelLayer === "all" || l.layer === activeLevelLayer);
-    const layerTag = { thps2: "THPS2", thps1: "▲ THPS1", special: "▼ CRASH3" };
+    const layerTag = { thps2: "THPS2", thps1: "▲ THPS1", thps3: "▼ THPS3", special: "▼▼ CRASH3" };
     sb.innerHTML = list.map((l) => `
       <button class="level-item-btn ${l.id === activeLevelId ? "active" : ""}" data-level-id="${l.id}">
         <span style="min-width:0;">
           <strong style="display:block;font-size:0.86rem;">${String(l.id).padStart(2, "0")}. ${esc(l.name)}</strong>
           <small style="color:var(--text-2);font-size:0.72rem;">${esc(l.location || l.layerLabel)}</small>
         </span>
-        <span class="pill ${l.layer === "special" ? "pill-rose" : (l.layer === "thps1" ? "pill-cyan" : "pill-amber")}">${layerTag[l.layer]}</span>
+        <span class="pill ${l.layer === "special" ? "pill-rose" : (l.layer === "thps3" ? "pill-green" : (l.layer === "thps1" ? "pill-cyan" : "pill-amber"))}">${layerTag[l.layer] || l.layer}</span>
       </button>`).join("");
   }
 

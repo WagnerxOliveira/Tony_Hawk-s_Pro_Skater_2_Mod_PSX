@@ -3,8 +3,8 @@
   "levelName": "Bone Yard",
   "trgName": "skbon_t.trg",
   "container": "THPS1.WAD",
-  "offsetHex": "0x003FB800",
-  "isoLba": 321269,
+  "offsetHex": "0x003D2800",
+  "isoLba": 321197,
   "version": "2.0",
   "sizeBytes": 30648,
   "numNodes": 1023,
@@ -47,7 +47,7 @@
       "y": -200,
       "z": 7598,
       "trgOff": "0x1010",
-      "wadOff": "0x003FC810",
+      "wadOff": "0x003D3810",
       "links": [
         45,
         996
@@ -60,7 +60,7 @@
       "y": -200,
       "z": 7428,
       "trgOff": "0x11CC",
-      "wadOff": "0x003FC9CC",
+      "wadOff": "0x003D39CC",
       "links": []
     },
     {
@@ -70,7 +70,7 @@
       "y": -200,
       "z": 7428,
       "trgOff": "0x12D8",
-      "wadOff": "0x003FCAD8",
+      "wadOff": "0x003D3AD8",
       "links": []
     },
     {
@@ -80,7 +80,7 @@
       "y": 156,
       "z": 6713,
       "trgOff": "0x3AB8",
-      "wadOff": "0x003FF2B8",
+      "wadOff": "0x003D62B8",
       "links": []
     },
     {
@@ -90,7 +90,7 @@
       "y": -30,
       "z": 2595,
       "trgOff": "0x3BCC",
-      "wadOff": "0x003FF3CC",
+      "wadOff": "0x003D63CC",
       "links": []
     },
     {
@@ -100,7 +100,7 @@
       "y": -981,
       "z": 905,
       "trgOff": "0x3CE4",
-      "wadOff": "0x003FF4E4",
+      "wadOff": "0x003D64E4",
       "links": [
         45
       ]
@@ -112,7 +112,7 @@
       "y": 156,
       "z": -2249,
       "trgOff": "0x3E3C",
-      "wadOff": "0x003FF63C",
+      "wadOff": "0x003D663C",
       "links": [
         45
       ]
@@ -124,7 +124,7 @@
       "y": -540,
       "z": -9351,
       "trgOff": "0x3F90",
-      "wadOff": "0x003FF790",
+      "wadOff": "0x003D6790",
       "links": [
         45
       ]
@@ -136,7 +136,7 @@
       "y": -30,
       "z": -1071,
       "trgOff": "0x40E8",
-      "wadOff": "0x003FF8E8",
+      "wadOff": "0x003D68E8",
       "links": [
         45
       ]
@@ -148,7 +148,7 @@
       "y": -30,
       "z": -3993,
       "trgOff": "0x4EF0",
-      "wadOff": "0x004006F0",
+      "wadOff": "0x003D76F0",
       "links": []
     },
     {
@@ -158,7 +158,7 @@
       "y": -472,
       "z": -6474,
       "trgOff": "0x5348",
-      "wadOff": "0x00400B48",
+      "wadOff": "0x003D7B48",
       "links": []
     }
   ],
@@ -171,7 +171,7 @@
       "y": -595,
       "z": 6245,
       "trgOff": "0x27C8",
-      "wadOff": "0x003FDFC8"
+      "wadOff": "0x003D4FC8"
     },
     {
       "node": 267,
@@ -181,7 +181,7 @@
       "y": -1062,
       "z": -6742,
       "trgOff": "0x2874",
-      "wadOff": "0x003FE074"
+      "wadOff": "0x003D5074"
     },
     {
       "node": 268,
@@ -191,7 +191,7 @@
       "y": -1020,
       "z": 7167,
       "trgOff": "0x288C",
-      "wadOff": "0x003FE08C"
+      "wadOff": "0x003D508C"
     },
     {
       "node": 269,
@@ -201,7 +201,7 @@
       "y": -212,
       "z": -3527,
       "trgOff": "0x28A4",
-      "wadOff": "0x003FE0A4"
+      "wadOff": "0x003D50A4"
     },
     {
       "node": 316,
@@ -211,7 +211,7 @@
       "y": -1214,
       "z": -1183,
       "trgOff": "0x2C58",
-      "wadOff": "0x003FE458"
+      "wadOff": "0x003D5458"
     },
     {
       "node": 317,
@@ -221,7 +221,7 @@
       "y": -680,
       "z": 4715,
       "trgOff": "0x2C70",
-      "wadOff": "0x003FE470"
+      "wadOff": "0x003D5470"
     },
     {
       "node": 318,
@@ -231,7 +231,7 @@
       "y": -850,
       "z": -4787,
       "trgOff": "0x2C88",
-      "wadOff": "0x003FE488"
+      "wadOff": "0x003D5488"
     },
     {
       "node": 319,
@@ -241,7 +241,7 @@
       "y": -714,
       "z": -4531,
       "trgOff": "0x2CA0",
-      "wadOff": "0x003FE4A0"
+      "wadOff": "0x003D54A0"
     },
     {
       "node": 320,
@@ -251,7 +251,7 @@
       "y": -1760,
       "z": 2934,
       "trgOff": "0x2CB8",
-      "wadOff": "0x003FE4B8"
+      "wadOff": "0x003D54B8"
     },
     {
       "node": 321,
@@ -261,127 +261,127 @@
       "y": -1329,
       "z": 400,
       "trgOff": "0x2CD0",
-      "wadOff": "0x003FE4D0"
+      "wadOff": "0x003D54D0"
     },
     {
       "node": 490,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 30192,
       "y": -680,
       "z": 7970,
       "trgOff": "0x4450",
-      "wadOff": "0x003FFC50"
+      "wadOff": "0x003D6C50"
     },
     {
       "node": 491,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 22032,
       "y": -680,
       "z": 7970,
       "trgOff": "0x4468",
-      "wadOff": "0x003FFC68"
+      "wadOff": "0x003D6C68"
     },
     {
       "node": 492,
       "subtype": 25,
-      "label": "Coletável Subtipo 25",
+      "label": "Nota $50 (THPS2)",
       "x": 16809,
       "y": -510,
       "z": -2459,
       "trgOff": "0x4480",
-      "wadOff": "0x003FFC80"
+      "wadOff": "0x003D6C80"
     },
     {
       "node": 493,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 35735,
       "y": 50,
       "z": -2020,
       "trgOff": "0x4498",
-      "wadOff": "0x003FFC98"
+      "wadOff": "0x003D6C98"
     },
     {
       "node": 498,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 20183,
       "y": -732,
       "z": 210,
       "trgOff": "0x4574",
-      "wadOff": "0x003FFD74"
+      "wadOff": "0x003D6D74"
     },
     {
       "node": 499,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 20821,
       "y": -1020,
       "z": -3682,
       "trgOff": "0x458C",
-      "wadOff": "0x003FFD8C"
+      "wadOff": "0x003D6D8C"
     },
     {
       "node": 500,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 22344,
       "y": -816,
       "z": -8501,
       "trgOff": "0x45A4",
-      "wadOff": "0x003FFDA4"
+      "wadOff": "0x003D6DA4"
     },
     {
       "node": 501,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 31427,
       "y": -952,
       "z": -10083,
       "trgOff": "0x45BC",
-      "wadOff": "0x003FFDBC"
+      "wadOff": "0x003D6DBC"
     },
     {
       "node": 502,
       "subtype": 26,
-      "label": "Coletável Subtipo 26",
+      "label": "Stat Point (THPS3) / Nota $100 (THPS2)",
       "x": 41698,
       "y": 11,
       "z": -4891,
       "trgOff": "0x45D4",
-      "wadOff": "0x003FFDD4"
+      "wadOff": "0x003D6DD4"
     },
     {
       "node": 503,
       "subtype": 24,
-      "label": "Coletável Subtipo 24",
+      "label": "Hidden Deck (THPS3) / Nota $250 (THPS2)",
       "x": 37805,
       "y": -1615,
       "z": 400,
       "trgOff": "0x45EC",
-      "wadOff": "0x003FFDEC"
+      "wadOff": "0x003D6DEC"
     },
     {
       "node": 516,
       "subtype": 24,
-      "label": "Coletável Subtipo 24",
+      "label": "Hidden Deck (THPS3) / Nota $250 (THPS2)",
       "x": 25386,
       "y": -1020,
       "z": 3847,
       "trgOff": "0x46D8",
-      "wadOff": "0x003FFED8"
+      "wadOff": "0x003D6ED8"
     },
     {
       "node": 517,
       "subtype": 24,
-      "label": "Coletável Subtipo 24",
+      "label": "Hidden Deck (THPS3) / Nota $250 (THPS2)",
       "x": 28911,
       "y": -1130,
       "z": -8267,
       "trgOff": "0x46F0",
-      "wadOff": "0x003FFEF0"
+      "wadOff": "0x003D6EF0"
     }
   ],
   "baddies": [
@@ -392,7 +392,7 @@
       "y": 0,
       "z": -108,
       "trgOff": "0x1720",
-      "wadOff": "0x003FCF20"
+      "wadOff": "0x003D3F20"
     },
     {
       "node": 342,
@@ -401,7 +401,7 @@
       "y": -200,
       "z": 7088,
       "trgOff": "0x2DA0",
-      "wadOff": "0x003FE5A0"
+      "wadOff": "0x003D55A0"
     },
     {
       "node": 356,
@@ -410,7 +410,7 @@
       "y": 679,
       "z": -4151,
       "trgOff": "0x2F4C",
-      "wadOff": "0x003FE74C"
+      "wadOff": "0x003D574C"
     },
     {
       "node": 366,
@@ -419,7 +419,7 @@
       "y": -168,
       "z": 5472,
       "trgOff": "0x3110",
-      "wadOff": "0x003FE910"
+      "wadOff": "0x003D5910"
     },
     {
       "node": 372,
@@ -428,7 +428,7 @@
       "y": 1,
       "z": 335,
       "trgOff": "0x3228",
-      "wadOff": "0x003FEA28"
+      "wadOff": "0x003D5A28"
     },
     {
       "node": 429,
@@ -437,7 +437,7 @@
       "y": -85,
       "z": -10950,
       "trgOff": "0x3820",
-      "wadOff": "0x003FF020"
+      "wadOff": "0x003D6020"
     },
     {
       "node": 522,
@@ -446,7 +446,7 @@
       "y": 10072,
       "z": -119,
       "trgOff": "0x474C",
-      "wadOff": "0x003FFF4C"
+      "wadOff": "0x003D6F4C"
     },
     {
       "node": 523,
@@ -455,7 +455,7 @@
       "y": 52905,
       "z": -34,
       "trgOff": "0x47F8",
-      "wadOff": "0x003FFFF8"
+      "wadOff": "0x003D6FF8"
     },
     {
       "node": 540,
@@ -464,7 +464,7 @@
       "y": 53585,
       "z": -462,
       "trgOff": "0x49F4",
-      "wadOff": "0x004001F4"
+      "wadOff": "0x003D71F4"
     },
     {
       "node": 541,
@@ -473,7 +473,7 @@
       "y": 9434,
       "z": -462,
       "trgOff": "0x4A1C",
-      "wadOff": "0x0040021C"
+      "wadOff": "0x003D721C"
     },
     {
       "node": 594,
@@ -482,7 +482,7 @@
       "y": 643,
       "z": -4153,
       "trgOff": "0x5464",
-      "wadOff": "0x00400C64"
+      "wadOff": "0x003D7C64"
     },
     {
       "node": 696,
@@ -491,7 +491,7 @@
       "y": -85,
       "z": -10950,
       "trgOff": "0x5D08",
-      "wadOff": "0x00401508"
+      "wadOff": "0x003D8508"
     },
     {
       "node": 997,
@@ -500,7 +500,7 @@
       "y": 27500,
       "z": 0,
       "trgOff": "0x7484",
-      "wadOff": "0x00402C84"
+      "wadOff": "0x003D9C84"
     },
     {
       "node": 1002,
@@ -509,7 +509,7 @@
       "y": 20500,
       "z": -510,
       "trgOff": "0x7518",
-      "wadOff": "0x00402D18"
+      "wadOff": "0x003D9D18"
     },
     {
       "node": 1007,
@@ -518,7 +518,7 @@
       "y": 34500,
       "z": -442,
       "trgOff": "0x75AC",
-      "wadOff": "0x00402DAC"
+      "wadOff": "0x003D9DAC"
     },
     {
       "node": 1012,
@@ -527,7 +527,7 @@
       "y": 16800,
       "z": -170,
       "trgOff": "0x7640",
-      "wadOff": "0x00402E40"
+      "wadOff": "0x003D9E40"
     },
     {
       "node": 1017,
@@ -536,7 +536,7 @@
       "y": -232,
       "z": 5600,
       "trgOff": "0x76D4",
-      "wadOff": "0x00402ED4"
+      "wadOff": "0x003D9ED4"
     },
     {
       "node": 1018,
@@ -545,7 +545,7 @@
       "y": -62,
       "z": 2595,
       "trgOff": "0x7704",
-      "wadOff": "0x00402F04"
+      "wadOff": "0x003D9F04"
     },
     {
       "node": 1019,
@@ -554,7 +554,7 @@
       "y": -62,
       "z": -710,
       "trgOff": "0x7734",
-      "wadOff": "0x00402F34"
+      "wadOff": "0x003D9F34"
     },
     {
       "node": 1020,
@@ -563,7 +563,7 @@
       "y": -62,
       "z": -3993,
       "trgOff": "0x7764",
-      "wadOff": "0x00402F64"
+      "wadOff": "0x003D9F64"
     },
     {
       "node": 1021,
@@ -572,7 +572,7 @@
       "y": -62,
       "z": -1071,
       "trgOff": "0x7794",
-      "wadOff": "0x00402F94"
+      "wadOff": "0x003D9F94"
     }
   ],
   "railsCount": 427,

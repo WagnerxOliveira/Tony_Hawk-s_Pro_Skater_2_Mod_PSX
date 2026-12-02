@@ -9,6 +9,7 @@ const {
 } = require('./common');
 
 const { THPS1_ADDR, THPS1_GAPS } = require('../thps1_engine_mod');
+const { THPS3_ADDR } = require('../thps3_engine_addon');
 const { SPECIAL_WORLDS_CATALOG } = require('../build_crash3_special_levels');
 
 const STAT_NAMES = ['Air', 'Hangtime', 'Ollie', 'Speed', 'Spin', 'Landing', 'Switch', 'Rail', 'Lip', 'Manual'];
@@ -36,6 +37,9 @@ const POWERUP_SUBTYPES = {
   18: 'Objeto de Objetivo (Subtipo 18)',
   19: 'Objeto de Objetivo (Subtipo 19)',
   20: 'Objeto de Objetivo (Subtipo 20)',
+  24: 'Hidden Deck (THPS3) / Nota $250 (THPS2)',
+  25: 'Nota $50 (THPS2)',
+  26: 'Stat Point (THPS3) / Nota $100 (THPS2)',
   32: 'Nota $100 THPS1 (Convertida de Moeda)',
   33: 'Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)',
 };
@@ -295,6 +299,7 @@ function runExtractCoreData() {
   const voicesBuf = fs.readFileSync(path.join(ROOT, 'VOICES.DAT'));
   const wadBuf = fs.readFileSync(path.join(ROOT, 'CD.WAD'));
   const thps1WadBuf = fs.readFileSync(path.join(ROOT, 'THPS1.WAD'));
+  const thps3WadBuf = fs.existsSync(path.join(ROOT, 'THPS3.WAD')) ? fs.readFileSync(path.join(ROOT, 'THPS3.WAD')) : null;
 
   const ramMod = createRamReader(slusMod, voicesBuf);
   const ramOrig = createRamReader(slusOrig, null);
@@ -302,13 +307,20 @@ function runExtractCoreData() {
   const isoInfo = parseIsoFiles(path.join(BUILD_DIR, 'THPS2_MOD.bin'));
   const isoMap = new Map(isoInfo.files.map(f => [f.path.toUpperCase(), f]));
   const wadLba = isoMap.get('CD.WAD')?.lba || 455;
-  const thps1WadLba = isoMap.get('THPS1.WAD')?.lba || 319223;
+  const thps1WadLba = isoMap.get('THPS1.WAD')?.lba || 319240;
+  const thps3WadLba = isoMap.get('THPS3.WAD')?.lba || 354930;
 
   const wadEntries = loadWadCatalog();
   const wadByName = new Map(wadEntries.map(e => [e.name.toLowerCase(), e]));
   const wadByIdx = new Map(wadEntries.map(e => [e.idx, e]));
 
   const thps1Manifest = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'thps1_manifest.json'), 'utf8'));
+  const thps3Manifest = fs.existsSync(path.join(BUILD_DIR, 'thps3_manifest.json'))
+    ? JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'thps3_manifest.json'), 'utf8'))
+    : null;
+  const thps3MusManifest = fs.existsSync(path.join(BUILD_DIR, 'thps3_music_manifest.json'))
+    ? JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'thps3_music_manifest.json'), 'utf8'))
+    : null;
   const voicesManifest = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'voices_manifest.json'), 'utf8'));
   const crashMusManifest = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'crash3_music_manifest.json'), 'utf8'));
   const patchManifest = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'patch_manifest.json'), 'utf8'));
@@ -431,9 +443,9 @@ function runExtractCoreData() {
   writeJson(path.join(DATA_DIR, 'characters.json'), { total: characters.length, characters });
 
   // =========================================================================
-  // 2. ALL 30 LEVELS + .TRG MAPS + GAPS + COLLECTIBLES + 50 PARKS
+  // 2. ALL 39 LEVELS + .TRG MAPS + GAPS + COLLECTIBLES + 50 PARKS
   // =========================================================================
-  console.log('  [2/5] Extraindo todas as 30 fases, mapas .TRG, objetivos, coletaveis e gaps...');
+  console.log('  [2/5] Extraindo todas as 39 fases (THPS2 + THPS1 + Especiais Crash 3 + THPS3), mapas .TRG, objetivos, coletaveis e gaps...');
   const trgDir = path.join(DATA_DIR, 'trg_maps');
   ensureDir(trgDir);
 
@@ -475,11 +487,11 @@ function runExtractCoreData() {
     { id: 18, layer: 'thps1', layerLabel: '▲ THPS1 Integradas', previewStr: 'PHILLY.STR', trgName: 'sksf_t.trg', vab: 'philly.vab', levlBmp: 't1levl07.bmp', rendBmp: 't1rend07.bmp', specialCollectibles: ['5 Picanhas da Promessa 3D (G5 subtype 33)', 'Bonde Dinâmico de San Francisco (c_cabl1.psx, 11 texturas em THPS1.WAD!)'] },
     { id: 19, layer: 'thps1', layerLabel: '▲ THPS1 Integradas', previewStr: 'BULLRING.STR', trgName: 'skros_t.trg', vab: 'bullring.vab', levlBmp: 't1levl08.bmp', rendBmp: 't1rend08.bmp', compBmp: 't1comp2.bmp', specialCollectibles: ['Competição Final THPS1 — Área 51 / Roswell + Alien Tanque + Tela Oficial t1comp2.bmp'] },
 
-    // Layer 3: ▼ ALL 10 FASES ESPECIAIS Crash Bandicoot 3 (IDs 20..29 — Paridade 1:1 com as 10 Fases Normais THPS2!)
+    // Layer 3: ▼▼ ALL 10 FASES ESPECIAIS Crash Bandicoot 3 (IDs 20..29 — Paridade 1:1 com as 10 Fases Normais THPS2!)
     ...SPECIAL_WORLDS_CATALOG.map((w, wi) => ({
       id: w.id,
       layer: 'special',
-      layerLabel: '▼ Especiais Crash 3',
+      layerLabel: '▼▼ Especiais Crash 3',
       previewStr: BASE_PREVIEW_STR[w.base] || 'HANGAR.STR',
       trgName: `${w.prefix}_t.trg`,
       vab: BASE_VAB[w.base] || 'hangar.vab',
@@ -493,9 +505,33 @@ function runExtractCoreData() {
         `Segredo 3D (G8): ${w.secretGem.label} (${w.secretGem.hashName} — Entry_SpecialSecretGemSpawn)`,
       ],
     })),
+
+    // Layer 4: ▼ ALL 9 FASES THPS3 (SLUS-01419, IDs 30..38 — abaixo de THPS2 no LevelSel!)
+    ...((thps3Manifest && thps3Manifest.levels) || []).map((lv) => {
+      const compMap = { 32: 't3comp0.bmp', 35: 't3comp1.bmp', 37: 't3comp2.bmp' };
+      const pSubs = (lv.trgStats && lv.trgStats.powerSubs) || {};
+      const cols = [
+        `Fase THPS3 Original (SLUS-01419, ID ${lv.id2}) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD`,
+        `Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)`,
+        `HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (${pSubs['24'] || 0}), STAT POINT!!! (${pSubs['26'] || 0}), Secret Tape (${pSubs['16'] || 0})`,
+      ];
+      if (compMap[lv.id2]) cols.push(`Competição Oficial THPS3 + Tela de Convite Original ${compMap[lv.id2]} (512×240 8bpp)`);
+      return {
+        id: lv.id2,
+        layer: 'thps3',
+        layerLabel: '▼ THPS3 Integradas',
+        previewStr: 'HANGAR.STR',
+        trgName: `${lv.prefix}_t.trg`,
+        vab: `${lv.shortName}.vab`,
+        levlBmp: lv.levlBmp,
+        rendBmp: lv.rendBmp,
+        compBmp: compMap[lv.id2] || null,
+        specialCollectibles: cols,
+      };
+    }),
   ];
 
-  // Helper to locate a TRG buffer in CD.WAD or THPS1.WAD
+  // Helper to locate a TRG buffer in CD.WAD, THPS1.WAD, or THPS3.WAD
   function loadTrgBuffer(trgName) {
     const low = trgName.toLowerCase();
     // 1. Check in-place THPS1 levelFiles map
@@ -508,7 +544,7 @@ function runExtractCoreData() {
         lba: wadLba + Math.floor(inPlace.cdWadOff / 2048),
       };
     }
-    // 2. Check THPS1.WAD entries (skegyp_t.trg, skflm_t.trg)
+    // 2. Check THPS1.WAD entries (skegyp_t.trg, skflm_t.trg, etc.)
     const t1 = thps1Manifest.entries?.find(f => f.name.toLowerCase() === low);
     if (t1) {
       return {
@@ -518,7 +554,19 @@ function runExtractCoreData() {
         lba: thps1WadLba + Math.floor(t1.relOffset / 2048),
       };
     }
-    // 3. Standard CD.WAD lookup
+    // 3. Check THPS3.WAD entries (aafoun_t.trg..aadnhl_t.trg)
+    if (thps3WadBuf && thps3Manifest) {
+      const t3 = thps3Manifest.entries?.find(f => f.name.toLowerCase() === low);
+      if (t3) {
+        return {
+          buf: thps3WadBuf.subarray(t3.relOffset, t3.relOffset + t3.size),
+          container: 'THPS3.WAD',
+          baseOff: t3.relOffset,
+          lba: thps3WadLba + Math.floor(t3.relOffset / 2048),
+        };
+      }
+    }
+    // 4. Standard CD.WAD lookup
     const we = wadByName.get(low);
     if (we) {
       return {
@@ -531,8 +579,9 @@ function runExtractCoreData() {
     return null;
   }
 
+  const totalLevelCount = LEVEL_STATIC_INFO.length;
   const levels = [];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < totalLevelCount; i++) {
     const st = LEVEL_STATIC_INFO[i];
     const extAddr = THPS1_ADDR.ExtLevelTable + i * 0x174;
     const origAddr = i < 11 ? (0x800B8444 + i * 0x174) : null;
@@ -548,7 +597,7 @@ function runExtractCoreData() {
     for (let k = 0x18; k < 0x170; k += 4) {
       const v = ramMod.readU32(extAddr + k);
       const s = ramMod.readStr(v, 96);
-      if (s && s.length >= 4 && !/^\s+$/.test(s) && !/\.bmp$/i.test(s) && !/^Sk[A-Z]/i.test(s)) {
+      if (s && s.length >= 4 && !/^\s+$/.test(s) && !/\.bmp$/i.test(s) && !/^Sk[A-Z]/i.test(s) && !/^aa[a-z]/i.test(s)) {
         if (!goals.some(g => g.text === s)) {
           goals.push({ relOff: `+0x${k.toString(16)}`, ptrRam: hex(v), text: s });
         }
@@ -575,9 +624,13 @@ function runExtractCoreData() {
     if (i < 11) {
       // Match vanilla gaps by THPS2 level ID convention (Hangar 0..999, School2 1000..1999, etc. or nearby bucket)
       levelGaps = vanillaGaps.filter(g => g.levelBucket === i).slice(0, 60);
-    } else {
+    } else if (i < 30) {
       const thps1GapsForLevel = (THPS1_GAPS || []).filter(g => g.levelId === i || Math.floor(g.id / 100) === (i + 23));
       levelGaps = thps1GapsForLevel.map(g => ({ id: g.id, score: g.score, name: g.name, ram: `${hex(THPS1_ADDR.Thps1GapList)} (g_Thps1GapList)` }));
+    } else if (thps3Manifest) {
+      const lvMeta = thps3Manifest.levels.find(x => x.id2 === i);
+      const t3Gaps = (thps3Manifest.gaps || []).filter(g => lvMeta && g.gapId >= lvMeta.gapMin && g.gapId <= lvMeta.gapMax);
+      levelGaps = t3Gaps.map(g => ({ id: g.gapId, score: g.pts, name: g.name, ram: `${hex(THPS3_ADDR.Thps3GapList)} (g_Thps3GapList)` }));
     }
 
     // Level-specific Lulao satirical goal overrides (match by vanilla goals)
@@ -626,8 +679,8 @@ function runExtractCoreData() {
         extLevelTableRam: hex(extAddr),
         origLevelTableRam: origAddr ? hex(origAddr) : '— (Adicionada no Mod v2.0)',
         origLevelTableSlus: origAddr ? hex(ramToOff(origAddr), 6) : '—',
-        lightTableRam: hex(THPS1_ADDR.ExtLightTable + i * 52),
-        shadowTableRam: hex(THPS1_ADDR.ExtShadowTable + i * 16),
+        lightTableRam: hex(THPS3_ADDR.ExtLightTable39 + i * 52),
+        shadowTableRam: hex(THPS3_ADDR.ExtShadowTable39 + i * 16),
         gapPtrRam: hex(gapPtr),
       },
     });
@@ -643,10 +696,12 @@ function runExtractCoreData() {
     layers: [
       { id: 'thps2', label: 'Camada 1 — THPS2 Padrão (0..10)', count: levels.filter(l => l.layer === 'thps2').length },
       { id: 'thps1', label: 'Camada 2 — ▲ THPS1 Integradas (11..19)', count: levels.filter(l => l.layer === 'thps1').length },
-      { id: 'special', label: 'Camada 3 — ▼ Fases Especiais Crash 3 (20..29)', count: levels.filter(l => l.layer === 'special').length },
+      { id: 'thps3', label: 'Camada 3 — ▼ THPS3 Integradas (30..38)', count: levels.filter(l => l.layer === 'thps3').length },
+      { id: 'special', label: 'Camada 4 — ▼▼ Fases Especiais Crash 3 (20..29)', count: levels.filter(l => l.layer === 'special').length },
     ],
     totalVanillaGaps: vanillaGaps.length,
     totalExtendedGaps: (THPS1_GAPS || []).length,
+    totalThps3Gaps: (thps3Manifest && thps3Manifest.gaps) ? thps3Manifest.gaps.length : 0,
     extendedGaps: (THPS1_GAPS || []).map((g, gi) => ({
       idx: gi, id: g.id, score: g.score, name: g.name, ram: hex(THPS1_ADDR.Thps1GapList + gi * 12),
     })),
@@ -860,12 +915,12 @@ function runExtractCoreData() {
     { start: '0x800B82C4', end: '0x800B943F', sizeKb: 4.4, slusOff: '0x0A8AC4..0x0A9C3F', color: '#f43f5e', name: 'Slot 20 Crash B. & Freed g_LevelTable (Zero-Heap!)', desc: 'Antiga g_LevelTable (102 refs relocadas) reaproveitada para g_SkaterTable[20], Crash Career, DeckShadow, g_Thps1Hed[46] e LS_SPECIAL.' },
     { start: '0x800B9440', end: '0x800D8673', sizeKb: 125, slusOff: '0x0A9C40..0x0C8E73', color: '#a855f7', name: 'Tabelas Mestras (.data/.rodata)', desc: 'g_XATrackLengths (0x800BA4F4), g_GapList (0x800BC52C), g_StringTable (0x800BF2E0), g_MovieTable (0x800C1CB4), strings de assets.' },
     { start: '0x800D8674', end: '0x800E2673', sizeKb: 40, slusOff: '0x0C8E74..0x0D2E73', color: '#475569', name: '.bss (Estado Runtime & Heap Headers)', desc: 'Variáveis globais zeradas no boot; inclui freeList[1] @ 0x800D7294.' },
-    { start: '0x800E2674', end: '0x800F17FF', sizeKb: 60.4, slusOff: 'SLUS Tail + VOICES.DAT Set. 0..29', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (30 Setores!)', desc: 'MODCODE, VOICETBL (53 vozes), Hook_BailSfx, LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps1Hed[160], SPEC_HOOKS (NPCs andando + Vilões G4), THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, CRASH_MUS3 e g_ExtLevelTable[30] @ 0x800EE000.' },
-    { start: '0x800F1800', end: '0x801FFEFF', sizeKb: 1082, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.082 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX, triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
+    { start: '0x800E2674', end: '0x800F67FF', sizeKb: 80.4, slusOff: 'SLUS Tail + VOICES.DAT (30+10 Set.)', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (40 Setores — 39 Fases!)', desc: 'MODCODE, VOICETBL (53 vozes), LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps3Career[9][21], Thps1Hed[160], SPEC_HOOKS, THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, CRASH_MUS3, g_ExtLevelTable[39], Thps3Hed[99], Thps3GapList[237] e THPS3_CODE @ 0x800F3770.' },
+    { start: '0x800F6800', end: '0x801FFEFF', sizeKb: 1062, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.062 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX (THPS2/THPS1/Crash3/THPS3), triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
   ];
 
   const residentArena = [
-    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800F1800', desc: 'Nova base da Heap dinâmica do THPS2 (também ajustada em InitHeap @ 0x800A294C/50).' },
+    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800F6800', desc: 'Nova base da Heap dinâmica do THPS2 39-Fases (também ajustada em InitHeap @ 0x800A294C/50).' },
     { ram: '0x800E2680..0x800E27FF', size: '384 B', sector: 'SLUS .bss tail', name: 'Mod_BootInit + Trampolins + Estado', desc: 'Carrega os 30 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC.' },
     { ram: '0x800E2800..0x800E2FFF', size: '2.048 B', sector: 'Setor 0', name: 'MODCODE + Entry_SecretGemSpawn', desc: 'BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80 → 0x800E84B8) & Entry_SecretGemCollect (0x800E2FB4).' },
     { ram: '0x800E3000..0x800E37FF', size: '2.048 B', sector: 'Setor 1', name: 'VOICETBL + Hook_BailSfx + VoiceSelect', desc: '53 descritores de vozes (magic VOIC), Hook_BailSfx @ 0x800E3400 (9 gritos / 8 Crash bails), Entry_BurstXaResume @ 0x800E3540, VoiceSelect_Lookup @ 0x800E35D8.' },
@@ -877,7 +932,8 @@ function runExtractCoreData() {
     { ram: '0x800EB800..0x800ECFFF', size: '6.144 B', sector: 'Setores 18..20', name: 'LULAO_CASHART (RAM) + FAST_MENU', desc: 'Arte das notas do Lulão residente no boot (-1,92s em fase!) + Turbo Menu Engine v2 (FastVramCoalesce O(1), Preload CarSel/PlaySel, Zero-Copy PreMgr_MountBuf).' },
     { ram: '0x800ED000..0x800ED7FF', size: '2.048 B', sector: 'Setor 21', name: 'FAST_MENU + ASYNC_VOICE @ 0x800ED430', desc: 'Streamer DMA 100% assíncrono a 60 Hz para vozes do PlaySel (0 travamento, maxFrameGap=2f) + Helper_EnsureLevelBmps.' },
     { ram: '0x800ED800..0x800EDFFF', size: '2.048 B', sector: 'Setor 22', name: 'CRASH_MUS3 (LevelSel 3 Camadas + 28 Músicas CD-XA)', desc: 'Controla navegação THPS2 (0..10) / ▲ THPS1 (11..19) / ▼ ESPECIAIS (20..29) + troca automática da trilha temática em CRASHMUS.XA para cada uma das 10 Fases Especiais.' },
-    { ram: '0x800EE000..0x800F17FF', size: '14.336 B', sector: 'Setores 23..29', name: 'g_ExtLevelTable[30] + StringPool Spill4', desc: 'Tabela viva completa de 30 fases × 0x174 B = 11.160 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 em paridade 1:1!) + 3.176 B de strings estendidas.' },
+    { ram: '0x800EE000..0x800F17FF', size: '14.336 B', sector: 'Setores 23..29', name: 'g_ExtLevelTable[0..38] (início)', desc: 'Tabela viva completa de 39 fases × 0x174 B = 14.508 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 + 9 THPS3!).' },
+    { ram: '0x800F1800..0x800F67FF', size: '20.480 B', sector: '10 Set. Ext (EOF VOICES.DAT)', name: 'THPS3 39-Fases Ext: Light39 + Sky39 + Thps3Hed[99] + 237 Gaps + THPS3_CODE + Strings', desc: 'Carregado no boot via BootLoadThps3Ext @ 0x800E2EA0: tabelas THPS3, 237 Gaps THPS3 @ 0x800F2C44, menu 4 camadas, player aleatório THPS3MUS.XA, 8 guardas de isolamento de coletáveis/HUD e telas de competição t3comp0..2.bmp!' },
   ];
 
   const mipsHooks = [
@@ -976,6 +1032,16 @@ function runExtractCoreData() {
         isoLba: thps1WadLba + Math.floor(e.relOffset / 2048), size: e.size, sectors: e.sectors,
       })),
     },
+    thps3Wad: thps3Manifest ? {
+      isoLba: thps3WadLba,
+      totalFiles: thps3Manifest.totalFiles,
+      totalBytes: thps3Manifest.totalBytes,
+      totalSectors: thps3Manifest.totalSectors,
+      entries: (thps3Manifest.entries || []).map((e, i) => ({
+        idx: i, name: e.name, hashHex: e.hashHex, relOffsetHex: hex(e.relOffset),
+        isoLba: thps3WadLba + Math.floor(e.relOffset / 2048), size: e.size, sectors: e.sectors,
+      })),
+    } : null,
     thps1OriginalCount: thps1CatalogEntries.length,
     thps1OriginalFiles: thps1CatalogEntries,
   });
@@ -1020,9 +1086,11 @@ function runExtractCoreData() {
       skatersCustom: 7,
       skatersBrandNew: 1,
       levelsTotal: levels.length,
-      residentSectors: voicesManifest.residentSectors,
-      newHeapStart: '0x800EE000',
+      residentSectors: (voicesManifest.residentSectors || 30) + (thps3Manifest ? THPS3_ADDR.ExtSectors : 0),
+      newHeapStart: thps3Manifest ? hex(THPS3_ADDR.NewHeapStart) : '0x800F1800',
       crash3Songs: crashMusManifest.tracks.length,
+      thps3Songs: thps3MusManifest ? thps3MusManifest.tracks.length : 0,
+      thps3Gaps: thps3Manifest ? thps3Manifest.totalGaps : 0,
       playSelVoices: voicesManifest.totalClips,
       docsCount: 29,
       auditScore: '10/10 PASSED',

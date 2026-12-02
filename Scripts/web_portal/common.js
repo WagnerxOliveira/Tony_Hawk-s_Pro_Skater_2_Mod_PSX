@@ -86,6 +86,11 @@ function createRamReader(slusBuf, voicesBuf) {
     if (voicesBuf && addr >= 0x800E2800 && addr < 0x800F1800) {
       return { buf: voicesBuf, off: addr - 0x800E2800 };
     }
+    // 10 appended THPS3 resident sectors @ EOF of VOICES.DAT -> RAM 0x800F1800..0x800F67FF
+    if (voicesBuf && addr >= 0x800F1800 && addr < 0x800F6800) {
+      const extOff = voicesBuf.length - 10 * 2048;
+      if (extOff >= 30 * 2048) return { buf: voicesBuf, off: extOff + (addr - 0x800F1800) };
+    }
     return null;
   };
   return {

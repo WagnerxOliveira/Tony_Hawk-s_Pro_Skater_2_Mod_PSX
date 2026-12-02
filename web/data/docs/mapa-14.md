@@ -27,7 +27,7 @@ flowchart TB
     DUMP --> EXT["Scripts/extract_thps1.js<br/>Parser CD.HED ASCII + Desempacotador .PRE"]
     EXT --> TREE["📂 EXTRAIDOS_ARQUIVOS_THPS1/<br/>669 arquivos do CD.WAD + 58 sub-arquivos .PRE<br/>organizados em 9 categorias / 25 subpastas"]
     TREE --> PORT["Scripts/port_thps1_levels.js + mod_thps1_custom_objects.js<br/>• Converte 2.301 trilhos .TRG + 68 moedas -> $100 Cash + 333 remapes SFX/Shatter<br/>• Esculpe 6 objetos 3D satiricos (fl=0x2003) nos sk*_o.psx<br/>• Injeta 30 coletaveis Type 5 subtype 33 (5 por fase regular, Mall #3/#4 auditados)<br/>• Gera 18 BMPs Level Select + 3 telas Comp (t1comp0..2.bmp) + 60 metas + 24 Gaps"]
-    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>12,46 MB • 6377 setores • 130 arquivos prioritários"]
+    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>11,83 MB • 6058 setores • 130 arquivos prioritários"]
     WAD --> ENG["⚡ Motor Residente MIPS (0x800E6000..0x800EC7FF)<br/>• g_ExtLevelTable[20] (60 metas) + g_Thps1GapList[24] + CASHART @ 0x800EB000<br/>• Hook_CdWadFallback + Entry_CompLoadBmp + FastBurst 1-Visita + Fade 2×<br/>• 70+13+8 relocações + Carrossel Intercalado 19 fases"]
 ```
 
@@ -127,7 +127,7 @@ Em vez de duplicar 7,7 MB de geometria ou forçar o canhão laser a saltar até 
   - **9 arquivos `.TRG` integralmente convertidos** (2.301 trilhos + 68 moedas → `$100 Cash` + **30 coletáveis 3D `Type 5 subtype 33` injetados** — 5 por fase regular, com Malas #3/#4 de *Mall NY* auditadas em espaço aberto contra os 11.126 triângulos — + **333 remapes cirúrgicos SFX/Shatter** (`84` shatters + `249` SFX) + `C_Cable → C_Cabl1`),
   - **6 arquivos `sk*_o.psx` com novos objetos 3D geométricos esculpidos** (`skware_o`, `skschl_o`, `skmall_o`, `skdown_o`, `skjam_o`, `sksf_o`: `+2,8 KB..+3,9 KB` cada, todos em `fl = 0x2003` full-quad + texturas `64×48` 4-bit 16 cores),
   - **4 `.PSX` divergentes do THPS1 USA** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`).
-- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `12,46 MB` / `6377 setores`, apenas 130 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
+- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `11,83 MB` / `6058 setores`, apenas 130 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
 
 No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (130 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
 
@@ -142,129 +142,129 @@ No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (130 e
 | 5 | `c_cabl1.psx` | `0X85651A4D` | `0x0005F800` | 21.004 B | 11 | Bonde de San Francisco (11 texturas originais THPS1) |
 | 6 | `skegyp_t.trg` | `0XE0C0961F` | `0x00065000` | 25.832 B | 13 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
 | 7 | `skegyp_l.psx` | `0X47AC578A` | `0x0006B800` | 316.604 B | 155 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 8 | `skegyp_o.psx` | `0X3B4ECEF5` | `0x000B9000` | 157.396 B | 77 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 9 | `skegyp.psx` | `0X333D0C49` | `0x000DF800` | 312.364 B | 153 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 10 | `skegyp_2.psx` | `0XB02F9C74` | `0x0012C000` | 177.916 B | 87 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 11 | `skegyp_l2.psx` | `0X417381EC` | `0x00157800` | 292.956 B | 144 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 12 | `skegyp_o2.psx` | `0X7D44E30B` | `0x0019F800` | 123.480 B | 61 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 13 | `c_cr20a.psx` | `0X0A5F801A` | `0x001BE000` | 12.588 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 14 | `c_cr20b.psx` | `0X76BD1965` | `0x001C1800` | 12.536 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 15 | `c_cr20c.psx` | `0X350120E8` | `0x001C5000` | 10.724 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 16 | `c_cr20d.psx` | `0X50CCAFB2` | `0x001C8000` | 12.592 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 17 | `skflm_t.trg` | `0XCED85F98` | `0x001CB800` | 29.712 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 18 | `skflm_l.psx` | `0X69B49E0D` | `0x001D3000` | 341.176 B | 167 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 19 | `skflm_o.psx` | `0X15560772` | `0x00226800` | 35.068 B | 18 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 20 | `skflm.psx` | `0X2AB4BA81` | `0x0022F800` | 393.228 B | 193 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 21 | `skflm_2.psx` | `0X9E3755F3` | `0x00290000` | 180.444 B | 89 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 22 | `skflm_o2.psx` | `0X8D44DB55` | `0x002BC800` | 1.420 B | 1 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 23 | `c_cr21a.psx` | `0XEB07481C` | `0x002BD000` | 12.480 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 24 | `c_cr21b.psx` | `0X97E5D163` | `0x002C0800` | 12.936 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 25 | `c_cr21c.psx` | `0XD459E8EE` | `0x002C4000` | 12.640 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 26 | `c_cr21d.psx` | `0XB19467B4` | `0x002C7800` | 12.496 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 27 | `t1rend11.bmp` | `0X04D88350` | `0x002CB000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 28 | `t1levl11.bmp` | `0XC8AE54C7` | `0x002CD800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 29 | `sktod_t.trg` | `0XFB362B9E` | `0x002D0800` | 23.862 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 30 | `sktod_l.psx` | `0X5C5AEA0B` | `0x002D6800` | 314.992 B | 154 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 31 | `sktod_o.psx` | `0X20B87374` | `0x00323800` | 33.708 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 32 | `c_cr22a.psx` | `0XD7302AFB` | `0x0032C000` | 12.504 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 33 | `c_cr22b.psx` | `0XABD2B384` | `0x0032F800` | 12.444 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 34 | `c_cr22c.psx` | `0XE86E8A09` | `0x00333000` | 12.552 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 35 | `c_cr22d.psx` | `0X8DA30553` | `0x00336800` | 12.528 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 36 | `sktod.psx` | `0X3832E8BB` | `0x0033A000` | 298.124 B | 146 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 37 | `sktod_2.psx` | `0XABD921F5` | `0x00383000` | 221.576 B | 109 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 38 | `sktod_l2.psx` | `0X863713A1` | `0x003B9800` | 247.120 B | 121 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 39 | `t1rend12.bmp` | `0X783A1A2F` | `0x003F6000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 40 | `t1levl12.bmp` | `0XB44CCDB8` | `0x003F8800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 41 | `skbon_t.trg` | `0X3EABB2ED` | `0x003FB800` | 30.648 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 42 | `skbon_l.psx` | `0X99C77378` | `0x00403000` | 345.016 B | 169 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 43 | `skbon_o.psx` | `0XE525EA07` | `0x00457800` | 34.804 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 44 | `c_cr23a.psx` | `0X3668E2FD` | `0x00460000` | 12.380 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 45 | `c_cr23b.psx` | `0X4A8A7B82` | `0x00463800` | 12.704 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 46 | `c_cr23c.psx` | `0X0936420F` | `0x00467000` | 11.784 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 47 | `c_cr23d.psx` | `0X6CFBCD55` | `0x0046A000` | 13.072 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 48 | `skbon.psx` | `0XFE12B078` | `0x0046D800` | 406.052 B | 199 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 49 | `skbon_2.psx` | `0X6E44B886` | `0x004D1000` | 272.776 B | 134 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 50 | `skbon_l2.psx` | `0XA9982BEC` | `0x00514000` | 255.876 B | 125 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 51 | `t1rend13.bmp` | `0X3B8623A2` | `0x00552800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 52 | `t1levl13.bmp` | `0XF7F0F435` | `0x00555000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 53 | `skori_t.trg` | `0XC2A79EDC` | `0x00558000` | 32.888 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 54 | `skori_l.psx` | `0X65CB5F49` | `0x00560800` | 333.164 B | 163 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 55 | `skori_o.psx` | `0X1929C636` | `0x005B2000` | 68.344 B | 34 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 56 | `c_cr24a.psx` | `0XF8FA5DEB` | `0x005C3000` | 12.820 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 57 | `c_cr24b.psx` | `0X8418C494` | `0x005C6800` | 13.332 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 58 | `c_cr24c.psx` | `0XC7A4FD19` | `0x005CA000` | 12.072 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 59 | `c_cr24d.psx` | `0XA2697243` | `0x005CD000` | 12.608 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 60 | `skori.psx` | `0X3FCB0545` | `0x005D0800` | 402.564 B | 197 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 61 | `skori_2.psx` | `0X924894B7` | `0x00633000` | 248.716 B | 122 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 62 | `skori_l2.psx` | `0XA2D39FE2` | `0x00670000` | 151.820 B | 75 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 63 | `skori_o2.psx` | `0X9EE4FD05` | `0x00695800` | 36.424 B | 18 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 64 | `t1rend14.bmp` | `0X5E4BACF8` | `0x0069E800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 65 | `t1levl14.bmp` | `0X923D7B6F` | `0x006A1000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 66 | `skfut_t.trg` | `0X5EDF5D5E` | `0x006A4000` | 29.656 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 67 | `skfut_l.psx` | `0XF9B39CCB` | `0x006AB800` | 305.348 B | 150 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 68 | `skfut_o.psx` | `0X855105B4` | `0x006F6800` | 42.172 B | 21 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 69 | `c_cr25a.psx` | `0X19A295ED` | `0x00701000` | 12.684 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 70 | `c_cr25b.psx` | `0X65400C92` | `0x00704800` | 12.488 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 71 | `c_cr25c.psx` | `0X26FC351F` | `0x00708000` | 10.288 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 72 | `c_cr25d.psx` | `0X4331BA45` | `0x0070B000` | 10.240 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 73 | `skfut.psx` | `0X1C8D9735` | `0x0070D800` | 421.484 B | 206 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 74 | `skfut_2.psx` | `0X0E305735` | `0x00774800` | 250.996 B | 123 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 75 | `skfut_l2.psx` | `0X59885665` | `0x007B2000` | 204.544 B | 100 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 76 | `skfut_o2.psx` | `0X65BF3482` | `0x007E4000` | 3.976 B | 2 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 77 | `t1rend15.bmp` | `0X1DF79575` | `0x007E5000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 78 | `t1levl15.bmp` | `0XD18142E2` | `0x007E7800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 79 | `skatl_t.trg` | `0X589783AB` | `0x007EA800` | 25.790 B | 13 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 80 | `skatl_l.psx` | `0XFFFB423E` | `0x007F1000` | 350.520 B | 172 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 81 | `skatl_o.psx` | `0X8319DB41` | `0x00847000` | 32.320 B | 16 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 82 | `c_cr26a.psx` | `0X2595F70A` | `0x0084F000` | 12.144 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 83 | `c_cr26b.psx` | `0X59776E75` | `0x00852000` | 9.340 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 84 | `c_cr26c.psx` | `0X1ACB57F8` | `0x00854800` | 12.364 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 85 | `c_cr26d.psx` | `0X7F06D8A2` | `0x00858000` | 9.068 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 86 | `skatl.psx` | `0X1EA65EEF` | `0x0085A800` | 309.064 B | 151 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 87 | `skatl_2.psx` | `0X087889C0` | `0x008A6000` | 205.180 B | 101 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 88 | `skatl_l2.psx` | `0X97E8C7ED` | `0x008D8800` | 269.496 B | 132 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 89 | `skatl_o2.psx` | `0XABDFA50A` | `0x0091A800` | 9.160 B | 5 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 90 | `t1rend16.bmp` | `0X61150C0A` | `0x0091D000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 91 | `t1levl16.bmp` | `0XAD63DB9D` | `0x0091F800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 92 | `skh51_t.trg` | `0XDECECD9C` | `0x00922800` | 7.538 B | 4 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 93 | `skh51_l.psx` | `0X79A20C09` | `0x00924800` | 240.836 B | 118 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 94 | `skh51_o.psx` | `0X05409576` | `0x0095F800` | 79.616 B | 39 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 95 | `c_cr27a.psx` | `0XC4CD3F0C` | `0x00973000` | 13.052 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 96 | `c_cr27b.psx` | `0XB82FA673` | `0x00976800` | 12.812 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 97 | `c_cr27c.psx` | `0XFB939FFE` | `0x0097A000` | 7.480 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 98 | `c_cr27d.psx` | `0X9E5E10A4` | `0x0097C000` | 8.600 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 99 | `skh51.psx` | `0X14539DB3` | `0x0097E800` | 199.200 B | 98 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 100 | `skh51_2.psx` | `0X8E21C7F7` | `0x009AF800` | 153.632 B | 76 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 101 | `t1rend17.bmp` | `0X22A93587` | `0x009D5800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 102 | `t1levl17.bmp` | `0XEEDFE210` | `0x009D8000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 103 | `skcol_t.trg` | `0X298B6CCB` | `0x009DB000` | 42.282 B | 21 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 104 | `skcol_l.psx` | `0X8EE7AD5E` | `0x009E5800` | 330.576 B | 162 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 105 | `skcol_o.psx` | `0XF2053421` | `0x00A36800` | 40.924 B | 20 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 106 | `c_cr28a.psx` | `0X172C7B8A` | `0x00A40800` | 12.764 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 107 | `c_cr28b.psx` | `0X6BCEE2F5` | `0x00A44000` | 13.136 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 108 | `c_cr28c.psx` | `0X2872DB78` | `0x00A47800` | 12.552 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 109 | `c_cr28d.psx` | `0X4DBF5422` | `0x00A4B000` | 12.848 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 110 | `skcol.psx` | `0X40B4BA4D` | `0x00A4E800` | 352.544 B | 173 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 111 | `skcol_2.psx` | `0X796466A0` | `0x00AA5000` | 182.508 B | 90 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 112 | `skcol_l2.psx` | `0XE694AD5E` | `0x00AD2000` | 289.524 B | 142 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 113 | `t1rend18.bmp` | `0X63C81BBC` | `0x00B19000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
-| 114 | `t1levl18.bmp` | `0XAFBECC2B` | `0x00B1B800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
-| 115 | `skctx_t.trg` | `0X43C0D29B` | `0x00B1E800` | 40.754 B | 20 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 116 | `skctx_l.psx` | `0XE4AC130E` | `0x00B28800` | 339.072 B | 166 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 117 | `skctx_o.psx` | `0X984E8A71` | `0x00B7B800` | 34.692 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 118 | `c_cr29a.psx` | `0XF674B38C` | `0x00B84000` | 13.148 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 119 | `c_cr29b.psx` | `0X8A962AF3` | `0x00B87800` | 12.608 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 120 | `c_cr29c.psx` | `0XC92A137E` | `0x00B8B000` | 12.560 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 121 | `c_cr29d.psx` | `0XACE79C24` | `0x00B8E800` | 12.304 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
-| 122 | `skctx.psx` | `0XD5DDB3D1` | `0x00B92000` | 394.208 B | 193 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 123 | `skctx_2.psx` | `0X132FD8F0` | `0x00BF2800` | 190.084 B | 93 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 124 | `skctx_l2.psx` | `0X1B9FE272` | `0x00C21000` | 145.924 B | 72 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 125 | `skctx_o2.psx` | `0X27A88095` | `0x00C45000` | 2.344 B | 2 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
-| 126 | `cr_down.psx` | `0X00863604` | `0x00C46000` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 127 | `cr_jam.psx` | `0X89CDB8F3` | `0x00C4B000` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 128 | `cr_mall.psx` | `0X24A822FD` | `0x00C56800` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 129 | `crash_L.psx` | `0X5B4B3564` | `0x00C5F800` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 130 | `crashb_L.psx` | `0XA4E62AC1` | `0x00C6A000` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 8 | `skegyp_o.psx` | `0X3B4ECEF5` | `0x000B9000` | 145.552 B | 72 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 9 | `skegyp.psx` | `0X333D0C49` | `0x000DD000` | 312.364 B | 153 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 10 | `skegyp_2.psx` | `0XB02F9C74` | `0x00129800` | 177.916 B | 87 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 11 | `skegyp_l2.psx` | `0X417381EC` | `0x00155000` | 292.956 B | 144 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 12 | `skegyp_o2.psx` | `0X7D44E30B` | `0x0019D000` | 123.480 B | 61 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 13 | `c_cr20a.psx` | `0X0A5F801A` | `0x001BB800` | 5.008 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 14 | `c_cr20b.psx` | `0X76BD1965` | `0x001BD000` | 6.664 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 15 | `c_cr20c.psx` | `0X350120E8` | `0x001BF000` | 6.060 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 16 | `c_cr20d.psx` | `0X50CCAFB2` | `0x001C0800` | 4.340 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 17 | `skflm_t.trg` | `0XCED85F98` | `0x001C2000` | 29.712 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 18 | `skflm_l.psx` | `0X69B49E0D` | `0x001C9800` | 341.176 B | 167 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 19 | `skflm_o.psx` | `0X15560772` | `0x0021D000` | 23.452 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 20 | `skflm.psx` | `0X2AB4BA81` | `0x00223000` | 386.736 B | 189 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 21 | `skflm_2.psx` | `0X9E3755F3` | `0x00281800` | 180.444 B | 89 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 22 | `skflm_o2.psx` | `0X8D44DB55` | `0x002AE000` | 1.420 B | 1 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 23 | `c_cr21a.psx` | `0XEB07481C` | `0x002AE800` | 5.964 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 24 | `c_cr21b.psx` | `0X97E5D163` | `0x002B0000` | 5.704 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 25 | `c_cr21c.psx` | `0XD459E8EE` | `0x002B1800` | 4.828 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 26 | `c_cr21d.psx` | `0XB19467B4` | `0x002B3000` | 5.664 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 27 | `t1rend11.bmp` | `0X04D88350` | `0x002B4800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 28 | `t1levl11.bmp` | `0XC8AE54C7` | `0x002B7000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 29 | `sktod_t.trg` | `0XFB362B9E` | `0x002BA000` | 23.886 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 30 | `sktod_l.psx` | `0X5C5AEA0B` | `0x002C0000` | 314.992 B | 154 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 31 | `sktod_o.psx` | `0X20B87374` | `0x0030D000` | 20.492 B | 11 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 32 | `c_cr22a.psx` | `0XD7302AFB` | `0x00312800` | 5.968 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 33 | `c_cr22b.psx` | `0XABD2B384` | `0x00314000` | 5.292 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 34 | `c_cr22c.psx` | `0XE86E8A09` | `0x00315800` | 4.120 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 35 | `c_cr22d.psx` | `0X8DA30553` | `0x00317000` | 5.708 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 36 | `sktod.psx` | `0X3832E8BB` | `0x00318800` | 267.164 B | 131 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 37 | `sktod_2.psx` | `0XABD921F5` | `0x0035A000` | 221.576 B | 109 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 38 | `sktod_l2.psx` | `0X863713A1` | `0x00390800` | 247.120 B | 121 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 39 | `t1rend12.bmp` | `0X783A1A2F` | `0x003CD000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 40 | `t1levl12.bmp` | `0XB44CCDB8` | `0x003CF800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 41 | `skbon_t.trg` | `0X3EABB2ED` | `0x003D2800` | 30.648 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 42 | `skbon_l.psx` | `0X99C77378` | `0x003DA000` | 345.016 B | 169 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 43 | `skbon_o.psx` | `0XE525EA07` | `0x0042E800` | 23.876 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 44 | `c_cr23a.psx` | `0X3668E2FD` | `0x00434800` | 5.160 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 45 | `c_cr23b.psx` | `0X4A8A7B82` | `0x00436000` | 6.704 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 46 | `c_cr23c.psx` | `0X0936420F` | `0x00438000` | 5.960 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 47 | `c_cr23d.psx` | `0X6CFBCD55` | `0x00439800` | 6.356 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 48 | `skbon.psx` | `0XFE12B078` | `0x0043B800` | 360.844 B | 177 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 49 | `skbon_2.psx` | `0X6E44B886` | `0x00494000` | 272.776 B | 134 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 50 | `skbon_l2.psx` | `0XA9982BEC` | `0x004D7000` | 255.876 B | 125 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 51 | `t1rend13.bmp` | `0X3B8623A2` | `0x00515800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 52 | `t1levl13.bmp` | `0XF7F0F435` | `0x00518000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 53 | `skori_t.trg` | `0XC2A79EDC` | `0x0051B000` | 32.924 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 54 | `skori_l.psx` | `0X65CB5F49` | `0x00523800` | 333.164 B | 163 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 55 | `skori_o.psx` | `0X1929C636` | `0x00575000` | 52.024 B | 26 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 56 | `c_cr24a.psx` | `0XF8FA5DEB` | `0x00582000` | 4.692 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 57 | `c_cr24b.psx` | `0X8418C494` | `0x00583800` | 5.896 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 58 | `c_cr24c.psx` | `0XC7A4FD19` | `0x00585000` | 4.064 B | 2 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 59 | `c_cr24d.psx` | `0XA2697243` | `0x00586000` | 6.680 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 60 | `skori.psx` | `0X3FCB0545` | `0x00588000` | 359.932 B | 176 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 61 | `skori_2.psx` | `0X924894B7` | `0x005E0000` | 248.716 B | 122 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 62 | `skori_l2.psx` | `0XA2D39FE2` | `0x0061D000` | 151.820 B | 75 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 63 | `skori_o2.psx` | `0X9EE4FD05` | `0x00642800` | 34.876 B | 18 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 64 | `t1rend14.bmp` | `0X5E4BACF8` | `0x0064B800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 65 | `t1levl14.bmp` | `0X923D7B6F` | `0x0064E000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 66 | `skfut_t.trg` | `0X5EDF5D5E` | `0x00651000` | 29.724 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 67 | `skfut_l.psx` | `0XF9B39CCB` | `0x00658800` | 305.348 B | 150 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 68 | `skfut_o.psx` | `0X855105B4` | `0x006A3800` | 31.460 B | 16 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 69 | `c_cr25a.psx` | `0X19A295ED` | `0x006AB800` | 5.884 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 70 | `c_cr25b.psx` | `0X65400C92` | `0x006AD000` | 5.808 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 71 | `c_cr25c.psx` | `0X26FC351F` | `0x006AE800` | 5.412 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 72 | `c_cr25d.psx` | `0X4331BA45` | `0x006B0000` | 6.636 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 73 | `skfut.psx` | `0X1C8D9735` | `0x006B2000` | 372.176 B | 182 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 74 | `skfut_2.psx` | `0X0E305735` | `0x0070D000` | 250.996 B | 123 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 75 | `skfut_l2.psx` | `0X59885665` | `0x0074A800` | 204.544 B | 100 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 76 | `skfut_o2.psx` | `0X65BF3482` | `0x0077C800` | 3.976 B | 2 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 77 | `t1rend15.bmp` | `0X1DF79575` | `0x0077D800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 78 | `t1levl15.bmp` | `0XD18142E2` | `0x00780000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 79 | `skatl_t.trg` | `0X589783AB` | `0x00783000` | 25.818 B | 13 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 80 | `skatl_l.psx` | `0XFFFB423E` | `0x00789800` | 350.520 B | 172 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 81 | `skatl_o.psx` | `0X8319DB41` | `0x007DF800` | 23.608 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 82 | `c_cr26a.psx` | `0X2595F70A` | `0x007E5800` | 6.832 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 83 | `c_cr26b.psx` | `0X59776E75` | `0x007E7800` | 5.580 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 84 | `c_cr26c.psx` | `0X1ACB57F8` | `0x007E9000` | 5.324 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 85 | `c_cr26d.psx` | `0X7F06D8A2` | `0x007EA800` | 5.596 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 86 | `skatl.psx` | `0X1EA65EEF` | `0x007EC000` | 276.376 B | 135 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 87 | `skatl_2.psx` | `0X087889C0` | `0x0082F800` | 205.180 B | 101 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 88 | `skatl_l2.psx` | `0X97E8C7ED` | `0x00862000` | 269.496 B | 132 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 89 | `skatl_o2.psx` | `0XABDFA50A` | `0x008A4000` | 9.124 B | 5 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 90 | `t1rend16.bmp` | `0X61150C0A` | `0x008A6800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 91 | `t1levl16.bmp` | `0XAD63DB9D` | `0x008A9000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 92 | `skh51_t.trg` | `0XDECECD9C` | `0x008AC000` | 7.538 B | 4 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 93 | `skh51_l.psx` | `0X79A20C09` | `0x008AE000` | 240.836 B | 118 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 94 | `skh51_o.psx` | `0X05409576` | `0x008E9000` | 67.044 B | 33 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 95 | `c_cr27a.psx` | `0XC4CD3F0C` | `0x008F9800` | 5.076 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 96 | `c_cr27b.psx` | `0XB82FA673` | `0x008FB000` | 4.632 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 97 | `c_cr27c.psx` | `0XFB939FFE` | `0x008FC800` | 4.056 B | 2 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 98 | `c_cr27d.psx` | `0X9E5E10A4` | `0x008FD800` | 5.176 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 99 | `skh51.psx` | `0X14539DB3` | `0x008FF000` | 189.932 B | 93 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 100 | `skh51_2.psx` | `0X8E21C7F7` | `0x0092D800` | 153.632 B | 76 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 101 | `t1rend17.bmp` | `0X22A93587` | `0x00953800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 102 | `t1levl17.bmp` | `0XEEDFE210` | `0x00956000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 103 | `skcol_t.trg` | `0X298B6CCB` | `0x00959000` | 42.318 B | 21 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 104 | `skcol_l.psx` | `0X8EE7AD5E` | `0x00963800` | 330.576 B | 162 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 105 | `skcol_o.psx` | `0XF2053421` | `0x009B4800` | 28.964 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 106 | `c_cr28a.psx` | `0X172C7B8A` | `0x009BC000` | 5.532 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 107 | `c_cr28b.psx` | `0X6BCEE2F5` | `0x009BD800` | 5.628 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 108 | `c_cr28c.psx` | `0X2872DB78` | `0x009BF000` | 5.832 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 109 | `c_cr28d.psx` | `0X4DBF5422` | `0x009C0800` | 6.360 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 110 | `skcol.psx` | `0X40B4BA4D` | `0x009C2800` | 333.120 B | 163 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 111 | `skcol_2.psx` | `0X796466A0` | `0x00A14000` | 182.508 B | 90 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 112 | `skcol_l2.psx` | `0XE694AD5E` | `0x00A41000` | 289.524 B | 142 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 113 | `t1rend18.bmp` | `0X63C81BBC` | `0x00A88000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 114 | `t1levl18.bmp` | `0XAFBECC2B` | `0x00A8A800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 115 | `skctx_t.trg` | `0X43C0D29B` | `0x00A8D800` | 40.754 B | 20 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 116 | `skctx_l.psx` | `0XE4AC130E` | `0x00A97800` | 339.072 B | 166 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 117 | `skctx_o.psx` | `0X984E8A71` | `0x00AEA800` | 22.612 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 118 | `c_cr29a.psx` | `0XF674B38C` | `0x00AF0800` | 5.468 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 119 | `c_cr29b.psx` | `0X8A962AF3` | `0x00AF2000` | 5.796 B | 3 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 120 | `c_cr29c.psx` | `0XC92A137E` | `0x00AF3800` | 6.576 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 121 | `c_cr29d.psx` | `0XACE79C24` | `0x00AF5800` | 6.152 B | 4 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 122 | `skctx.psx` | `0XD5DDB3D1` | `0x00AF7800` | 373.916 B | 183 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 123 | `skctx_2.psx` | `0X132FD8F0` | `0x00B53000` | 190.084 B | 93 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 124 | `skctx_l2.psx` | `0X1B9FE272` | `0x00B81800` | 145.924 B | 72 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 125 | `skctx_o2.psx` | `0X27A88095` | `0x00BA5800` | 2.344 B | 2 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 126 | `cr_down.psx` | `0X00863604` | `0x00BA6800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 127 | `cr_jam.psx` | `0X89CDB8F3` | `0x00BAB800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 128 | `cr_mall.psx` | `0X24A822FD` | `0x00BB7000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 129 | `crash_L.psx` | `0X5B4B3564` | `0x00BC0000` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 130 | `crashb_L.psx` | `0XA4E62AC1` | `0x00BCA800` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 
 ---
 

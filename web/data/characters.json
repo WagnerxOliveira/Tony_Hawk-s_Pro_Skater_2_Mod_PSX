@@ -4829,7 +4829,7 @@
           {
             "file": "crash_l.psx",
             "container": "THPS1.WAD",
-            "offsetHex": "0x00C5F800",
+            "offsetHex": "0x00BC0000",
             "sizeBytes": 42468
           },
           {
@@ -4841,7 +4841,7 @@
           {
             "file": "crashb_l.psx",
             "container": "THPS1.WAD",
-            "offsetHex": "0x00C6A000",
+            "offsetHex": "0x00BCA800",
             "sizeBytes": 42468
           }
         ]

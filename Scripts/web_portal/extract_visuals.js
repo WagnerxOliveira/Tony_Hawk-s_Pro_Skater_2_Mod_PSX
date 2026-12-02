@@ -133,8 +133,8 @@ function classifyBmpCategory(name) {
   const n = name.toLowerCase();
   if (/^s2face/.test(n)) return 'faces';
   if (/^s2d|^s2g/.test(n)) return 'decks';
-  if (/^s2bgd|^load|^t1comp/.test(n)) return 'screens';
-  if (/^s2levl|^s2rend|^t1levl|^t1rend|^levna/.test(n)) return 'levels_ui';
+  if (/^s2bgd|^load|^t1comp|^t3comp/.test(n)) return 'screens';
+  if (/^s2levl|^s2rend|^t1levl|^t1rend|^t3levl|^t3rend|^levna/.test(n)) return 'levels_ui';
   if (/^s2logo/.test(n)) return 'logos';
   if (/^cr/.test(n)) return 'cas_clothes';
   return 'ui_misc';
@@ -170,9 +170,13 @@ function runExtractVisuals(opts = {}) {
   const wadBuf = fs.readFileSync(path.join(ROOT, 'CD.WAD'));
   const origWadBuf = fs.readFileSync(path.join(ORIG_DIR, 'CD.WAD'));
   const thps1WadBuf = fs.readFileSync(path.join(ROOT, 'THPS1.WAD'));
+  const thps3WadBuf = fs.existsSync(path.join(ROOT, 'THPS3.WAD')) ? fs.readFileSync(path.join(ROOT, 'THPS3.WAD')) : null;
   const wadEntries = loadWadCatalog();
   const wadByName = new Map(wadEntries.map(e => [e.name.toLowerCase(), e]));
   const thps1Manifest = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'thps1_manifest.json'), 'utf8'));
+  const thps3Manifest = fs.existsSync(path.join(BUILD_DIR, 'thps3_manifest.json'))
+    ? JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'thps3_manifest.json'), 'utf8'))
+    : null;
 
   const textures = [];
   const faces = {};
@@ -257,6 +261,19 @@ function runExtractVisuals(opts = {}) {
         hashHex: b.hashHex,
         buf: thps1WadBuf.subarray(b.relOffset, b.relOffset + b.size),
       });
+    }
+  }
+  if (thps3WadBuf && thps3Manifest) {
+    for (const b of (thps3Manifest.entries || [])) {
+      if (/\.bmp$/i.test(b.name)) {
+        extraBmpSources.push({
+          name: b.name,
+          origin: 'THPS3.WAD',
+          offsetHex: hex(b.relOffset),
+          hashHex: b.hashHex,
+          buf: thps3WadBuf.subarray(b.relOffset, b.relOffset + b.size),
+        });
+      }
     }
   }
 
@@ -360,7 +377,7 @@ function runExtractVisuals(opts = {}) {
     'glif2.psx', 'glif2b.psx', 'mullen.psx', 'mullen2b.psx', 'rynld2.psx', 'rynld2b.psx',
     'rowley2.psx', 'rowley2b.psx', 'crash.psx', 'crashb.psx',
     // Collectibles & World 3D Objects
-    'items.psx', 'crash_it.psx', 'c_kart.psx', 'c_cabl1.psx',
+    'items.psx', 'crash_it.psx', 'thps3_it.psx', 'c_kart.psx', 'c_cabl1.psx',
     'skhan_o.psx', 'sksl2_o.psx', 'skven_o.psx', 'skware_o.psx', 'skschl_o.psx', 'skmall_o.psx', 'skdown_o.psx', 'skjam_o.psx', 'sksf_o.psx',
     'cr_han_o.psx', 'cr_ware.psx', 'cr_schl.psx', 'cr_mall.psx', 'cr_down.psx',
     // Special Crash 3 Levels
@@ -376,6 +393,10 @@ function runExtractVisuals(opts = {}) {
     if (ip) return { buf: wadBuf.subarray(ip.cdWadOff, ip.cdWadOff + ip.size), origin: `CD.WAD[${ip.cdHedIdx}] in-place`, off: hex(ip.cdWadOff) };
     const t1 = (thps1Manifest.entries || []).find(x => x.name.toLowerCase() === low);
     if (t1) return { buf: thps1WadBuf.subarray(t1.relOffset, t1.relOffset + t1.size), origin: 'THPS1.WAD', off: hex(t1.relOffset) };
+    if (thps3WadBuf && thps3Manifest) {
+      const t3 = (thps3Manifest.entries || []).find(x => x.name.toLowerCase() === low);
+      if (t3) return { buf: thps3WadBuf.subarray(t3.relOffset, t3.relOffset + t3.size), origin: 'THPS3.WAD', off: hex(t3.relOffset) };
+    }
     return null;
   }
 

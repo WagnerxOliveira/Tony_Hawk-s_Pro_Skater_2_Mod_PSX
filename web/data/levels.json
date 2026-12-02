@@ -1,5 +1,5 @@
 {
-  "totalLevels": 30,
+  "totalLevels": 39,
   "layers": [
     {
       "id": "thps2",
@@ -12,13 +12,19 @@
       "count": 9
     },
     {
+      "id": "thps3",
+      "label": "Camada 3 — ▼ THPS3 Integradas (30..38)",
+      "count": 9
+    },
+    {
       "id": "special",
-      "label": "Camada 3 — ▼ Fases Especiais Crash 3 (20..29)",
+      "label": "Camada 4 — ▼▼ Fases Especiais Crash 3 (20..29)",
       "count": 10
     }
   ],
   "totalVanillaGaps": 0,
   "totalExtendedGaps": 64,
+  "totalThps3Gaps": 237,
   "extendedGaps": [
     {
       "idx": 0,
@@ -815,8 +821,8 @@
         "extLevelTableRam": "0x800EE000",
         "origLevelTableRam": "0x800B8444",
         "origLevelTableSlus": "0x0A8C44",
-        "lightTableRam": "0x800E715C",
-        "shadowTableRam": "0x800E7774",
+        "lightTableRam": "0x800F18B0",
+        "shadowTableRam": "0x800E7B98",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -942,8 +948,8 @@
         "extLevelTableRam": "0x800EE174",
         "origLevelTableRam": "0x800B85B8",
         "origLevelTableSlus": "0x0A8DB8",
-        "lightTableRam": "0x800E7190",
-        "shadowTableRam": "0x800E7784",
+        "lightTableRam": "0x800F18E4",
+        "shadowTableRam": "0x800E7BA8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1002,8 +1008,8 @@
         "extLevelTableRam": "0x800EE2E8",
         "origLevelTableRam": "0x800B872C",
         "origLevelTableSlus": "0x0A8F2C",
-        "lightTableRam": "0x800E71C4",
-        "shadowTableRam": "0x800E7794",
+        "lightTableRam": "0x800F1918",
+        "shadowTableRam": "0x800E7BB8",
         "gapPtrRam": "0x800BA1A0"
       }
     },
@@ -1123,8 +1129,8 @@
         "extLevelTableRam": "0x800EE45C",
         "origLevelTableRam": "0x800B88A0",
         "origLevelTableSlus": "0x0A90A0",
-        "lightTableRam": "0x800E71F8",
-        "shadowTableRam": "0x800E77A4",
+        "lightTableRam": "0x800F194C",
+        "shadowTableRam": "0x800E7BC8",
         "gapPtrRam": "0x800BA1F8"
       }
     },
@@ -1247,8 +1253,8 @@
         "extLevelTableRam": "0x800EE5D0",
         "origLevelTableRam": "0x800B8A14",
         "origLevelTableSlus": "0x0A9214",
-        "lightTableRam": "0x800E722C",
-        "shadowTableRam": "0x800E77B4",
+        "lightTableRam": "0x800F1980",
+        "shadowTableRam": "0x800E7BD8",
         "gapPtrRam": "0x800BA1B8"
       }
     },
@@ -1320,8 +1326,8 @@
         "extLevelTableRam": "0x800EE744",
         "origLevelTableRam": "0x800B8B88",
         "origLevelTableSlus": "0x0A9388",
-        "lightTableRam": "0x800E7260",
-        "shadowTableRam": "0x800E77C4",
+        "lightTableRam": "0x800F19B4",
+        "shadowTableRam": "0x800E7BE8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1445,8 +1451,8 @@
         "extLevelTableRam": "0x800EE8B8",
         "origLevelTableRam": "0x800B8CFC",
         "origLevelTableSlus": "0x0A94FC",
-        "lightTableRam": "0x800E7294",
-        "shadowTableRam": "0x800E77D4",
+        "lightTableRam": "0x800F19E8",
+        "shadowTableRam": "0x800E7BF8",
         "gapPtrRam": "0x800BA1D4"
       }
     },
@@ -1509,8 +1515,8 @@
         "extLevelTableRam": "0x800EEA2C",
         "origLevelTableRam": "0x800B8E70",
         "origLevelTableSlus": "0x0A9670",
-        "lightTableRam": "0x800E72C8",
-        "shadowTableRam": "0x800E77E4",
+        "lightTableRam": "0x800F1A1C",
+        "shadowTableRam": "0x800E7C08",
         "gapPtrRam": "0x800BA218"
       }
     },
@@ -1558,8 +1564,8 @@
         "extLevelTableRam": "0x800EEBA0",
         "origLevelTableRam": "0x800B8FE4",
         "origLevelTableSlus": "0x0A97E4",
-        "lightTableRam": "0x800E72FC",
-        "shadowTableRam": "0x800E77F4",
+        "lightTableRam": "0x800F1A50",
+        "shadowTableRam": "0x800E7C18",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1610,8 +1616,8 @@
         "extLevelTableRam": "0x800EED14",
         "origLevelTableRam": "0x800B9158",
         "origLevelTableSlus": "0x0A9958",
-        "lightTableRam": "0x800E7330",
-        "shadowTableRam": "0x800E7804",
+        "lightTableRam": "0x800F1A84",
+        "shadowTableRam": "0x800E7C28",
         "gapPtrRam": "0x800BA22C"
       }
     },
@@ -1669,8 +1675,8 @@
         "extLevelTableRam": "0x800EEE88",
         "origLevelTableRam": "0x800B92CC",
         "origLevelTableSlus": "0x0A9ACC",
-        "lightTableRam": "0x800E7364",
-        "shadowTableRam": "0x800E7814",
+        "lightTableRam": "0x800F1AB8",
+        "shadowTableRam": "0x800E7C38",
         "gapPtrRam": "0x800BA188"
       }
     },
@@ -1793,8 +1799,8 @@
         "extLevelTableRam": "0x800EEFFC",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7398",
-        "shadowTableRam": "0x800E7824",
+        "lightTableRam": "0x800F1AEC",
+        "shadowTableRam": "0x800E7C48",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1914,8 +1920,8 @@
         "extLevelTableRam": "0x800EF170",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E73CC",
-        "shadowTableRam": "0x800E7834",
+        "lightTableRam": "0x800F1B20",
+        "shadowTableRam": "0x800E7C58",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2037,8 +2043,8 @@
         "extLevelTableRam": "0x800EF2E4",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7400",
-        "shadowTableRam": "0x800E7844",
+        "lightTableRam": "0x800F1B54",
+        "shadowTableRam": "0x800E7C68",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2087,8 +2093,8 @@
         "extLevelTableRam": "0x800EF458",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7434",
-        "shadowTableRam": "0x800E7854",
+        "lightTableRam": "0x800F1B88",
+        "shadowTableRam": "0x800E7C78",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2211,8 +2217,8 @@
         "extLevelTableRam": "0x800EF5CC",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7468",
-        "shadowTableRam": "0x800E7864",
+        "lightTableRam": "0x800F1BBC",
+        "shadowTableRam": "0x800E7C88",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2334,8 +2340,8 @@
         "extLevelTableRam": "0x800EF740",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E749C",
-        "shadowTableRam": "0x800E7874",
+        "lightTableRam": "0x800F1BF0",
+        "shadowTableRam": "0x800E7C98",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2384,8 +2390,8 @@
         "extLevelTableRam": "0x800EF8B4",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E74D0",
-        "shadowTableRam": "0x800E7884",
+        "lightTableRam": "0x800F1C24",
+        "shadowTableRam": "0x800E7CA8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2510,8 +2516,8 @@
         "extLevelTableRam": "0x800EFA28",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7504",
-        "shadowTableRam": "0x800E7894",
+        "lightTableRam": "0x800F1C58",
+        "shadowTableRam": "0x800E7CB8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2561,8 +2567,8 @@
         "extLevelTableRam": "0x800EFB9C",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7538",
-        "shadowTableRam": "0x800E78A4",
+        "lightTableRam": "0x800F1C8C",
+        "shadowTableRam": "0x800E7CC8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2571,7 +2577,7 @@
       "name": "Tomb Time",
       "location": "Egito - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "hangar",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
@@ -2665,7 +2671,7 @@
         "fileName": "skegyp_t.trg",
         "container": "THPS1.WAD",
         "offsetHex": "0x00065000",
-        "isoLba": 319432,
+        "isoLba": 319442,
         "sizeBytes": 25832,
         "numNodes": 784,
         "restartsCount": 8,
@@ -2689,8 +2695,8 @@
         "extLevelTableRam": "0x800EFD10",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E756C",
-        "shadowTableRam": "0x800E78B4",
+        "lightTableRam": "0x800F1CC0",
+        "shadowTableRam": "0x800E7CD8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2699,7 +2705,7 @@
       "name": "Flaming Passion",
       "location": "Arabia - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "school2",
       "isCompetition": false,
       "previewStr": "SCHOOL.STR",
@@ -2792,8 +2798,8 @@
       "trg": {
         "fileName": "skflm_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x001CB800",
-        "isoLba": 320149,
+        "offsetHex": "0x001C2000",
+        "isoLba": 320140,
         "sizeBytes": 29712,
         "numNodes": 997,
         "restartsCount": 6,
@@ -2819,8 +2825,8 @@
         "extLevelTableRam": "0x800EFE84",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E75A0",
-        "shadowTableRam": "0x800E78C4",
+        "lightTableRam": "0x800F1CF4",
+        "shadowTableRam": "0x800E7CE8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2829,7 +2835,7 @@
       "name": "Toad Village",
       "location": "Medieval - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "mar",
       "isCompetition": false,
       "previewStr": "MAR.STR",
@@ -2922,9 +2928,9 @@
       "trg": {
         "fileName": "sktod_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x002D0800",
-        "isoLba": 320671,
-        "sizeBytes": 23862,
+        "offsetHex": "0x002BA000",
+        "isoLba": 320636,
+        "sizeBytes": 23886,
         "numNodes": 729,
         "restartsCount": 3,
         "powerupsCount": 21,
@@ -2949,8 +2955,8 @@
         "extLevelTableRam": "0x800EFFF8",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E75D4",
-        "shadowTableRam": "0x800E78D4",
+        "lightTableRam": "0x800F1D28",
+        "shadowTableRam": "0x800E7CF8",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2959,7 +2965,7 @@
       "name": "Bone Yard",
       "location": "Pre-Historia - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "venice",
       "isCompetition": false,
       "previewStr": "VENICE.STR",
@@ -3052,8 +3058,8 @@
       "trg": {
         "fileName": "skbon_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x003FB800",
-        "isoLba": 321269,
+        "offsetHex": "0x003D2800",
+        "isoLba": 321197,
         "sizeBytes": 30648,
         "numNodes": 1023,
         "restartsCount": 11,
@@ -3079,8 +3085,8 @@
         "extLevelTableRam": "0x800F016C",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7608",
-        "shadowTableRam": "0x800E78E4",
+        "lightTableRam": "0x800F1D5C",
+        "shadowTableRam": "0x800E7D08",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3089,7 +3095,7 @@
       "name": "Orient Express",
       "location": "China - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "philly",
       "isCompetition": false,
       "previewStr": "PHILLY.STR",
@@ -3182,9 +3188,9 @@
       "trg": {
         "fileName": "skori_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x00558000",
-        "isoLba": 321966,
-        "sizeBytes": 32888,
+        "offsetHex": "0x0051B000",
+        "isoLba": 321854,
+        "sizeBytes": 32924,
         "numNodes": 1171,
         "restartsCount": 6,
         "powerupsCount": 20,
@@ -3209,8 +3215,8 @@
         "extLevelTableRam": "0x800F02E0",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E763C",
-        "shadowTableRam": "0x800E78F4",
+        "lightTableRam": "0x800F1D90",
+        "shadowTableRam": "0x800E7D18",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3219,7 +3225,7 @@
       "name": "Future Frenzy",
       "location": "Futuro - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "ny",
       "isCompetition": false,
       "previewStr": "NY.STR",
@@ -3312,9 +3318,9 @@
       "trg": {
         "fileName": "skfut_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x006A4000",
-        "isoLba": 322630,
-        "sizeBytes": 29656,
+        "offsetHex": "0x00651000",
+        "isoLba": 322474,
+        "sizeBytes": 29724,
         "numNodes": 1041,
         "restartsCount": 10,
         "powerupsCount": 16,
@@ -3339,8 +3345,8 @@
         "extLevelTableRam": "0x800F0454",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7670",
-        "shadowTableRam": "0x800E7904",
+        "lightTableRam": "0x800F1DC4",
+        "shadowTableRam": "0x800E7D28",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3349,7 +3355,7 @@
       "name": "Under Pressure",
       "location": "Atlantida - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "ss",
       "isCompetition": false,
       "previewStr": "SS.STR",
@@ -3442,9 +3448,9 @@
       "trg": {
         "fileName": "skatl_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x007EA800",
-        "isoLba": 323283,
-        "sizeBytes": 25790,
+        "offsetHex": "0x00783000",
+        "isoLba": 323086,
+        "sizeBytes": 25818,
         "numNodes": 889,
         "restartsCount": 10,
         "powerupsCount": 21,
@@ -3469,8 +3475,8 @@
         "extLevelTableRam": "0x800F05C8",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E76A4",
-        "shadowTableRam": "0x800E7914",
+        "lightTableRam": "0x800F1DF8",
+        "shadowTableRam": "0x800E7D38",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3479,7 +3485,7 @@
       "name": "Hog Ride 51",
       "location": "Area 51 - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "b1",
       "isCompetition": false,
       "previewStr": "B1.STR",
@@ -3492,17 +3498,17 @@
       "goals": [
         {
           "relOff": "+0x90",
-          "ptrRam": "0x800F0BB2",
+          "ptrRam": "0x800F4A2A",
           "text": "Pontos - 60,000"
         },
         {
           "relOff": "+0xa8",
-          "ptrRam": "0x800F0BC2",
+          "ptrRam": "0x800F4A3A",
           "text": "Pro - 150,000"
         },
         {
           "relOff": "+0xc0",
-          "ptrRam": "0x800F0BD0",
+          "ptrRam": "0x800F4A48",
           "text": "Insano - 280,000"
         },
         {
@@ -3512,22 +3518,22 @@
         },
         {
           "relOff": "+0xe8",
-          "ptrRam": "0x800F0BE1",
+          "ptrRam": "0x800F4A59",
           "text": "5 MOTOQUEIROS"
         },
         {
           "relOff": "+0xf0",
-          "ptrRam": "0x800F0BEF",
+          "ptrRam": "0x800F4A67",
           "text": "Derrube 5 Motoqueiros"
         },
         {
           "relOff": "+0x100",
-          "ptrRam": "0x800F0C05",
+          "ptrRam": "0x800F4A7D",
           "text": "5 OVNIS"
         },
         {
           "relOff": "+0x108",
-          "ptrRam": "0x800F0C0D",
+          "ptrRam": "0x800F4A85",
           "text": "Capture 5 OVNIs Area 51"
         },
         {
@@ -3537,7 +3543,7 @@
         },
         {
           "relOff": "+0x120",
-          "ptrRam": "0x800F0C25",
+          "ptrRam": "0x800F4A9D",
           "text": "Kickflip Salto da Rota 51"
         },
         {
@@ -3547,17 +3553,17 @@
         },
         {
           "relOff": "+0x138",
-          "ptrRam": "0x800F0C3F",
+          "ptrRam": "0x800F4AB7",
           "text": "3 Gaps Hog Ride 51"
         },
         {
           "relOff": "+0x150",
-          "ptrRam": "0x800F0C52",
+          "ptrRam": "0x800F4ACA",
           "text": "Gema Alienigena Area 51"
         },
         {
           "relOff": "+0x168",
-          "ptrRam": "0x800F0C6A",
+          "ptrRam": "0x800F4AE2",
           "text": "100% Hog Ride 51!"
         }
       ],
@@ -3572,8 +3578,8 @@
       "trg": {
         "fileName": "skh51_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x00922800",
-        "isoLba": 323907,
+        "offsetHex": "0x008AC000",
+        "isoLba": 323680,
         "sizeBytes": 7538,
         "numNodes": 223,
         "restartsCount": 4,
@@ -3597,8 +3603,8 @@
         "extLevelTableRam": "0x800F073C",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E76D8",
-        "shadowTableRam": "0x800E7924",
+        "lightTableRam": "0x800F1E2C",
+        "shadowTableRam": "0x800E7D48",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3607,7 +3613,7 @@
       "name": "Colosseum Chaos",
       "location": "Coliseu - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "bullring",
       "isCompetition": false,
       "previewStr": "BULLRING.STR",
@@ -3620,17 +3626,17 @@
       "goals": [
         {
           "relOff": "+0x90",
-          "ptrRam": "0x800F0CC0",
+          "ptrRam": "0x800F4B38",
           "text": "Pontos - 70,000"
         },
         {
           "relOff": "+0xa8",
-          "ptrRam": "0x800F0CD0",
+          "ptrRam": "0x800F4B48",
           "text": "Pro - 175,000"
         },
         {
           "relOff": "+0xc0",
-          "ptrRam": "0x800F0CDE",
+          "ptrRam": "0x800F4B56",
           "text": "Insano - 320,000"
         },
         {
@@ -3640,22 +3646,22 @@
         },
         {
           "relOff": "+0xe8",
-          "ptrRam": "0x800F0CEF",
+          "ptrRam": "0x800F4B67",
           "text": "5 LEOES"
         },
         {
           "relOff": "+0xf0",
-          "ptrRam": "0x800F0CF7",
+          "ptrRam": "0x800F4B6F",
           "text": "Derrube 5 Leoes do Tiny"
         },
         {
           "relOff": "+0x100",
-          "ptrRam": "0x800F0D0F",
+          "ptrRam": "0x800F4B87",
           "text": "5 TINYS"
         },
         {
           "relOff": "+0x108",
-          "ptrRam": "0x800F0D17",
+          "ptrRam": "0x800F4B8F",
           "text": "Capture 5 Trofeus do Tiny"
         },
         {
@@ -3665,7 +3671,7 @@
         },
         {
           "relOff": "+0x120",
-          "ptrRam": "0x800F0D31",
+          "ptrRam": "0x800F4BA9",
           "text": "50-50 Grind do Tiny Tiger"
         },
         {
@@ -3675,17 +3681,17 @@
         },
         {
           "relOff": "+0x138",
-          "ptrRam": "0x800F0D4B",
+          "ptrRam": "0x800F4BC3",
           "text": "3 Gaps Colosseum"
         },
         {
           "relOff": "+0x150",
-          "ptrRam": "0x800F0D5C",
+          "ptrRam": "0x800F4BD4",
           "text": "Reliquia Dourada do Coliseu"
         },
         {
           "relOff": "+0x168",
-          "ptrRam": "0x800F0D78",
+          "ptrRam": "0x800F4BF0",
           "text": "100% Colosseum!"
         }
       ],
@@ -3700,9 +3706,9 @@
       "trg": {
         "fileName": "skcol_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x009DB000",
-        "isoLba": 324276,
-        "sizeBytes": 42282,
+        "offsetHex": "0x00959000",
+        "isoLba": 324026,
+        "sizeBytes": 42318,
         "numNodes": 1547,
         "restartsCount": 7,
         "powerupsCount": 21,
@@ -3727,8 +3733,8 @@
         "extLevelTableRam": "0x800F08B0",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E770C",
-        "shadowTableRam": "0x800E7934",
+        "lightTableRam": "0x800F1E60",
+        "shadowTableRam": "0x800E7D58",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -3737,7 +3743,7 @@
       "name": "Cortex Warp Finale",
       "location": "Time Twister - Crash 3",
       "layer": "special",
-      "layerLabel": "▼ Especiais Crash 3",
+      "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "heaven",
       "isCompetition": false,
       "previewStr": "HEAVEN.STR",
@@ -3750,17 +3756,17 @@
       "goals": [
         {
           "relOff": "+0x90",
-          "ptrRam": "0x800F0DDB",
+          "ptrRam": "0x800F4C53",
           "text": "Pontos - 85,000"
         },
         {
           "relOff": "+0xa8",
-          "ptrRam": "0x800F0DEB",
+          "ptrRam": "0x800F4C63",
           "text": "Pro - 200,000"
         },
         {
           "relOff": "+0xc0",
-          "ptrRam": "0x800F0DF9",
+          "ptrRam": "0x800F4C71",
           "text": "Insano - 400,000"
         },
         {
@@ -3770,22 +3776,22 @@
         },
         {
           "relOff": "+0xe8",
-          "ptrRam": "0x800F0E0A",
+          "ptrRam": "0x800F4C82",
           "text": "5 CORTEX"
         },
         {
           "relOff": "+0xf0",
-          "ptrRam": "0x800F0E13",
+          "ptrRam": "0x800F4C8B",
           "text": "Derrube 5 Clones do Cortex"
         },
         {
           "relOff": "+0x100",
-          "ptrRam": "0x800F0E2E",
+          "ptrRam": "0x800F4CA6",
           "text": "5 UKA UKAS"
         },
         {
           "relOff": "+0x108",
-          "ptrRam": "0x800F0E39",
+          "ptrRam": "0x800F4CB1",
           "text": "Capture 5 Mascaras Uka Uka"
         },
         {
@@ -3795,7 +3801,7 @@
         },
         {
           "relOff": "+0x120",
-          "ptrRam": "0x800F0E54",
+          "ptrRam": "0x800F4CCC",
           "text": "Kickflip Portal Time Twister"
         },
         {
@@ -3805,17 +3811,17 @@
         },
         {
           "relOff": "+0x138",
-          "ptrRam": "0x800F0E71",
+          "ptrRam": "0x800F4CE9",
           "text": "3 Gaps Cortex Warp"
         },
         {
           "relOff": "+0x150",
-          "ptrRam": "0x800F0E84",
+          "ptrRam": "0x800F4CFC",
           "text": "Cristal Mestre do Cortex"
         },
         {
           "relOff": "+0x168",
-          "ptrRam": "0x800F0E9D",
+          "ptrRam": "0x800F4D15",
           "text": "100% Cortex Warp!"
         }
       ],
@@ -3830,8 +3836,8 @@
       "trg": {
         "fileName": "skctx_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x00B1E800",
-        "isoLba": 324923,
+        "offsetHex": "0x00A8D800",
+        "isoLba": 324643,
         "sizeBytes": 40754,
         "numNodes": 1336,
         "restartsCount": 14,
@@ -3858,8 +3864,2221 @@
         "extLevelTableRam": "0x800F0A24",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E7740",
-        "shadowTableRam": "0x800E7944",
+        "lightTableRam": "0x800F1E94",
+        "shadowTableRam": "0x800E7D68",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 30,
+      "name": "Foundry",
+      "location": "Somewhere",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "foun",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "foun.vab",
+      "images": {
+        "levlBmp": "t3levl00.bmp",
+        "rendBmp": "t3rend00.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F547C",
+          "text": "High Score - 10,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F5490",
+          "text": "Pro Score - 25,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F54A3",
+          "text": "SICK Score! - 75,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F54B8",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F54CA",
+          "text": "VALVES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F54D1",
+          "text": "Valves Unjammed"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F54E1",
+          "text": "PRESS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F54E7",
+          "text": "Activate Press"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F54F6",
+          "text": "Indy"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F54FB",
+          "text": "Indy over the Halfpipe"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F5512",
+          "text": "Grind The Control Booth"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F552A",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F553F",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 30) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (1)"
+      ],
+      "trg": {
+        "fileName": "aafoun_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x0008E000",
+        "isoLba": 355214,
+        "sizeBytes": 33218,
+        "numNodes": 1269,
+        "restartsCount": 8,
+        "powerupsCount": 11,
+        "baddiesCount": 30,
+        "railsCount": 696,
+        "railSegmentsCount": 585,
+        "triggersCount": 274,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_30.json"
+      },
+      "gaps": [
+        {
+          "id": 2500,
+          "score": 250,
+          "name": "[Over the Halfpipe]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2501,
+          "score": 500,
+          "name": "[Perfect Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2502,
+          "score": 100,
+          "name": "[Second Story Air]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2503,
+          "score": 100,
+          "name": "[Channel Surfin]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2504,
+          "score": 1000,
+          "name": "[Clear The Roller]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2505,
+          "score": 200,
+          "name": "[Over The Flat]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2506,
+          "score": 1000,
+          "name": "[What are you doing here]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2507,
+          "score": 250,
+          "name": "[Southside Air]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2508,
+          "score": 250,
+          "name": "[Wedge Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2510,
+          "score": 500,
+          "name": "[Over the Hard way]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2511,
+          "score": 750,
+          "name": "[Skillz Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2514,
+          "score": 150,
+          "name": "[Bubblin Brew]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2515,
+          "score": 450,
+          "name": "[High To Low]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2516,
+          "score": 250,
+          "name": "[Death Gap East]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2517,
+          "score": 100,
+          "name": "[Death Gap West]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2518,
+          "score": 500,
+          "name": "[Gapman and Robin]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2519,
+          "score": 500,
+          "name": "[Getting Higher]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2538,
+          "score": 250,
+          "name": "[Knock The Bucket]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2539,
+          "score": 250,
+          "name": "[Pipe-Hoppin' Grinder]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2540,
+          "score": 250,
+          "name": "[Grind the Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2541,
+          "score": 250,
+          "name": "[Along the Handrail]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2542,
+          "score": 250,
+          "name": "[Grind Away]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2543,
+          "score": 250,
+          "name": "[Pipe Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2544,
+          "score": 250,
+          "name": "[High Ledge Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2545,
+          "score": 250,
+          "name": "[Board Burner]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2546,
+          "score": 250,
+          "name": "[End To End]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2547,
+          "score": 250,
+          "name": "[Going Forward]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2548,
+          "score": 415,
+          "name": "[Comby Bear Style]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2549,
+          "score": 250,
+          "name": "[Phat Ledge]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2550,
+          "score": 250,
+          "name": "[Workers Union]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2551,
+          "score": 250,
+          "name": "[To the D-Tank]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2553,
+          "score": 250,
+          "name": "[Go The Distance]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2554,
+          "score": 250,
+          "name": "[Catwalk Crawler]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2555,
+          "score": 250,
+          "name": "[Triple Beam]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2556,
+          "score": 350,
+          "name": "[Steppin' Up]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2557,
+          "score": 250,
+          "name": "[Tight-Pipe Grinder]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2558,
+          "score": 250,
+          "name": "[Eastside Rail Hoppin']",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2559,
+          "score": 250,
+          "name": "[Westside Rail Hoppin']",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2560,
+          "score": 250,
+          "name": "[Criss-Crossed]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2561,
+          "score": 500,
+          "name": "[NICE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2562,
+          "score": 5000,
+          "name": "[Booya Gramma... Booya]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2563,
+          "score": 500,
+          "name": "[Gettin' Over]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2564,
+          "score": 1000,
+          "name": "[The Proof is in the Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2565,
+          "score": 1000,
+          "name": "[Drop and Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2566,
+          "score": 1000,
+          "name": "[Tight!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2567,
+          "score": 1000,
+          "name": "[Shaba Style]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2568,
+          "score": 250,
+          "name": "[Proball]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2569,
+          "score": 250,
+          "name": "[Saved by the Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2570,
+          "score": 250,
+          "name": "[World according to Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2571,
+          "score": 250,
+          "name": "[We Work Hard]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2572,
+          "score": 500,
+          "name": "[We Play Hard]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2573,
+          "score": 800,
+          "name": "[Sweat]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F0B98",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1EC8",
+        "shadowTableRam": "0x800E7D78",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 31,
+      "name": "Los Angeles",
+      "location": "CA",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "la",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "la.vab",
+      "images": {
+        "levlBmp": "t3levl01.bmp",
+        "rendBmp": "t3rend01.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F558F",
+          "text": "High Score - 15,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F55A3",
+          "text": "Pro Score - 40,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F55B6",
+          "text": "SICK Score! - 100,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F54B8",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F55CC",
+          "text": "TRANSFORMERS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F55D9",
+          "text": "TRANSFORMERS SHUTDOWN"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F55EF",
+          "text": "Grind the Electric Rail"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F5607",
+          "text": "Grind The Electric Rail"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F561F",
+          "text": "Elevator Grind"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F562E",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F5637",
+          "text": "Kickflip Over Elevator Lobby"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F552A",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F553F",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 31) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (1)"
+      ],
+      "trg": {
+        "fileName": "aala_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x0021A800",
+        "isoLba": 356007,
+        "sizeBytes": 31760,
+        "numNodes": 1248,
+        "restartsCount": 1,
+        "powerupsCount": 10,
+        "baddiesCount": 15,
+        "railsCount": 793,
+        "railSegmentsCount": 614,
+        "triggersCount": 188,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_31.json"
+      },
+      "gaps": [
+        {
+          "id": 1000,
+          "score": 250,
+          "name": "[Flyin High!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1001,
+          "score": 250,
+          "name": "[carwash]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1002,
+          "score": 500,
+          "name": "[Wrath of God!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1003,
+          "score": 1000,
+          "name": "[G Rated]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1004,
+          "score": 100,
+          "name": "[Grass Jump]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1005,
+          "score": 200,
+          "name": "[Satisfying]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1006,
+          "score": 200,
+          "name": "[Cleared It!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1007,
+          "score": 200,
+          "name": "[Tight Fit]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1008,
+          "score": 200,
+          "name": "[No Look Transfer]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1038,
+          "score": 250,
+          "name": "[Hops]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1039,
+          "score": 250,
+          "name": "[It Begins]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1040,
+          "score": 250,
+          "name": "[Arise!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1041,
+          "score": 250,
+          "name": "[Large]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1042,
+          "score": 250,
+          "name": "[Be Humble]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1043,
+          "score": 250,
+          "name": "[Elevator Grind!!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1044,
+          "score": 250,
+          "name": "[Dubba Jump]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1045,
+          "score": 250,
+          "name": "[Epic Jump]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1046,
+          "score": 250,
+          "name": "[Nice Start]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1047,
+          "score": 250,
+          "name": "[Good Thinking]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1048,
+          "score": 250,
+          "name": "[Two Ways]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1049,
+          "score": 250,
+          "name": "[One Giant Leap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1050,
+          "score": 250,
+          "name": "[Around And Down]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1051,
+          "score": 1000,
+          "name": "[Grinding Down The Highway]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1052,
+          "score": 1000,
+          "name": "[Moving Up!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 1075,
+          "score": 500,
+          "name": "[Get Up There!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F0D0C",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1EFC",
+        "shadowTableRam": "0x800E7D88",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 32,
+      "name": "Rio De Janeiro",
+      "location": "Brazil",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "rio",
+      "isCompetition": true,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "rio.vab",
+      "images": {
+        "levlBmp": "t3levl02.bmp",
+        "rendBmp": "t3rend02.bmp",
+        "compBmp": "t3comp0.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 32) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (0)",
+        "Competição Oficial THPS3 + Tela de Convite Original t3comp0.bmp (512×240 8bpp)"
+      ],
+      "trg": {
+        "fileName": "aario_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x003C1000",
+        "isoLba": 356852,
+        "sizeBytes": 33014,
+        "numNodes": 1347,
+        "restartsCount": 2,
+        "powerupsCount": 6,
+        "baddiesCount": 11,
+        "railsCount": 892,
+        "railSegmentsCount": 733,
+        "triggersCount": 134,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_32.json"
+      },
+      "gaps": [
+        {
+          "id": 2400,
+          "score": 250,
+          "name": "[UP AND OVER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2401,
+          "score": 250,
+          "name": "[HYPER MONKEY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2402,
+          "score": 250,
+          "name": "[UNBELIEVABLE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2403,
+          "score": 250,
+          "name": "[OVERTIME]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2405,
+          "score": 200,
+          "name": "[TRIPLETIME]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2406,
+          "score": 250,
+          "name": "[LOOK ALIVE OUT THERE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2407,
+          "score": 250,
+          "name": "[GOLDEN TIME]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2408,
+          "score": 250,
+          "name": "[IT IS NO DREAM]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2409,
+          "score": 500,
+          "name": "[TAKE THE FALL]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2410,
+          "score": 250,
+          "name": "[THE NOD]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2438,
+          "score": 1000,
+          "name": "[LIKE NINJA]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2439,
+          "score": 250,
+          "name": "[LIKE A BUNNY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2440,
+          "score": 250,
+          "name": "[SALTY JERKY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2441,
+          "score": 250,
+          "name": "[OVER THE HUMPS]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2442,
+          "score": 250,
+          "name": "[ROUND THE BEND]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2443,
+          "score": 250,
+          "name": "[THE SKINNY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2444,
+          "score": 250,
+          "name": "[WORKING MONKEY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2445,
+          "score": 250,
+          "name": "[J-PO]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2446,
+          "score": 250,
+          "name": "[CRACK SHOT]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2447,
+          "score": 250,
+          "name": "[PITHY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2448,
+          "score": 250,
+          "name": "[PRODUCE THE POINTS]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2449,
+          "score": 250,
+          "name": "[LEDGENDARY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2451,
+          "score": 250,
+          "name": "[WALL CRAWLER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2452,
+          "score": 250,
+          "name": "[MIND BENDER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2453,
+          "score": 250,
+          "name": "[THE FEAR]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2454,
+          "score": 250,
+          "name": "[NEED A GAP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2455,
+          "score": 250,
+          "name": "[JIMKATA!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2456,
+          "score": 250,
+          "name": "[PEEPING TOM]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2458,
+          "score": 250,
+          "name": "[FAST LIKE SQUIRREL]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F0E80",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1F30",
+        "shadowTableRam": "0x800E7D98",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 33,
+      "name": "Suburbia",
+      "location": "USA",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "sub",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "sub.vab",
+      "images": {
+        "levlBmp": "t3levl03.bmp",
+        "rendBmp": "t3rend03.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F56C4",
+          "text": "High Score - 20,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F56D8",
+          "text": "Pro Score - 50,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F56EB",
+          "text": "SICK Score! - 150,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F54B8",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F5701",
+          "text": "APPLIANCES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F570C",
+          "text": "Appall The Appliances"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F5722",
+          "text": "Dishes"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F5729",
+          "text": "Disrespect The Dishes"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F573F",
+          "text": "Ice Cream Man"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F574D",
+          "text": "Ice The Ice Cream Man"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F5763",
+          "text": "360 Flip"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F576C",
+          "text": "360 Flip The Weathervane"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F552A",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F553F",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 33) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (1)"
+      ],
+      "trg": {
+        "fileName": "aaburb_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x00500000",
+        "isoLba": 357490,
+        "sizeBytes": 27790,
+        "numNodes": 1081,
+        "restartsCount": 6,
+        "powerupsCount": 10,
+        "baddiesCount": 19,
+        "railsCount": 715,
+        "railSegmentsCount": 560,
+        "triggersCount": 157,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_33.json"
+      },
+      "gaps": [
+        {
+          "id": 2100,
+          "score": 250,
+          "name": "[ICE THE ICE CREAM MAN]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2101,
+          "score": 500,
+          "name": "[REAR ENTRY]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2102,
+          "score": 100,
+          "name": "[BACKYARD BUMP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2103,
+          "score": 100,
+          "name": "[TRAILERPARK TRANSFER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2104,
+          "score": 1000,
+          "name": "[TRAILERPARK TRANSFER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2105,
+          "score": 200,
+          "name": "[TRAILERPARK TRANSFER]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2106,
+          "score": 250,
+          "name": "[LINE LEAP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2107,
+          "score": 250,
+          "name": "[HICK HOP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2108,
+          "score": 250,
+          "name": "[PERFECTING YOUR SKILLS]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2109,
+          "score": 250,
+          "name": "[10 STAIR SET]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2110,
+          "score": 250,
+          "name": "[OMFG!!!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2111,
+          "score": 250,
+          "name": "[OVER THE GREEN GAP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2112,
+          "score": 500,
+          "name": "[TRAILER TRASH]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2114,
+          "score": 150,
+          "name": "[THE WEATHERVANE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2115,
+          "score": 150,
+          "name": "[BART'S GAP]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2116,
+          "score": 150,
+          "name": "[ZEN MIND]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2117,
+          "score": 150,
+          "name": "[INTO THE BOWL]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2138,
+          "score": 250,
+          "name": "[ROOF SLIDE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2139,
+          "score": 250,
+          "name": "[GRIND THE LINE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2140,
+          "score": 250,
+          "name": "[GRIND THE LINE]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2141,
+          "score": 250,
+          "name": "[WELCOME TO SUBURBIA]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2142,
+          "score": 250,
+          "name": "[ALEX LIKES GRINDING]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F0FF4",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1F64",
+        "shadowTableRam": "0x800E7DA8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 34,
+      "name": "Airport",
+      "location": "",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "ap",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "ap.vab",
+      "images": {
+        "levlBmp": "t3levl04.bmp",
+        "rendBmp": "t3rend04.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F57B2",
+          "text": "High Score - 40,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F57C6",
+          "text": "Pro Score - 100,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F57DA",
+          "text": "SICK Score! - 200,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F54B8",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F57F0",
+          "text": "Flags"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F57F6",
+          "text": "Snag The Flags"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F5805",
+          "text": "Suitcases"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F580F",
+          "text": "Lost Luggage Found!"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F5823",
+          "text": "nosebluntslide"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F5832",
+          "text": "Nosebluntslide The Airport Sign"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F5852",
+          "text": "Grind The Plane"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F552A",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F553F",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 34) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (1)"
+      ],
+      "trg": {
+        "fileName": "aaair_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x00692800",
+        "isoLba": 358295,
+        "sizeBytes": 33506,
+        "numNodes": 1322,
+        "restartsCount": 2,
+        "powerupsCount": 11,
+        "baddiesCount": 30,
+        "railsCount": 768,
+        "railSegmentsCount": 604,
+        "triggersCount": 237,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_34.json"
+      },
+      "gaps": [
+        {
+          "id": 2301,
+          "score": 500,
+          "name": "[Banana Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2302,
+          "score": 100,
+          "name": "[Flight On Time]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2304,
+          "score": 1000,
+          "name": "[Holy Pop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2305,
+          "score": 200,
+          "name": "[Mad Pop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2306,
+          "score": 250,
+          "name": "[Block Hoppin]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2308,
+          "score": 250,
+          "name": "[Narrow Escape]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2311,
+          "score": 250,
+          "name": "[Secret Stash]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2312,
+          "score": 500,
+          "name": "[Toaster Pop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2313,
+          "score": 1000,
+          "name": "[Brace Yo Self]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2314,
+          "score": 150,
+          "name": "[Bye Bye Knees]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2316,
+          "score": 150,
+          "name": "[Over The Hump]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2318,
+          "score": 100,
+          "name": "[Lost Luggage]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2319,
+          "score": 250,
+          "name": "[No Refunds]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2338,
+          "score": 250,
+          "name": "[Bump-N-Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2339,
+          "score": 250,
+          "name": "[Easy Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2340,
+          "score": 250,
+          "name": "[Monitor Stomp]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2341,
+          "score": 250,
+          "name": "[Absolute Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2342,
+          "score": 250,
+          "name": "[Remain Calm]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2343,
+          "score": 250,
+          "name": "[Don't Panic]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2344,
+          "score": 250,
+          "name": "[Maintain]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2345,
+          "score": 250,
+          "name": "[Progress]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2346,
+          "score": 250,
+          "name": "[Commit]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2347,
+          "score": 250,
+          "name": "[Hey Get Down]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2348,
+          "score": 250,
+          "name": "[No Acro]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2349,
+          "score": 250,
+          "name": "[Freaky Flow]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2350,
+          "score": 250,
+          "name": "[Room Wrecka]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2351,
+          "score": 250,
+          "name": "[Good Control]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2352,
+          "score": 250,
+          "name": "[Skate Everything]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2354,
+          "score": 250,
+          "name": "[Plane Bash]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2355,
+          "score": 250,
+          "name": "[Low End Theory]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2362,
+          "score": 1000,
+          "name": "[Nice Manny]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2363,
+          "score": 500,
+          "name": "[Precision]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2364,
+          "score": 1000,
+          "name": "[On Point]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F1168",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1F98",
+        "shadowTableRam": "0x800E7DB8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 35,
+      "name": "Skater Island",
+      "location": "Rhode Island",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "skil",
+      "isCompetition": true,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "skil.vab",
+      "images": {
+        "levlBmp": "t3levl05.bmp",
+        "rendBmp": "t3rend05.bmp",
+        "compBmp": "t3comp1.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 35) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (0)",
+        "Competição Oficial THPS3 + Tela de Convite Original t3comp1.bmp (512×240 8bpp)"
+      ],
+      "trg": {
+        "fileName": "aaskil_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x007F5800",
+        "isoLba": 359005,
+        "sizeBytes": 23102,
+        "numNodes": 916,
+        "restartsCount": 5,
+        "powerupsCount": 6,
+        "baddiesCount": 7,
+        "railsCount": 486,
+        "railSegmentsCount": 394,
+        "triggersCount": 176,
+        "autoexecMeshes": [
+          "Skate",
+          "skil_L",
+          "skil_O",
+          "skil2l",
+          "skil2o"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_35.json"
+      },
+      "gaps": [
+        {
+          "id": 2200,
+          "score": 250,
+          "name": "[Decked Out]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2201,
+          "score": 500,
+          "name": "[Channel Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2202,
+          "score": 100,
+          "name": "[Big Mouth]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2203,
+          "score": 100,
+          "name": "[Over and Out]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2204,
+          "score": 1000,
+          "name": "[Island Hop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2205,
+          "score": 200,
+          "name": "[Hip To Hip]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2206,
+          "score": 250,
+          "name": "[Doorway Damage]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2207,
+          "score": 250,
+          "name": "[Roof To Roof Drop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2208,
+          "score": 250,
+          "name": "[Big Air]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2209,
+          "score": 250,
+          "name": "[Easyway]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2210,
+          "score": 250,
+          "name": "[Mix It Up]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2211,
+          "score": 250,
+          "name": "[Corner Plunge]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2212,
+          "score": 500,
+          "name": "[Giant Transfer]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2214,
+          "score": 150,
+          "name": "[Micro Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2216,
+          "score": 150,
+          "name": "[Platform Air]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2217,
+          "score": 100,
+          "name": "[Over The Rail]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2218,
+          "score": 100,
+          "name": "[Watch Yer Head]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2219,
+          "score": 250,
+          "name": "[Above The Bar]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2220,
+          "score": 500,
+          "name": "[Pyramid Scam]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2221,
+          "score": 250,
+          "name": "[No View]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2222,
+          "score": 1000,
+          "name": "[Come Down]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2223,
+          "score": 250,
+          "name": "[TheNextLevel]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2224,
+          "score": 500,
+          "name": "[BigDipper]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2238,
+          "score": 250,
+          "name": "[Bench Hoppin]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2239,
+          "score": 250,
+          "name": "[Bleacher Bash]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2240,
+          "score": 250,
+          "name": "[Eagle Eye]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2241,
+          "score": 250,
+          "name": "[Cola Fix]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2243,
+          "score": 250,
+          "name": "[Wall Rail]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2244,
+          "score": 250,
+          "name": "[NiceWoodwork]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2245,
+          "score": 250,
+          "name": "[Live To Skate]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2246,
+          "score": 250,
+          "name": "[Skate To Live]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2247,
+          "score": 250,
+          "name": "[Nice Connection]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2248,
+          "score": 250,
+          "name": "[Overhang Slap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2249,
+          "score": 250,
+          "name": "[Destroy The Deep End]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2250,
+          "score": 250,
+          "name": "[Sick Style]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F12DC",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F1FCC",
+        "shadowTableRam": "0x800E7DC8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 36,
+      "name": "Canada",
+      "location": "",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "can",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "can.vab",
+      "images": {
+        "levlBmp": "t3levl06.bmp",
+        "rendBmp": "t3rend06.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F58D3",
+          "text": "High Score - 50,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F58E7",
+          "text": "Pro Score - 125,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F58FB",
+          "text": "SICK Score! - 250,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F54B8",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F5911",
+          "text": "Totem Poles"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F591D",
+          "text": "Blow up the Tree"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F592E",
+          "text": "NOSEGRIND"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F5938",
+          "text": "Nosegrind Over The Tree"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F5950",
+          "text": "Ollie over the Pool"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F552A",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F553F",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 36) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (1), STAT POINT!!! (5), Secret Tape (1)"
+      ],
+      "trg": {
+        "fileName": "aacana_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x00977000",
+        "isoLba": 359776,
+        "sizeBytes": 27710,
+        "numNodes": 1097,
+        "restartsCount": 2,
+        "powerupsCount": 11,
+        "baddiesCount": 25,
+        "railsCount": 677,
+        "railSegmentsCount": 546,
+        "triggersCount": 184,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_36.json"
+      },
+      "gaps": [
+        {
+          "id": 2000,
+          "score": 250,
+          "name": "[Kicker 2 Kicker]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2001,
+          "score": 500,
+          "name": "[Over the Pool]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2002,
+          "score": 500,
+          "name": "[Billboard Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2004,
+          "score": 250,
+          "name": "[Quarterpipe Transfer]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2005,
+          "score": 500,
+          "name": "[Roof 2 Roof]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2006,
+          "score": 250,
+          "name": "[Over the Quarter]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2007,
+          "score": 1000,
+          "name": "[Over the Rails]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2008,
+          "score": 250,
+          "name": "[Parking Lot Rail Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2038,
+          "score": 1000,
+          "name": "[Hell YEA!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2039,
+          "score": 1000,
+          "name": "[Crazy Fool]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2040,
+          "score": 1000,
+          "name": "[The Tree]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2041,
+          "score": 500,
+          "name": "[BIG Grind Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2042,
+          "score": 2000,
+          "name": "[Short Hop]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F1450",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F2000",
+        "shadowTableRam": "0x800E7DD8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 37,
+      "name": "Tokyo",
+      "location": "Japan",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "jap",
+      "isCompetition": true,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "jap.vab",
+      "images": {
+        "levlBmp": "t3levl07.bmp",
+        "rendBmp": "t3rend07.bmp",
+        "compBmp": "t3comp2.bmp"
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 37) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (0), STAT POINT!!! (5), Secret Tape (0)",
+        "Competição Oficial THPS3 + Tela de Convite Original t3comp2.bmp (512×240 8bpp)"
+      ],
+      "trg": {
+        "fileName": "aajap_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x00ABE800",
+        "isoLba": 360431,
+        "sizeBytes": 26456,
+        "numNodes": 1064,
+        "restartsCount": 6,
+        "powerupsCount": 4,
+        "baddiesCount": 5,
+        "railsCount": 707,
+        "railSegmentsCount": 585,
+        "triggersCount": 120,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_37.json"
+      },
+      "gaps": [
+        {
+          "id": 2600,
+          "score": 2500,
+          "name": "[Sushi Zone SF]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2602,
+          "score": 750,
+          "name": "[Nap Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2603,
+          "score": 500,
+          "name": "[Toi Toi]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2604,
+          "score": 1000,
+          "name": "[High and Mighty]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2605,
+          "score": 700,
+          "name": "[Gapanese]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2606,
+          "score": 750,
+          "name": "[Greasy]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2607,
+          "score": 750,
+          "name": "[Tranny Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2610,
+          "score": 750,
+          "name": "[Heading for AO's]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2611,
+          "score": 750,
+          "name": "[Super Jet Pilot Go!]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2638,
+          "score": 750,
+          "name": "[Interstellar Space Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2642,
+          "score": 750,
+          "name": "[Scabby]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2643,
+          "score": 750,
+          "name": "[You Got Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2644,
+          "score": 750,
+          "name": "[Tight]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2645,
+          "score": 750,
+          "name": "[Booya-Tight]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2646,
+          "score": 750,
+          "name": "[Keep it Going]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2647,
+          "score": 750,
+          "name": "[Gap for your Effort]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2648,
+          "score": 750,
+          "name": "[Ape Grind]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2662,
+          "score": 1000,
+          "name": "[Through the hoops]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2674,
+          "score": 1000,
+          "name": "[Melissa's Gap]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2675,
+          "score": 1000,
+          "name": "[That's what I'm Sayin']",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2678,
+          "score": 2500,
+          "name": "[Kamikaze]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F15C4",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F2034",
+        "shadowTableRam": "0x800E7DE8",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 38,
+      "name": "Downhill",
+      "location": "",
+      "layer": "thps3",
+      "layerLabel": "▼ THPS3 Integradas",
+      "prefix": "down",
+      "isCompetition": false,
+      "previewStr": "HANGAR.STR",
+      "vabBank": "down.vab",
+      "images": {
+        "levlBmp": "t3levl08.bmp",
+        "rendBmp": "t3rend08.bmp",
+        "compBmp": null
+      },
+      "goals": [],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase THPS3 Original (SLUS-01419, ID 38) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
+        "Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)",
+        "HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (0), STAT POINT!!! (10), Secret Tape (0)"
+      ],
+      "trg": {
+        "fileName": "aadnhl_t.trg",
+        "container": "THPS3.WAD",
+        "offsetHex": "0x00C20000",
+        "isoLba": 361138,
+        "sizeBytes": 17918,
+        "numNodes": 738,
+        "restartsCount": 2,
+        "powerupsCount": 9,
+        "baddiesCount": 3,
+        "railsCount": 412,
+        "railSegmentsCount": 322,
+        "triggersCount": 105,
+        "autoexecMeshes": [
+          "Skate"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_38.json"
+      },
+      "gaps": [
+        {
+          "id": 2800,
+          "score": 250,
+          "name": "[McCrank It]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2801,
+          "score": 500,
+          "name": "[16 Stair Set]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2802,
+          "score": 100,
+          "name": "[20 Stair Set]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2803,
+          "score": 100,
+          "name": "[True Skater]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2838,
+          "score": 250,
+          "name": "[Just Like Real Life]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2839,
+          "score": 250,
+          "name": "[Peace Be Still]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        },
+        {
+          "id": 2840,
+          "score": 250,
+          "name": "[Obvious Yet Difficult]",
+          "ram": "0x800F2C44 (g_Thps3GapList)"
+        }
+      ],
+      "offsets": {
+        "extLevelTableRam": "0x800F1738",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800F2068",
+        "shadowTableRam": "0x800E7DF8",
         "gapPtrRam": "0x800BA174"
       }
     }

@@ -1,6 +1,6 @@
 {
   "totalDocs": 29,
-  "totalBytes": 1078531,
+  "totalBytes": 1078495,
   "totalLines": 7744,
   "categories": [
     "Principal",
@@ -2189,7 +2189,7 @@
       ],
       "mdUrl": "data/docs/mapa-14.md",
       "lines": 1306,
-      "bytes": 196129,
+      "bytes": 196093,
       "toc": [
         {
           "level": 1,
