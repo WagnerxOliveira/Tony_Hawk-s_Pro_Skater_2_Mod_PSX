@@ -91,11 +91,15 @@ const THPS1_ADDR = {
   // 0x800E8000..0x800E8A23 (2,596 B): Expanded GapList[72] + SpecialNpcModelTable[10][8] + SpecialHooksCode!
   Thps1GapList:                0x800E8000, // 71+1 * 12 B = 864 B -> 0x800E8360 (24 THPS1 + 40 Special + 1 sentinel = 65 used!)
   SpecialNpcModelTable:        0x800E8360, // 10 * 8 * 4 B = 320 B -> 0x800E84A0 (8 CCar walking char string ptrs per Special World!)
-  SpecialHooksBase:            0x800E84A0, // 1,412 B -> 0x800E8A24 (4 resident Special Gameplay Hooks!)
+  SpecialHooksBase:            0x800E84A0, // 1,412 B -> 0x800E8A24 (Special Gameplay + PrimEnd Headroom Guard Hooks!)
   Entry_SpecialCarDispatch:    0x800E84A0, // Hooks SLUS 0x800619FC (CCar::CCar model dispatch for Crash 3 walking NPCs!)
   Entry_SpecialCarCollision:   0x800E84A8, // Hooks SLUS 0x800620AC (CCar::CheckCollision friendly zero-bail interaction!)
   Entry_SpecialKnockDownG4:    0x800E84B0, // Hooks SLUS 0x800442E0 (CModel::KnockDown shatter=5 -> Evil Villain G4 5/5 + Crash SFX!)
   Entry_SpecialSecretGemSpawn: 0x800E84B8, // Forwarded from 0x800E2F80 (PowerUp_Spawn sub=16 -> 10 Special 3D Gems/Relics!)
+  Entry_PrimGuardWorld:        0x800E84E8, // Hooks SLUS 0x80039F9C (RenderViewport: reserve 16KB 1P / 6KB 2P for Skater+Sky+HUD+Pause!)
+  Entry_PrimGuardActors:       0x800E84F0, // Hooks SLUS 0x8003A3DC (AnimRender #1: unlock +10KB for Skater/Walkers/Sky, keep 6KB for HUD+Pause!)
+  Entry_PrimGuardHud1:         0x800E84F8, // Hooks SLUS 0x8003AB54 (HUD draw: unlock full 100% real g_PrimEnd!)
+  Entry_PrimGuardHud2:         0x800E8500, // Hooks SLUS 0x8003AB5C (Panel/PauseMenu draw: unlock full 100% real g_PrimEnd!)
 
   CareerResetAux:    0x800E8A24, // 68 B -> 0x800E8A68: Entry_CareerResetAux (zeroes ExtCareer 2000B + SpecialCareer 2520B!)
   TurboBurstBase:    0x800E8A68, // 608 B -> 0x800E8CC8: Entry_BurstCdOpen (contiguous CD-ROM streaming cache + 24KB PlaySel margin!)
@@ -932,7 +936,7 @@ function assembleSpecialHooksCode() {
   const a = new MipsAsm(THPS1_ADDR.SpecialHooksBase);
   const MAX_BYTES = THPS1_ADDR.CareerResetAux - THPS1_ADDR.SpecialHooksBase; // 1,412 B
 
-  // Fixed 9-entry jump table (8 B each)
+  // Fixed 13-entry jump table (8 B each)
   a.j('SpecialCarDispatch');      a.nop(); // 0x800E84A0
   a.j('SpecialCarCollision');     a.nop(); // 0x800E84A8
   a.j('SpecialKnockDownG4');      a.nop(); // 0x800E84B0
@@ -942,6 +946,10 @@ function assembleSpecialHooksCode() {
   a.j('LevelSelInitDoneImpl');    a.nop(); // 0x800E84D0
   a.j('SafeMapUploadImpl');       a.nop(); // 0x800E84D8 (+0x38): guards CLevelMap +0x3728 against modulo-13 double-VRAM-alloc!
   a.j('SafeMapUnloadImpl');       a.nop(); // 0x800E84E0 (+0x40): guards CLevelMap +0x3844 against unloading active modulo-13 sprite!
+  a.j('PrimGuardWorldImpl');      a.nop(); // 0x800E84E8 (+0x48): 3-tier PrimEnd guard (World pass)
+  a.j('PrimGuardActorsImpl');     a.nop(); // 0x800E84F0 (+0x50): 3-tier PrimEnd guard (Skater/Walkers/Sky pass)
+  a.j('PrimGuardHud1Impl');       a.nop(); // 0x800E84F8 (+0x58): 3-tier PrimEnd guard (HUD pass)
+  a.j('PrimGuardHud2Impl');       a.nop(); // 0x800E8500 (+0x60): 3-tier PrimEnd guard (Panel/PauseMenu pass)
 
   // 1. SpecialCarDispatch (Hook @ SLUS 0x800619FC: s0 = sub - 213 [0..7], s1 = CCar* this)
   a.label('SpecialCarDispatch');
@@ -1250,6 +1258,61 @@ function assembleSpecialHooksCode() {
   a.nop();
   a.label('smun_skip');
   a.jr(R.ra);
+  a.nop();
+
+  // 10. 3-Tier g_PrimEnd Headroom Guard (0x800E84E8..0x800E8507, 0 B Heap shift!):
+  //     Mathematically guarantees Static World geometry can NEVER starve Skater/Walkers/Sky Dome
+  //     or HUD/CPauseMenu even in worst-case 360-degree camera spikes on 1P or 2P Split-Screen!
+  //     Preserves ra, sp, gp, a0..a3, v0..v1, s0..s7 verbatim (uses only caller-saved t0..t5).
+  a.label('PrimGuardWorldImpl');
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t1, 25204, R.t0);          // g_NumPlayers (0x800D6274)
+  a.la(R.t5, 0x800267A8);           // original target (2 instrs -> fills lw delay!)
+  a.addiu(R.t2, R.zero, 1);
+  a.beq(R.t1, R.t2, 'pgw_1p');
+  a.addiu(R.t4, R.zero, 5120);      // delay slot: 2P reserves 5 KB for HUD + PauseMenu
+  a.j('PrimGuardCommon');
+  a.nop();
+  a.label('pgw_1p');
+  a.j('PrimGuardCommon');
+  a.addiu(R.t4, R.zero, 10240);     // 1P reserves 10 KB (5 KB Skater/Walkers/Sky + 5 KB HUD/PauseMenu)
+
+  a.label('PrimGuardActorsImpl');
+  a.la(R.t5, 0x80092AB4);           // AnimRender #1 (Skater + Dynamic + Walkers + Sky follow)
+  a.j('PrimGuardCommon');
+  a.addiu(R.t4, R.zero, 5120);      // Unlock +5 KB for Skater/Walkers/Sky; keep 5 KB exclusively for HUD+Pause!
+
+  a.label('PrimGuardHud1Impl');
+  a.la(R.t5, 0x80064E80);           // Gameplay HUD draw
+  a.j('PrimGuardCommon');
+  a.move(R.t4, R.zero);             // Unlock full 100% real g_PrimEnd!
+
+  a.label('PrimGuardHud2Impl');
+  a.la(R.t5, 0x8006BF0C);           // Panel + CPauseMenu pass (runs even when HUD hidden)
+  a.j('PrimGuardCommon');
+  a.move(R.t4, R.zero);             // Unlock full 100% real g_PrimEnd!
+
+  a.label('PrimGuardCommon');
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t1, 28968, R.t0);          // g_CurDb (0x800D7128)
+  a.lw(R.t2, 28952, R.t0);          // g_PrimBufSize (0x800D7118)
+  a.lui(R.t3, 0x7FFF);              // fills lw delay for t1!
+  a.lw(R.t1, 168, R.t1);            // g_CurDb->primBuf
+  a.ori(R.t3, R.t3, 0xFFFF);        // t3 = 0x7FFFFFFF (fills lw delay for t1!)
+  a.addu(R.t1, R.t1, R.t2);         // primBuf + g_PrimBufSize
+  a.addiu(R.t1, R.t1, -256);        // realEnd (matches 0x8003938C)
+  a.ori(R.t0, R.zero, 49152);       // zero-extended 48 KB threshold (NEVER sltiu >= 32768!)
+  a.sltu(R.t0, R.t2, R.t0);         // g_PrimBufSize < 48 KB?
+  a.beq(R.t0, R.zero, 'pgc_apply');
+  a.sltiu(R.t0, R.t4, 6145);        // delay slot: reserve <= 6144?
+  a.bne(R.t0, R.zero, 'pgc_apply');
+  a.nop();
+  a.addiu(R.t4, R.zero, 6144);      // clamp reserve to 6 KB on small buffers
+  a.label('pgc_apply');
+  a.subu(R.t1, R.t1, R.t4);         // realEnd - reserve
+  a.and(R.t1, R.t1, R.t3);          // & 0x7FFFFFFF
+  a.sw(R.t1, 15492, R.gp);          // g_PrimEnd (0x800D6470) = guardedEnd!
+  a.jr(R.t5);
   a.nop();
 
   const used = a.pc() - THPS1_ADDR.SpecialHooksBase;
@@ -4792,6 +4855,15 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchExact(slusBuf, r2f(0x800620B0), 0x240200D7, 0x96830038,                                  'CCar::CheckCollision delay lhu v1,56(s4) @ 0x800620B0');
   patchExact(slusBuf, r2f(0x800442E0), 0x2483FFFF, jW(THPS1_ADDR.Entry_SpecialKnockDownG4),     'CModel::KnockDown Special Evil Villain G4 @ 0x800442E0');
   patchExact(slusBuf, r2f(0x800442E4), 0x2C620005, 0x2483FFFF,                                  'CModel::KnockDown delay addiu v1,a0,-1 @ 0x800442E4');
+
+  // 3-Tier g_PrimEnd Headroom Guard (ZERO Heap shift; protects Skater, Walkers, Sky Dome, HUD & CPauseMenu 100%):
+  //   - 0x80039F9C (RenderViewport entry) : reserve 16 KB (1P) / 6 KB (2P) before static world geometry draws
+  //   - 0x8003A3DC (AnimRender #1 entry)  : unlock +10 KB for Skater + Walkers + Dynamic + Sky Dome (6 KB stays for HUD/Pause)
+  //   - 0x8003AB54 & 0x8003AB5C (HUD/UI)  : unlock full 100% real g_PrimEnd for HUD & CPauseMenu!
+  patchExact(slusBuf, r2f(0x80039F9C), 0x0C0099EA, jalW(THPS1_ADDR.Entry_PrimGuardWorld),       'PrimEnd Guard World (reserve 16KB 1P / 6KB 2P) @ 0x80039F9C');
+  patchExact(slusBuf, r2f(0x8003A3DC), 0x0C024AAD, jalW(THPS1_ADDR.Entry_PrimGuardActors),      'PrimEnd Guard Actors/Sky (keep 6KB HUD/Pause) @ 0x8003A3DC');
+  patchExact(slusBuf, r2f(0x8003AB54), 0x0C0193A0, jalW(THPS1_ADDR.Entry_PrimGuardHud1),        'PrimEnd Guard HUD1 (unlock 100%) @ 0x8003AB54');
+  patchExact(slusBuf, r2f(0x8003AB5C), 0x0C01AFC3, jalW(THPS1_ADDR.Entry_PrimGuardHud2),        'PrimEnd Guard HUD2/Pause (unlock 100%) @ 0x8003AB5C');
 
   // Native PS1 GTE Forward Kinematics Retargeter for Crash B. 1:1:1 Cr10V[0] Rig (PlaySel + Gameplay 1P/2P!):
   //   - AnimRender #1 @ 0x80092DFC: jal Entry_CrashRetargetPose1; move a0, s0

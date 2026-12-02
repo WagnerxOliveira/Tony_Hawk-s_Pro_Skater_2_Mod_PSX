@@ -303,6 +303,12 @@ function generateMkpsxisoXml(rootDir, stagingRawDir, outXmlPath, outBinPath, out
     ...(fs.existsSync(path.join(stagingRawDir, 'CRASHMUS.XA'))
       ? [`      <file name="CRASHMUS.XA" type="xa" source="${rawRef('CRASHMUS.XA')}"/>`]
       : []),
+    ...(fs.existsSync(path.join(rootDir, 'THPS3.WAD'))
+      ? [`      <file name="THPS3.WAD" type="data" source="${dataRef('THPS3.WAD')}"/>`]
+      : []),
+    ...(fs.existsSync(path.join(stagingRawDir, 'THPS3MUS.XA'))
+      ? [`      <file name="THPS3MUS.XA" type="xa" source="${rawRef('THPS3MUS.XA')}"/>`]
+      : []),
     '      <dummy sectors="150"/>',
     '    </directory_tree>',
     '  </track>',

@@ -3997,6 +3997,12 @@ function applyAll() {
   // 3. Patch SLUS_010.66 (exact same file size 864,256 B!)
   console.log('\n=== Aplicando 33 Hooks Cirurgicos + Fix School II G6 + Motor THPS1/30-Fases em SLUS_010.66 ===');
   const slus = fs.readFileSync(slusPath);
+  try {
+    const { restoreSlusFromThps3IfPresent } = require('./thps3_engine_addon');
+    if (restoreSlusFromThps3IfPresent(slus)) {
+      console.log('  [IDEMPOTENT] Revertidos hooks THPS3 previos em SLUS_010.66 antes de reaplicar base 30-fases -> 39-fases!');
+    }
+  } catch {}
   const ramToOff = (ram) => (ram - SLUS_BASE) + SLUS_HDR;
 
   // Fix legacy bug in School II G6.paramStr @ 0x800D50F8 ("Chutinho" -> original Redump "Kickflip")
@@ -4076,6 +4082,20 @@ function applyAll() {
 
   // 6. Apply Crash Bandicoot ("Crash B.", Slot 20) Engine Integration (SLUS_010.66 + tricks.bin + playsel.bin + equipsel.bin + THPS1.HED!)
   applyCrashEnginePatches(slus, wad, hed, thps1Manifest);
+
+  // 7. Apply THPS3 (SLUS-01419) 39-Level Engine Add-On (All 9 THPS3 levels, 4-tier LevelSel, 12-track random THPS3MUS.XA, authentic THPS3 collectibles!)
+  const thps3WadPath = path.join(rootDir, 'THPS3.WAD');
+  const thps3ManPath = path.join(rootDir, 'build', 'thps3_manifest.json');
+  const thps3MusPath = path.join(rootDir, 'build', 'thps3_music_manifest.json');
+  if (fs.existsSync(thps3WadPath) && fs.existsSync(thps3ManPath) && fs.existsSync(thps3MusPath)) {
+    const { applyThps3EngineAddon } = require('./thps3_engine_addon');
+    const voicesPath = path.join(rootDir, 'VOICES.DAT');
+    const voicesPre = fs.readFileSync(voicesPath);
+    const t3Res = applyThps3EngineAddon(slus, voicesPre);
+    t3Res.slusBuf.copy(slus);
+    fs.writeFileSync(voicesPath, t3Res.voicesBuf);
+    console.log(`  [OK] VOICES.DAT gravado com THPS3 39-Fases (${t3Res.voicesBuf.length} B = ${t3Res.newTotalSec} setores)!`);
+  }
 
   fs.writeFileSync(slusPath, slus);
   console.log(`  [OK] SLUS_010.66 gravado (${slus.length} B — tamanho 100% preservado!)`);

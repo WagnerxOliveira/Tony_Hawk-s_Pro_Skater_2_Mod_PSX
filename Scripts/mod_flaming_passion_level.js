@@ -1446,7 +1446,7 @@ function buildExpandedFlamingPassionPsx(origSl2, props, origTrg) {
     }
 
     // Stage 2: 100% Lossless 2D XZ Spatial Static-Sector Merging ONLY on unique (freq === 1) static sectors!
-    const CELL_XZ = 2400;
+    const CELL_XZ = 3200;
     const buckets = new Map();
     const keepSingle = [];
     for (let oi = 0; oi < origNumObjs; oi++) {

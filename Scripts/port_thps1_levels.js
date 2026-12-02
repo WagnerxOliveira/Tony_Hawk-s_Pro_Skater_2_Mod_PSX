@@ -721,7 +721,7 @@ function main() {
   addFile('t1rend09.bmp', egyptRes.rendBmp);
   addFile('t1levl09.bmp', egyptRes.levlBmp);
   addFile('SkEgyp_T.trg', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_t.trg')));
-  addFile('skegyp_l.psx', egyptRes.texBuf);
+  addFile('skegyp_l.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_l.psx')));
   addFile('skegyp_o.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_o.psx')));
   addFile('skegyp.psx',   egyptRes.levelBuf);
   addFile('skegyp_2.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_2.psx')));
@@ -735,7 +735,7 @@ function main() {
   addFile('t1rend10.bmp', fpRes.rendBmp);
   addFile('t1levl10.bmp', fpRes.levlBmp);
   addFile('SkFlm_T.trg',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_t.trg')));
-  addFile('skflm_l.psx',  fpRes.texBuf);
+  addFile('skflm_l.psx',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_l.psx')));
   addFile('skflm_o.psx',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_o.psx')));
   addFile('skflm.psx',    fpRes.levelBuf);
   addFile('skflm_2.psx',  fpRes.level2Buf);

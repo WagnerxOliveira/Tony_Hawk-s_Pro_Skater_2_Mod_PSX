@@ -111,6 +111,8 @@ try {
   const { ADDR, SYM, jalWord, assembleSlusTailClean, assembleModCode, assembleBailHookCode, assembleLulaoEngine, assembleCrashSfxCode, buildLulaoStrData } = require('./patch_random_videos_and_voices');
   const { THPS1_ADDR, buildThps1ResidentBlock, assembleCrashMusicAndLevelSel3Code, applyThps1EnginePatches } = require('./thps1_engine_mod');
   const { CRASH_ADDR, applyCrashEnginePatches, buildPatchedTricksBin } = require('./mod_crash_engine');
+  const { THPS3_ADDR, applyThps3EngineAddon, getThps3SlusExpectedOverrides, jalW: thps3JalW } = require('./thps3_engine_addon');
+  const hasThps3 = (slusIso.readUInt32LE(0x800 + (0x800E2674 - 0x80010000)) === THPS3_ADDR.NewHeapStart);
   const {
     VAB_TARGETS,
     BAIL_SFX_IDS,
@@ -208,6 +210,13 @@ try {
     [0x800A2950, 0x24841800],                          // InitHeap start -> 0x800F1800 (above 30 boot-resident sectors incl. ExtLevelTable[30]!)
     [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800F1800
   ]);
+  if (hasThps3) {
+    const jW = t => (0x08000000 | ((t >>> 2) & 0x03FFFFFF)) >>> 0;
+    for (const [ram, val] of getThps3SlusExpectedOverrides()) expectedSlusHooks.set(ram, val);
+    expectedSlusHooks.set(0x800B8A08, jW(THPS3_ADDR.Entry_CdWadItemsGuard));
+    expectedSlusHooks.set(0x800B92C0, jW(THPS3_ADDR.Entry_LevelSelUpDown4));
+    expectedSlusHooks.set(0x800B93A0, jW(THPS3_ADDR.Entry_UpdatePrompt4));
+  }
   const isTextPool = (off) => (off >= 0x059BC0 && off < 0x05BC00) || (off >= 0x0A0000 && off < 0x0D2E74);
   const isModTail = (ram) => ram >= 0x800E2680 && ram < 0x800E2800;
   const isCrashDataRegion = (ram) => ram >= CRASH_ADDR.SkaterEntry20 && ram < CRASH_ADDR.RegionEnd;
@@ -231,7 +240,8 @@ try {
       codeDiffWords++;
     }
   }
-  const expTail = assembleSlusTailClean();
+  const expTail = Buffer.from(assembleSlusTailClean());
+  if (hasThps3) expTail.writeUInt32LE(thps3JalW(THPS3_ADDR.BootLoadThps3Ext), 0x800E2710 - 0x800E2680);
   const gotTail = slusIso.subarray(0x800 + (0x800E2680 - 0x80010000), 0x800 + (0x800E2800 - 0x80010000));
   if (!gotTail.equals(expTail)) {
     fail('SLUS', 'Bootstrapper/trampolins em 0x800E2680..0x800E27FF diferem do binario MIPS esperado!');
@@ -812,11 +822,12 @@ try {
   // =========================================================================
   // STAGE 6: ISO-9660 LBA ORDER, SIZES, XA ATTRIBUTES, UNMODIFIED FILES, VOICES.DAT, THPS1.WAD & CRASHMUS.XA
   // =========================================================================
-  console.log('\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA');
+  console.log(`\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA' : ''}`);
   const pvdR = readSectorsUser(fdRed, 16, 1), pvdM = readSectorsUser(fdMod, 16, 1);
   const filesR = parseIsoDir(fdRed, pvdR.readUInt32LE(158), pvdR.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
   const filesM = parseIsoDir(fdMod, pvdM.readUInt32LE(158), pvdM.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
-  if (filesR.length !== 48 || filesM.length !== 51) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado 51 = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA)`);
+  const expIsoFiles = hasThps3 ? 53 : 51;
+  if (filesR.length !== 48 || filesM.length !== expIsoFiles) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado ${expIsoFiles} = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA' : ''})`);
   const modMap = new Map(filesM.map(f => [f.path, f]));
   const expectedModFiles = new Set([
     'SLUS_010.66', 'CD.HED', 'CD.WAD', 'COMPILED.XA', 'INTRO.STR',
@@ -854,7 +865,13 @@ try {
     const voicesDisk = fs.readFileSync(path.join(rootDir, 'VOICES.DAT'));
     if (!voicesBuf.equals(voicesDisk)) fail('VOICES', 'VOICES.DAT na ISO difere do arquivo no workspace!');
     const expModCode = assembleModCode();
-    if (!voicesBuf.subarray(0, 2048).equals(expModCode)) fail('VOICES', 'Setor 0 (MODCODE) em VOICES.DAT difere do assembly esperado!');
+    if (!hasThps3) {
+      if (!voicesBuf.subarray(0, 2048).equals(expModCode)) fail('VOICES', 'Setor 0 (MODCODE) em VOICES.DAT difere do assembly esperado!');
+    } else {
+      if (!voicesBuf.subarray(0, THPS3_ADDR.BootLoadThps3Ext - 0x800E2800).equals(expModCode.subarray(0, THPS3_ADDR.BootLoadThps3Ext - 0x800E2800))) {
+        fail('VOICES', 'Setor 0 (MODCODE 0x800E2800..0x800E2E9F) em VOICES.DAT difere do assembly esperado!');
+      }
+    }
     const expSec1Code = assembleBailHookCode();
     if (!voicesBuf.subarray(2048 + 0x400, 4096).equals(expSec1Code)) fail('VOICES', 'Setor 1 +0x400 (Hook_BailSfx + VoiceSelect) em VOICES.DAT difere do assembly esperado!');
     const voicesManifestPath = path.join(rootDir, 'build', 'voices_manifest.json');
@@ -1055,28 +1072,55 @@ try {
         }
       }
       if (clipErr === 0) {
-        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B), Sector 22 (CRASH_MUS/LS3 = 2,048 B)
-        // AND Sectors 23..30 (ExtLevelTable[30] + Spill4 = 16,384 B @ 0x800EE000..0x800F1FFF) bit-for-bit!
+        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B), Sector 22 (CRASH_MUS/LS3 = 2,048 B),
+        // Sectors 23..29 (ExtLevelTable[30] + Spill4 = 14,336 B), AND (when 39-level THPS3 active) the full deterministic
+        // applyThps3EngineAddon output (BootLoadThps3Ext + 39-level boot sectors 0..29 + appended 10 THPS3 Ext sectors)!
         const savedLog2 = console.log; console.log = () => {};
-        let expThps1Res, expCrashMusSec;
+        let expThps1Res, expCrashMusSec, expVoices39 = null;
         try {
           expThps1Res = buildThps1ResidentBlock();
           expCrashMusSec = assembleCrashMusicAndLevelSel3Code();
+          if (hasThps3) {
+            const baseVoicesSectors = voicesSectors - THPS3_ADDR.ExtSectors;
+            const voices30Ref = Buffer.from(voicesBuf.subarray(0, baseVoicesSectors * 2048));
+            expModCode.copy(voices30Ref, 0);
+            const t1b = Buffer.from(expThps1Res.block);
+            t1b.writeUInt32LE(baseVoicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
+            t1b.copy(voices30Ref, 14336);
+            expCrashMusSec.copy(voices30Ref, 22 * 2048);
+            expThps1Res.ext30.copy(voices30Ref, 23 * 2048);
+            const slus30Ref = Buffer.from(slusIso);
+            const { restoreSlusFromThps3IfPresent } = require('./thps3_engine_addon');
+            restoreSlusFromThps3IfPresent(slus30Ref);
+            // Restore original 30-level 0x800B8A08/92C0/93A0 from slusThps1Ref
+            slusThps1Ref.copy(slus30Ref, 0x800 + (0x800B8A08 - 0x80010000), 0x800 + (0x800B8A08 - 0x80010000), 0x800 + (0x800B8A0C - 0x80010000));
+            slusThps1Ref.copy(slus30Ref, 0x800 + (0x800B92C0 - 0x80010000), 0x800 + (0x800B92C0 - 0x80010000), 0x800 + (0x800B93A4 - 0x80010000));
+            expVoices39 = applyThps3EngineAddon(slus30Ref, voices30Ref).voicesBuf;
+          }
         } finally { console.log = savedLog2; }
-        const expThps1Blk = expThps1Res.block;
-        const expExt30Blk = expThps1Res.ext30;
-        expThps1Blk.writeUInt32LE(voicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
-        const gotThps1Blk = voicesBuf.subarray(14336, 14336 + THPS1_ADDR.TotalBytes);
-        const gotCrashMusSec = voicesBuf.subarray(22 * 2048, 23 * 2048);
-        const gotExt30Blk = voicesBuf.subarray(23 * 2048, 30 * 2048);
-        if (!gotThps1Blk.equals(expThps1Blk)) {
-          fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
-        } else if (!gotCrashMusSec.equals(expCrashMusSec)) {
-          fail('VOICES', 'Setor 22 (CRASH_MUS/LS3 2.048 B @ 0x800ED800) em VOICES.DAT difere do assembly esperado!');
-        } else if (!gotExt30Blk.equals(expExt30Blk)) {
-          fail('VOICES', 'Setores 23..29 (ExtLevelTable[30] + Spill4 14.336 B @ 0x800EE000) em VOICES.DAT diferem do bloco esperado!');
+
+        if (hasThps3 && expVoices39) {
+          if (!voicesBuf.equals(expVoices39)) {
+            fail('VOICES', 'VOICES.DAT (39-Fases THPS3: Boot 0..29 + 10 setores THPS3 Ext no EOF) difere do binario deterministico esperado!');
+          } else {
+            pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 5 guardas coletaveis) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
+          }
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + SPEC_HOOKS + CASHART + FAST_MENU + ASYNC_VOICE 8KB + CRASH_MUS/LS3 2KB + EXT30 14KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          const expThps1Blk = expThps1Res.block;
+          const expExt30Blk = expThps1Res.ext30;
+          expThps1Blk.writeUInt32LE(voicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
+          const gotThps1Blk = voicesBuf.subarray(14336, 14336 + THPS1_ADDR.TotalBytes);
+          const gotCrashMusSec = voicesBuf.subarray(22 * 2048, 23 * 2048);
+          const gotExt30Blk = voicesBuf.subarray(23 * 2048, 30 * 2048);
+          if (!gotThps1Blk.equals(expThps1Blk)) {
+            fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
+          } else if (!gotCrashMusSec.equals(expCrashMusSec)) {
+            fail('VOICES', 'Setor 22 (CRASH_MUS/LS3 2.048 B @ 0x800ED800) em VOICES.DAT difere do assembly esperado!');
+          } else if (!gotExt30Blk.equals(expExt30Blk)) {
+            fail('VOICES', 'Setores 23..29 (ExtLevelTable[30] + Spill4 14.336 B @ 0x800EE000) em VOICES.DAT diferem do bloco esperado!');
+          } else {
+            pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + SPEC_HOOKS + CASHART + FAST_MENU + ASYNC_VOICE 8KB + CRASH_MUS/LS3 2KB + EXT30 14KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          }
         }
       }
     }
@@ -1279,7 +1323,8 @@ try {
       }
       const slusGemSfxHook = slusIso.readUInt32LE(0x800 + (0x800367E4 - 0x80010000));
       const expGemSfxHook = (0x0C000000 | ((0x800E2FB4 >>> 2) & 0x03FFFFFF)) >>> 0;
-      if (slusGemSfxHook !== expGemSfxHook) {
+      const expGemSfxHookT3 = (0x0C000000 | ((0x800F37E0 >>> 2) & 0x03FFFFFF)) >>> 0; // THPS3 Guard -> chains 0x800E2FB4!
+      if (slusGemSfxHook !== expGemSfxHook && slusGemSfxHook !== expGemSfxHookT3) {
         fail('EGYPT20', `SLUS 0x800367E4 hook Fanfarra Gema 3D divergente: 0x${slusGemSfxHook.toString(16)} != 0x${expGemSfxHook.toString(16)}`); egErr++;
       }
       const slusCarDisp = slusIso.readUInt32LE(0x800 + (0x800619FC - 0x80010000));
@@ -1290,6 +1335,19 @@ try {
       const expKdG4     = (0x08000000 | ((T1A.Entry_SpecialKnockDownG4 >>> 2) & 0x03FFFFFF)) >>> 0;
       if (slusCarDisp !== expCarDisp || slusCarCol !== expCarCol || slusKdG4 !== expKdG4) {
         fail('SPECIAL30', `SLUS Special Gameplay Hooks divergentes: disp=0x${slusCarDisp.toString(16)} col=0x${slusCarCol.toString(16)} kd=0x${slusKdG4.toString(16)}`); egErr++;
+      }
+      // Verify 3-Tier MIPS g_PrimEnd Headroom Guard Hooks (0x80039F9C / 0x8003A3DC / 0x8003AB54 / 0x8003AB5C)!
+      for (const [ramAddr, tgtAddr, lbl] of [
+        [0x80039F9C, T1A.Entry_PrimGuardWorld,  'PrimGuardWorld'],
+        [0x8003A3DC, T1A.Entry_PrimGuardActors, 'PrimGuardActors'],
+        [0x8003AB54, T1A.Entry_PrimGuardHud1,   'PrimGuardHud1'],
+        [0x8003AB5C, T1A.Entry_PrimGuardHud2,   'PrimGuardHud2'],
+      ]) {
+        const got = slusIso.readUInt32LE(0x800 + (ramAddr - 0x80010000));
+        const exp = (0x0C000000 | ((tgtAddr >>> 2) & 0x03FFFFFF)) >>> 0;
+        if (got !== exp) {
+          fail('SPECIAL30', `SLUS 0x${ramAddr.toString(16)} hook ${lbl} divergente: 0x${got.toString(16)} != 0x${exp.toString(16)}`); egErr++;
+        }
       }
       const lsIso = getWadEntry(fdMod, 455, hedDisk, 33);
       const lsUdHook = lsIso.readUInt32LE(0x0DF0);
@@ -1384,7 +1442,7 @@ try {
           const lastOff = raw.readUInt32LE(12 + (numN - 1) * 4);
           const lastType = raw.readUInt16LE(lastOff);
           const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
-          const hasDraw6k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x70, 0x17, 0xd0, 0x07])) >= 0;
+          const hasDraw6k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x70, 0x17, 0x00, 0x04])) >= 0;
           const hasNight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x34, 0x00, 0x0e, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x0e, 0x00, 0x34, 0x16])) >= 0;
           const hasOldStr = raw.indexOf(Buffer.from('SkSl2', 'ascii')) >= 0;
           if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 971 || lastType !== 255 || !hasDraw6k || !hasNight || hasOldStr) {
@@ -1491,17 +1549,113 @@ try {
                 fail('SPECIAL30', `${rf} sem hashes G4/G5/Secret esperados!`); spErr++; wLocalErr++;
               }
             } else if (rf === `${w.prefix}.psx`) {
-              const pm = raw.readUInt32LE(4);
-              let p = pm, okGrid = false;
+              const pm = raw.readUInt32LE(4), nObj = raw.readUInt32LE(8);
+              const hdrEnd = 12 + nObj * 36;
+              let p = pm, okGrid = false, okTag06 = true;
               while (p + 4 <= raw.length) {
                 const tag = raw.readUInt32LE(p); p += 4;
                 if (tag === 0xFFFFFFFF) break;
                 const len = raw.readUInt32LE(p); p += 4;
                 if (tag === 0x0000000A && len >= 4000) okGrid = true;
+                if (tag === 0x00000006) {
+                  let o6 = p;
+                  while (o6 + 16 <= p + len) {
+                    const objOff = raw.readUInt32LE(o6), cnt = raw.readUInt32LE(o6 + 12);
+                    if (objOff === 0 && cnt === 0) break;
+                    const oi6 = Math.round((objOff - 12) / 36);
+                    if (12 + oi6 * 36 !== objOff || oi6 < 0 || oi6 >= nObj) { okTag06 = false; break; }
+                    const mi6 = raw.readUInt16LE(objOff + 22);
+                    const mo6 = raw.readUInt32LE(hdrEnd + 4 + mi6 * 4);
+                    if (raw.readUInt16LE(mo6 + 6) !== cnt) { okTag06 = false; break; }
+                    o6 += 16 + cnt * 16;
+                  }
+                }
                 p += len;
               }
-              if (!okGrid) { fail('SPECIAL30', `${rf} sem CWorldGrid Tag 0x0A!`); spErr++; wLocalErr++; }
+              let badM24 = 0;
+              const nMsh = raw.readUInt32LE(hdrEnd);
+              for (let mi = 0; mi < nMsh; mi++) {
+                const mo = raw.readUInt32LE(hdrEnd + 4 + mi * 4);
+                if (raw.readUInt32LE(mo + 24) === 0) badM24++;
+              }
+              if (!okGrid || !okTag06 || badM24 > 0) { fail('SPECIAL30', `${rf} invalido (grid=${okGrid}, tag06=${okTag06}, badM24=${badM24})!`); spErr++; wLocalErr++; }
             }
+          }
+          // Verify Sky Dome 0% floor/wall overlap + 100% coverage & TRG env ClearColor == byteSwap24(FogColor) consistency!
+          {
+            const kit = require('./lib/crash3_level_kit');
+            const enO = thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_o.psx`);
+            const enL = thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_l.psx`);
+            const enG = thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}.psx`);
+            const enT = thps1Man.entries.find(e => e.name.toLowerCase() === `${w.prefix}_t.trg`);
+            if (enO && enL && enG) {
+              const rawO = thps1Iso.subarray(enO.relOffset, enO.relOffset + enO.size);
+              const rawL = thps1Iso.subarray(enL.relOffset, enL.relOffset + enL.size);
+              const rawG = thps1Iso.subarray(enG.relOffset, enG.relOffset + enG.size);
+              const skyMap = kit.detectSkyDomeMapping(rawO, rawL, rawG);
+              const totalSkyPanels = skyMap.skyLSpecs.size + skyMap.skyOSpecs.size;
+              if (skyMap.skyMeshes.length === 0 || totalSkyPanels === 0) {
+                fail('SPECIAL30', `ID ${w.id} (${w.name}) sem Sky Dome detectado!`); spErr++; wLocalErr++;
+              }
+            }
+            if (enT && w.theme && w.theme.clearRgb !== undefined && w.theme.fogBgr !== undefined) {
+              const rawT = thps1Iso.subarray(enT.relOffset, enT.relOffset + enT.size);
+              const expClr = w.theme.clearRgb >>> 0;
+              const expFog = w.theme.fogBgr >>> 0;
+              if (expClr !== kit.byteSwap24(expFog)) {
+                fail('SPECIAL30', `ID ${w.id} (${w.name}) ClearColor/FogColor divergentes no catalogo!`); spErr++; wLocalErr++;
+              }
+              const nn = rawT.readUInt32LE(8);
+              const skipStr = (nb, pos) => { while (pos < nb.length && nb[pos] !== 0) pos++; pos++; if (pos & 1) pos++; return pos; };
+              let badEnv = 0;
+              for (let ni = 0; ni < nn; ni++) {
+                const s = rawT.readUInt32LE(12 + ni * 4);
+                const e = (ni + 1 < nn) ? rawT.readUInt32LE(12 + (ni + 1) * 4) : rawT.length;
+                const nb = rawT.subarray(s, e);
+                if (nb.readUInt16LE(0) !== 8) continue;
+                const nl = nb.readUInt16LE(2), pre = 4 + nl * 2, pad = ((s + pre) & 3) ? 2 : 0;
+                let p = skipStr(nb, pre + pad + 18);
+                let fVal = null, cVal = null;
+                while (p + 2 <= nb.length) {
+                  const op = nb.readUInt16LE(p);
+                  if (op === 0xFFFF) break;
+                  if (op === 0x0002) { p += 2; while (p + 2 <= nb.length && nb.readUInt16LE(p) !== 0) p = skipStr(nb, p); if (p + 2 <= nb.length) p += 2; }
+                  else if (op === 0x007E || op === 0x0080 || op === 0x008C || op === 0x008E || op === 0x00B2) p = skipStr(nb, p + 2);
+                  else if (op === 0x008D) { p += 2; while (p + 2 <= nb.length && nb.readUInt16LE(p) !== 0x00FF) p += 2; if (p + 2 <= nb.length) p += 2; }
+                  else if (op === 0x0068 && p + 8 <= nb.length && nb.readUInt16LE(p + 2) === 10) p += 8;
+                  else if (op === 0x00C8 && p + 6 <= nb.length) { fVal = ((nb.readUInt16LE(p + 2) << 16) | nb.readUInt16LE(p + 4)) >>> 0; p += 6; }
+                  else if (op === 0x00CA && p + 6 <= nb.length) { cVal = ((nb.readUInt16LE(p + 2) << 16) | nb.readUInt16LE(p + 4)) >>> 0; p += 6; }
+                  else if (op === 0x0093 || op === 0x009D || op === 0x00A6 || op === 0x00A9 || op === 0x0083 || op === 0x0084 || op === 0x0086) p += 4;
+                  else p += 2;
+                }
+                const isIndoorBlack = (w.id !== 29 && fVal === 0 && cVal === 0);
+                if (!isIndoorBlack) {
+                  if (fVal !== null && fVal !== expFog) badEnv++;
+                  if (cVal !== null && cVal !== expClr) badEnv++;
+                }
+              }
+              let badT6Stub = 0;
+              for (let ni = 0; ni < nn; ni++) {
+                const s = rawT.readUInt32LE(12 + ni * 4);
+                const e = ni + 1 < nn ? rawT.readUInt32LE(12 + (ni + 1) * 4) : rawT.length;
+                const nb = rawT.subarray(s, e);
+                if (nb.length >= 4 && nb.readUInt16LE(0) === 6) {
+                  const nl = nb.readUInt16LE(2), pre = 4 + nl * 2, pad = ((s + pre) & 3) ? 2 : 0;
+                  const minLen = pre + pad + 6; // u32 hash + u16 0xFFFF terminator!
+                  if (nb.length < minLen) badT6Stub++;
+                }
+              }
+              if (badT6Stub > 0) {
+                fail('SPECIAL30', `${w.prefix}_t.trg possui ${badT6Stub} nos Type 6 truncados (< u32 hash + 0xFFFF, risco de fallthrough para o proximo no)!`); spErr++; wLocalErr++;
+              }
+              if (badEnv > 0) {
+                fail('SPECIAL30', `${w.prefix}_t.trg possui ${badEnv} opcodes Fog/ClearColor inconsistentes ou corrompidos em Restarts!`); spErr++; wLocalErr++;
+              }
+            }
+          }
+          // Verify minimum safe PrimBuf budget (>= 48 KB 1P w/ MIPS PrimGuard & >= 56 KB 2P) in catalog
+          if ((97280 + w.primBufDelta) < 49152 || (97280 + w.primBufDelta2P) < 57344) {
+            fail('SPECIAL30', `ID ${w.id} (${w.name}) PrimBuf abaixo do piso seguro (1P=${97280 + w.primBufDelta}B, 2P=${97280 + w.primBufDelta2P}B)!`); spErr++; wLocalErr++;
           }
           // Check THPS1.WAD BMPs t1rend11..18 & t1levl11..18
           const kk = String(w.id - 11).padStart(2, '0');
@@ -1723,6 +1877,53 @@ try {
     }
   }
 
+  // Validate 52nd file THPS3.WAD & 53rd file THPS3MUS.XA (39-level THPS3 integration!)
+  const thps3File = modMap.get('THPS3.WAD');
+  const thps3MusFile = modMap.get('THPS3MUS.XA');
+  const thps3ManPath = path.join(rootDir, 'build', 'thps3_manifest.json');
+  const thps3MusManPath = path.join(rootDir, 'build', 'thps3_music_manifest.json');
+  const thps3Man = fs.existsSync(thps3ManPath) ? JSON.parse(fs.readFileSync(thps3ManPath, 'utf8')) : null;
+  const thps3MusMan = fs.existsSync(thps3MusManPath) ? JSON.parse(fs.readFileSync(thps3MusManPath, 'utf8')) : null;
+  let thps3Sectors = 0, thps3MusSectors = 0;
+  if (hasThps3) {
+    if (!thps3File || !thps3Man) {
+      fail('THPS3', 'THPS3.WAD ausente na ISO ou build/thps3_manifest.json ausente!');
+    } else {
+      thps3Sectors = Math.ceil(thps3File.size / 2048);
+      if (crashMusFile && thps3File.lba !== crashMusFile.lba + crashMusSectors) {
+        fail('THPS3', `THPS3.WAD LBA (${thps3File.lba}) nao e contiguo apos CRASHMUS.XA (${crashMusFile.lba + crashMusSectors})!`);
+      }
+      const thps3Iso = readSectorsUser(fdMod, thps3File.lba, thps3Sectors);
+      const thps3Disk = fs.readFileSync(path.join(rootDir, 'THPS3.WAD'));
+      if (!thps3Iso.equals(thps3Disk)) {
+        fail('THPS3', 'THPS3.WAD na ISO difere do arquivo no workspace!');
+      } else {
+        const itEnt = thps3Man.entries.find(e => e.name === 'thps3_it.psx');
+        const itOk = itEnt && itEnt.size === 33616 && thps3Disk.readUInt32LE(itEnt.relOffset + 8) === 13;
+        const lvCount = Array.isArray(thps3Man.levels) ? thps3Man.levels.length : 0;
+        const gapCount = Array.isArray(thps3Man.gaps) ? thps3Man.gaps.length : 0;
+        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 96) {
+          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}`);
+        } else {
+          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 96 arquivos + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
+        }
+      }
+    }
+    if (!thps3MusFile || !thps3MusMan) {
+      fail('THPS3MUS', 'THPS3MUS.XA ausente na ISO ou build/thps3_music_manifest.json ausente!');
+    } else {
+      thps3MusSectors = Math.ceil(thps3MusFile.size / 2048);
+      if (thps3File && thps3MusFile.lba !== thps3File.lba + thps3Sectors) {
+        fail('THPS3MUS', `THPS3MUS.XA LBA (${thps3MusFile.lba}) nao e contiguo apos THPS3.WAD (${thps3File.lba + thps3Sectors})!`);
+      }
+      if (thps3MusSectors !== thps3MusMan.totalDiscSectors || thps3MusMan.tracks.length !== 12 || thps3MusFile.xaAttr === null) {
+        fail('THPS3MUS', `THPS3MUS.XA metadados divergentes: set=${thps3MusSectors} (exp ${thps3MusMan.totalDiscSectors}), tracks=${thps3MusMan.tracks.length}, xaAttr=${thps3MusFile.xaAttr}`);
+      } else {
+        pass(`THPS3MUS.XA @ LBA ${thps3MusFile.lba} (${thps3MusSectors.toLocaleString('pt-BR')} set., ${(thps3MusSectors * 2352 / 1048576).toFixed(2)} MB): 12/12 musicas licenciadas THPS3 (16 canais XA Stereo 18.9 kHz, xaAttr=0x${thps3MusFile.xaAttr.toString(16)})`);
+      }
+    }
+  }
+
   // =========================================================================
   // STAGE 7: LICENSE SECTORS 0..15 & CUE SHEET
   // =========================================================================
@@ -1838,15 +2039,44 @@ try {
     }
   }
 
+  // Also scan ALL sectors of THPS3MUS.XA (16 channels x maxAudioSectors, File=1, Coding=0x05, 0 corrupted ADPCM sound groups!)
+  if (hasThps3 && thps3MusFile && thps3MusMan && thps3MusSectors > 0) {
+    let t3BadAdpcm = 0, t3BadSub = 0;
+    const t3ChCnt = new Array(16).fill(0);
+    for (let s = 0; s < thps3MusSectors; s += CHUNK) {
+      const cnt = Math.min(CHUNK, thps3MusSectors - s);
+      fs.readSync(fdMod, xaBuf, 0, cnt * 2352, (thps3MusFile.lba + s) * 2352);
+      for (let k = 0; k < cnt; k++) {
+        const sec = xaBuf.subarray(k * 2352, (k + 1) * 2352);
+        const fn = sec[16], ch = sec[17], sm = sec[18], cd = sec[19];
+        if (fn !== 1 || ch >= 16 || (sm & 0x7F) !== 0x64 || cd !== 0x05) t3BadSub++;
+        if (ch < 16) t3ChCnt[ch]++;
+        for (let sg = 0; sg < 18; sg++) {
+          const g = 24 + sg * 128;
+          if (sec[g]!==sec[g+4]||sec[g+1]!==sec[g+5]||sec[g+2]!==sec[g+6]||sec[g+3]!==sec[g+7]||
+              sec[g+8]!==sec[g+12]||sec[g+9]!==sec[g+13]||sec[g+10]!==sec[g+14]||sec[g+11]!==sec[g+15]) {
+            t3BadAdpcm++;
+            break;
+          }
+        }
+      }
+    }
+    if (t3BadAdpcm > 0 || t3BadSub > 0 || t3ChCnt.some(c => c !== thps3MusMan.maxAudioSectors)) {
+      fail('THPS3MUS', `THPS3MUS.XA invalido: badAdpcm=${t3BadAdpcm}, badSub=${t3BadSub}, canais=${JSON.stringify(t3ChCnt)}`);
+    } else {
+      pass(`THPS3MUS.XA 100% valido (${thps3MusSectors.toLocaleString('pt-BR')} setores, 16 canais x ${thps3MusMan.maxAudioSectors}, File=1 Coding=0x05 Stereo 18.9 kHz, 0 cabecalhos ADPCM corrompidos)`);
+    }
+  }
+
   // =========================================================================
   // STAGE 10: FULL DISC SECTOR SYNC / MSF / MODE / SUBHEADER / EDC SCAN
   // =========================================================================
   const modSize = fs.statSync(modBin).size;
   const redSize = fs.statSync(redumpBin).size;
-  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors) * 2352;
+  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors + thps3Sectors + thps3MusSectors) * 2352;
   const totalSec = modSize / 2352;
   console.log(`\n[STAGE 10] Varredura Completa de Todos os ${totalSec.toLocaleString('pt-BR')} Setores (${(modSize/1048576).toFixed(1)} MB) de THPS2_MOD.bin`);
-  if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA (${expModSize})`);
+  if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + Extras (${expModSize})`);
   const syncPat = Buffer.from([0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00]);
   const scanBuf = Buffer.alloc(CHUNK * 2352);
   let badSync = 0, badMsf = 0, badMode = 0, badSub = 0, badEdc1 = 0, badEdc2 = 0;

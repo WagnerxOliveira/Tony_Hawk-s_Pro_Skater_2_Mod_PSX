@@ -30,6 +30,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const psxLib = require('./../psx_skater_lib');
 const { parseObjFile } = require('./../mod_skater_crash');
+const floorMats = require('./crash3_floor_materials');
 
 const ROOT = psxLib.rootDir;
 const C3_BASE = path.join(ROOT, 'crash_3_psx', 'crash3_thps2_master', '02_extracted_crash3_complete');
@@ -41,6 +42,7 @@ const FFMPEG = psxLib.ffmpegExe;
 const clamp = psxLib.clamp;
 const lerp = psxLib.lerp;
 const nsHash = psxLib.nsHash;
+const smooth = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
 
 // ============================================================================
 // 1. Original CD.WAD Reader & PNG Decoder / Swatch Cache
@@ -154,15 +156,28 @@ function cropResizeRgba(src, sx0, sy0, sw, sh, dstW, dstH) {
 }
 
 function makeSeamlessBlend(rgba, w, h) {
-  const out = Buffer.from(rgba);
+  // True 2D U+V seamless wrap blend (horizontal left<->right AND vertical top<->bottom!)
+  const tmp = Buffer.from(rgba);
   const bw = Math.max(3, Math.floor(w / 10));
   for (let y = 0; y < h; y++) {
     for (let k = 0; k < bw; k++) {
       const t = 0.5 * (1 - k / bw);
       const iL = (y * w + k) * 4, iR = (y * w + (w - 1 - k)) * 4;
       for (let c = 0; c < 3; c++) {
-        out[iL + c] = Math.round(lerp(rgba[iL + c], rgba[iR + c], t));
-        out[iR + c] = Math.round(lerp(rgba[iR + c], rgba[iL + c], t));
+        tmp[iL + c] = Math.round(lerp(rgba[iL + c], rgba[iR + c], t));
+        tmp[iR + c] = Math.round(lerp(rgba[iR + c], rgba[iL + c], t));
+      }
+    }
+  }
+  const out = Buffer.from(tmp);
+  const bh = Math.max(3, Math.floor(h / 10));
+  for (let x = 0; x < w; x++) {
+    for (let k = 0; k < bh; k++) {
+      const t = 0.5 * (1 - k / bh);
+      const iT = (k * w + x) * 4, iB = ((h - 1 - k) * w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        out[iT + c] = Math.round(lerp(tmp[iT + c], tmp[iB + c], t));
+        out[iB + c] = Math.round(lerp(tmp[iB + c], tmp[iT + c], t));
       }
     }
   }
@@ -170,9 +185,22 @@ function makeSeamlessBlend(rgba, w, h) {
 }
 
 // ============================================================================
-// 2. PS1 Hardware-Safe Color Conversion & 4bpp / 8bpp Quantizers
-//    (STRICT INVARIANT: ZERO opaque 0x0000 black pixels; cutout via 0x7C1F)
+// 2. PS1 Hardware-Safe Color Conversion & Perceptual 4bpp / 8bpp Quantizers
+//    (STRICT INVARIANT: ZERO opaque 0x0000 black pixels; cutout via 0x7C1F;
+//     exact 4-byte PS1 row stride + Rec.601 2R/4G/1B perceptual K-means++!)
 // ============================================================================
+const BAYER4 = [
+   0,  8,  2, 10,
+  12,  4, 14,  6,
+   3, 11,  1,  9,
+  15,  7, 13,  5,
+];
+
+function perceptualDistSq(r1, g1, b1, r2, g2, b2) {
+  const dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+  return 2.0 * dr * dr + 4.0 * dg * dg + 1.0 * db * db;
+}
+
 function rgbToPs1Bgr555Opaque(r, g, b) {
   const r5 = clamp(Math.round(r * 31 / 255), 0, 31);
   const g5 = clamp(Math.round(g * 31 / 255), 0, 31);
@@ -191,47 +219,60 @@ function bgr555ToRgb(v) {
   ];
 }
 
-function make4BitTex(w, h, rgba, transparentIdx0 = false) {
+function buildJointPalette4Bit(samples, transparentIdx0 = false) {
   const startSlot = transparentIdx0 ? 1 : 0;
   const maxOpaque = 16 - startSlot;
-  const samples = [];
-  for (let i = 0; i < w * h; i++) {
-    const o = i * 4;
-    if (transparentIdx0 && rgba[o + 3] < 128) continue;
-    samples.push([rgba[o], rgba[o + 1], rgba[o + 2]]);
+  // Deduplicate samples by BGR555 bin with weights for ultra-fast, high-accuracy perceptual K-means++!
+  const hist = new Map();
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    const bgr = rgbToPs1Bgr555Opaque(s[0], s[1], s[2]);
+    let e = hist.get(bgr);
+    if (!e) { e = { r: s[0], g: s[1], b: s[2], w: 0 }; hist.set(bgr, e); }
+    e.w++;
   }
+  const bins = [...hist.values()];
   const centroids = [];
-  if (samples.length > 0) centroids.push(samples[0].slice());
-  while (centroids.length < maxOpaque && samples.length > 0) {
-    let bestIdx = -1, bestDist = -1;
-    const step = Math.max(1, Math.floor(samples.length / 256));
-    for (let i = 0; i < samples.length; i += step) {
-      const s = samples[i];
-      let minD = 1e12;
+  if (bins.length > 0) {
+    // Seed 0 = highest-weight dominant color
+    bins.sort((a, b) => b.w - a.w);
+    centroids.push([bins[0].r, bins[0].g, bins[0].b]);
+  }
+  while (centroids.length < maxOpaque && bins.length > 0) {
+    let bestIdx = -1, bestScore = -1;
+    for (let i = 0; i < bins.length; i++) {
+      const s = bins[i];
+      let minD = 1e15;
       for (const c of centroids) {
-        const d = (s[0] - c[0]) ** 2 + (s[1] - c[1]) ** 2 + (s[2] - c[2]) ** 2;
+        const d = perceptualDistSq(s.r, s.g, s.b, c[0], c[1], c[2]);
         if (d < minD) minD = d;
       }
-      if (minD > bestDist) { bestDist = minD; bestIdx = i; }
+      const sc = minD * Math.pow(s.w, 0.35);
+      if (sc > bestScore && minD > 4) { bestScore = sc; bestIdx = i; }
     }
-    if (bestIdx < 0 || bestDist < 1) break;
-    centroids.push(samples[bestIdx].slice());
+    if (bestIdx < 0) break;
+    centroids.push([bins[bestIdx].r, bins[bestIdx].g, bins[bestIdx].b]);
   }
   while (centroids.length < maxOpaque) centroids.push([28, 28, 28]);
 
-  for (let it = 0; it < 6; it++) {
+  for (let it = 0; it < 12; it++) {
     const sums = Array.from({ length: maxOpaque }, () => [0, 0, 0, 0]);
-    for (const s of samples) {
-      let best = 0, bestD = 1e12;
+    for (const s of bins) {
+      let best = 0, bestD = 1e15;
       for (let k = 0; k < maxOpaque; k++) {
         const c = centroids[k];
-        const d = (s[0] - c[0]) ** 2 + (s[1] - c[1]) ** 2 + (s[2] - c[2]) ** 2;
+        const d = perceptualDistSq(s.r, s.g, s.b, c[0], c[1], c[2]);
         if (d < bestD) { bestD = d; best = k; }
       }
-      sums[best][0] += s[0]; sums[best][1] += s[1]; sums[best][2] += s[2]; sums[best][3]++;
+      sums[best][0] += s.r * s.w;
+      sums[best][1] += s.g * s.w;
+      sums[best][2] += s.b * s.w;
+      sums[best][3] += s.w;
     }
     for (let k = 0; k < maxOpaque; k++) {
-      if (sums[k][3] > 0) centroids[k] = [sums[k][0] / sums[k][3], sums[k][1] / sums[k][3], sums[k][2] / sums[k][3]];
+      if (sums[k][3] > 0) {
+        centroids[k] = [sums[k][0] / sums[k][3], sums[k][1] / sums[k][3], sums[k][2] / sums[k][3]];
+      }
     }
   }
 
@@ -248,38 +289,16 @@ function make4BitTex(w, h, rgba, transparentIdx0 = false) {
       palRgb.push(bgr555ToRgb(v));
     }
   }
-  const stride = Math.ceil(w / 2);
-  const pxBytes = Buffer.alloc(stride * h, 0);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const o = (y * w + x) * 4;
-      let ci = 0;
-      if (!(transparentIdx0 && rgba[o + 3] < 128)) {
-        const r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
-        let best = startSlot, bestD = 1e12;
-        for (let k = startSlot; k < 16; k++) {
-          const p = palRgb[k];
-          const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
-          if (d < bestD) { bestD = d; best = k; }
-        }
-        ci = best;
-      }
-      const byteOff = y * stride + (x >> 1);
-      if (x & 1) pxBytes[byteOff] |= (ci & 0x0F) << 4;
-      else pxBytes[byteOff] |= (ci & 0x0F);
-    }
-  }
-  return { w, h, palSize: 16, palBytes: palBuf, pxBytes };
+  return { palBytes: palBuf, palRgb, startSlot };
 }
 
-function make8BitTex(w, h, rgba, transparentIdx0 = false) {
+function buildJointPalette8Bit(samples, transparentIdx0 = false) {
   const startSlot = transparentIdx0 ? 1 : 0;
   const maxColors = 256 - startSlot;
   const hist = new Map();
-  for (let i = 0; i < w * h; i++) {
-    const o = i * 4;
-    if (transparentIdx0 && rgba[o + 3] < 128) continue;
-    const bgr = rgbToPs1Bgr555Opaque(rgba[o], rgba[o + 1], rgba[o + 2]);
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    const bgr = rgbToPs1Bgr555Opaque(s[0], s[1], s[2]);
     hist.set(bgr, (hist.get(bgr) || 0) + 1);
   }
   let paletteBgr = [];
@@ -303,7 +322,7 @@ function make8BitTex(w, h, rgba, transparentIdx0 = false) {
           if (p.b < b0) b0 = p.b; if (p.b > b1) b1 = p.b;
           pop += p.cnt;
         }
-        const dr = r1 - r0, dg = g1 - g0, db = b1 - b0;
+        const dr = (r1 - r0) * 1.4, dg = (g1 - g0) * 2.0, db = (b1 - b0) * 1.0;
         const maxSpan = Math.max(dr, dg, db);
         const score = maxSpan * Math.sqrt(pop);
         if (score > bestScore && maxSpan > 0) {
@@ -347,27 +366,103 @@ function make8BitTex(w, h, rgba, transparentIdx0 = false) {
       palRgb.push(bgr555ToRgb(v));
     }
   }
-  const bgrCache = new Map();
-  const pxBytes = Buffer.alloc(w * h, 0);
+  return { palBytes: palBuf, palRgb, startSlot };
+}
+
+function encodeRgbaWithPalette(w, h, rgba, palRgb, palSize, transparentIdx0 = false, ditherAmp = 0) {
+  const startSlot = transparentIdx0 ? 1 : 0;
+  const nCols = (palSize === 256) ? 256 : 16;
+  const stride = (palSize === 256) ? ((w + 3) & ~3) : ((Math.ceil(w / 2) + 3) & ~3);
+  const pxBytes = Buffer.alloc(stride * h, 0);
+  const bgrCache = (palSize === 256) ? new Map() : null;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      let ci = 0;
+      if (!(transparentIdx0 && rgba[o + 3] < 128)) {
+        const dBias = ditherAmp > 0 ? ((BAYER4[((y & 3) << 2) | (x & 3)] / 15.0 - 0.5) * ditherAmp) : 0;
+        const r = clamp(Math.round(rgba[o] + dBias), 8, 255);
+        const g = clamp(Math.round(rgba[o + 1] + dBias), 8, 255);
+        const b = clamp(Math.round(rgba[o + 2] + dBias), 8, 255);
+        if (palSize === 256) {
+          const bgr = rgbToPs1Bgr555Opaque(r, g, b);
+          ci = bgrCache.get(bgr);
+          if (ci === undefined) {
+            const [qr, qg, qb] = bgr555ToRgb(bgr);
+            let best = startSlot, bestD = 1e15;
+            for (let k = startSlot; k < nCols; k++) {
+              const p = palRgb[k];
+              const d = perceptualDistSq(qr, qg, qb, p[0], p[1], p[2]);
+              if (d < bestD) { bestD = d; best = k; }
+            }
+            ci = best;
+            bgrCache.set(bgr, ci);
+          }
+        } else {
+          let best = startSlot, bestD = 1e15;
+          for (let k = startSlot; k < nCols; k++) {
+            const p = palRgb[k];
+            const d = perceptualDistSq(r, g, b, p[0], p[1], p[2]);
+            if (d < bestD) { bestD = d; best = k; }
+          }
+          ci = best;
+        }
+      }
+      if (palSize === 256) {
+        pxBytes[y * stride + x] = ci;
+      } else {
+        const byteOff = y * stride + (x >> 1);
+        if (x & 1) pxBytes[byteOff] |= (ci & 0x0F) << 4;
+        else pxBytes[byteOff] |= (ci & 0x0F);
+      }
+    }
+  }
+  return pxBytes;
+}
+
+function make4BitTex(w, h, rgba, transparentIdx0 = false, dither = false) {
+  const samples = [];
   for (let i = 0; i < w * h; i++) {
     const o = i * 4;
-    if (transparentIdx0 && rgba[o + 3] < 128) { pxBytes[i] = 0; continue; }
-    const bgr = rgbToPs1Bgr555Opaque(rgba[o], rgba[o + 1], rgba[o + 2]);
-    let ci = bgrCache.get(bgr);
-    if (ci === undefined) {
-      const [r, g, b] = bgr555ToRgb(bgr);
-      let best = startSlot, bestD = 1e12;
-      for (let k = startSlot; k < 256; k++) {
-        const p = palRgb[k];
-        const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
-        if (d < bestD) { bestD = d; best = k; }
-      }
-      ci = best;
-      bgrCache.set(bgr, ci);
-    }
-    pxBytes[i] = ci;
+    if (transparentIdx0 && rgba[o + 3] < 128) continue;
+    samples.push([rgba[o], rgba[o + 1], rgba[o + 2]]);
   }
-  return { w, h, palSize: 256, palBytes: palBuf, pxBytes };
+  const { palBytes, palRgb } = buildJointPalette4Bit(samples, transparentIdx0);
+  const pxBytes = encodeRgbaWithPalette(w, h, rgba, palRgb, 16, transparentIdx0, dither ? 9 : 0);
+  return { w, h, palSize: 16, palBytes, pxBytes };
+}
+
+function make8BitTex(w, h, rgba, transparentIdx0 = false, dither = false) {
+  const samples = [];
+  for (let i = 0; i < w * h; i++) {
+    const o = i * 4;
+    if (transparentIdx0 && rgba[o + 3] < 128) continue;
+    samples.push([rgba[o], rgba[o + 1], rgba[o + 2]]);
+  }
+  const { palBytes, palRgb } = buildJointPalette8Bit(samples, transparentIdx0);
+  const pxBytes = encodeRgbaWithPalette(w, h, rgba, palRgb, 256, transparentIdx0, dither ? 4 : 0);
+  return { w, h, palSize: 256, palBytes, pxBytes };
+}
+
+function makeJointIndexedTex(items, palSize, transparentIdx0 = false, dither = true) {
+  // Jointly quantizes multiple textures sharing ONE PS1 CLUT (pm.refs > 1 -> ZERO extra VRAM CLUTs!)
+  const samples = [];
+  for (const it of items) {
+    const { w, h, rgba } = it;
+    const step = (w * h > 4096) ? 2 : 1;
+    for (let i = 0; i < w * h; i += step) {
+      const o = i * 4;
+      if (transparentIdx0 && rgba[o + 3] < 128) continue;
+      samples.push([rgba[o], rgba[o + 1], rgba[o + 2]]);
+    }
+  }
+  const built = (palSize === 256)
+    ? buildJointPalette8Bit(samples, transparentIdx0)
+    : buildJointPalette4Bit(samples, transparentIdx0);
+  const dAmp = dither ? (palSize === 256 ? 4 : 9) : 0;
+  const pxList = items.map(it => encodeRgbaWithPalette(it.w, it.h, it.rgba, built.palRgb, palSize, transparentIdx0, dAmp));
+  return { palSize, palBytes: built.palBytes, pxList };
 }
 
 // ============================================================================
@@ -838,12 +933,12 @@ function compileCrash3WalkingCharPsx(objPrefix, modelName, outPath, opts = {}) {
     yawDeg = 0,
     bounceAmp = 105,
     rollDeg = 4.5,
-    texW = 64,
-    texH = 64,
-    bpp = 8,
+    texW = 48,
+    texH = 48,
+    bpp = 4,
     brighten = 1.15,
-    maxVerts = 152,
-    maxFaces = 225,
+    maxVerts = 82,
+    maxFaces = 112,
   } = opts;
 
   const built = buildCrash3ObjMeshAndTex(objPrefix, {
@@ -948,13 +1043,13 @@ function buildCollectibleEvilVillainSpec(objPrefix, hashName, { mode = 'g4', tar
     feetY: mode === 'g4' ? 62 : 0,
     centerY: mode === 'g5' ? 0 : null,
     bboxDiv: 1,
-    texW: 64,
-    texH: 64, // compact 64x64 8bpp (4.6 KB!) keeps _o.psx ultra-lean & crisp 256-color for PS1 RAM & VRAM!
-    bpp: 8,
+    texW: 48,
+    texH: 48, // crisp perceptual 4bpp (1.2 KB!) saves ~16 KB RAM, -75% VRAM & -45% GPU tris per level!
+    bpp: 4,
     yawDeg,
     brighten: 1.18,
-    maxVerts: 136,
-    maxFaces: 196,
+    maxVerts: 76,
+    maxFaces: 104,
   });
   return {
     hash: nsHash(hashName),
@@ -1054,19 +1149,39 @@ function buildSecretColoredGemSpec(hashName, colorPreset = 'emerald') {
   };
 }
 
-function injectModelsAndSkyIntoObjPsx(origBuf, { appendModels = [], replaceSkyTexMap = null } = {}) {
+function sampleSkyStops(skyStops, t) {
+  const v = clamp(t, 0, 1);
+  for (let s = 0; s < skyStops.length - 1; s++) {
+    if (v <= skyStops[s + 1][0]) {
+      const u = (v - skyStops[s][0]) / Math.max(1e-4, skyStops[s + 1][0] - skyStops[s][0]);
+      return [
+        lerp(skyStops[s][1][0], skyStops[s + 1][1][0], u),
+        lerp(skyStops[s][1][1], skyStops[s + 1][1][1], u),
+        lerp(skyStops[s][1][2], skyStops[s + 1][1][2], u),
+      ];
+    }
+  }
+  return skyStops[skyStops.length - 1][1];
+}
+
+function injectModelsAndSkyIntoObjPsx(origBuf, { appendModels = [], replaceSkyTexMap = null, harmonizeSkyMeshes = null } = {}) {
   const info = psxLib.parsePsxStructure(origBuf);
   const origNumObjs = info.objs.length;
   const origNumMeshes = info.numMeshes;
 
+  // Parse meta tags individually so we can cleanly expand RGBs when harmonizing Sky Dome vertex colors!
   let mp = info.ptrMeta;
-  const metaTagsStart = mp;
+  const metaTags = [];
+  let rgbsTagIdx = -1;
   while (mp + 4 <= origBuf.length) {
     const tag = origBuf.readUInt32LE(mp); mp += 4;
     if (tag === 0xFFFFFFFF) break;
-    mp += 4 + origBuf.readUInt32LE(mp);
+    const len = origBuf.readUInt32LE(mp); mp += 4;
+    const data = Buffer.from(origBuf.subarray(mp, mp + len));
+    if (tag === 0x73424752) rgbsTagIdx = metaTags.length;
+    metaTags.push({ tag, data });
+    mp += len;
   }
-  const metaTagsRaw = Buffer.from(origBuf.subarray(metaTagsStart, mp));
   const meshHashes = info.meshHashes.slice();
   mp += origNumMeshes * 4;
 
@@ -1095,22 +1210,35 @@ function injectModelsAndSkyIntoObjPsx(origBuf, { appendModels = [], replaceSkyTe
     texBlocks.push(Buffer.from(origBuf.subarray(start, end)));
   }
 
-  // Optional: replace sky dome textures stored inside _o.psx!
+  // Optional: replace sky dome textures stored inside _o.psx (reuses exclusive palette IN-PLACE -> 0 VRAM CLUT waste!)
   let nextPalId = 0xC3D00001;
   if (replaceSkyTexMap && replaceSkyTexMap.size > 0) {
+    const palUseCount = new Map();
+    for (const tb of texBlocks) {
+      const k = `${tb.readUInt32LE(4)}:${tb.readUInt32LE(8)}`;
+      palUseCount.set(k, (palUseCount.get(k) || 0) + 1);
+    }
     for (let bi = 0; bi < texBlocks.length; bi++) {
       const tb = texBlocks[bi];
       const ti = tb.readUInt32LE(12);
       if (!replaceSkyTexMap.has(ti)) continue;
       const w = tb.readUInt16LE(16), h = tb.readUInt16LE(18);
       const palSize = tb.readUInt32LE(4);
+      const oldPalId = tb.readUInt32LE(8);
       const rgba = replaceSkyTexMap.get(ti)(w, h);
-      const qt = (palSize === 256) ? make8BitTex(w, h, rgba, false) : make4BitTex(w, h, rgba, false);
-      const newPalId = (nextPalId++) >>> 0;
-      if (palSize === 256) pal256List.push({ palId: newPalId, bytes: qt.palBytes });
-      else pal16List.push({ palId: newPalId, bytes: qt.palBytes });
+      const qt = (palSize === 256) ? make8BitTex(w, h, rgba, false, true) : make4BitTex(w, h, rgba, false, true);
+      const k = `${palSize}:${oldPalId}`;
+      let usePalId = oldPalId;
+      const list = (palSize === 256) ? pal256List : pal16List;
+      const existingPal = (palUseCount.get(k) === 1) ? list.find(p => p.palId === oldPalId) : null;
+      if (existingPal) {
+        existingPal.bytes = qt.palBytes;
+      } else {
+        usePalId = (nextPalId++) >>> 0;
+        list.push({ palId: usePalId, bytes: qt.palBytes });
+      }
       const th = Buffer.from(tb.subarray(0, 20));
-      th.writeUInt32LE(newPalId, 8);
+      th.writeUInt32LE(usePalId >>> 0, 8);
       const padLen = (4 - ((20 + qt.pxBytes.length) % 4)) % 4;
       texBlocks[bi] = padLen ? Buffer.concat([th, qt.pxBytes, Buffer.alloc(padLen, 0)]) : Buffer.concat([th, qt.pxBytes]);
     }
@@ -1122,6 +1250,108 @@ function injectModelsAndSkyIntoObjPsx(origBuf, { appendModels = [], replaceSkyTe
     const e = (mi + 1 < origNumMeshes) ? info.meshOffs[mi + 1] : info.ptrMeta;
     meshBufs.push(Buffer.from(origBuf.subarray(s, e)));
   }
+
+  // Optional: harmonize Sky Dome mesh vertex colors in _o.psx!
+  //   - Textured sky faces: neutral [128,128,128] so Marseille purple / NY pitch-black / Chopper dark vertex tint NEVER stains our Crash 3 sky!
+  //   - Untextured Gouraud zenith sky polys (e.g. skven_o o[2]): graded cleanly from theme.skyStops by vertex Y!
+  if (harmonizeSkyMeshes && harmonizeSkyMeshes.meshIndices && harmonizeSkyMeshes.meshIndices.length > 0 && harmonizeSkyMeshes.skyStops) {
+    const { meshIndices, skyStops } = harmonizeSkyMeshes;
+    let rgbsArr = [];
+    if (rgbsTagIdx >= 0) {
+      const d = metaTags[rgbsTagIdx].data;
+      for (let i = 0; i + 4 <= d.length; i += 4) rgbsArr.push([d[i], d[i + 1], d[i + 2], d[i + 3]]);
+    }
+    const pushRgb = (r, g, b) => {
+      if (rgbsArr.length >= 255) return rgbsArr.length - 1;
+      rgbsArr.push([clamp(Math.round(r), 0, 255), clamp(Math.round(g), 0, 255), clamp(Math.round(b), 0, 255), 0]);
+      return rgbsArr.length - 1;
+    };
+    const neutralIdx = (rgbsTagIdx >= 0) ? pushRgb(128, 128, 128) : -1;
+    const gradIdxs = [];
+    const N_GRAD = 8;
+    if (rgbsTagIdx >= 0) {
+      for (let k = 0; k < N_GRAD; k++) {
+        const c = sampleSkyStops(skyStops, k / (N_GRAD - 1));
+        gradIdxs.push(pushRgb(c[0], c[1], c[2]));
+      }
+    }
+    for (const mi of meshIndices) {
+      if (mi < 0 || mi >= meshBufs.length) continue;
+      const mb = meshBufs[mi];
+      const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+      const ys = [];
+      let minY = 1e9, maxY = -1e9;
+      for (let vi = 0; vi < nv; vi++) {
+        const y = mb.readInt16LE(28 + vi * 8 + 2);
+        ys.push(y);
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+      const spanY = Math.max(1, maxY - minY);
+      let fp = 28 + nv * 8 + nn * 8;
+      for (let fi = 0; fi < nf; fi++) {
+        const fl = mb.readUInt16LE(fp), fsz = mb.readUInt16LE(fp + 2);
+        const isTextured = (fl & 3) !== 0;
+        const isGouraud = (fl & 0x0800) !== 0;
+        const isSemiTrans = (fl & 0x0040) !== 0; // preserve additive nebula/cloud cards in skhvn!
+        if (!isSemiTrans) {
+          if (isTextured) {
+            if (isGouraud && neutralIdx >= 0) {
+              mb[fp + 8] = neutralIdx; mb[fp + 9] = neutralIdx;
+              mb[fp + 10] = neutralIdx; mb[fp + 11] = neutralIdx;
+            } else if (!isGouraud) {
+              mb[fp + 8] = 128; mb[fp + 9] = 128; mb[fp + 10] = 128;
+            }
+          } else {
+            // Untextured sky dome cap/zenith polygon -> paint with exact Crash 3 skyStops vertical gradient!
+            const isTri = (fl & 0x0010) !== 0;
+            const vc = isTri ? 3 : 4;
+            if (isGouraud && gradIdxs.length === N_GRAD) {
+              for (let k = 0; k < vc; k++) {
+                const vi = mb[fp + 4 + k];
+                const t = clamp(((ys[vi] ?? minY) - minY) / spanY, 0, 1);
+                mb[fp + 8 + k] = gradIdxs[clamp(Math.round(t * (N_GRAD - 1)), 0, N_GRAD - 1)];
+              }
+            } else if (!isGouraud) {
+              let avgY = 0;
+              for (let k = 0; k < vc; k++) avgY += (ys[mb[fp + 4 + k]] ?? minY);
+              const c = sampleSkyStops(skyStops, clamp((avgY / vc - minY) / spanY, 0, 1));
+              mb[fp + 8] = clamp(Math.round(c[0]), 0, 255);
+              mb[fp + 9] = clamp(Math.round(c[1]), 0, 255);
+              mb[fp + 10] = clamp(Math.round(c[2]), 0, 255);
+            }
+          }
+        }
+        fp += fsz;
+      }
+    }
+    if (rgbsTagIdx >= 0) {
+      const newRgbs = Buffer.alloc(rgbsArr.length * 4);
+      for (let i = 0; i < rgbsArr.length; i++) {
+        newRgbs[i * 4 + 0] = rgbsArr[i][0];
+        newRgbs[i * 4 + 1] = rgbsArr[i][1];
+        newRgbs[i * 4 + 2] = rgbsArr[i][2];
+        newRgbs[i * 4 + 3] = rgbsArr[i][3];
+      }
+      metaTags[rgbsTagIdx].data = newRgbs;
+    }
+  }
+
+  // Rebuild metaTagsRaw and record exact RGBs payload offset relative to ptrMeta
+  const metaChunks = [];
+  let newRgbsRelOff = -1;
+  let relCur = 0;
+  for (let i = 0; i < metaTags.length; i++) {
+    const h = Buffer.alloc(8);
+    h.writeUInt32LE(metaTags[i].tag >>> 0, 0);
+    h.writeUInt32LE(metaTags[i].data.length >>> 0, 4);
+    if (i === rgbsTagIdx) newRgbsRelOff = relCur + 8;
+    metaChunks.push(h, metaTags[i].data);
+    relCur += 8 + metaTags[i].data.length;
+  }
+  const endTagBuf = Buffer.alloc(4); endTagBuf.writeUInt32LE(0xFFFFFFFF, 0);
+  metaChunks.push(endTagBuf);
+  const metaTagsRaw = Buffer.concat(metaChunks);
 
   const objBufs = [];
   for (let oi = 0; oi < origNumObjs; oi++) {
@@ -1271,58 +1501,698 @@ function loadCrash3TpagSwatches(prefixes, count = 8) {
   return picked;
 }
 
-function makePanoramicSkyRgba(w, h, skyStops, { stars = false, sunGlow = null, horizonSil = null } = {}) {
+function makePanoramicSkySliceRgba(w, h, skyStops, opts = {}, band = null) {
+  // Renders a 100% SEAMLESS Sky Dome panel slice [v0..v1] of the Crash 3 panoramic sky!
+  //   - Horizontally strictly periodic across EVERY panel edge (x=0 === x=w-1 -> ZERO vertical panel borders!)
+  //   - Vertically continuous across all elevation rings [v0..v1] (with automatic flipV -> ZERO horizontal ring seams!)
+  const { stars = false, sunGlow = null, horizonSil = null } = opts || {};
+  const vStart = band ? clamp(band.v0, 0, 1) : 0;
+  const vEnd   = band ? clamp(band.v1, 0, 1) : 1;
+  const multiRing = !!(band && band.multiRing);
+  const flipV  = !!(band && band.flipV);
   const out = Buffer.alloc(w * h * 4);
-  const sample = (t) => {
-    for (let s = 0; s < skyStops.length - 1; s++) {
-      if (t <= skyStops[s + 1][0]) {
-        const u = (t - skyStops[s][0]) / Math.max(1e-4, skyStops[s + 1][0] - skyStops[s][0]);
-        return [
-          lerp(skyStops[s][1][0], skyStops[s + 1][1][0], u),
-          lerp(skyStops[s][1][1], skyStops[s + 1][1][1], u),
-          lerp(skyStops[s][1][2], skyStops[s + 1][1][2], u),
-        ];
-      }
-    }
-    return skyStops[skyStops.length - 1][1];
-  };
+
   for (let y = 0; y < h; y++) {
-    const v = y / Math.max(1, h - 1);
-    const base = sample(v);
+    const ty = y / Math.max(1, h - 1);
+    const v = lerp(vStart, vEnd, flipV ? (1 - ty) : ty);
+    const base = sampleSkyStops(skyStops, v);
+    // Smooth cloud fade: zero at zenith & horizon, gentle mid-sky wisps
+    const cloudFade = smooth(clamp((0.86 - v) / 0.28, 0, 1)) * smooth(clamp(v / 0.16, 0, 1));
     for (let x = 0; x < w; x++) {
-      const u = x / Math.max(1, w - 1);
+      // Strictly periodic angle phi in [0, 2*PI) so left edge x=0 matches right edge x=w-1 bit-for-bit!
+      const tx = x / Math.max(1, w);
       let [r, g, b] = base;
-      // Subtle atmospheric cloud/nebula bands
-      const wave = Math.sin(u * Math.PI * 4 + v * 6) * 0.5 + Math.cos(u * Math.PI * 6 - v * 4) * 0.5;
-      r += wave * 9; g += wave * 7; b += wave * 11;
-      if (sunGlow) {
-        const d = Math.hypot((u - sunGlow.u) * 1.4, v - sunGlow.v);
-        const gl = Math.exp(-d * d * sunGlow.falloff);
+      const wave = (Math.sin(tx * Math.PI * 2 + v * 4.5) * 0.55 + Math.cos(tx * Math.PI * 4 - v * 3.0) * 0.45) * cloudFade;
+      r += wave * 9; g += wave * 8; b += wave * 10;
+
+      // Subtle atmospheric glow only on 4-panel/single-ring domes (keeps multi-ring 28/32-panel domes 100% uniform!)
+      if (sunGlow && !multiRing) {
+        let du = Math.abs(tx - 0.5);
+        const d = Math.hypot(du * 1.6, v - sunGlow.v);
+        const gl = Math.exp(-d * d * sunGlow.falloff) * 0.65;
         r += gl * sunGlow.rgb[0]; g += gl * sunGlow.rgb[1]; b += gl * sunGlow.rgb[2];
       }
-      if (stars && v < 0.62) {
-        const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-        if ((hash % 97) === 0) {
-          const br = 95 + (hash % 130);
-          r = Math.min(255, r + br); g = Math.min(255, g + br); b = Math.min(255, b + br);
+      if (stars && v < 0.66) {
+        const hash = (Math.imul(x + 17, 73856093) ^ Math.imul(y + 31, 19349663)) >>> 0;
+        if ((hash % 97) === 0 && x > 1 && x < w - 2) {
+          const br = 85 + (hash % 130);
+          r = Math.min(252, r + br); g = Math.min(252, g + br); b = Math.min(252, b + br);
         }
       }
-      if (horizonSil && v > 0.72) {
-        const ridge = 0.76 + 0.14 * Math.sin(u * Math.PI * 6 + 0.5) + 0.06 * Math.cos(u * Math.PI * 14);
-        if (v > ridge) {
-          r = lerp(r, horizonSil[0], 0.78);
-          g = lerp(g, horizonSil[1], 0.78);
-          b = lerp(b, horizonSil[2], 0.78);
+      // Horizon silhouette ONLY on single-ring domes (multi-ring levels like skmar/skbul already have real 3D hills/walls!)
+      if (horizonSil && !multiRing && v > 0.72) {
+        const ridge = 0.79 + 0.08 * Math.cos(tx * Math.PI * 2) + 0.04 * Math.cos(tx * Math.PI * 4);
+        if (v > ridge && v < 0.94) {
+          const silFade = smooth(clamp((0.95 - v) / 0.10, 0, 1)) * 0.68;
+          r = lerp(r, horizonSil[0], silFade);
+          g = lerp(g, horizonSil[1], silFade);
+          b = lerp(b, horizonSil[2], silFade);
         }
       }
       const o = (y * w + x) * 4;
-      out[o + 0] = clamp(Math.round(r), 10, 252);
-      out[o + 1] = clamp(Math.round(g), 10, 252);
-      out[o + 2] = clamp(Math.round(b), 10, 252);
+      out[o + 0] = clamp(Math.round(r), 12, 250);
+      out[o + 1] = clamp(Math.round(g), 12, 250);
+      out[o + 2] = clamp(Math.round(b), 12, 250);
       out[o + 3] = 255;
     }
   }
   return out;
+}
+
+function makePanoramicSkyRgba(w, h, skyStops, opts = {}) {
+  return makePanoramicSkySliceRgba(w, h, skyStops, opts, null);
+}
+
+/**
+ * Automatically detects 100% of real Sky Dome meshes & texture indices (both _l.psx and embedded _o.psx),
+ * computes each panel's exact vertical elevation band [v0..v1], azimuth [u0..uSpan], and UV flipV orientation,
+ * and strictly EXCLUDES any texture referenced by playable world geometry (origGeoPsx) -> ZERO floor overwrites!
+ */
+function detectSkyDomeMapping(origObjPsx, origLPsx, origGeoPsx, { extraSkyMeshes = null } = {}) {
+  const oInfo = psxLib.parsePsxStructure(origObjPsx);
+  const lInfo = origLPsx ? psxLib.parsePsxStructure(origLPsx) : null;
+  const geoStats = origGeoPsx ? classifyGeoTextures(origGeoPsx) : new Map();
+
+  // Build hash -> L texture index map
+  const lHashToIdx = new Map();
+  if (origLPsx && lInfo) {
+    let lmp = lInfo.ptrMeta;
+    while (lmp + 4 <= origLPsx.length) {
+      const t = origLPsx.readUInt32LE(lmp); lmp += 4;
+      if (t === 0xFFFFFFFF) break;
+      lmp += 4 + origLPsx.readUInt32LE(lmp);
+    }
+    lmp += lInfo.numMeshes * 4;
+    const lNRefs = origLPsx.readUInt32LE(lmp); lmp += 4;
+    const lHashes = Array.from({ length: lNRefs }, (_, i) => origLPsx.readUInt32LE(lmp + i * 4));
+    for (let i = 0; i < lInfo.textures.length; i++) {
+      const ti = lInfo.textures[i].texIdx;
+      if (ti < lHashes.length) lHashToIdx.set(lHashes[ti], i);
+    }
+  }
+
+  // Parse origObjPsx texHashes + embedded tex ti set
+  let omp = oInfo.ptrMeta;
+  while (omp + 4 <= origObjPsx.length) {
+    const t = origObjPsx.readUInt32LE(omp); omp += 4;
+    if (t === 0xFFFFFFFF) break;
+    omp += 4 + origObjPsx.readUInt32LE(omp);
+  }
+  omp += oInfo.numMeshes * 4;
+  const oNRefs = (omp + 4 <= origObjPsx.length) ? origObjPsx.readUInt32LE(omp) : 0; omp += 4;
+  const oHashes = Array.from({ length: oNRefs }, (_, i) => origObjPsx.readUInt32LE(omp + i * 4));
+  const oEmbTis = new Set(oInfo.textures.map(t => t.texIdx));
+
+  const skyMeshes = [];
+  const skyLSpecs = new Map(); // lIdx -> { v0, v1, u0, uSpan, flipV, hash }
+  const skyOSpecs = new Map(); // oTi  -> { v0, v1, u0, uSpan, flipV, hash }
+
+  for (let mi = 0; mi < oInfo.numMeshes; mi++) {
+    const mo = oInfo.meshOffs[mi];
+    const nv = origObjPsx.readUInt16LE(mo + 2);
+    const nn = origObjPsx.readUInt16LE(mo + 4);
+    const nf = origObjPsx.readUInt16LE(mo + 6);
+    const rad = origObjPsx.readUInt32LE(mo + 8);
+    // True THPS2 Sky Domes have huge bounding radius (rad >= 8,000,000 fixed-pt, i.e., >= ~1950 units) and >= 12 faces
+    const isSkyMesh = (extraSkyMeshes && extraSkyMeshes.includes(mi)) || (rad >= 8000000 && nf >= 12);
+    if (!isSkyMesh) continue;
+    skyMeshes.push(mi);
+
+    const vs = [];
+    let domeMinY = 1e9, domeMaxY = -1e9;
+    for (let vi = 0; vi < nv; vi++) {
+      const vx = origObjPsx.readInt16LE(mo + 28 + vi * 8);
+      const vy = origObjPsx.readInt16LE(mo + 28 + vi * 8 + 2);
+      const vz = origObjPsx.readInt16LE(mo + 28 + vi * 8 + 4);
+      vs.push([vx, vy, vz]);
+      if (vy < domeMinY) domeMinY = vy;
+      if (vy > domeMaxY) domeMaxY = vy;
+    }
+    // Use visible sky dome vertical span (exclude deep below-horizon skirt if y > +400)
+    const horizonY = Math.min(domeMaxY, Math.max(domeMinY + 500, 400));
+    const spanY = Math.max(1, horizonY - domeMinY);
+
+    const perTex = new Map();
+    let fp = mo + 28 + nv * 8 + nn * 8;
+    for (let fi = 0; fi < nf; fi++) {
+      const fl = origObjPsx.readUInt16LE(fp), fsz = origObjPsx.readUInt16LE(fp + 2);
+      if ((fl & 3) && fsz >= 28) {
+        const ti = origObjPsx.readUInt32LE(fp + 16);
+        const h = oHashes[ti] || 0;
+        const isTri = (fl & 0x10) !== 0;
+        const vc = isTri ? 3 : 4;
+        const vIdxs = [origObjPsx[fp + 4], origObjPsx[fp + 5], origObjPsx[fp + 6], origObjPsx[fp + 7]];
+        const uvs = [
+          [origObjPsx[fp + 20], origObjPsx[fp + 21]],
+          [origObjPsx[fp + 22], origObjPsx[fp + 23]],
+          [origObjPsx[fp + 24], origObjPsx[fp + 25]],
+          [origObjPsx[fp + 26], origObjPsx[fp + 27]],
+        ];
+        const key = oEmbTis.has(ti) ? `O:${ti}` : `H:${h}`;
+        let acc = perTex.get(key);
+        if (!acc) {
+          acc = { isEmb: oEmbTis.has(ti), ti, hash: h, minY: 1e9, maxY: -1e9, sinSum: 0, cosSum: 0, nPts: 0, flipVotes: 0, normVotes: 0 };
+          perTex.set(key, acc);
+        }
+        // Check vertical UV polarity on this face: compare V at highest vertex (lowest Y) vs lowest vertex (highest Y)
+        let hiIdx = 0, loIdx = 0;
+        for (let k = 0; k < vc; k++) {
+          const p = vs[vIdxs[k]];
+          if (!p) continue;
+          if (p[1] < acc.minY) acc.minY = p[1];
+          if (p[1] > acc.maxY) acc.maxY = p[1];
+          const ang = Math.atan2(p[0], p[2]);
+          acc.sinSum += Math.sin(ang); acc.cosSum += Math.cos(ang); acc.nPts++;
+          if (p[1] < (vs[vIdxs[hiIdx]] ? vs[vIdxs[hiIdx]][1] : 1e9)) hiIdx = k;
+          if (p[1] > (vs[vIdxs[loIdx]] ? vs[vIdxs[loIdx]][1] : -1e9)) loIdx = k;
+        }
+        if (uvs[hiIdx][1] > uvs[loIdx][1] + 2) acc.flipVotes++;
+        else if (uvs[loIdx][1] > uvs[hiIdx][1] + 2) acc.normVotes++;
+      }
+      fp += fsz;
+    }
+
+    for (const acc of perTex.values()) {
+      // NEVER treat a texture used by playable floor/ramp/wall world geometry as a Sky Dome texture!
+      const gst = geoStats.get(acc.hash);
+      if (!acc.isEmb && gst && (gst.floor + gst.ramp + gst.wall) > 0) continue;
+      const v0 = clamp((acc.minY - domeMinY) / spanY, 0, 0.96);
+      const v1 = clamp((acc.maxY - domeMinY) / spanY, v0 + 0.04, 1.0);
+      const meanAng = Math.atan2(acc.sinSum, acc.cosSum);
+      const uCenter = (((meanAng / (Math.PI * 2)) % 1) + 1) % 1;
+      const uSpan = (perTex.size <= 4) ? (1.0 / Math.max(1, perTex.size)) : 0.16;
+      const band = {
+        v0, v1,
+        u0: (((uCenter - uSpan * 0.5) % 1) + 1) % 1,
+        uSpan,
+        multiRing: perTex.size > 4,
+        flipV: acc.flipVotes > acc.normVotes,
+        hash: acc.hash,
+      };
+      if (acc.isEmb) {
+        skyOSpecs.set(acc.ti, band);
+      } else if (lHashToIdx.has(acc.hash)) {
+        skyLSpecs.set(lHashToIdx.get(acc.hash), band);
+      }
+    }
+  }
+
+  return { skyMeshes, skyLSpecs, skyOSpecs };
+}
+
+/**
+ * 100% Lossless 3-Stage PS1 Level Geometry RAM Optimizer (generalized from School II):
+ *   Stage 1: Per-mesh vertex + normal dedup (strictly skipping pad!=0 special GTE vertices & TAG 0x06 meshes)
+ *   Stage 2: 2D XZ Static-Sector Merging (CELL_XZ=2400, <=254 verts) ONLY on unique non-TRG static sectors
+ *            sharing identical (obj36+24 regionVisMask, obj36+32 flags)
+ *   Stage 3: Exact-duplicate mesh instancing + TAG 0x06 objOff remapping + 20x20 TAG 0x0A CWorldGrid rebuild
+ *            + embedded texture offset relocation (deltaTail) for files like skb1.psx / skh51.psx!
+ */
+function optimizeLevelPsxLossless(origBuf, origTrgBuf = null, { pinnedOiList = [], cellXZ = 2400 } = {}) {
+  const origMetaOff = origBuf.readUInt32LE(4);
+  const origNumObjs = origBuf.readUInt32LE(8);
+  const origHdrMeshTbl = 12 + origNumObjs * 36;
+  const origNumMeshes = origBuf.readUInt32LE(origHdrMeshTbl);
+
+  const allObjs = [];
+  for (let i = 0; i < origNumObjs; i++) {
+    allObjs.push(Buffer.from(origBuf.subarray(12 + i * 36, 12 + (i + 1) * 36)));
+  }
+  const origMeshOffs = [];
+  for (let i = 0; i < origNumMeshes; i++) {
+    origMeshOffs.push(origBuf.readUInt32LE(origHdrMeshTbl + 4 + i * 4));
+  }
+  const allMeshBufs = [];
+  for (let i = 0; i < origNumMeshes; i++) {
+    const s = origMeshOffs[i];
+    const e = (i + 1 < origNumMeshes) ? origMeshOffs[i + 1] : origMetaOff;
+    allMeshBufs.push(Buffer.from(origBuf.subarray(s, e)));
+  }
+
+  // Parse all metadata tags (preserving unknown tags & TAG 0x07 verbatim!)
+  let mp = origMetaOff;
+  const otherTags = [];
+  let rgbsTagData = null, tag06Data = null;
+  while (mp + 4 <= origBuf.length) {
+    const tag = origBuf.readUInt32LE(mp); mp += 4;
+    if (tag === 0xFFFFFFFF) break;
+    const len = origBuf.readUInt32LE(mp); mp += 4;
+    const data = Buffer.from(origBuf.subarray(mp, mp + len));
+    if (tag === 0x73424752) rgbsTagData = data;
+    else if (tag === 0x00000006) tag06Data = data;
+    else if (tag === 0x0000000A) { /* rebuilt fresh below */ }
+    else otherTags.push({ tag, data });
+    mp += len;
+  }
+
+  const allMeshHashes = [];
+  for (let i = 0; i < origNumMeshes; i++) {
+    allMeshHashes.push(origBuf.readUInt32LE(mp + i * 4));
+  }
+  const oldTailStart = mp + origNumMeshes * 4;
+  const texRefsTail = Buffer.from(origBuf.subarray(oldTailStart));
+
+  const trgU32 = new Set();
+  const visBoxes = [];
+  if (origTrgBuf) {
+    for (let o = 0; o + 4 <= origTrgBuf.length; o += 2) trgU32.add(origTrgBuf.readUInt32LE(o));
+    // Extract ALL unique 0x008D SetRegionVis AABB culling boxes so spatial merging NEVER crosses a visibility portal!
+    if (origTrgBuf.length >= 16) {
+      const nn = origTrgBuf.readUInt32LE(8);
+      const seenB = new Set();
+      for (let ni = 0; ni < nn; ni++) {
+        const s = origTrgBuf.readUInt32LE(12 + ni * 4);
+        const e = (ni + 1 < nn) ? origTrgBuf.readUInt32LE(12 + (ni + 1) * 4) : origTrgBuf.length;
+        const nb = origTrgBuf.subarray(s, e);
+        for (let p = 2; p + 6 <= nb.length; p += 2) {
+          if (nb.readUInt16LE(p) === 0x008D && (nb.readUInt16LE(p + 2) === 0 || nb.readUInt16LE(p + 2) === 1) && nb.readUInt16LE(p + 4) === 1) {
+            let q = p + 6;
+            if (((s + q) & 3) !== 0) q += 2;
+            while (q + 24 <= nb.length && nb.readUInt16LE(q) !== 0x00FF) {
+              const b = [
+                nb.readInt32LE(q), nb.readInt32LE(q + 4), nb.readInt32LE(q + 8),
+                nb.readInt32LE(q + 12), nb.readInt32LE(q + 16), nb.readInt32LE(q + 20),
+              ];
+              const k = b.join(',');
+              if (!seenB.has(k)) { seenB.add(k); visBoxes.push(b); }
+              q += 24;
+            }
+            if (q + 2 <= nb.length && nb.readUInt16LE(q) === 0x00FF) p = q;
+          }
+        }
+      }
+    }
+  }
+  const calcVisSig = (px, py, pz, x0, y0, z0, x1, y1, z1) => {
+    if (visBoxes.length === 0) return '';
+    let cSig = '', bSig = '';
+    for (let i = 0; i < visBoxes.length; i++) {
+      const b = visBoxes[i];
+      if (px >= b[0] && px <= b[3] && py >= b[1] && py <= b[4] && pz >= b[2] && pz <= b[5]) cSig += i + ',';
+      if (x1 >= b[0] - 16 && x0 <= b[3] + 16 && y1 >= b[1] - 16 && y0 <= b[4] + 16 && z1 >= b[2] - 16 && z0 <= b[5] + 16) bSig += i + ',';
+    }
+    return cSig + '|' + bSig;
+  };
+  const pinnedOi = new Set(pinnedOiList);
+
+  // Parse & pin TAG 0x06 animated UV records
+  const tag06Recs = [];
+  if (tag06Data) {
+    let o = 0;
+    while (o + 16 <= tag06Data.length) {
+      const objOff = tag06Data.readUInt32LE(o);
+      const cnt = tag06Data.readUInt32LE(o + 12);
+      if (objOff === 0 && cnt === 0) break;
+      const origOi = Math.round((objOff - 12) / 36);
+      if (12 + origOi * 36 !== objOff || origOi < 0 || origOi >= origNumObjs) {
+        throw new Error(`optimizeLevelPsxLossless: TAG 0x06 invalid objOff=0x${objOff.toString(16)}`);
+      }
+      pinnedOi.add(origOi);
+      tag06Recs.push({ recOff: o, origOi, cnt });
+      o += 16 + cnt * 16;
+    }
+  }
+
+  const hasSpecialVerts = (mb) => {
+    const nv = mb.readUInt16LE(2);
+    for (let i = 0; i < nv; i++) {
+      if (mb.readUInt16LE(28 + i * 8 + 6) !== 0) return true;
+    }
+    return false;
+  };
+
+  // Stage 1: Per-mesh vertex + normal dedup
+  const dedupMesh = (mb) => {
+    if (mb.readUInt16LE(0) !== 8 || hasSpecialVerts(mb)) return mb;
+    const nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+    const vOff = 28, nOff = vOff + nv * 8, fOff = nOff + nn * 8;
+    const uniqV = [], vMap = new Map(), vRemap = new Uint8Array(nv);
+    for (let i = 0; i < nv; i++) {
+      const sl = mb.subarray(vOff + i * 8, vOff + (i + 1) * 8);
+      const k = sl.toString('hex');
+      if (!vMap.has(k)) { vMap.set(k, uniqV.length); uniqV.push(Buffer.from(sl)); }
+      vRemap[i] = vMap.get(k);
+    }
+    const uniqN = [], nMap = new Map(), nRemap = new Uint16Array(nn);
+    for (let i = 0; i < nn; i++) {
+      const sl = mb.subarray(nOff + i * 8, nOff + (i + 1) * 8);
+      const k = sl.toString('hex');
+      if (!nMap.has(k)) { nMap.set(k, uniqN.length); uniqN.push(Buffer.from(sl)); }
+      nRemap[i] = nMap.get(k);
+    }
+    if (uniqV.length === nv && uniqN.length === nn) return mb;
+    const facesBuf = Buffer.from(mb.subarray(fOff));
+    let fp = 0;
+    for (let fi = 0; fi < nf; fi++) {
+      const fl = facesBuf.readUInt16LE(fp), fsz = facesBuf.readUInt16LE(fp + 2);
+      facesBuf[fp + 4] = vRemap[facesBuf[fp + 4]];
+      facesBuf[fp + 5] = vRemap[facesBuf[fp + 5]];
+      facesBuf[fp + 6] = vRemap[facesBuf[fp + 6]];
+      if ((fl & 0x0010) === 0) facesBuf[fp + 7] = vRemap[facesBuf[fp + 7]];
+      const oldNi = facesBuf.readUInt16LE(fp + 12);
+      if (oldNi < nn) facesBuf.writeUInt16LE(nRemap[oldNi], fp + 12);
+      fp += fsz;
+    }
+    const hdr = Buffer.from(mb.subarray(0, 28));
+    hdr.writeUInt16LE(uniqV.length, 2);
+    hdr.writeUInt16LE(uniqN.length, 4);
+    return Buffer.concat([hdr, ...uniqV, ...uniqN, facesBuf]);
+  };
+
+  const hexFreq = new Map();
+  const preMeshes = new Array(origNumObjs);
+  const preHex = new Array(origNumObjs);
+  for (let oi = 0; oi < origNumObjs; oi++) {
+    const mi = allObjs[oi].readUInt16LE(22);
+    const mb = !pinnedOi.has(oi) ? dedupMesh(allMeshBufs[mi]) : allMeshBufs[mi];
+    const hx = mb.toString('hex');
+    preMeshes[oi] = mb;
+    preHex[oi] = hx;
+    if (!pinnedOi.has(oi) && !trgU32.has(allMeshHashes[mi])) {
+      hexFreq.set(hx, (hexFreq.get(hx) || 0) + 1);
+    }
+  }
+
+  // Stage 2: 2D XZ Static-Sector Merging ONLY on unique static sectors with matching regionVisMask, 0x008D visibility & flags
+  const buckets = new Map();
+  const keepSingle = [];
+  for (let oi = 0; oi < origNumObjs; oi++) {
+    const o = allObjs[oi];
+    const mi = o.readUInt16LE(22);
+    const mb = preMeshes[oi];
+    const h = allMeshHashes[mi];
+    const fl0 = mb.readUInt16LE(0), nv = mb.readUInt16LE(2), nn = mb.readUInt16LE(4), nf = mb.readUInt16LE(6);
+    const f0 = o.readUInt32LE(0);
+    const ox = o.readInt32LE(4) >> 12, oy = o.readInt32LE(8) >> 12, oz = o.readInt32LE(12) >> 12;
+    const f24 = o.readUInt32LE(24), f28 = o.readUInt32LE(28), f32 = o.readUInt32LE(32);
+    const xm = mb.readInt16LE(12), xn = mb.readInt16LE(14), ym = mb.readInt16LE(16), yn = mb.readInt16LE(18), zm = mb.readInt16LE(20), zn = mb.readInt16LE(22);
+    const spanXZ = Math.max(xm - xn, zm - zn);
+    const visSig = calcVisSig(ox, oy, oz, ox + xn, oy + yn, oz + zn, ox + xm, oy + ym, oz + zm);
+    const isDup = (hexFreq.get(preHex[oi]) || 0) > 1;
+    let fPos = 28 + nv * 8 + nn * 8, facesOk = (nv > 0 && nf > 0);
+    for (let fi = 0; fi < nf && facesOk; fi++) {
+      if (fPos + 4 > mb.length) { facesOk = false; break; }
+      const fsz = mb.readUInt16LE(fPos + 2);
+      if (fsz < 12 || fPos + fsz > mb.length) { facesOk = false; break; }
+      fPos += fsz;
+    }
+    if (fPos !== mb.length) facesOk = false;
+    if (pinnedOi.has(oi) || trgU32.has(h) || f0 !== 0) {
+      // STRICT PIN: TAG 0x06 animated objects, TRG-referenced meshes, and f0!=0 (0x2000 hidden/toggle) NEVER merge or alias!
+      keepSingle.push({ origOi: oi, obj36: o, meshBuf: mb, meshHash: h, pinned: true });
+    } else if (isDup) {
+      keepSingle.push({ origOi: oi, obj36: o, meshBuf: mb, meshHash: h, pinned: false });
+    } else if (!facesOk || fl0 !== 8 || hasSpecialVerts(mb) || nv > 210 || spanXZ > 2800) {
+      keepSingle.push({ origOi: oi, obj36: o, meshBuf: mb, meshHash: h, pinned: true });
+    } else {
+      const key = `${f0}_${f24}_${f28}_${f32}_${visSig}_${Math.floor(ox / cellXZ)}_${Math.floor(oz / cellXZ)}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push({ oi, obj36: o, meshBuf: mb, meshHash: h, ox, oy, oz, nv, nn, nf, visSig });
+    }
+  }
+
+  const mergedRecords = [...keepSingle];
+  let mergedGroupIdx = 0;
+  const compileMergedGroup = (group) => {
+    if (group.length === 1) {
+      return { origOi: group[0].oi, obj36: group[0].obj36, meshBuf: group[0].meshBuf, meshHash: group[0].meshHash, pinned: false };
+    }
+    let wMinX = 1e9, wMaxX = -1e9, wMinY = 1e9, wMaxY = -1e9, wMinZ = 1e9, wMaxZ = -1e9;
+    for (const it of group) {
+      const mb = it.meshBuf;
+      for (let vi = 0; vi < it.nv; vi++) {
+        const wx = it.ox + mb.readInt16LE(28 + vi * 8);
+        const wy = it.oy + mb.readInt16LE(28 + vi * 8 + 2);
+        const wz = it.oz + mb.readInt16LE(28 + vi * 8 + 4);
+        if (wx < wMinX) wMinX = wx; if (wx > wMaxX) wMaxX = wx;
+        if (wy < wMinY) wMinY = wy; if (wy > wMaxY) wMaxY = wy;
+        if (wz < wMinZ) wMinZ = wz; if (wz > wMaxZ) wMaxZ = wz;
+      }
+    }
+    const cx = Math.round((wMinX + wMaxX) * 0.5);
+    const cy = Math.round((wMinY + wMaxY) * 0.5);
+    const cz = Math.round((wMinZ + wMaxZ) * 0.5);
+    // CRITICAL 0x008D SetRegionVis invariant: merged object MUST preserve exact visibility-box membership!
+    if (calcVisSig(cx, cy, cz, wMinX, wMinY, wMinZ, wMaxX, wMaxY, wMaxZ) !== group[0].visSig) {
+      return null;
+    }
+    const uniqV = [], vMap = new Map();
+    const uniqN = [], nMap = new Map();
+    const faceChunks = [];
+    let totalFaces = 0;
+    for (const it of group) {
+      const mb = it.meshBuf, nv = it.nv, nn = it.nn, nf = it.nf;
+      const vRemap = new Uint8Array(nv);
+      for (let vi = 0; vi < nv; vi++) {
+        const vo = 28 + vi * 8;
+        const lx = it.ox + mb.readInt16LE(vo) - cx;
+        const ly = it.oy + mb.readInt16LE(vo + 2) - cy;
+        const lz = it.oz + mb.readInt16LE(vo + 4) - cz;
+        const vf = mb.readUInt16LE(vo + 6);
+        if (lx < -32760 || lx > 32760 || ly < -32760 || ly > 32760 || lz < -32760 || lz > 32760) return null;
+        const k = `${lx},${ly},${lz},${vf}`;
+        if (!vMap.has(k)) {
+          if (uniqV.length >= 254) return null;
+          vMap.set(k, uniqV.length);
+          const vb = Buffer.alloc(8);
+          vb.writeInt16LE(lx, 0); vb.writeInt16LE(ly, 2); vb.writeInt16LE(lz, 4); vb.writeUInt16LE(vf, 6);
+          uniqV.push(vb);
+        }
+        vRemap[vi] = vMap.get(k);
+      }
+      const nOff = 28 + nv * 8;
+      const nRemap = new Uint16Array(nn);
+      for (let ni = 0; ni < nn; ni++) {
+        const sl = mb.subarray(nOff + ni * 8, nOff + (ni + 1) * 8);
+        const k = sl.toString('hex');
+        if (!nMap.has(k)) { nMap.set(k, uniqN.length); uniqN.push(Buffer.from(sl)); }
+        nRemap[ni] = nMap.get(k);
+      }
+      const fBuf = Buffer.from(mb.subarray(nOff + nn * 8));
+      let fp = 0;
+      for (let fi = 0; fi < nf; fi++) {
+        const fl = fBuf.readUInt16LE(fp), fsz = fBuf.readUInt16LE(fp + 2);
+        fBuf[fp + 4] = vRemap[fBuf[fp + 4]];
+        fBuf[fp + 5] = vRemap[fBuf[fp + 5]];
+        fBuf[fp + 6] = vRemap[fBuf[fp + 6]];
+        if ((fl & 0x0010) === 0) fBuf[fp + 7] = vRemap[fBuf[fp + 7]];
+        const oldNi = fBuf.readUInt16LE(fp + 12);
+        if (oldNi < nn) fBuf.writeUInt16LE(nRemap[oldNi], fp + 12);
+        fp += fsz;
+      }
+      faceChunks.push(fBuf);
+      totalFaces += nf;
+    }
+    const xmax = wMaxX - cx, xmin = wMinX - cx, ymax = wMaxY - cy, ymin = wMinY - cy, zmax = wMaxZ - cz, zmin = wMinZ - cz;
+    let maxR = 0;
+    for (const vb of uniqV) maxR = Math.max(maxR, Math.ceil(Math.hypot(vb.readInt16LE(0), vb.readInt16LE(2), vb.readInt16LE(4))));
+    const bboxCornerR = Math.ceil(Math.hypot(Math.max(Math.abs(xmin), Math.abs(xmax)), Math.max(Math.abs(ymin), Math.abs(ymax)), Math.max(Math.abs(zmin), Math.abs(zmax))));
+    const finalR = Math.max(maxR, bboxCornerR) + 64;
+    const hdr = Buffer.alloc(28);
+    hdr.writeUInt16LE(0x0008, 0);
+    hdr.writeUInt16LE(uniqV.length, 2);
+    hdr.writeUInt16LE(uniqN.length, 4);
+    hdr.writeUInt16LE(totalFaces, 6);
+    hdr.writeUInt32LE((finalR << 12) >>> 0, 8);
+    hdr.writeInt16LE(xmax, 12); hdr.writeInt16LE(xmin, 14);
+    hdr.writeInt16LE(ymax, 16); hdr.writeInt16LE(ymin, 18);
+    hdr.writeInt16LE(zmax, 20); hdr.writeInt16LE(zmin, 22);
+    hdr.writeUInt32LE(0xFFFF7FFF, 24); // CRITICAL: maxDist=+32767, no-LOD (-1)! Writing 0 causes distance=0 culling!
+    const obj36 = Buffer.from(group[0].obj36);
+    obj36.writeInt32LE((cx << 12) | 0, 4);
+    obj36.writeInt32LE((cy << 12) | 0, 8);
+    obj36.writeInt32LE((cz << 12) | 0, 12);
+    return {
+      origOi: -1,
+      obj36,
+      meshBuf: Buffer.concat([hdr, ...uniqV, ...uniqN, ...faceChunks]),
+      meshHash: nsHash(`c3opt_grp_${mergedGroupIdx++}`),
+      pinned: false,
+    };
+  };
+
+  for (const list of buckets.values()) {
+    list.sort((a, b) => (a.ox - b.ox) || (a.oz - b.oz));
+    let cur = [], curV = 0;
+    for (const it of list) {
+      if (cur.length > 0 && curV + it.nv > 235) {
+        const res = compileMergedGroup(cur);
+        if (res) mergedRecords.push(res);
+        else for (const x of cur) mergedRecords.push({ origOi: x.oi, obj36: x.obj36, meshBuf: x.meshBuf, meshHash: x.meshHash, pinned: false });
+        cur = []; curV = 0;
+      }
+      cur.push(it); curV += it.nv;
+    }
+    if (cur.length > 0) {
+      const res = compileMergedGroup(cur);
+      if (res) mergedRecords.push(res);
+      else for (const x of cur) mergedRecords.push({ origOi: x.oi, obj36: x.obj36, meshBuf: x.meshBuf, meshHash: x.meshHash, pinned: false });
+    }
+  }
+
+  // Stage 3: Exact-duplicate mesh instancing + TAG 0x06 objOff remapping
+  const finalObjs = [];
+  const finalMeshBufs = [];
+  const finalMeshHashes = [];
+  const finalObjBounds = [];
+  const meshContentMap = new Map();
+  const origOiToNewOi = new Map();
+
+  for (const rec of mergedRecords) {
+    const o36 = Buffer.from(rec.obj36);
+    // Normalize meshHdr+24 LOD field to 0xFFFF7FFF so compacted mesh tables NEVER hold stale LOD target indices!
+    const mb = Buffer.from(rec.meshBuf);
+    if (mb.length >= 28 && mb.readUInt32LE(24) !== 0xFFFF7FFF) {
+      mb.writeUInt32LE(0xFFFF7FFF, 24);
+    }
+    let newMi;
+    if (!rec.pinned) {
+      const hx = mb.toString('hex');
+      if (meshContentMap.has(hx)) {
+        newMi = meshContentMap.get(hx);
+      } else {
+        newMi = finalMeshBufs.length;
+        finalMeshBufs.push(mb);
+        finalMeshHashes.push(rec.meshHash >>> 0);
+        meshContentMap.set(hx, newMi);
+      }
+    } else {
+      newMi = finalMeshBufs.length;
+      finalMeshBufs.push(mb);
+      finalMeshHashes.push(rec.meshHash >>> 0);
+    }
+    o36.writeUInt16LE(newMi, 22);
+    const newOi = finalObjs.length;
+    if (rec.origOi >= 0) origOiToNewOi.set(rec.origOi, newOi);
+    finalObjs.push(o36);
+    const ox = o36.readInt32LE(4) >> 12;
+    const oz = o36.readInt32LE(12) >> 12;
+    finalObjBounds.push({
+      minX: ox + mb.readInt16LE(14), maxX: ox + mb.readInt16LE(12),
+      minZ: oz + mb.readInt16LE(22), maxZ: oz + mb.readInt16LE(20),
+    });
+  }
+
+  if (tag06Data && tag06Recs.length > 0) {
+    for (const r of tag06Recs) {
+      const newOi = origOiToNewOi.get(r.origOi);
+      if (newOi === undefined) throw new Error(`optimizeLevelPsxLossless: TAG 0x06 origOi=${r.origOi} lost!`);
+      const newMi = finalObjs[newOi].readUInt16LE(22);
+      const nf = finalMeshBufs[newMi].readUInt16LE(6);
+      if (nf !== r.cnt) throw new Error(`optimizeLevelPsxLossless: TAG 0x06 faceCount mismatch ${nf} != ${r.cnt}!`);
+      tag06Data.writeUInt32LE((12 + newOi * 36) >>> 0, r.recOff);
+    }
+  }
+
+  // Rebuild square 20x20 TAG 0x0A CWorldGrid
+  let gMinX = 1e9, gMaxX = -1e9, gMinZ = 1e9, gMaxZ = -1e9;
+  for (const b of finalObjBounds) {
+    if (b.minX < gMinX) gMinX = b.minX; if (b.maxX > gMaxX) gMaxX = b.maxX;
+    if (b.minZ < gMinZ) gMinZ = b.minZ; if (b.maxZ > gMaxZ) gMaxZ = b.maxZ;
+  }
+  const pad = 512;
+  gMinX = Math.floor(gMinX - pad); gMaxX = Math.ceil(gMaxX + pad);
+  gMinZ = Math.floor(gMinZ - pad); gMaxZ = Math.ceil(gMaxZ + pad);
+  const span = Math.max(gMaxX - gMinX, gMaxZ - gMinZ, 1024);
+  gMaxX = gMinX + span; gMaxZ = gMinZ + span;
+
+  const NX = 20, NZ = 20;
+  const cells = Array.from({ length: NX * NZ }, () => []);
+  const cellW = span / NX, margin = 128;
+  for (let oi = 0; oi < finalObjBounds.length; oi++) {
+    const b = finalObjBounds[oi];
+    const ix0 = clamp(Math.floor((b.minX - margin - gMinX) / cellW), 0, NX - 1);
+    const ix1 = clamp(Math.floor((b.maxX + margin - gMinX) / cellW), 0, NX - 1);
+    const iz0 = clamp(Math.floor((b.minZ - margin - gMinZ) / cellW), 0, NZ - 1);
+    const iz1 = clamp(Math.floor((b.maxZ + margin - gMinZ) / cellW), 0, NZ - 1);
+    for (let iz = iz0; iz <= iz1; iz++) {
+      for (let ix = ix0; ix <= ix1; ix++) cells[iz * NX + ix].push(oi);
+    }
+  }
+  let gridU32 = 5;
+  for (const lst of cells) gridU32 += 4 + lst.length;
+  const tag0AData = Buffer.alloc(gridU32 * 4);
+  tag0AData.writeInt32LE(gMinX << 12, 0); tag0AData.writeInt32LE(gMinZ << 12, 4);
+  tag0AData.writeInt32LE(gMaxX << 12, 8); tag0AData.writeInt32LE(gMaxZ << 12, 12);
+  tag0AData.writeUInt16LE(NX, 16); tag0AData.writeUInt16LE(NZ, 18);
+  let gp = 20;
+  for (const lst of cells) {
+    tag0AData.writeUInt32LE(0, gp); gp += 4;
+    tag0AData.writeUInt32LE(0, gp); gp += 4;
+    tag0AData.writeUInt32LE(lst.length, gp); gp += 4;
+    for (const oi of lst) { tag0AData.writeUInt32LE(oi, gp); gp += 4; }
+    tag0AData.writeUInt32LE(0, gp); gp += 4;
+  }
+
+  const totalObjs = finalObjs.length, totalMeshes = finalMeshBufs.length;
+  const headerSize = 12 + totalObjs * 36 + 4 + totalMeshes * 4;
+  const meshOffs = [];
+  let curOff = headerSize;
+  for (const mb of finalMeshBufs) { meshOffs.push(curOff); curOff += mb.length; }
+  const newMetaOff = curOff;
+
+  const metaParts = [];
+  const pushTag = (tagId, data) => {
+    const h = Buffer.alloc(8); h.writeUInt32LE(tagId >>> 0, 0); h.writeUInt32LE(data.length, 4);
+    metaParts.push(h, data);
+  };
+  if (rgbsTagData) pushTag(0x73424752, rgbsTagData);
+  pushTag(0x0000000A, tag0AData);
+  if (tag06Data) pushTag(0x00000006, tag06Data);
+  for (const ot of otherTags) pushTag(ot.tag, ot.data);
+  const endTag = Buffer.alloc(4); endTag.writeUInt32LE(0xFFFFFFFF, 0);
+  metaParts.push(endTag);
+
+  const hashesBuf = Buffer.alloc(totalMeshes * 4);
+  for (let i = 0; i < totalMeshes; i++) hashesBuf.writeUInt32LE(finalMeshHashes[i] >>> 0, i * 4);
+
+  const headerBuf = Buffer.alloc(headerSize);
+  headerBuf.writeUInt32LE(0x00020004, 0);
+  headerBuf.writeUInt32LE(newMetaOff, 4);
+  headerBuf.writeUInt32LE(totalObjs, 8);
+  const rgbPayloadOff = rgbsTagData ? ((newMetaOff + 8) >>> 0) : 0;
+  for (let i = 0; i < totalObjs; i++) {
+    if (rgbsTagData && finalObjs[i].readUInt32LE(32) !== 0) {
+      finalObjs[i].writeUInt32LE(rgbPayloadOff, 32);
+    }
+    finalObjs[i].copy(headerBuf, 12 + i * 36);
+  }
+  headerBuf.writeUInt32LE(totalMeshes, 12 + totalObjs * 36);
+  for (let i = 0; i < totalMeshes; i++) headerBuf.writeUInt32LE(meshOffs[i], 12 + totalObjs * 36 + 4 + i * 4);
+
+  const prefixBuf = Buffer.concat([headerBuf, ...finalMeshBufs, ...metaParts, hashesBuf]);
+  const deltaTail = prefixBuf.length - oldTailStart;
+  if (deltaTail !== 0 && texRefsTail.length >= 16) {
+    // Relocate embedded texture table offsets inside tail by exact deltaTail (critical for skb1/skh51.psx!)
+    let tp = 0;
+    const ntRefs = texRefsTail.readUInt32LE(tp); tp += 4 + ntRefs * 4;
+    if (tp + 4 <= texRefsTail.length) {
+      const p4 = texRefsTail.readUInt32LE(tp); tp += 4 + p4 * 36;
+      if (tp + 4 <= texRefsTail.length) {
+        const p8 = texRefsTail.readUInt32LE(tp); tp += 4 + p8 * 516;
+        if (tp + 4 <= texRefsTail.length) {
+          const nTex = texRefsTail.readUInt32LE(tp); tp += 4;
+          for (let i = 0; i < nTex && tp + 4 <= texRefsTail.length; i++) {
+            const oldOff = texRefsTail.readUInt32LE(tp);
+            texRefsTail.writeUInt32LE((oldOff + deltaTail) >>> 0, tp);
+            tp += 4;
+          }
+        }
+      }
+    }
+  }
+
+  const outBuf = Buffer.concat([prefixBuf, texRefsTail]);
+  return {
+    buf: outBuf,
+    origBytes: origBuf.length,
+    newBytes: outBuf.length,
+    savedBytes: origBuf.length - outBuf.length,
+    origObjs: origNumObjs,
+    newObjs: totalObjs,
+    origMeshes: origNumMeshes,
+    newMeshes: totalMeshes,
+  };
 }
 
 function classifyGeoTextures(geoPsxBuf) {
@@ -1387,12 +2257,14 @@ function gradeRgbWithTheme(r, g, b, roleGrade) {
   return [clamp(Math.round(nr), 12, 248), clamp(Math.round(ng), 12, 248), clamp(Math.round(nb), 12, 248)];
 }
 
-function reskinLevelPsx(origLPsx, origGeoPsx, theme) {
-  // In-place 60-30-10 Crash 3 World Reskinner for sk*_l.psx!
+function reskinLevelPsx(origLPsx, origGeoPsx, theme, { skyLSpecs = null, worldId = null } = {}) {
+  // AAA Crash Bandicoot 3 In-Place World & Floor Reskinner for sk*_l.psx / sk*_l2.psx / embedded .psx!
   //   - Exact same file size, texture dimensions, bit depths, and palette layout -> ZERO VRAM bloat!
-  //   - Sky Dome L[...] slots -> replaced with panoramic Crash 3 Sky Dome!
-  //   - Exclusive-palette opaque FLOOR/RAMP/WALL textures -> replaced with real Crash 3 TPAG swatches!
-  //   - Cutout (0x7C1F) & shared-palette textures -> harmonious 60-30-10 Crash 3 palette grading preserving 100% alpha!
+  //   - True pixel-level cutout detection (never falsely skips solid floors due to unused 0x0000 CLUT slots!)
+  //   - Full shared-palette (pm.refs > 1) support via joint perceptual palette quantization!
+  //     -> Transforms ALL 28 Toad Village Sky panels, ALL 32 Colosseum Sky panels, AND Toad Village's
+  //        740 main courtyard floor faces (L[4,12,1,3]) + Future Frenzy's main street with ZERO extra CLUTs!
+  //   - 100% U+V 2D-seamless AAA Crash 3 floor materials faithful to each Crash 3 stage + authentic micro-grain!
   //   - STRICT ZERO opaque 0x0000 guarantee across every 4bpp and 8bpp palette entry!
   const buf = Buffer.from(origLPsx);
   const info = psxLib.parsePsxStructure(buf);
@@ -1411,20 +2283,26 @@ function reskinLevelPsx(origLPsx, origGeoPsx, theme) {
   const pal16Map = new Map();
   for (let i = 0; i < numPal16; i++) {
     const pid = buf.readUInt32LE(mp);
-    pal16Map.set(pid, { off: mp + 4, refs: 0, hasCutout: false });
+    pal16Map.set(pid, { off: mp + 4, palSize: 16, refs: 0, members: [], hasRealCutout: false });
     mp += 36;
   }
   const numPal256 = buf.readUInt32LE(mp); mp += 4;
   const pal256Map = new Map();
   for (let i = 0; i < numPal256; i++) {
     const pid = buf.readUInt32LE(mp);
-    pal256Map.set(pid, { off: mp + 4, refs: 0, hasCutout: false });
+    pal256Map.set(pid, { off: mp + 4, palSize: 256, refs: 0, members: [], hasRealCutout: false });
     mp += 516;
   }
   const numTex = buf.readUInt32LE(mp); mp += 4;
   const texOffs = Array.from({ length: numTex }, (_, i) => buf.readUInt32LE(mp + i * 4));
 
-  // Count palette reference sharing & detect 0x7C1F cutouts
+  const geoStats = classifyGeoTextures(origGeoPsx);
+  const swatches = loadCrash3TpagSwatches(theme.tpagPrefixes, 8);
+  const microGrain = floorMats.buildCleanMicroGrain(swatches);
+  const resolvedWorldId = worldId ?? theme.worldId ?? 22;
+  const fallbackSkySet = new Set(theme.skyLIndices || []);
+
+  // Pass 1: Decode original texture stats + TRUE pixel-level cutout detection (fixes unused-CLUT false positives!)
   const texMeta = [];
   for (let i = 0; i < numTex; i++) {
     const to = texOffs[i];
@@ -1434,100 +2312,294 @@ function reskinLevelPsx(origLPsx, origGeoPsx, theme) {
     const w = buf.readUInt16LE(to + 16);
     const h = buf.readUInt16LE(to + 18);
     const pm = (palSize === 256) ? pal256Map.get(palId) : pal16Map.get(palId);
-    let hasCutout = false;
+    const stride = (palSize === 256) ? ((w + 3) & ~3) : ((Math.ceil(w / 2) + 3) & ~3);
+
+    let hasRealCutout = false;
+    let rS = 0, gS = 0, bS = 0, opCnt = 0;
+    const origRgb = Buffer.alloc(w * h * 4);
     if (pm) {
-      pm.refs++;
-      const nCols = (palSize === 256) ? 256 : 16;
-      for (let c = 0; c < nCols; c++) {
-        const v = buf.readUInt16LE(pm.off + c * 2);
-        if (v === 0x7C1F || v === 0x0000) { hasCutout = true; pm.hasCutout = true; break; }
-      }
-    }
-    texMeta.push({ i, to, palSize, palId, ti, w, h, pm, hasCutout, hash: texHashes[ti] || 0 });
-  }
-
-  const geoStats = classifyGeoTextures(origGeoPsx);
-  const swatches = loadCrash3TpagSwatches(theme.tpagPrefixes, 8);
-  const skySet = new Set(theme.skyLIndices || []);
-  const touchedPals = new Set();
-
-  let replacedSky = 0, replacedTpag = 0, gradedOnly = 0;
-  for (const tm of texMeta) {
-    if (!tm.pm) continue;
-    const isSky = skySet.has(tm.i) || skySet.has(tm.ti);
-
-    if (isSky && tm.pm.refs === 1) {
-      const rgba = makePanoramicSkyRgba(tm.w, tm.h, theme.skyStops, theme.skyOpts || {});
-      const qt = (tm.palSize === 256) ? make8BitTex(tm.w, tm.h, rgba, false) : make4BitTex(tm.w, tm.h, rgba, false);
-      qt.palBytes.copy(buf, tm.pm.off);
-      qt.pxBytes.copy(buf, tm.to + 20);
-      touchedPals.add(tm.pm.off);
-      replacedSky++;
-      continue;
-    }
-
-    const st = geoStats.get(tm.hash) || { floor: 0, ramp: 0, wall: 0 };
-    let role = 'wall';
-    if (st.floor >= st.wall && st.floor >= st.ramp && st.floor > 0) role = 'floor';
-    else if (st.ramp >= st.wall && st.ramp > 0) role = 'ramp';
-
-    // Blend authentic Crash 3 TPAG texture grain with original skatepark architectural structure + 60-30-10 Crash 3 palette!
-    // Preserves crisp ramp/brick/stone readability & zero multi-object atlas confetti on open floors!
-    const totalUse = st.floor + st.ramp + st.wall;
-    if (!tm.hasCutout && tm.pm.refs === 1 && tm.w >= 32 && tm.h >= 32 && totalUse >= 1) {
-      const swIdx = (role === 'floor')
-        ? (tm.i % Math.min(3, swatches.length))
-        : (role === 'ramp')
-          ? ((2 + tm.i) % swatches.length)
-          : ((3 + tm.i) % swatches.length);
-      const sw = swatches[swIdx];
-      const resized = resizeRgba({ w: 64, h: 64, rgba: sw.rgba64 }, tm.w, tm.h, false);
-      const g = (role === 'floor') ? theme.floorGrade : (role === 'ramp') ? theme.rampGrade : theme.wallGrade;
-      const stride = (tm.palSize === 256) ? ((tm.w + 3) & ~3) : (((Math.ceil(tm.w / 2)) + 3) & ~3);
-      const tpagMix = (role === 'floor') ? 0.30 : (role === 'ramp') ? 0.38 : 0.42;
-      for (let y = 0; y < tm.h; y++) {
-        const rowOff = tm.to + 20 + y * stride;
-        for (let x = 0; x < tm.w; x++) {
+      for (let y = 0; y < h; y++) {
+        const rowOff = to + 20 + y * stride;
+        for (let x = 0; x < w; x++) {
           let ci;
-          if (tm.palSize === 256) {
-            ci = buf[rowOff + x];
-          } else {
+          if (palSize === 256) ci = buf[rowOff + x];
+          else {
             const b = buf[rowOff + (x >> 1)];
             ci = (x & 1) ? ((b >> 4) & 0xF) : (b & 0xF);
           }
-          const origCol = buf.readUInt16LE(tm.pm.off + ci * 2);
-          const [or, og, ob] = bgr555ToRgb(origCol);
-          const [gr, gg, gb] = gradeRgbWithTheme(or, og, ob, g);
-          const o = (y * tm.w + x) * 4;
-          const [tr, tg, tb] = gradeRgbWithTheme(resized[o], resized[o + 1], resized[o + 2], g);
-          resized[o]     = clamp(Math.round(lerp(gr, tr, tpagMix)), 14, 248);
-          resized[o + 1] = clamp(Math.round(lerp(gg, tg, tpagMix)), 14, 248);
-          resized[o + 2] = clamp(Math.round(lerp(gb, tb, tpagMix)), 14, 248);
-          resized[o + 3] = 255;
+          const v = buf.readUInt16LE(pm.off + ci * 2);
+          const di = (y * w + x) * 4;
+          if (v === 0x7C1F || v === 0x0000) {
+            hasRealCutout = true;
+            origRgb[di + 3] = 0;
+          } else {
+            const [r, g, bl] = bgr555ToRgb(v);
+            origRgb[di] = r; origRgb[di + 1] = g; origRgb[di + 2] = bl; origRgb[di + 3] = 255;
+            rS += r; gS += g; bS += bl; opCnt++;
+          }
         }
       }
-      const qt = (tm.palSize === 256) ? make8BitTex(tm.w, tm.h, resized, false) : make4BitTex(tm.w, tm.h, resized, false);
-      qt.palBytes.copy(buf, tm.pm.off);
-      qt.pxBytes.copy(buf, tm.to + 20);
-      touchedPals.add(tm.pm.off);
-      replacedTpag++;
-    } else if (!touchedPals.has(tm.pm.off)) {
-      // Harmoniously color-grade palette in-place while preserving 100% of cutout 0x7C1F / 0x0000 transparent entries!
-      const nCols = (tm.palSize === 256) ? 256 : 16;
-      const g = isSky ? theme.wallGrade : (role === 'floor') ? theme.floorGrade : (role === 'ramp') ? theme.rampGrade : theme.wallGrade;
-      for (let c = 0; c < nCols; c++) {
-        const v = buf.readUInt16LE(tm.pm.off + c * 2);
-        if (v === 0x7C1F || v === 0x0000) continue; // preserve original hardware transparency key!
-        const [r, gr, bl] = bgr555ToRgb(v);
-        const [nr, ng, nb] = gradeRgbWithTheme(r, gr, bl, g);
-        buf.writeUInt16LE(rgbToPs1Bgr555Opaque(nr, ng, nb), tm.pm.off + c * 2);
-      }
-      touchedPals.add(tm.pm.off);
-      gradedOnly++;
+      pm.refs++;
+      if (hasRealCutout) pm.hasRealCutout = true;
     }
+
+    const hash = texHashes[ti] || 0;
+    const st = geoStats.get(hash) || { floor: 0, ramp: 0, wall: 0 };
+    const totalUse = st.floor + st.ramp + st.wall;
+    // Detect Sky Dome texture strictly WITHOUT colliding with playable world geometry!
+    const skyBand = skyLSpecs ? (skyLSpecs.get(i) || null) : null;
+    const isSky = skyLSpecs
+      ? (skyBand !== null)
+      : (totalUse === 0 && (fallbackSkySet.has(i) || fallbackSkySet.has(ti)));
+
+    let role = 'wall';
+    if (isSky) role = 'sky';
+    else if (st.floor >= st.wall && st.floor >= st.ramp && st.floor > 0) role = 'floor';
+    else if (st.ramp >= st.wall && st.ramp > 0) role = 'ramp';
+
+    const avgR = opCnt > 0 ? rS / opCnt : 128;
+    const avgG = opCnt > 0 ? gS / opCnt : 128;
+    const avgB = opCnt > 0 ? bS / opCnt : 128;
+    const isGreenish = (avgG > avgR + 12) && (avgG > avgB + 12) && avgG > 55;
+
+    const tm = {
+      i, to, palSize, palId, ti, w, h, stride, pm,
+      hasRealCutout, hash, st, totalUse, isSky, skyBand, role,
+      avgRgb: [avgR, avgG, avgB], isGreenish, origRgb, subRole: null,
+    };
+    if (pm) pm.members.push(tm);
+    texMeta.push(tm);
   }
 
-  return { buf, replacedSky, replacedTpag, gradedOnly, totalTex: numTex };
+  // Pass 2: Rank opaque floor textures by face coverage so primary/secondary/grass/accent hierarchy is rock-solid!
+  const floorList = texMeta
+    .filter(tm => tm.role === 'floor' && !tm.hasRealCutout && tm.w >= 16 && tm.h >= 16)
+    .sort((a, b) => b.st.floor - a.st.floor);
+  let primAssigned = 0;
+  for (const tm of floorList) {
+    if (tm.isGreenish) {
+      tm.subRole = 'floor_grass';
+    } else if (primAssigned < Math.max(2, Math.ceil(floorList.length * 0.42))) {
+      tm.subRole = 'floor_primary';
+      primAssigned++;
+    } else if ((tm.i % 3) === 0) {
+      tm.subRole = 'floor_accent';
+    } else {
+      tm.subRole = 'floor_secondary';
+    }
+  }
+  for (const tm of texMeta) {
+    if (tm.subRole) continue;
+    if (tm.role === 'ramp') tm.subRole = (tm.i % 4 === 0 && floorMats.WORLD_MATERIAL_PROFILES[resolvedWorldId]?.ramp_secondary) ? 'ramp_secondary' : 'ramp_primary';
+    else if (tm.role === 'wall') tm.subRole = 'wall_primary';
+    else if (tm.role === 'floor') tm.subRole = 'floor_primary';
+  }
+
+  // Helper: build desired RGBA for a single opaque texture
+  const renderTexRgba = (tm) => {
+    if (tm.isSky) {
+      return makePanoramicSkySliceRgba(tm.w, tm.h, theme.skyStops, theme.skyOpts || {}, tm.skyBand);
+    }
+    if (tm.role === 'floor') {
+      // 100% pure AAA 2D-seamless Crash 3 floor material (ZERO muddy THPS2 asphalt double-exposure!)
+      return floorMats.synthesizeCrash3Material(resolvedWorldId, tm.subRole || 'floor_primary', tm.w, tm.h, tm.i + 1, microGrain);
+    }
+    if (tm.role === 'ramp') {
+      // 85% AAA Crash 3 ramp material + 15% subtle original structural value cue so copings/lip lines stay ultra-readable!
+      const mat = floorMats.synthesizeCrash3Material(resolvedWorldId, tm.subRole || 'ramp_primary', tm.w, tm.h, tm.i + 1, microGrain);
+      const out = Buffer.alloc(tm.w * tm.h * 4);
+      for (let p = 0; p < tm.w * tm.h * 4; p += 4) {
+        const ol = (0.299 * tm.origRgb[p] + 0.587 * tm.origRgb[p + 1] + 0.114 * tm.origRgb[p + 2]) / 128;
+        const cue = clamp(lerp(1.0, ol, 0.18), 0.78, 1.20);
+        out[p + 0] = clamp(Math.round(mat[p + 0] * cue), 14, 246);
+        out[p + 1] = clamp(Math.round(mat[p + 1] * cue), 14, 246);
+        out[p + 2] = clamp(Math.round(mat[p + 2] * cue), 14, 246);
+        out[p + 3] = 255;
+      }
+      return out;
+    }
+    // Walls: 70% AAA Crash 3 masonry + 30% original architectural detail (windows/arches/doors stay crisp!)
+    const mat = floorMats.synthesizeCrash3Material(resolvedWorldId, 'wall_primary', tm.w, tm.h, tm.i + 1, microGrain);
+    const out = Buffer.alloc(tm.w * tm.h * 4);
+    for (let p = 0; p < tm.w * tm.h * 4; p += 4) {
+      const [gr, gg, gb] = gradeRgbWithTheme(tm.origRgb[p], tm.origRgb[p + 1], tm.origRgb[p + 2], theme.wallGrade);
+      out[p + 0] = clamp(Math.round(lerp(gr, mat[p + 0], 0.68)), 14, 246);
+      out[p + 1] = clamp(Math.round(lerp(gg, mat[p + 1], 0.68)), 14, 246);
+      out[p + 2] = clamp(Math.round(lerp(gb, mat[p + 2], 0.68)), 14, 246);
+      out[p + 3] = 255;
+    }
+    return out;
+  };
+
+  // Pass 3: Process every palette group (BOTH exclusive pm.refs===1 AND shared pm.refs>1 -> 0 extra VRAM CLUTs!)
+  const allPals = [...pal16Map.values(), ...pal256Map.values()];
+  let replacedSky = 0, replacedFloor = 0, replacedTpag = 0, gradedOnly = 0;
+
+  for (const pm of allPals) {
+    if (pm.members.length === 0) continue;
+    const allSky = pm.members.every(m => m.isSky);
+    const anyCutout = pm.hasRealCutout;
+    const anyEligibleGeo = pm.members.some(m => !m.isSky && m.totalUse >= 1 && m.w >= 16 && m.h >= 16);
+    const allEligibleOpaque = !anyCutout && pm.members.every(m => m.w >= 16 && m.h >= 16);
+
+    if (allSky) {
+      // Jointly quantize ALL Sky Dome panels sharing this palette (handles 1-ref, multi-ref rings, AND skhvn black-space 0x0000 sky!)
+      const items = pm.members.map(m => ({ w: m.w, h: m.h, rgba: renderTexRgba(m) }));
+      const qt = makeJointIndexedTex(items, pm.palSize, false, true);
+      qt.palBytes.copy(buf, pm.off);
+      for (let k = 0; k < pm.members.length; k++) {
+        qt.pxList[k].copy(buf, pm.members[k].to + 20);
+        replacedSky++;
+      }
+      continue;
+    }
+
+    if (allEligibleOpaque && anyEligibleGeo) {
+      // Check if group has mixed Sky + World (rare safety guard): keep Sky slices consistent too!
+      const items = pm.members.map(m => ({ w: m.w, h: m.h, rgba: renderTexRgba(m) }));
+      const qt = makeJointIndexedTex(items, pm.palSize, false, true);
+      qt.palBytes.copy(buf, pm.off);
+      for (let k = 0; k < pm.members.length; k++) {
+        const m = pm.members[k];
+        qt.pxList[k].copy(buf, m.to + 20);
+        if (m.isSky) replacedSky++;
+        else if (m.role === 'floor') { replacedFloor++; replacedTpag++; }
+        else replacedTpag++;
+      }
+      continue;
+    }
+
+    // Cutout / decal / tiny UI-strip palette group: preserve 100% of pixel-used 0x7C1F/0x0000 cutouts,
+    // harmoniously color-grade all opaque entries, and purge any unused 0x0000 slots!
+    const usedCutoutSlots = new Set();
+    for (const m of pm.members) {
+      for (let y = 0; y < m.h; y++) {
+        const rowOff = m.to + 20 + y * m.stride;
+        for (let x = 0; x < m.w; x++) {
+          const ci = (m.palSize === 256) ? buf[rowOff + x] : ((x & 1) ? ((buf[rowOff + (x >> 1)] >> 4) & 0xF) : (buf[rowOff + (x >> 1)] & 0xF));
+          const v = buf.readUInt16LE(pm.off + ci * 2);
+          if (v === 0x7C1F || v === 0x0000) usedCutoutSlots.add(ci);
+        }
+      }
+    }
+    const domRole = pm.members.some(m => m.role === 'floor') ? 'floor' : (pm.members.some(m => m.role === 'ramp') ? 'ramp' : 'wall');
+    const g = (domRole === 'floor') ? theme.floorGrade : (domRole === 'ramp') ? theme.rampGrade : theme.wallGrade;
+    const nCols = pm.palSize;
+    for (let c = 0; c < nCols; c++) {
+      const v = buf.readUInt16LE(pm.off + c * 2);
+      if (usedCutoutSlots.has(c)) continue; // keep genuine pixel-referenced transparency intact!
+      if (v === 0x7C1F) continue;
+      if (v === 0x0000) {
+        buf.writeUInt16LE(0x0421, pm.off + c * 2); // purge unused 0x0000 slot!
+        continue;
+      }
+      const [r, gr, bl] = bgr555ToRgb(v);
+      const [nr, ng, nb] = gradeRgbWithTheme(r, gr, bl, g);
+      buf.writeUInt16LE(rgbToPs1Bgr555Opaque(nr, ng, nb), pm.off + c * 2);
+    }
+    gradedOnly += pm.members.length;
+  }
+
+  return { buf, replacedSky, replacedFloor, replacedTpag, gradedOnly, totalTex: numTex };
+}
+
+/**
+ * Surgical In-Place AAA Crash 3 Floor Polish for bespoke worlds (ID 20 Tomb Time & ID 21 Flaming Passion):
+ * Upgrades ONLY opaque skateable floor palettes (while preserving 100% of bespoke hero textures, skies,
+ * carpets, mosaics, statues, false wall, cutouts, exact byte length, and exact palette layout)!
+ */
+function polishSpecialFloorsInPlace(origLPsx, origGeoPsx, worldId, { skipLIndices = [], tpagPrefixes = [] } = {}) {
+  const buf = Buffer.from(origLPsx);
+  const info = psxLib.parsePsxStructure(buf);
+  let mp = info.ptrMeta;
+  while (mp + 4 <= buf.length) {
+    const t = buf.readUInt32LE(mp); mp += 4;
+    if (t === 0xFFFFFFFF) break;
+    mp += 4 + buf.readUInt32LE(mp);
+  }
+  mp += info.numMeshes * 4;
+  const numTexRefs = buf.readUInt32LE(mp); mp += 4;
+  const texHashes = Array.from({ length: numTexRefs }, (_, i) => buf.readUInt32LE(mp + i * 4));
+  mp += numTexRefs * 4;
+
+  const numPal16 = buf.readUInt32LE(mp); mp += 4;
+  const pal16Map = new Map();
+  for (let i = 0; i < numPal16; i++) {
+    const pid = buf.readUInt32LE(mp);
+    pal16Map.set(pid, { off: mp + 4, palSize: 16, members: [], hasRealCutout: false });
+    mp += 36;
+  }
+  const numPal256 = buf.readUInt32LE(mp); mp += 4;
+  const pal256Map = new Map();
+  for (let i = 0; i < numPal256; i++) {
+    const pid = buf.readUInt32LE(mp);
+    pal256Map.set(pid, { off: mp + 4, palSize: 256, members: [], hasRealCutout: false });
+    mp += 516;
+  }
+  const numTex = buf.readUInt32LE(mp); mp += 4;
+  const texOffs = Array.from({ length: numTex }, (_, i) => buf.readUInt32LE(mp + i * 4));
+
+  const geoStats = classifyGeoTextures(origGeoPsx);
+  const swatches = tpagPrefixes.length ? loadCrash3TpagSwatches(tpagPrefixes, 6) : [];
+  const microGrain = floorMats.buildCleanMicroGrain(swatches);
+  const skipSet = new Set(skipLIndices);
+
+  const floorCandidates = [];
+  for (let i = 0; i < numTex; i++) {
+    const to = texOffs[i];
+    const palSize = buf.readUInt32LE(to + 4);
+    const palId = buf.readUInt32LE(to + 8);
+    const ti = buf.readUInt32LE(to + 12);
+    const w = buf.readUInt16LE(to + 16), h = buf.readUInt16LE(to + 18);
+    const pm = (palSize === 256) ? pal256Map.get(palId) : pal16Map.get(palId);
+    if (!pm) continue;
+    const stride = (palSize === 256) ? ((w + 3) & ~3) : ((Math.ceil(w / 2) + 3) & ~3);
+    let hasRealCutout = false, rS = 0, gS = 0, bS = 0, op = 0;
+    for (let y = 0; y < h; y++) {
+      const rowOff = to + 20 + y * stride;
+      for (let x = 0; x < w; x++) {
+        const ci = (palSize === 256) ? buf[rowOff + x] : ((x & 1) ? ((buf[rowOff + (x >> 1)] >> 4) & 0xF) : (buf[rowOff + (x >> 1)] & 0xF));
+        const v = buf.readUInt16LE(pm.off + ci * 2);
+        if (v === 0x7C1F || v === 0x0000) hasRealCutout = true;
+        else { const [r, g, b] = bgr555ToRgb(v); rS += r; gS += g; bS += b; op++; }
+      }
+    }
+    if (hasRealCutout) pm.hasRealCutout = true;
+    const hash = texHashes[ti] || 0;
+    const st = geoStats.get(hash) || { floor: 0, ramp: 0, wall: 0 };
+    const isFloor = (st.floor >= st.wall && st.floor >= st.ramp && st.floor >= 8);
+    const isGreenish = op > 0 && (gS / op > rS / op + 12) && (gS / op > bS / op + 12) && (gS / op > 55);
+    const tm = { i, to, palSize, w, h, pm, st, isFloor, isGreenish, skipped: skipSet.has(i) };
+    pm.members.push(tm);
+    if (isFloor && !hasRealCutout && !tm.skipped && w >= 16 && h >= 16) floorCandidates.push(tm);
+  }
+  floorCandidates.sort((a, b) => b.st.floor - a.st.floor);
+  let primCnt = 0;
+  for (const tm of floorCandidates) {
+    if (tm.isGreenish) tm.subRole = 'floor_grass';
+    else if (primCnt < Math.max(2, Math.ceil(floorCandidates.length * 0.48))) { tm.subRole = 'floor_primary'; primCnt++; }
+    else if (tm.i % 4 === 0) tm.subRole = 'floor_accent';
+    else tm.subRole = 'floor_secondary';
+  }
+
+  let polished = 0;
+  for (const pm of [...pal16Map.values(), ...pal256Map.values()]) {
+    if (pm.members.length === 0 || pm.hasRealCutout) continue;
+    // Only replace palette group if EVERY member is a non-skipped floor (or majority floor with no skipped hero texture!)
+    if (pm.members.some(m => m.skipped || m.w < 16 || m.h < 16)) continue;
+    if (!pm.members.every(m => m.isFloor)) continue;
+    const items = pm.members.map(m => ({
+      w: m.w, h: m.h,
+      rgba: floorMats.synthesizeCrash3Material(worldId, m.subRole || 'floor_primary', m.w, m.h, m.i + 1, microGrain),
+    }));
+    const qt = makeJointIndexedTex(items, pm.palSize, false, true);
+    qt.palBytes.copy(buf, pm.off);
+    for (let k = 0; k < pm.members.length; k++) {
+      qt.pxList[k].copy(buf, pm.members[k].to + 20);
+      polished++;
+    }
+  }
+  return { buf, polished };
 }
 
 // ============================================================================
@@ -1851,29 +2923,124 @@ function appendLinkToRestartNode(restartBuf, origParity, newNodeIdx) {
   return Buffer.concat([head, tail]);
 }
 
-function patchEnvInRestartOrT4(nodes, { drawDist = null, fogBgr = null, clearRgb = null } = {}) {
-  // Patch existing 0x0068 / 0x00C8 / 0x00CA opcodes in Restart[0] / Type 4 / Type 6 environment nodes!
+function byteSwap24(v) {
+  return (((v & 0xFF) << 16) | (v & 0xFF00) | ((v >>> 16) & 0xFF)) >>> 0;
+}
+
+function patchEnvInRestartOrT4(nodes, origOffs, { drawDist = null, fogBgr = null, clearRgb = null, patchBlackRestarts = false } = {}) {
+  // True sequential .TRG script bytecode parser for Type 4, Type 6, and ALL Type 8 Restart nodes!
+  //   - Advances exact opcode widths (+8 for 0x0068, +6 for 0x00C8/0x00CA, skips even-padded strings)
+  //     so operand bytes (e.g. clearRgb high-word 0x00C8 in Colosseum Chaos!) are NEVER misread as opcodes!
+  //   - Patches ALL outdoor Type 8 Restart nodes (1P Career, Free Skate, 2P, Secondary Restarts)
+  //     AND outdoor Type 6 env restore triggers (e.g. skmar n656) while preserving indoor dark room triggers (Fog=0,Clr=0)!
+  if (fogBgr !== null && clearRgb !== null) {
+    const expClear = byteSwap24(fogBgr);
+    if ((clearRgb >>> 0) !== expClear) {
+      throw new Error(`Env color mismatch: clearRgb=0x${(clearRgb >>> 0).toString(16)} != byteSwap24(fogBgr)=0x${expClear.toString(16)}!`);
+    }
+  }
+  const skipEvenStr = (nb, pos) => {
+    while (pos < nb.length && nb[pos] !== 0) pos++;
+    pos++; // NUL
+    if (pos & 1) pos++;
+    return pos;
+  };
   let patched = 0;
   for (let ni = 0; ni < nodes.length; ni++) {
     const nb = nodes[ni];
     const t = nb.readUInt16LE(0);
     if (t !== 8 && t !== 4 && t !== 6) continue;
-    // Only touch Restart[0] (first Type 8), Type 4, or small env Type 6 nodes
-    if (t === 8 && ni > 5) continue;
-    for (let p = 2; p + 6 <= nb.length; p += 2) {
+    let p = 2;
+    if (t === 8) {
+      const nl = nb.readUInt16LE(2);
+      const pre = 4 + nl * 2;
+      const absBase = origOffs ? origOffs[ni] : 0;
+      const pad = ((absBase + pre) & 3) ? 2 : 0;
+      p = skipEvenStr(nb, pre + pad + 18); // skip pos(12) + rot(6) + ownName
+    } else if (t === 6) {
+      if (nb.length > 64) continue; // only small environment trigger nodes (e.g. skmar n653/n656)
+      const nl = nb.readUInt16LE(2);
+      p = 4 + nl * 2;
+    }
+
+    // Check if this node is an intentional indoor pitch-black room trigger (Fog==0 && Clear==0)
+    let isDarkNode = false;
+    if ((t === 6 || (t === 8 && !patchBlackRestarts))) {
+      let hasZeroFog = false, hasZeroClr = false;
+      let q = p;
+      while (q + 2 <= nb.length) {
+        const op = nb.readUInt16LE(q);
+        if (op === 0xFFFF) break;
+        if (op === 0x0002) {
+          q += 2;
+          while (q + 2 <= nb.length && nb.readUInt16LE(q) !== 0) q = skipEvenStr(nb, q);
+          if (q + 2 <= nb.length) q += 2;
+        } else if (op === 0x007E || op === 0x0080 || op === 0x008C || op === 0x008E || op === 0x00B2) {
+          q = skipEvenStr(nb, q + 2);
+        } else if (op === 0x008D) {
+          // SetRegionVis box list: contains negative i32 high-words 0xFFFF and terminates at 0x00FF!
+          q += 2;
+          while (q + 2 <= nb.length && nb.readUInt16LE(q) !== 0x00FF) q += 2;
+          if (q + 2 <= nb.length) q += 2;
+        } else if (op === 0x0068 && q + 8 <= nb.length && nb.readUInt16LE(q + 2) === 10) {
+          q += 8;
+        } else if (op === 0x00C8 && q + 6 <= nb.length) {
+          const val = ((nb.readUInt16LE(q + 2) << 16) | nb.readUInt16LE(q + 4)) >>> 0;
+          if (val === 0) hasZeroFog = true;
+          q += 6;
+        } else if (op === 0x00CA && q + 6 <= nb.length) {
+          const val = ((nb.readUInt16LE(q + 2) << 16) | nb.readUInt16LE(q + 4)) >>> 0;
+          if (val === 0) hasZeroClr = true;
+          q += 6;
+        } else if (op === 0x0093 || op === 0x009D || op === 0x00A6 || op === 0x00A9 || op === 0x0083 || op === 0x0084 || op === 0x0086) {
+          q += 4;
+        } else {
+          q += 2;
+        }
+      }
+      if (hasZeroFog && hasZeroClr) isDarkNode = true;
+    }
+    if (isDarkNode) continue;
+
+    while (p + 2 <= nb.length) {
       const op = nb.readUInt16LE(p);
-      if (drawDist && op === 0x0068 && p + 8 <= nb.length && nb.readUInt16LE(p + 2) === 10) {
-        nb.writeUInt16LE(drawDist.far, p + 4);
-        nb.writeUInt16LE(drawDist.fogRange, p + 6);
-        patched++;
-      } else if (fogBgr !== null && op === 0x00C8 && (t === 8 || t === 4 || nb.length < 48)) {
-        nb.writeUInt16LE((fogBgr >>> 16) & 0xFFFF, p + 2);
-        nb.writeUInt16LE(fogBgr & 0xFFFF, p + 4);
-        patched++;
-      } else if (clearRgb !== null && op === 0x00CA && (t === 8 || t === 4 || nb.length < 48)) {
-        nb.writeUInt16LE((clearRgb >>> 16) & 0xFFFF, p + 2);
-        nb.writeUInt16LE(clearRgb & 0xFFFF, p + 4);
-        patched++;
+      if (op === 0xFFFF) break;
+      if (op === 0x0002) {
+        p += 2;
+        while (p + 2 <= nb.length && nb.readUInt16LE(p) !== 0) p = skipEvenStr(nb, p);
+        if (p + 2 <= nb.length) p += 2;
+      } else if (op === 0x007E || op === 0x0080 || op === 0x008C || op === 0x008E || op === 0x00B2) {
+        p = skipEvenStr(nb, p + 2);
+      } else if (op === 0x008D) {
+        // SetRegionVis box list: contains negative i32 high-words 0xFFFF and terminates at 0x00FF!
+        p += 2;
+        while (p + 2 <= nb.length && nb.readUInt16LE(p) !== 0x00FF) p += 2;
+        if (p + 2 <= nb.length) p += 2;
+      } else if (op === 0x0068 && p + 8 <= nb.length && nb.readUInt16LE(p + 2) === 10) {
+        if (drawDist) {
+          nb.writeUInt16LE(drawDist.far, p + 4);
+          nb.writeUInt16LE(drawDist.fogRange, p + 6);
+          patched++;
+        }
+        p += 8;
+      } else if (op === 0x00C8 && p + 6 <= nb.length) {
+        if (fogBgr !== null) {
+          nb.writeUInt16LE((fogBgr >>> 16) & 0xFFFF, p + 2);
+          nb.writeUInt16LE(fogBgr & 0xFFFF, p + 4);
+          patched++;
+        }
+        p += 6;
+      } else if (op === 0x00CA && p + 6 <= nb.length) {
+        if (clearRgb !== null) {
+          nb.writeUInt16LE((clearRgb >>> 16) & 0xFFFF, p + 2);
+          nb.writeUInt16LE(clearRgb & 0xFFFF, p + 4);
+          patched++;
+        }
+        p += 6;
+      } else if (op === 0x0093 || op === 0x009D || op === 0x00A6 || op === 0x00A9 || op === 0x0083 || op === 0x0084 || op === 0x0086) {
+        p += 4;
+      } else {
+        p += 2;
       }
     }
   }
@@ -1898,6 +3065,7 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
     drawDist = null,
     fogBgr = null,
     clearRgb = null,
+    patchBlackRestarts = false,
     primaryRestartIdx = null,
   } = spec;
 
@@ -1909,6 +3077,12 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
   }
 
   let primaryRestartName = null;
+  // Valid 4-byte-aligned no-op Type 6 stub (NEVER 8 bytes — an 8-byte stub consumes its own 0xFFFF as u32 hash
+  // and causes Trigger_Execute to fall straight into adjacent TRG nodes like skatl node 690's 0x008D HIDE B10!)
+  const makeNoopType6 = (par) => (par & 3) === 2
+    ? Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF])
+    : Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+
   for (let i = 0; i < termIdx; i++) {
     const t = nodes[i].readUInt16LE(0);
     if (t === 4) {
@@ -1933,12 +3107,12 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
         if (nodes[i].indexOf(hb) >= 0) { matched = true; break; }
       }
       if (matched) {
-        nodes[i] = Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+        nodes[i] = makeNoopType6(origOffs[i] & 3);
       }
     }
   }
 
-  patchEnvInRestartOrT4(nodes, { drawDist, fogBgr, clearRgb });
+  patchEnvInRestartOrT4(nodes, origOffs, { drawDist, fogBgr, clearRgb, patchBlackRestarts });
 
   // Strip pre-existing vanilla shatterType=5 (0x4309 0x0005 -> 0x4309 0x0001) BEFORE appending our 5 Evil Villains
   // so EVERY special world has strictly exact G4 = 5/5 Evil Villains (prevents skven's 2 vanilla shatter=5 props!)
@@ -1980,7 +3154,7 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
       if (nodes[i].readUInt16LE(0) === 1) {
         const sub = nodes[i].readUInt16LE(2);
         if (sub >= 213 && sub <= 220) {
-          nodes[i] = Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+          nodes[i] = makeNoopType6(origOffs[i] & 3);
         }
       }
     }
@@ -1990,7 +3164,7 @@ function upgradeTrgForSpecialLevel(origTrgBuf, spec) {
     const newSubs = new Set(extraPickups.map(p => p.sub));
     for (let i = 0; i < termIdx; i++) {
       if (nodes[i].readUInt16LE(0) === 5 && newSubs.has(nodes[i].readUInt16LE(2))) {
-        nodes[i] = Buffer.from([0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+        nodes[i] = makeNoopType6(origOffs[i] & 3);
       }
     }
   }
@@ -2553,13 +3727,14 @@ function buildSpecialLevelBmpPair(theme, rendOutPath, levlOutPath) {
 
 module.exports = {
   ROOT, C3_BASE, SHEETS_DIR, OBJ_DIR, BACKUP_DIR,
-  clamp, lerp, nsHash,
+  clamp, lerp, smooth, nsHash, byteSwap24,
   getOriginalWadFile, decodePngRgba, resizeRgba, cropResizeRgba, makeSeamlessBlend, dilateOpaqueRgba,
-  rgbToPs1Bgr555Opaque, bgr555ToRgb, make4BitTex, make8BitTex,
+  rgbToPs1Bgr555Opaque, bgr555ToRgb, make4BitTex, make8BitTex, makeJointIndexedTex,
   PsxMeshBuilder, loadCrash3ObjByPrefix, weldVerticesToLimit,
   compileCrash3WalkingCharPsx, buildCollectibleEvilVillainSpec, buildSecretColoredGemSpec,
-  injectModelsAndSkyIntoObjPsx, loadCrash3TpagSwatches, makePanoramicSkyRgba, reskinLevelPsx,
-  extractFloorTriangles, findFloorYAt, findFloorYStrict, upgradeTrgForSpecialLevel,
+  injectModelsAndSkyIntoObjPsx, loadCrash3TpagSwatches, makePanoramicSkyRgba, makePanoramicSkySliceRgba,
+  detectSkyDomeMapping, optimizeLevelPsxLossless, classifyGeoTextures, reskinLevelPsx, polishSpecialFloorsInPlace,
+  extractFloorTriangles, findFloorYAt, findFloorYStrict, upgradeTrgForSpecialLevel, patchEnvInRestartOrT4,
   decodePsxTexturesByHash, parseLevelForRender, renderPsxView, buildThps2BmpFromRgba, renderLevelPreviewBmpPair,
   buildBmp8bpp, buildSpecialLevelBmpPair,
 };

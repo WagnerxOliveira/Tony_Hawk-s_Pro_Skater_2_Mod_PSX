@@ -36,8 +36,10 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'mod_egypt_level',
     musicTrack: 12, // Sn0iM (Tomb Time Egypt)
     rendBmp: 't1rend09.bmp', levlBmp: 't1levl09.bmp',
-    primBufDelta: -52000, primBufDelta2P: -40000,
+    primBufDelta: -24000, primBufDelta2P: -32000,
     keepL2: true, keepO2: true,
+    env: { fogBgr: 0x006C9CC4, clearRgb: 0x00C49C6C, drawDist: { far: 15000, fogRange: 2048 } },
+    skipFloorLIndices: [6, 12, 28, 55, 64, 68, 97, 101],
     g6Trick: '50-50',
     gapBase: 4300,
     gaps: [
@@ -71,8 +73,11 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'mod_flaming_passion_level',
     musicTrack: 15, // Sn0mM (Flaming Passion Arabia)
     rendBmp: 't1rend10.bmp', levlBmp: 't1levl10.bmp',
-    primBufDelta: -64000, primBufDelta2P: -28000, // Render-safe 33.3K/f 1P & 69.3K/f 2P + compact 8bpp walkers!
+    primBufDelta: -48000, primBufDelta2P: -28000, // 48.1 KB/f 1P (sfx=1, Heap1>=18K + MIPS PrimGuard) & 67.7 KB/f 2P!
     keepL2: false, keepO2: true,
+    env: { fogBgr: 0x0034160E, clearRgb: 0x000E1634, drawDist: { far: 6000, fogRange: 1024 } },
+    skipFloorLIndices: [3, 13, 39, 51, 76, 125, 126, 127, 135, 136, 137, 138, 139],
+    tpagPrefixes: ['Ar1mT', 'Ar2mT', 'Ar3mT', 'Ar4mT'],
     g6Trick: 'Kickflip',
     gapBase: 4400,
     gaps: [
@@ -98,7 +103,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 8, // Sn0bM (Medieval Toad Village)
     rendBmp: 't1rend11.bmp', levlBmp: 't1levl11.bmp',
-    primBufDelta: -44000, primBufDelta2P: -24000,
+    primBufDelta: 6000, primBufDelta2P: -24000,
     keepL2: true, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 4500,
@@ -125,14 +130,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-5400, -950, 7400],  look: [1800, -150, 2200],  fov: 82 },
     },
     theme: {
+      worldId: 22,
       tpagPrefixes: ['Md1bT', 'Md2bT', 'Md4bT', 'Md5bT'],
-      skyLIndices: [95, 96, 97, 98, 99, 100, 101, 102, 103, 104],
-      skyStops: [[0.0, [28, 86, 178]], [0.42, [68, 148, 224]], [0.75, [156, 206, 238]], [1.0, [238, 226, 178]]],
-      skyOpts: { sunGlow: { u: 0.72, v: 0.35, falloff: 14, rgb: [95, 85, 35] }, horizonSil: [42, 76, 44] },
+      skyLIndices: [63, 64, 65, 66, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147],
+      skyStops: [[0.0, [32, 102, 198]], [0.42, [76, 158, 232]], [0.78, [142, 202, 240]], [1.0, [140, 200, 240]]],
+      skyOpts: { sunGlow: { u: 0.72, v: 0.35, falloff: 14, rgb: [85, 78, 32] }, horizonSil: [52, 92, 54] },
       floorGrade: { tint: [0.92, 1.06, 0.86], sat: 1.15, targetTint: [110, 152, 92], blend: 0.28 },
       rampGrade:  { tint: [1.05, 1.00, 0.88], sat: 1.12, targetTint: [164, 148, 118], blend: 0.25 },
       wallGrade:  { tint: [1.04, 0.96, 0.88], sat: 1.12, targetTint: [148, 126, 104], blend: 0.30 },
-      fogBgr: 0x00EECCA0, clearRgb: 0x004494E0, drawDist: { far: 6200, fogRange: 1800 },
+      fogBgr: 0x00F0C88C, clearRgb: 0x008CC8F0, drawDist: { far: 6400, fogRange: 1024 },
     },
   },
   {
@@ -140,7 +146,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 9, // Sn0cM (Prehistoric Bone Yard)
     rendBmp: 't1rend12.bmp', levlBmp: 't1levl12.bmp',
-    primBufDelta: -66000, primBufDelta2P: -34000,
+    primBufDelta: -36000, primBufDelta2P: -32000,
     keepL2: true, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 4600,
@@ -167,14 +173,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [19500, -1100, -4200],look: [31000, -120, 1800],  fov: 82 },
     },
     theme: {
+      worldId: 23,
       tpagPrefixes: ['Pr1cT', 'Pr2cT', 'Pr3cT', 'Pr4cT', 'Pr5cT'],
-      skyLIndices: [51, 52, 53, 54],
-      skyStops: [[0.0, [52, 18, 28]], [0.38, [138, 42, 24]], [0.74, [224, 108, 32]], [1.0, [250, 186, 56]]],
-      skyOpts: { sunGlow: { u: 0.35, v: 0.55, falloff: 10, rgb: [110, 62, 18] }, horizonSil: [58, 24, 18] },
+      skyLIndices: [98, 99, 100, 101],
+      skyStops: [[0.0, [58, 22, 34]], [0.38, [148, 52, 28]], [0.76, [218, 108, 38]], [1.0, [184, 88, 38]]],
+      skyOpts: { sunGlow: { u: 0.35, v: 0.55, falloff: 10, rgb: [110, 62, 18] }, horizonSil: [64, 28, 20] },
       floorGrade: { tint: [1.14, 0.90, 0.72], sat: 1.22, targetTint: [164, 108, 64], blend: 0.32 },
       rampGrade:  { tint: [1.22, 0.86, 0.62], sat: 1.28, targetTint: [204, 118, 52], blend: 0.32 },
       wallGrade:  { tint: [0.92, 1.02, 0.76], sat: 1.18, targetTint: [98, 128, 66],  blend: 0.28 },
-      fogBgr: 0x002658B8, clearRgb: 0x00B85826, drawDist: { far: 6200, fogRange: 1800 },
+      fogBgr: 0x002658B8, clearRgb: 0x00B85826, drawDist: { far: 6400, fogRange: 1024 },
     },
   },
   {
@@ -182,7 +189,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 7, // Sn0aM (Great Wall Orient Express)
     rendBmp: 't1rend13.bmp', levlBmp: 't1levl13.bmp',
-    primBufDelta: -66000, primBufDelta2P: -42000,
+    primBufDelta: -36000, primBufDelta2P: -34000,
     keepL2: true, keepO2: true,
     g6Trick: 'Kickflip',
     gapBase: 4700,
@@ -209,14 +216,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-3800, -1100, -6400],look: [4800, -300, 1200],  fov: 82 },
     },
     theme: {
+      worldId: 24,
       tpagPrefixes: ['Ch1aT', 'Ch2aT', 'Ch3aT', 'Ch4aT', 'Ch5aT'],
       skyObjIndices: [5, 6, 7, 8], // skph_o.psx o[4] sky dome!
-      skyStops: [[0.0, [26, 48, 92]], [0.40, [94, 72, 122]], [0.74, [218, 112, 84]], [1.0, [248, 198, 116]]],
+      skyStops: [[0.0, [32, 56, 108]], [0.40, [104, 82, 132]], [0.76, [216, 124, 96]], [1.0, [216, 128, 100]]],
       skyOpts: { sunGlow: { u: 0.65, v: 0.62, falloff: 12, rgb: [92, 54, 24] }, horizonSil: [58, 32, 34] },
       floorGrade: { tint: [1.08, 0.96, 0.86], sat: 1.15, targetTint: [164, 146, 124], blend: 0.28 },
       rampGrade:  { tint: [1.20, 0.82, 0.72], sat: 1.30, targetTint: [198, 66, 52],   blend: 0.34 },
       wallGrade:  { tint: [0.92, 1.08, 0.92], sat: 1.20, targetTint: [78, 152, 118],  blend: 0.28 },
-      fogBgr: 0x006480D8, clearRgb: 0x00D88064, drawDist: { far: 6400, fogRange: 1800 },
+      fogBgr: 0x006480D8, clearRgb: 0x00D88064, drawDist: { far: 6400, fogRange: 1024 },
     },
   },
   {
@@ -224,7 +232,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 17, // Sn0rM (Future Frenzy)
     rendBmp: 't1rend14.bmp', levlBmp: 't1levl14.bmp',
-    primBufDelta: -66000, primBufDelta2P: -36000,
+    primBufDelta: -38000, primBufDelta2P: -32000,
     keepL2: true, keepO2: true,
     g6Trick: '50-50',
     gapBase: 4800,
@@ -251,14 +259,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-59200, -1450, 14800], look: [-63200, -150, 24500], fov: 82 },
     },
     theme: {
+      worldId: 25,
       tpagPrefixes: ['Ft1rT', 'Ft2rT', 'Ft3rT', 'Ft4rT', 'Ft5rT'],
       skyObjIndices: [6, 7], // skny_o.psx o[4] sky dome!
-      skyStops: [[0.0, [12, 16, 48]], [0.42, [28, 34, 108]], [0.78, [34, 118, 186]], [1.0, [68, 224, 248]]],
-      skyOpts: { stars: true, sunGlow: { u: 0.5, v: 0.72, falloff: 10, rgb: [24, 120, 165] }, horizonSil: [18, 28, 64] },
+      skyStops: [[0.0, [14, 20, 56]], [0.42, [24, 42, 114]], [0.76, [26, 92, 152]], [1.0, [18, 40, 108]]],
+      skyOpts: { stars: true, sunGlow: { u: 0.5, v: 0.68, falloff: 10, rgb: [24, 115, 165] }, horizonSil: [18, 28, 64] },
       floorGrade: { tint: [0.80, 1.02, 1.24], sat: 1.22, targetTint: [78, 124, 178], blend: 0.34 },
       rampGrade:  { tint: [0.76, 1.18, 1.32], sat: 1.32, targetTint: [52, 198, 232], blend: 0.36 },
       wallGrade:  { tint: [0.92, 0.84, 1.28], sat: 1.28, targetTint: [108, 76, 186], blend: 0.34 },
-      fogBgr: 0x006C2812, clearRgb: 0x0012286C, drawDist: { far: 6200, fogRange: 1800 },
+      fogBgr: 0x006C2812, clearRgb: 0x0012286C, drawDist: { far: 6200, fogRange: 1024 },
     },
   },
   {
@@ -266,7 +275,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 11, // Sn0eM (Atlantis Underwater)
     rendBmp: 't1rend15.bmp', levlBmp: 't1levl15.bmp',
-    primBufDelta: -46000, primBufDelta2P: -46000,
+    primBufDelta: -8000, primBufDelta2P: -32000,
     keepL2: true, keepO2: true,
     g6Trick: '50-50',
     gapBase: 4900,
@@ -293,15 +302,16 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-51000, -4300, 29000], look: [-59500, -3100, 21500], fov: 82 },
     },
     theme: {
+      worldId: 26,
       tpagPrefixes: ['At1eT', 'At2eT', 'At3eT', 'At4eT'],
-      skyLIndices: [126],
-      skyObjIndices: [5, 6], // skss_o.psx o[2] sky dome!
-      skyStops: [[0.0, [10, 42, 78]], [0.40, [16, 98, 138]], [0.76, [34, 174, 188]], [1.0, [94, 232, 224]]],
+      skyLIndices: [],
+      skyObjIndices: [4, 5, 6], // skss_o.psx o[2] sky dome (all 3 embedded textures!)
+      skyStops: [[0.0, [12, 48, 86]], [0.40, [18, 104, 142]], [0.76, [30, 148, 168]], [1.0, [20, 98, 136]]],
       skyOpts: { sunGlow: { u: 0.5, v: 0.18, falloff: 8, rgb: [45, 118, 128] }, horizonSil: [16, 62, 82] },
       floorGrade: { tint: [0.76, 1.12, 1.16], sat: 1.24, targetTint: [54, 158, 168], blend: 0.34 },
       rampGrade:  { tint: [1.14, 1.08, 0.80], sat: 1.24, targetTint: [194, 172, 92], blend: 0.30 },
       wallGrade:  { tint: [0.72, 1.04, 1.22], sat: 1.22, targetTint: [44, 128, 168], blend: 0.34 },
-      fogBgr: 0x00886214, clearRgb: 0x00146288, drawDist: { far: 6400, fogRange: 1800 },
+      fogBgr: 0x00886214, clearRgb: 0x00146288, drawDist: { far: 8200, fogRange: 1024 },
     },
   },
   {
@@ -309,7 +319,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 14, // Sn0lM (Area 51 / Highway)
     rendBmp: 't1rend16.bmp', levlBmp: 't1levl16.bmp',
-    primBufDelta: -36000, primBufDelta2P: -20000,
+    primBufDelta: -10000, primBufDelta2P: -20000,
     keepL2: false, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 5000,
@@ -336,14 +346,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-2200, -1400, 2800], look: [800, -400, -800],   fov: 80 },
     },
     theme: {
+      worldId: 27,
       tpagPrefixes: ['Hi1kT', 'Hi2kT', 'Hi3kT', 'Hi2lT', 'Hi3lT'],
-      skyObjIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], // skb1_o.psx o[0] sky dome!
-      skyStops: [[0.0, [14, 12, 36]], [0.40, [34, 24, 72]], [0.74, [92, 42, 68]], [1.0, [218, 96, 48]]],
+      skyObjIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // skb1_o.psx o[0] sky dome (all 12 panels!)
+      skyStops: [[0.0, [14, 12, 38]], [0.38, [34, 24, 74]], [0.74, [96, 46, 68]], [1.0, [34, 24, 72]]],
       skyOpts: { stars: true, sunGlow: { u: 0.75, v: 0.32, falloff: 14, rgb: [42, 145, 58] }, horizonSil: [48, 22, 24] },
       floorGrade: { tint: [1.02, 0.96, 0.88], sat: 1.14, targetTint: [118, 108, 102], blend: 0.25 },
       rampGrade:  { tint: [0.84, 1.24, 0.82], sat: 1.32, targetTint: [78, 188, 72],   blend: 0.32 },
       wallGrade:  { tint: [1.18, 0.86, 0.72], sat: 1.24, targetTint: [176, 92, 58],   blend: 0.32 },
-      fogBgr: 0x00481822, clearRgb: 0x00221848, drawDist: { far: 14000, fogRange: 2500 },
+      fogBgr: 0x00481822, clearRgb: 0x00221848, drawDist: { far: 14000, fogRange: 2048 },
     },
   },
   {
@@ -351,7 +362,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 5, // Sn06M (Tiny Tiger Colosseum Boss!)
     rendBmp: 't1rend17.bmp', levlBmp: 't1levl17.bmp',
-    primBufDelta: -60000, primBufDelta2P: -32000,
+    primBufDelta: -30000, primBufDelta2P: -30000,
     keepL2: true, keepO2: false,
     g6Trick: '50-50',
     gapBase: 5100,
@@ -378,14 +389,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [-5400, -1600, -4200],look: [1200, -350, 1200],   fov: 82 },
     },
     theme: {
+      worldId: 28,
       tpagPrefixes: ['Tin1T', 'Tin2T', 'Tin3T', 'Din1T', 'Din2T'],
-      skyLIndices: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
-      skyStops: [[0.0, [48, 22, 62]], [0.38, [142, 46, 56]], [0.74, [232, 118, 46]], [1.0, [252, 206, 98]]],
+      skyLIndices: [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 76, 77, 78, 79, 80, 81, 82, 83],
+      skyStops: [[0.0, [52, 26, 68]], [0.38, [144, 52, 58]], [0.76, [224, 124, 56]], [1.0, [200, 104, 52]]],
       skyOpts: { sunGlow: { u: 0.52, v: 0.58, falloff: 9, rgb: [110, 72, 28] }, horizonSil: [74, 38, 28] },
       floorGrade: { tint: [1.16, 1.00, 0.76], sat: 1.20, targetTint: [208, 168, 108], blend: 0.32 },
       rampGrade:  { tint: [1.22, 0.84, 0.72], sat: 1.28, targetTint: [194, 68, 52],   blend: 0.30 },
       wallGrade:  { tint: [1.12, 0.98, 0.82], sat: 1.18, targetTint: [184, 148, 102], blend: 0.32 },
-      fogBgr: 0x003468C8, clearRgb: 0x00C86834, drawDist: { far: 6400, fogRange: 1800 },
+      fogBgr: 0x003468C8, clearRgb: 0x00C86834, drawDist: { far: 6400, fogRange: 1024 },
     },
   },
   {
@@ -393,7 +405,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 6, // Sn07M (Dr. Neo Cortex Final Boss!)
     rendBmp: 't1rend18.bmp', levlBmp: 't1levl18.bmp',
-    primBufDelta: -66000, primBufDelta2P: -34000,
+    primBufDelta: -42000, primBufDelta2P: -32000,
     keepL2: true, keepO2: true,
     g6Trick: 'Kickflip',
     gapBase: 5200,
@@ -420,14 +432,15 @@ const SPECIAL_WORLDS_CATALOG = [
       levl: { pos: [7400, -1400, -3200], look: [8200, 500, 6200],    fov: 82 },
     },
     theme: {
+      worldId: 29,
       tpagPrefixes: ['Wrp0T', 'Wrp1T', 'Wrp2T', 'Wrp3T', 'Neo1T', 'Ngn1T'],
-      skyLIndices: [84, 99, 100, 102],
-      skyStops: [[0.0, [18, 8, 44]], [0.36, [64, 18, 118]], [0.72, [154, 34, 168]], [1.0, [242, 168, 52]]],
+      skyLIndices: [18, 19, 55],
+      skyStops: [[0.0, [20, 10, 48]], [0.38, [68, 22, 122]], [0.74, [132, 36, 152]], [1.0, [66, 24, 116]]],
       skyOpts: { stars: true, sunGlow: { u: 0.5, v: 0.42, falloff: 7, rgb: [120, 45, 165] }, horizonSil: [32, 14, 52] },
       floorGrade: { tint: [1.04, 0.82, 1.24], sat: 1.26, targetTint: [128, 72, 178], blend: 0.34 },
       rampGrade:  { tint: [1.24, 1.04, 0.72], sat: 1.32, targetTint: [228, 172, 54], blend: 0.34 },
       wallGrade:  { tint: [0.96, 0.76, 1.26], sat: 1.28, targetTint: [108, 46, 164], blend: 0.36 },
-      fogBgr: 0x00741842, clearRgb: 0x00421874, drawDist: { far: 6400, fogRange: 1800 },
+      fogBgr: 0x00741842, clearRgb: 0x00421874, drawDist: { far: 6400, fogRange: 1024 },
     },
   },
 ];
@@ -507,7 +520,7 @@ const WORLD_PLACEMENTS = {
     loops: [
       [[2600, 3200, -448], [8400, 3200, -448], [8400, 8800, -448], [2600, 8800, -448]],       // Great Wall Guard in Main Funbox Square
       [[-4800, -6800, 1], [1200, -6800, 1], [1200, -1800, 1], [-4800, -1800, 1]],             // Coco riding Pura in Park Courtyard
-      [[12000, -4500, -260], [21500, -4500, -260], [21500, 1400, -260], [12000, 1400, -260]], // Wall Builder in Phillyside Skatepark!
+      [[1600, 1500, -448], [9400, 1500, -448], [9400, 5200, -448], [1600, 5200, -448]],         // Wall Builder patrolling Main Plaza (avoids n557 x=18734 portal!)
       [[1600, -4500, -448], [9400, -4500, -448], [9400, 1200, -448], [1600, 1200, -448]],     // Pura Tiger along Central Avenue
     ],
     g4: [
@@ -531,13 +544,13 @@ const WORLD_PLACEMENTS = {
   // 26: Under Pressure (Atlantis — base skss)
   26: {
     loops: [
-      [[-61500, 17500, -2705], [-51500, 17700, -2860], [-51500, 26500, -2705], [-61500, 26500, -2705]], // Atlantean Shark circling Main Floor
+      [[-61500, 17500, -2705], [-54600, 17700, -2705], [-54600, 26500, -2705], [-61500, 26500, -2705]], // Atlantean Shark circling Main Floor (avoids bowl n439 x>=-53621!)
       [[-56800, 15900, -3458], [-51200, 16800, -3570], [-51200, 20200, -3457], [-56200, 20200, -3277]], // Pufferfish near Waterfall & Bowl
-      [[-64580, 21680, -2705], [-58500, 21500, -2705], [-59300, 28600, -3031], [-61300, 28100, -3102]], // Scuba Diver Enemy by Wave Wall
-      [[-54500, 25500, -2908], [-49500, 25500, -2908], [-49500, 30500, -2908], [-54500, 30500, -2908]], // Cortex Submarine by Sticker Ramp
+      [[-62800, 21680, -2705], [-58500, 21500, -2705], [-59300, 27600, -2908], [-61300, 27600, -2908]], // Scuba Diver Enemy by Wave Wall (strictly indoor!)
+      [[-54500, 24500, -2908], [-50200, 24500, -2908], [-50200, 27800, -2908], [-54500, 27800, -2908]], // Cortex Submarine by Sticker Ramp (avoids n462/n690 z>=29696 portals!)
     ],
     g4: [
-      [-55451, 22200, -2705], [-52475, 20748, -3305], [-60412, 16014, -2967], [-57635, 23793, -2908], [-50848, 28891, -3038],
+      [-55451, 22200, -2705], [-54800, 20748, -2860], [-60412, 16014, -2967], [-57635, 23793, -2908], [-50848, 28891, -3038],
     ],
     g5: [
       [-55191, 16162, -2705, 115], [-49360, 19947, -3783, 120], [-62642, 24793, -3424, 125], [-53900, 22949, -3424, 120], [-54412, 27719, -2903, 120],
@@ -1063,8 +1076,8 @@ function buildAllSpecialWorlds() {
   console.log('=== Compilando TODAS as 10 Fases Especiais do Crash Bandicoot 3 (IDs 20..29) ===');
   const report = { walkers: [], levels: [] };
 
-  // 1. Compile ALL 40 Authentic Walking Crash 3 Character .PSX Models (c_cr20a..c_cr29d.psx, 64x64 8bpp 256-color, hole-free!)
-  console.log('\n[1/3] Compilando 40 Personagens Andando em 3D Fiel do Crash 3 (64x64 8bpp, 16 frames Tag 0x2a)...');
+  // 1. Compile ALL 40 Authentic Walking Crash 3 Character .PSX Models (c_cr20a..c_cr29d.psx, 48x48 perceptual 4bpp, hole-free!)
+  console.log('\n[1/3] Compilando 40 Personagens Andando em 3D Fiel do Crash 3 (48x48 4bpp perceptual, 16 frames Tag 0x2a)...');
   let totalWalkerBytes = 0;
   for (const w of SPECIAL_WORLDS_CATALOG) {
     for (const wk of w.walkers) {
@@ -1073,11 +1086,11 @@ function buildAllSpecialWorlds() {
         targetHeight: wk.height,
         bounceAmp: wk.height > 2600 ? 85 : 105,
         rollDeg: 4.5,
-        texW: 64,
-        texH: 64,
-        bpp: 8,
-        maxVerts: 152,
-        maxFaces: 225,
+        texW: 48,
+        texH: 48,
+        bpp: 4,
+        maxVerts: 72,
+        maxFaces: 96,
       });
       totalWalkerBytes += res.size;
       report.walkers.push({ id: w.id, model: wk.model, obj: wk.obj, label: wk.label, size: res.size, v: res.outVerts, origV: res.origVerts, f: res.outFaces });
@@ -1085,19 +1098,27 @@ function buildAllSpecialWorlds() {
   }
   console.log(`  OK: ${report.walkers.length} personagens 3D compilados (${(totalWalkerBytes / 1024).toFixed(1)} KB total, media ${(totalWalkerBytes / report.walkers.length / 1024).toFixed(1)} KB/char)!`);
 
-  // 2. Post-process v2 upgrade on ID 20 (Tomb Time) & ID 21 (Flaming Passion) + Compact 2P Split-Screen Assets!
-  console.log('\n[2/3] Atualizando ID 20 (Tomb Time) & ID 21 (Flaming Passion) para v2 (4 NPCs andando + Viloes G4/G5 + 2P seguro)...');
+  // 2. Post-process v2 upgrade on ID 20 (Tomb Time) & ID 21 (Flaming Passion) + AAA Floor Polish + Compact 2P Assets!
+  console.log('\n[2/3] Atualizando ID 20 (Tomb Time) & ID 21 (Flaming Passion) (4 NPCs 4bpp + Viloes G4/G5 + Chao AAA + TRG Env + 2P)...');
   for (const w of SPECIAL_WORLDS_CATALOG.filter(x => x.id === 20 || x.id === 21)) {
     const dir = (w.id === 20) ? path.join(ROOT, 'build', 'egypt') : path.join(ROOT, 'build', 'flaming_passion');
     const geoPath = path.join(dir, `${w.prefix}.psx`);
+    const texPath = path.join(dir, `${w.prefix}_l.psx`);
     const objPath = path.join(dir, `${w.prefix}_o.psx`);
     const trgPath = path.join(dir, `${w.prefix}_t.trg`);
-    if (!fs.existsSync(geoPath) || !fs.existsSync(objPath) || !fs.existsSync(trgPath)) {
+    if (!fs.existsSync(geoPath) || !fs.existsSync(texPath) || !fs.existsSync(objPath) || !fs.existsSync(trgPath)) {
       throw new Error(`Arquivos base de ${w.name} ausentes em ${dir} — rode mod_egypt_level.js / mod_flaming_passion_level.js primeiro!`);
     }
     const geoBuf = fs.readFileSync(geoPath);
     const floorTris = kit.extractFloorTriangles(geoBuf);
     const pl = WORLD_PLACEMENTS[w.id];
+
+    // Polish opaque skateable floor slots with 2D-seamless AAA Crash 3 flagstones (preserving 100% of bespoke hero textures!)
+    const floorPol = kit.polishSpecialFloorsInPlace(fs.readFileSync(texPath), geoBuf, w.id, {
+      skipLIndices: w.skipFloorLIndices || [],
+      tpagPrefixes: w.tpagPrefixes || (w.theme2P && w.theme2P.tpagPrefixes) || [],
+    });
+    fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_l.psx`), floorPol.buf);
 
     // Inject G4 Knockdown Evil Villain + G5 Spinning Evil Villain + G8 Secret Relic/Gem into _o.psx!
     const g4Spec = kit.buildCollectibleEvilVillainSpec(w.g4Villain.obj, w.g4Villain.hashName, { mode: 'g4', targetHeight: 168 });
@@ -1113,7 +1134,7 @@ function buildAllSpecialWorlds() {
       const origP2 = kit.getOriginalWadFile('skhan_2.psx');
       const origL2 = kit.getOriginalWadFile('skhan_l2.psx');
       const origO2 = kit.getOriginalWadFile('skhan_o2.psx');
-      const reskinL2 = kit.reskinLevelPsx(origL2, origP2, w.theme2P);
+      const reskinL2 = kit.reskinLevelPsx(origL2, origP2, w.theme2P, { worldId: 20 });
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_2.psx`),  origP2);       // 173.7 KB exact vanilla 2P size (-96 KB vs Tomb!)
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_l2.psx`), reskinL2.buf); // 286.1 KB Egypt-reskinned 2P textures!
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_o2.psx`), origO2);       // 120.6 KB exact vanilla 2P objects!
@@ -1121,7 +1142,7 @@ function buildAllSpecialWorlds() {
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_o2.psx`), kit.getOriginalWadFile('sksl2_o2.psx')); // 1.4 KB exact vanilla 2P!
     }
 
-    // Upgrade .TRG with 4 walking NPC loops + 5 G4 knockdown Evil Villains (STRICT solid floor raycast!)
+    // Upgrade .TRG with 4 walking NPC loops + 5 G4 knockdown Evil Villains + consistent ALL-Restart env colors!
     const walkerLoops = pl.loops.map((pts, idx) => ({
       sub: 213 + idx,
       pts: pts.map(([x, z, refY], pi) => [x, kit.findFloorYStrict(floorTris, x, z, refY, 600, `ID${w.id}.loop${idx}[${pi}]`), z]),
@@ -1141,14 +1162,17 @@ function buildAllSpecialWorlds() {
       walkerLoops,
       g4Villains,
       extraPickups: [],
+      drawDist: w.env ? w.env.drawDist : null,
+      fogBgr:   w.env ? w.env.fogBgr   : null,
+      clearRgb: w.env ? w.env.clearRgb : null,
     });
     fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_t.trg`), upgradedTrg.buf);
-    console.log(`  [${w.id}] ${w.name.padEnd(18)} v2: _o=${(upgradedObj.length / 1024).toFixed(1)}KB _t=${upgradedTrg.totalNodes}n (+4 NPCs 8bpp, +5 Viloes G4, G5=${w.g5Villain.obj}, 2P=${w.keepL2 ? 'L2+' : ''}${w.keepO2 ? 'O2' : 'std'})`);
-    report.levels.push({ id: w.id, name: w.name, prefix: w.prefix, upgraded: true });
+    console.log(`  [${w.id}] ${w.name.padEnd(18)} v3: floorPol=${floorPol.polished} _o=${(upgradedObj.length / 1024).toFixed(1)}KB _t=${upgradedTrg.totalNodes}n (+4 NPCs 4bpp, +5 G4, 2P=${w.keepL2 ? 'L2+' : ''}${w.keepO2 ? 'O2' : 'std'})`);
+    report.levels.push({ id: w.id, name: w.name, prefix: w.prefix, upgraded: true, floorPol: floorPol.polished });
   }
 
-  // 3. Compile ALL 8 BRAND-NEW CRASH 3 SPECIAL WORLDS (IDs 22..29)!
-  console.log('\n[3/3] Compilando 8 Novas Fases Especiais do Crash 3 (IDs 22..29: Reskin TPAG + Sky + 2P + NPCs + Viloes + 3D BMPs)...');
+  // 3. Compile ALL 8 CRASH 3 SPECIAL WORLDS (IDs 22..29): Lossless Geo Opt + Exact Sky Domes + AAA Floors + Clean TRG!
+  console.log('\n[3/3] Compilando 8 Fases Especiais do Crash 3 (IDs 22..29: GeoOpt + SkyDome 360 + Chao AAA + TRG Env + 3D BMPs)...');
   for (const w of SPECIAL_WORLDS_CATALOG.filter(x => x.id >= 22)) {
     const origL   = kit.getOriginalWadFile(`${w.base}_l.psx`);
     const origO   = kit.getOriginalWadFile(`${w.base}_o.psx`);
@@ -1156,50 +1180,61 @@ function buildAllSpecialWorlds() {
     const origP2  = kit.getOriginalWadFile(`${w.base}_2.psx`);
     const origTrg = kit.getOriginalWadFile(`${w.base}_t.trg`);
 
-    // Geometry: extend ID 27 (Hog Ride 51) with watertight Area 51 Desert Skatepark & reskin its embedded textures!
-    let finalGeo = origGeo;
+    // Stage A: 100% Lossless 3-Stage Geometry RAM Optimization (reclaims 9..50 KB Main RAM per level -> PrimBuf headroom!)
+    const optGeo = kit.optimizeLevelPsxLossless(origGeo, origTrg);
+    let finalGeo = optGeo.buf;
     let finalP2  = origP2;
     let extraRails = [];
     if (w.id === 27) {
-      const ext = buildArea51GeometryExtension(origGeo);
-      const geoReskin = kit.reskinLevelPsx(ext.buf, ext.buf, w.theme);
+      const ext = buildArea51GeometryExtension(optGeo.buf);
+      const geoReskin = kit.reskinLevelPsx(ext.buf, ext.buf, w.theme, { worldId: w.id });
       finalGeo = geoReskin.buf;
-      const p2Reskin = kit.reskinLevelPsx(origP2, origP2, w.theme);
+      const p2Reskin = kit.reskinLevelPsx(origP2, origP2, w.theme, { worldId: w.id });
       finalP2 = p2Reskin.buf;
       extraRails = ext.extraRails;
-      console.log(`  [27-GEO] skh51.psx Area 51 watertight + embedded reskin: tpag=${geoReskin.replacedTpag}, grd=${geoReskin.gradedOnly}`);
+      console.log(`  [27-GEO] skh51.psx Area 51 watertight + opt(-${(optGeo.savedBytes / 1024).toFixed(1)}KB) + embedded AAA: flr=${geoReskin.replacedFloor}, tpag=${geoReskin.replacedTpag}, grd=${geoReskin.gradedOnly}`);
     }
 
-    // 60-30-10 Crash 3 TPAG World Reskin of _l.psx (1P) AND compact _l2.psx (2P Split-Screen)!
-    const reskin = kit.reskinLevelPsx(origL, origGeo, w.theme);
+    // Stage B: Exact Automatic Sky Dome Detection (100% real Sky panels, 0 floor/wall overlap, vertical elevation bands!)
+    const skyMap = kit.detectSkyDomeMapping(origO, origL, origGeo);
+
+    // Stage C: AAA Crash 3 2D-Seamless Floor/World & Multi-Ring Sky Dome Reskin of _l.psx (1P) AND _l2.psx (2P)!
+    const reskin = kit.reskinLevelPsx(origL, origGeo, w.theme, { skyLSpecs: skyMap.skyLSpecs, worldId: w.id });
     if (w.keepL2) {
       const origL2 = kit.getOriginalWadFile(`${w.base}_l2.psx`);
-      const reskinL2 = kit.reskinLevelPsx(origL2, origP2, w.theme);
+      const skyMapL2 = kit.detectSkyDomeMapping(origO, origL2, origP2);
+      const reskinL2 = kit.reskinLevelPsx(origL2, origP2, w.theme, { skyLSpecs: skyMapL2.skyLSpecs, worldId: w.id });
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_l2.psx`), reskinL2.buf);
     }
 
-    // Optional Sky Dome texture replacement inside _o.psx (1P) AND compact _o2.psx (2P Split-Screen)!
+    // Stage D: Replace embedded _o.psx Sky Dome panels with exact elevation slices + harmonize Sky Dome vertex RGBs!
     const skyTexMap = new Map();
-    if (w.theme.skyObjIndices) {
-      for (const ti of w.theme.skyObjIndices) {
-        skyTexMap.set(ti, (tw, th) => kit.makePanoramicSkyRgba(tw, th, w.theme.skyStops, w.theme.skyOpts || {}));
-      }
+    for (const [ti, band] of skyMap.skyOSpecs.entries()) {
+      skyTexMap.set(ti, (tw, th) => kit.makePanoramicSkySliceRgba(tw, th, w.theme.skyStops, w.theme.skyOpts || {}, band));
     }
+    const harmOpts = skyMap.skyMeshes.length ? { meshIndices: skyMap.skyMeshes, skyStops: w.theme.skyStops } : null;
     if (w.keepO2) {
       const origO2 = kit.getOriginalWadFile(`${w.base}_o2.psx`);
-      const finalO2 = skyTexMap.size
-        ? kit.injectModelsAndSkyIntoObjPsx(origO2, { appendModels: [], replaceSkyTexMap: skyTexMap })
+      const skyMapO2 = kit.detectSkyDomeMapping(origO2, origL, origP2);
+      const skyTexMapO2 = new Map();
+      for (const [ti, band] of skyMapO2.skyOSpecs.entries()) {
+        skyTexMapO2.set(ti, (tw, th) => kit.makePanoramicSkySliceRgba(tw, th, w.theme.skyStops, w.theme.skyOpts || {}, band));
+      }
+      const harmO2 = skyMapO2.skyMeshes.length ? { meshIndices: skyMapO2.skyMeshes, skyStops: w.theme.skyStops } : null;
+      const finalO2 = (skyTexMapO2.size || harmO2)
+        ? kit.injectModelsAndSkyIntoObjPsx(origO2, { appendModels: [], replaceSkyTexMap: skyTexMapO2.size ? skyTexMapO2 : null, harmonizeSkyMeshes: harmO2 })
         : origO2;
       fs.writeFileSync(path.join(OUT_DIR, `${w.prefix}_o2.psx`), finalO2);
     }
 
-    // Build Evil Crash 3 Villains (G4 Knockdown + G5 Spinning) & Faceted 3D Secret Colored Gem (G8)!
+    // Build Evil Crash 3 Villains (G4 Knockdown + G5 Spinning, 48x48 4bpp) & Faceted 3D Secret Colored Gem (G8)!
     const g4Spec  = kit.buildCollectibleEvilVillainSpec(w.g4Villain.obj, w.g4Villain.hashName, { mode: 'g4', targetHeight: 168 });
     const g5Spec  = kit.buildCollectibleEvilVillainSpec(w.g5Villain.obj, w.g5Villain.hashName, { mode: 'g5', targetHeight: 148 });
     const secSpec = kit.buildSecretColoredGemSpec(w.secretGem.hashName, w.secretGem.preset);
     const finalO  = kit.injectModelsAndSkyIntoObjPsx(origO, {
       appendModels: [g4Spec, g5Spec, secSpec],
       replaceSkyTexMap: skyTexMap.size ? skyTexMap : null,
+      harmonizeSkyMeshes: harmOpts,
     });
 
     // STRICT solid-floor raycast for ALL grounded coordinates (throws immediately on any miss!)
@@ -1274,6 +1309,7 @@ function buildAllSpecialWorlds() {
       drawDist: w.theme.drawDist,
       fogBgr: w.theme.fogBgr,
       clearRgb: w.theme.clearRgb,
+      patchBlackRestarts: w.id === 29,
     });
 
     // Write compiled level files
@@ -1294,8 +1330,8 @@ function buildAllSpecialWorlds() {
       path.join(OUT_DIR, w.levlBmp)
     );
 
-    console.log(`  [${w.id}] ${w.name.padEnd(18)} (${w.prefix}<-${w.base}): reskin(sky=${reskin.replacedSky}+${skyTexMap.size},tpag=${reskin.replacedTpag},grd=${reskin.gradedOnly}) _o=${(finalO.length / 1024).toFixed(1)}KB geo=${(finalGeo.length / 1024).toFixed(1)}KB trg=${finalTrg.totalNodes}n gaps=${finalTrg.gapPatched} 2P=${w.keepL2 ? 'L2+' : ''}${w.keepO2 ? 'O2' : 'std'}`);
-    report.levels.push({ id: w.id, name: w.name, prefix: w.prefix, reskin, trgNodes: finalTrg.totalNodes, gaps: finalTrg.gapPatched });
+    console.log(`  [${w.id}] ${w.name.padEnd(18)} (${w.prefix}<-${w.base}): opt(-${(optGeo.savedBytes / 1024).toFixed(1)}KB) sky=${reskin.replacedSky}+${skyTexMap.size} flr=${reskin.replacedFloor} totTex=${reskin.replacedTpag} grd=${reskin.gradedOnly} _o=${(finalO.length / 1024).toFixed(1)}KB geo=${(finalGeo.length / 1024).toFixed(1)}KB trg=${finalTrg.totalNodes}n`);
+    report.levels.push({ id: w.id, name: w.name, prefix: w.prefix, reskin, optSaved: optGeo.savedBytes, trgNodes: finalTrg.totalNodes, gaps: finalTrg.gapPatched });
   }
 
   console.log('\n=== COMPILACAO DAS 10 FASES ESPECIAIS CONCLUIDA COM SUCESSO ===');
