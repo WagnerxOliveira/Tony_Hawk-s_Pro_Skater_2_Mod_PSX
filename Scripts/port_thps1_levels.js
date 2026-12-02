@@ -33,6 +33,7 @@ const { spawnSync } = require('child_process');
 const { buildAllThps1CustomObjects } = require('./mod_thps1_custom_objects');
 const { buildEgyptLevel } = require('./mod_egypt_level');
 const { buildFlamingPassionLevel } = require('./mod_flaming_passion_level');
+const { SPECIAL_WORLDS_CATALOG, buildAllSpecialWorlds, OUT_DIR: CRASH3_SPEC_DIR, WALKERS_DIR: CRASH3_WALKERS_DIR } = require('./build_crash3_special_levels');
 
 const ROOT = path.resolve(__dirname, '..');
 const THPS1_DIR = path.join(ROOT, 'EXTRAIDOS_ARQUIVOS_THPS1');
@@ -709,32 +710,53 @@ function main() {
   addFile('c_cabl1.psx', cableBuf);
   console.log(`  [+] c_cabl1.psx (${cableBuf.length} B, 11-texture THPS1 SF Cable Car)`);
 
-  // 4B. Build & include Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, Slot 19 right before Create-A-Park!)
-  //     Pack in EXACT engine load order (_t.trg -> _l.psx -> _o.psx -> .psx -> _2.psx) -> ZERO backward seeks in THPS1.WAD!
+  // 4B. Build Egypt (ID 20), Flaming Passion (ID 21), ALL 40 Walking Crash 3 NPCs, and 8 New Crash 3 Special Worlds (IDs 22..29)!
   console.log('');
   const egyptRes = buildEgyptLevel();
+  const fpRes = buildFlamingPassionLevel();
+  console.log('');
+  buildAllSpecialWorlds();
+
+  // Pack Tomb Time (ID 20, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Mummies + G5 Royal Cobra!)
   addFile('t1rend09.bmp', egyptRes.rendBmp);
   addFile('t1levl09.bmp', egyptRes.levlBmp);
-  addFile('SkEgyp_T.trg', egyptRes.trgBuf);
+  addFile('SkEgyp_T.trg', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_t.trg')));
   addFile('skegyp_l.psx', egyptRes.texBuf);
-  addFile('skegyp_o.psx', egyptRes.objBuf);
+  addFile('skegyp_o.psx', fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skegyp_o.psx')));
   addFile('skegyp.psx',   egyptRes.levelBuf);
   addFile('skegyp_2.psx', egyptRes.level2Buf || egyptRes.levelBuf);
-  console.log(`  [EGYPT-20]   +7 ativos ineditos de Tomb Time (Egito - Crash 3) integrados (2 BMPs in-place + 5 em ordem linear no THPS1.WAD)!`);
+  for (const wk of SPECIAL_WORLDS_CATALOG[0].walkers) {
+    addFile(`${wk.model}.psx`, fs.readFileSync(path.join(CRASH3_WALKERS_DIR, `${wk.model}.psx`)));
+  }
 
-  // 4C. Build & include Second Special Crash 3 Level ("Flaming Passion", Arabia - Crash 3, Level ID 21!)
-  //     Preserves 100% of School II skeleton + 2 secret garden portals -> Colossal Arabian Rooftop Kingdom!
-  //     Pack in EXACT engine load order (_t.trg -> _l.psx -> _o.psx -> .psx -> _2.psx) -> ZERO backward seeks!
-  console.log('');
-  const fpRes = buildFlamingPassionLevel();
+  // Pack Flaming Passion (ID 21, v2 upgraded with 4 walking NPCs + 5 G4 knockdown Guards + G5 Desert Scorpion!)
   addFile('t1rend10.bmp', fpRes.rendBmp);
   addFile('t1levl10.bmp', fpRes.levlBmp);
-  addFile('SkFlm_T.trg',  fpRes.trgBuf);
+  addFile('SkFlm_T.trg',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_t.trg')));
   addFile('skflm_l.psx',  fpRes.texBuf);
-  addFile('skflm_o.psx',  fpRes.objBuf);
+  addFile('skflm_o.psx',  fs.readFileSync(path.join(CRASH3_SPEC_DIR, 'skflm_o.psx')));
   addFile('skflm.psx',    fpRes.levelBuf);
   addFile('skflm_2.psx',  fpRes.level2Buf);
-  console.log(`  [FLAMING-21] +7 ativos ineditos de Flaming Passion (Arabia - Crash 3) integrados (2 BMPs in-place + 5 em ordem linear no THPS1.WAD)!`);
+  for (const wk of SPECIAL_WORLDS_CATALOG[1].walkers) {
+    addFile(`${wk.model}.psx`, fs.readFileSync(path.join(CRASH3_WALKERS_DIR, `${wk.model}.psx`)));
+  }
+
+  // Pack ALL 8 New Crash 3 Special Worlds (IDs 22..29) in exact linear engine load order:
+  //   _t.trg -> _l.psx -> _o.psx -> 4x c_crXX*.psx -> .psx -> _2.psx!
+  //   Plus their 16 LevelSel preview BMPs (t1rend11..18.bmp & t1levl11..18.bmp) right inside THPS1.WAD!
+  for (const w of SPECIAL_WORLDS_CATALOG.filter(x => x.id >= 22)) {
+    addFile(w.rendBmp, fs.readFileSync(path.join(CRASH3_SPEC_DIR, w.rendBmp)));
+    addFile(w.levlBmp, fs.readFileSync(path.join(CRASH3_SPEC_DIR, w.levlBmp)));
+    addFile(`${w.trgPrefix}_T.trg`, fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_t.trg`)));
+    addFile(`${w.prefix}_l.psx`,    fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_l.psx`)));
+    addFile(`${w.prefix}_o.psx`,    fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_o.psx`)));
+    for (const wk of w.walkers) {
+      addFile(`${wk.model}.psx`, fs.readFileSync(path.join(CRASH3_WALKERS_DIR, `${wk.model}.psx`)));
+    }
+    addFile(`${w.prefix}.psx`,   fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}.psx`)));
+    addFile(`${w.prefix}_2.psx`, fs.readFileSync(path.join(CRASH3_SPEC_DIR, `${w.prefix}_2.psx`)));
+  }
+  console.log(`  [CRASH3-10]  10 Fases Especiais (20..29) + 40 Personagens Andando + 16 BMPs integrados em ordem linear no THPS1.WAD!`);
 
   // 5. Deduplicate against originals_backup/CD.WAD (Neversoft left 43 byte-identical THPS1 .PSX files inside THPS2!)
   const origCdWad = fs.readFileSync(path.join(ROOT, 'originals_backup', 'CD.WAD'));
@@ -771,10 +793,11 @@ function main() {
   //       with ALL 19 modified THPS1 files (9 TRGs + 4 divergent PSXs + 6 sculpted 3D sk*_o.psx) in optimal ascending
   //       level-load order (_t.trg -> _l.psx -> _o.psx -> .psx), keeping ALL 1,472 THPS2 entries at 0 offset shift!
   //       -> Eliminates ALL 3 full-disc Minute-71 seeks (-2.5..-4.5s) on THPS1 level loads!
-  const rendBmps = neededEntries.filter(e => e.name.startsWith('t1rend')).sort((a, b) => a.name.localeCompare(b.name));
-  const levlBmps = neededEntries.filter(e => e.name.startsWith('t1levl')).sort((a, b) => a.name.localeCompare(b.name));
+  const isInPlaceBmp = (n) => /^t1(rend|levl)(0[0-9]|10)\.bmp$/i.test(n);
+  const rendBmps = neededEntries.filter(e => e.name.startsWith('t1rend') && isInPlaceBmp(e.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const levlBmps = neededEntries.filter(e => e.name.startsWith('t1levl') && isInPlaceBmp(e.name)).sort((a, b) => a.name.localeCompare(b.name));
   if (rendBmps.length !== 11 || levlBmps.length !== 11) {
-    throw new Error(`Esperados 11 t1rend + 11 t1levl BMPs, encontrados ${rendBmps.length}+${levlBmps.length}`);
+    throw new Error(`Esperados 11 t1rend + 11 t1levl BMPs in-place (00..10), encontrados ${rendBmps.length}+${levlBmps.length}`);
   }
 
   const REND_SLOT_IDX = 573; // s2bgd3.bmp (61s @ LBA 7955, 100% shadowed by levelsel.pre -> holds 10x5=50s; t1rend10 goes in [573..574] free tail!)
@@ -824,7 +847,7 @@ function main() {
   const modByHash = new Map();
   const remainingForThps1Wad = [];
   for (const e of neededEntries) {
-    if (e.name.startsWith('t1rend') || e.name.startsWith('t1levl')) continue;
+    if (isInPlaceBmp(e.name)) continue;
     const cd = cdMap.get(e.hash);
     if (cd && cd.idx >= ZONE_START_IDX && cd.idx <= ZONE_END_IDX) {
       modByHash.set(e.hash, e);

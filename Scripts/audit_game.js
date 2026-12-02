@@ -147,10 +147,10 @@ try {
     wadThps1Ref.writeUInt32LE(0x00000000,                                     psRefOff + 0x4160);
     wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_VramFullResetWrap),    psRefOff + 0x428C);
     wadThps1Ref.writeUInt32LE(jalWord(THPS1_ADDR.Entry_FastVramCoalesce),     psRefOff + 0x45A8);
-    wadThps1Ref.writeUInt32LE(0x28420004,                                     psRefOff + 0x4C1C);
-    wadThps1Ref.writeUInt32LE(0x24120003,                                     psRefOff + 0x4C28);
-    wadThps1Ref.writeUInt32LE(0x27B10024,                                     psRefOff + 0x4C30);
-    wadThps1Ref.writeUInt32LE(0x28820003,                                     psRefOff + 0x4D9C);
+    wadThps1Ref.writeUInt32LE(0x28420003,                                     psRefOff + 0x4C1C);
+    wadThps1Ref.writeUInt32LE(0x24120002,                                     psRefOff + 0x4C28);
+    wadThps1Ref.writeUInt32LE(0x27B10020,                                     psRefOff + 0x4C30);
+    wadThps1Ref.writeUInt32LE(0x28820002,                                     psRefOff + 0x4D9C);
     const savedLog = console.log;
     console.log = () => {};
     try {
@@ -204,9 +204,9 @@ try {
     [0x80082EF0, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082F70, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
     [0x80082FD4, jalWord(ADDR.Entry_OverlaySync)],     // Hook Menu Sync
-    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (signed addiu -0x2000 = 0x800EE000)
-    [0x800A2950, 0x2484E000],                          // InitHeap start -> 0x800EE000 (above 23 boot-resident sectors incl. CRASH_MUS/LS3!)
-    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800EE000
+    [0x800A294C, 0x3C04800F],                          // InitHeap lui -> 0x800F (+0x1800 = 0x800F1800)
+    [0x800A2950, 0x24841800],                          // InitHeap start -> 0x800F1800 (above 30 boot-resident sectors incl. ExtLevelTable[30]!)
+    [0x800E2674, ADDR.NewHeapStart],                   // THPS2 HeapStartPtr -> 0x800F1800
   ]);
   const isTextPool = (off) => (off >= 0x059BC0 && off < 0x05BC00) || (off >= 0x0A0000 && off < 0x0D2E74);
   const isModTail = (ram) => ram >= 0x800E2680 && ram < 0x800E2800;
@@ -1055,22 +1055,28 @@ try {
         }
       }
       if (clipErr === 0) {
-        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B) & Sector 22 (CRASH_MUS/LS3 = 2,048 B) bit-for-bit!
+        // Also validate THPS1 Resident Engine Block (Sectors 7..17 = 22,528 B), Sector 22 (CRASH_MUS/LS3 = 2,048 B)
+        // AND Sectors 23..30 (ExtLevelTable[30] + Spill4 = 16,384 B @ 0x800EE000..0x800F1FFF) bit-for-bit!
         const savedLog2 = console.log; console.log = () => {};
-        let expThps1Blk, expCrashMusSec;
+        let expThps1Res, expCrashMusSec;
         try {
-          expThps1Blk = buildThps1ResidentBlock().block;
+          expThps1Res = buildThps1ResidentBlock();
           expCrashMusSec = assembleCrashMusicAndLevelSel3Code();
         } finally { console.log = savedLog2; }
+        const expThps1Blk = expThps1Res.block;
+        const expExt30Blk = expThps1Res.ext30;
         expThps1Blk.writeUInt32LE(voicesSectors >>> 0, THPS1_ADDR.g_Thps1Inited - THPS1_ADDR.Base);
         const gotThps1Blk = voicesBuf.subarray(14336, 14336 + THPS1_ADDR.TotalBytes);
         const gotCrashMusSec = voicesBuf.subarray(22 * 2048, 23 * 2048);
+        const gotExt30Blk = voicesBuf.subarray(23 * 2048, 30 * 2048);
         if (!gotThps1Blk.equals(expThps1Blk)) {
           fail('VOICES', 'Setores 7..17 (THPS1_ENGINE 22.528 B) em VOICES.DAT diferem do bloco residente esperado!');
         } else if (!gotCrashMusSec.equals(expCrashMusSec)) {
           fail('VOICES', 'Setor 22 (CRASH_MUS/LS3 2.048 B @ 0x800ED800) em VOICES.DAT difere do assembly esperado!');
+        } else if (!gotExt30Blk.equals(expExt30Blk)) {
+          fail('VOICES', 'Setores 23..29 (ExtLevelTable[30] + Spill4 14.336 B @ 0x800EE000) em VOICES.DAT diferem do bloco esperado!');
         } else {
-          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 23 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + CASHART + FAST_MENU + ASYNC_VOICE 8KB + CRASH_MUS/LS3 2KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
+          pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores residentes (MODCODE + VOICETBL + BailSfx + VoiceSelect 4-skaters + LULAO_CODE 6KB + LULAO_STRDATA + THPS1_ENGINE 22KB + SPEC_HOOKS + CASHART + FAST_MENU + ASYNC_VOICE 8KB + CRASH_MUS/LS3 2KB + EXT30 14KB) + ${totalClips}/53 clips SPU-ADPCM 100% validos (14 Lulao + 14 Bolso + 13 Silvio + 12 Crash B., max ${maxSpu} B / 159.728 B SPU RAM)`);
         }
       }
     }
@@ -1165,15 +1171,17 @@ try {
       }
     }
     const { THPS1_DEFS, THPS1_GAPS } = require('./thps1_engine_mod');
+    const { SPECIAL_WORLDS_CATALOG } = require('./build_crash3_special_levels');
+    const { nsHash } = require('./lib/crash3_level_kit');
     const totalThps1Goals = THPS1_DEFS.reduce((s, d) => s + (d.goals ? d.goals.length : 0), 0);
     const totalInjectedCol = thps1Man.levels.reduce((s, l) => s + ((l.trgStats && l.trgStats.g5Injected) || 0), 0);
     const inPlaceCrashFiles = (inPlace && Array.isArray(inPlace.crashFiles)) ? inPlace.crashFiles : [];
     const totalThps1Assets = thps1Man.totalFiles + (inPlace ? inPlace.bmps.length + inPlace.levelFiles.length + inPlaceCrashFiles.length : 0);
-    if (totalThps1Goals !== 80 || THPS1_GAPS.length !== 32 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 20 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 89) {
-      fail('THPS1', `Invariante 80 metas/30+5 objetos/32 gaps/20 THPS1.WAD/28 Crash CD.WAD/89 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
+    if (totalThps1Goals !== 160 || THPS1_GAPS.length !== 64 || totalInjectedCol !== 30 || thps1Man.totalFiles !== 116 || inPlaceCrashFiles.length !== 28 || totalThps1Assets !== 185) {
+      fail('THPS1', `Invariante 160 metas/64 gaps/116 THPS1.WAD/28 Crash CD.WAD/185 ativos violado: goals=${totalThps1Goals}, gaps=${THPS1_GAPS.length}, col=${totalInjectedCol}, wad=${thps1Man.totalFiles}, crashInPlace=${inPlaceCrashFiles.length}, total=${totalThps1Assets}`);
       t1Err++;
     }
-    // Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, Slot 19 right before Create-A-Park!) Forensic Validation:
+    // Brand-New Crash 3 Egypt Level ("Tomb Time", Level ID 20, v2 Upgraded with Walking NPCs + Evil Villains!) Forensic Validation:
     {
       let egErr = 0;
       const reqEgypt = ['skegyp_t.trg', 'skegyp_l.psx', 'skegyp_o.psx', 'skegyp.psx', 'skegyp_2.psx'];
@@ -1239,30 +1247,43 @@ try {
         }
         if (ef === 'skegyp_o.psx') {
           const oInfo = psxLib.parsePsxStructure(raw);
-          if (oInfo.numMeshes !== 21 || oInfo.meshHashes[8] !== 0x5120A107 || oInfo.meshHashes[9] !== 0x4EB2C689 || oInfo.meshHashes[20] !== 0x5120A108 || oInfo.textures.length !== 39) {
-            fail('EGYPT20', `skegyp_o.psx invalido (meshes=${oInfo.numMeshes}, h8=0x${(oInfo.meshHashes[8]||0).toString(16)}, h9=0x${(oInfo.meshHashes[9]||0).toString(16)}, h20=0x${(oInfo.meshHashes[20]||0).toString(16)})`); egErr++;
+          const w20 = SPECIAL_WORLDS_CATALOG[0];
+          const h4 = nsHash(w20.g4Villain.hashName), h5 = nsHash(w20.g5Villain.hashName), hs = nsHash(w20.secretGem.hashName);
+          if (oInfo.numMeshes < 24 || !oInfo.meshHashes.includes(h4) || !oInfo.meshHashes.includes(h5) || !oInfo.meshHashes.includes(hs)) {
+            fail('EGYPT20', `skegyp_o.psx v2 invalido (meshes=${oInfo.numMeshes}, hasG4=${oInfo.meshHashes.includes(h4)}, hasG5=${oInfo.meshHashes.includes(h5)}, hasSec=${oInfo.meshHashes.includes(hs)})`); egErr++;
           }
         }
         if (ef === 'skegyp_t.trg') {
+          const numN = raw.readUInt32LE(8);
+          const lastType = raw.readUInt16LE(raw.readUInt32LE(12 + (numN - 1) * 4));
           const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
           const hasDraw15k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x98, 0x3a, 0x00, 0x08])) >= 0;
           const hasSunset  = n0.indexOf(Buffer.from([0xc8, 0x00, 0x6c, 0x00, 0xc4, 0x9c, 0xca, 0x00, 0xc4, 0x00, 0x6c, 0x9c])) >= 0;
-          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || raw.readUInt32LE(8) < 750 || !hasDraw15k || !hasSunset) {
-            fail('EGYPT20', `skegyp_t.trg invalido (nodes=${raw.readUInt32LE(8)}, draw15k=${hasDraw15k}, sunset=${hasSunset})`); egErr++;
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 750 || lastType !== 255 || !hasDraw15k || !hasSunset) {
+            fail('EGYPT20', `skegyp_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw15k=${hasDraw15k}, sunset=${hasSunset})`); egErr++;
           }
         }
       }
-      // Verify SLUS 0x80035E34 (Secret Green Gem Hook) & levelsel.bin +0x0DF0 (PAD_DOWN/UP Special Levels Hook)!
+      // Verify SLUS Special Hooks (Secret Gem + SFX + CarDispatch + CarCollision + KnockDownG4) & levelsel.bin PAD_DOWN/UP!
       const { THPS1_ADDR: T1A } = require('./thps1_engine_mod');
       const slusGemHook = slusIso.readUInt32LE(0x800 + (0x80035E34 - 0x80010000));
       const expGemHook = (0x0C000000 | ((T1A.Entry_SecretGemSpawn >>> 2) & 0x03FFFFFF)) >>> 0;
       if (slusGemHook !== expGemHook) {
-        fail('EGYPT20', `SLUS 0x80035E34 hook Gema Verde divergente: 0x${slusGemHook.toString(16)} != 0x${expGemHook.toString(16)}`); egErr++;
+        fail('EGYPT20', `SLUS 0x80035E34 hook Gema 3D divergente: 0x${slusGemHook.toString(16)} != 0x${expGemHook.toString(16)}`); egErr++;
       }
       const slusGemSfxHook = slusIso.readUInt32LE(0x800 + (0x800367E4 - 0x80010000));
       const expGemSfxHook = (0x0C000000 | ((0x800E2FB4 >>> 2) & 0x03FFFFFF)) >>> 0;
       if (slusGemSfxHook !== expGemSfxHook) {
-        fail('EGYPT20', `SLUS 0x800367E4 hook Fanfarra Gema Verde divergente: 0x${slusGemSfxHook.toString(16)} != 0x${expGemSfxHook.toString(16)}`); egErr++;
+        fail('EGYPT20', `SLUS 0x800367E4 hook Fanfarra Gema 3D divergente: 0x${slusGemSfxHook.toString(16)} != 0x${expGemSfxHook.toString(16)}`); egErr++;
+      }
+      const slusCarDisp = slusIso.readUInt32LE(0x800 + (0x800619FC - 0x80010000));
+      const expCarDisp  = (0x08000000 | ((T1A.Entry_SpecialCarDispatch >>> 2) & 0x03FFFFFF)) >>> 0;
+      const slusCarCol  = slusIso.readUInt32LE(0x800 + (0x800620AC - 0x80010000));
+      const expCarCol   = (0x08000000 | ((T1A.Entry_SpecialCarCollision >>> 2) & 0x03FFFFFF)) >>> 0;
+      const slusKdG4    = slusIso.readUInt32LE(0x800 + (0x800442E0 - 0x80010000));
+      const expKdG4     = (0x08000000 | ((T1A.Entry_SpecialKnockDownG4 >>> 2) & 0x03FFFFFF)) >>> 0;
+      if (slusCarDisp !== expCarDisp || slusCarCol !== expCarCol || slusKdG4 !== expKdG4) {
+        fail('SPECIAL30', `SLUS Special Gameplay Hooks divergentes: disp=0x${slusCarDisp.toString(16)} col=0x${slusCarCol.toString(16)} kd=0x${slusKdG4.toString(16)}`); egErr++;
       }
       const lsIso = getWadEntry(fdMod, 455, hedDisk, 33);
       const lsUdHook = lsIso.readUInt32LE(0x0DF0);
@@ -1271,7 +1292,7 @@ try {
         fail('EGYPT20', `levelsel.bin +0x0DF0 hook Fases Especiais (seta baixo) divergente: 0x${lsUdHook.toString(16)} != 0x${expUdHook.toString(16)}`); egErr++;
       }
       if (egErr === 0) {
-        pass(`Fase Especial Tomb Time v4 (Egito - Crash 3, ID 20): 5/5 arquivos lineares (1P+2P Tumba Secreta 12000x12000, 0 vazamentos Hangar Z<-7250, 0 quads >1050u, drawDist=15000 + sunset fog, Arco Passavel 360°, 105 texturas, 21 objetos incl. Gema Verde 0x5120A108, 758 nos TRG) 100% validos!`);
+        pass(`Fase Especial #1 Tomb Time v5 (Egito - Crash 3, ID 20): 5/5 arquivos lineares + 4 personagens Crash 3 andando + viloes G4/G5 coletaveis + Gema Verde 3D 0x5120A108 + hooks MIPS 100% validos!`);
       }
     }
     // Second Special Crash 3 Level ("Flaming Passion", Arabia - Crash 3, Level ID 21) Forensic Validation:
@@ -1346,8 +1367,10 @@ try {
         }
         if (ff === 'skflm_o.psx') {
           const oInfo = psxLib.parsePsxStructure(raw);
-          if (oInfo.numMeshes !== 6 || oInfo.meshHashes[4] !== 0x12F6063F || oInfo.textures.length !== 1) {
-            fail('FLAMING21', `skflm_o.psx invalido (meshes=${oInfo.numMeshes}, h4=0x${(oInfo.meshHashes[4] || 0).toString(16)}, tex=${oInfo.textures.length})`); fpErr++;
+          const w21 = SPECIAL_WORLDS_CATALOG[1];
+          const h4 = nsHash(w21.g4Villain.hashName), h5 = nsHash(w21.g5Villain.hashName), hs = nsHash(w21.secretGem.hashName);
+          if (oInfo.numMeshes < 9 || !oInfo.meshHashes.includes(h4) || !oInfo.meshHashes.includes(h5) || !oInfo.meshHashes.includes(hs)) {
+            fail('FLAMING21', `skflm_o.psx v2 invalido (meshes=${oInfo.numMeshes}, hasG4=${oInfo.meshHashes.includes(h4)}, hasG5=${oInfo.meshHashes.includes(h5)}, hasSec=${oInfo.meshHashes.includes(hs)})`); fpErr++;
           }
         }
         if (ff === 'skflm_t.trg') {
@@ -1358,13 +1381,112 @@ try {
           const hasDraw6k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x70, 0x17, 0xd0, 0x07])) >= 0;
           const hasNight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x34, 0x00, 0x0e, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x0e, 0x00, 0x34, 0x16])) >= 0;
           const hasOldStr = raw.indexOf(Buffer.from('SkSl2', 'ascii')) >= 0;
-          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN !== 971 || lastType !== 255 || !hasDraw6k || !hasNight || hasOldStr) {
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 971 || lastType !== 255 || !hasDraw6k || !hasNight || hasOldStr) {
             fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw6k=${hasDraw6k}, night=${hasNight}, hasSkSl2=${hasOldStr})`); fpErr++;
           }
         }
       }
       if (fpErr === 0) {
-        pass(`Fase Especial #2 Flaming Passion (Arabia - Crash 3, ID 21): 5/5 arquivos lineares (School II lossless merged + 49 setores Reino Arabe 12000x16000, 2 portais nos jardins da Secret Tape, 0 quads >1050u, drawDist=6000 + ceu noturno estrelado puro s/ silhueta arabe, skflm_o Rel1G 3D, 225 texturas, 971 nos TRG c/ 41 trilhos arabes + 10 coletaveis + 4 gaps 4400..4403) 100% validos!`);
+        pass(`Fase Especial #2 Flaming Passion v2 (Arabia - Crash 3, ID 21): 5/5 arquivos lineares + 4 personagens Crash 3 andando + viloes G4/G5 coletaveis + Gema/Reliquia 3D 0x5121A108 100% validos!`);
+      }
+    }
+    // ALL 8 New Crash 3 Special Worlds (IDs 22..29) + ALL 40 Walking Crash 3 Characters (c_cr20a..c_cr29d.psx) + 16 THPS1.WAD BMPs Forensic Validation:
+    {
+      let spErr = 0, walkerOk = 0, bmpOk = 0, worldOk = 0;
+      for (const w of SPECIAL_WORLDS_CATALOG) {
+        // Check all 4 walking Crash 3 characters for EVERY special world 20..29 (40 total!)
+        for (const ch of w.walkers) {
+          const fname = `${ch.model}.psx`;
+          const en = thps1Man.entries.find(e => e.name.toLowerCase() === fname);
+          if (!en) { fail('SPECIAL30', `Personagem Crash 3 andando ausente em THPS1.WAD: ${fname}`); spErr++; continue; }
+          const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
+          if (raw.readUInt32LE(0) !== 0x00020004) { fail('SPECIAL30', `${fname} magic invalido!`); spErr++; continue; }
+          const wi = psxLib.parsePsxStructure(raw);
+          let hasAnim = false, zeroClut = 0, badFlag = 0;
+          let tp = wi.ptrMeta;
+          while (tp + 4 <= raw.length) {
+            const tag = raw.readUInt32LE(tp); tp += 4;
+            if (tag === 0xFFFFFFFF) break;
+            const len = raw.readUInt32LE(tp); tp += 4;
+            if (tag === 0x0000002A && len >= 32) hasAnim = true;
+            tp += len;
+          }
+          // Check CLUTs for zero opaque 0x0000 pixels
+          for (const t of wi.textures) {
+            if (!t.palInfo) continue;
+            for (let pi = 0; pi < t.palInfo.count; pi++) {
+              const col = raw.readUInt16LE(t.palInfo.offset + pi * 2);
+              if (col === 0x0000) zeroClut++;
+            }
+          }
+          // Verify valid face flags on mesh 0
+          const mo = wi.meshOffs[0];
+          const nv = raw.readUInt16LE(mo + 2), nn = raw.readUInt16LE(mo + 4), nf = raw.readUInt16LE(mo + 6);
+          let fp = mo + 28 + nv * 8 + nn * 8;
+          for (let fi = 0; fi < nf; fi++) {
+            const fl = raw.readUInt16LE(fp), fsz = raw.readUInt16LE(fp + 2);
+            if (fl === 0x18C3 || fsz < 12 || fsz > 64) badFlag++;
+            fp += fsz;
+          }
+          if (!hasAnim || zeroClut > 0 || badFlag > 0 || wi.numMeshes < 1 || nv < 8 || nv > 250) {
+            fail('SPECIAL30', `${fname} invalido (anim=${hasAnim}, zeroClut=${zeroClut}, badFlag=${badFlag}, nv=${nv}, nf=${nf})`); spErr++;
+          } else {
+            walkerOk++;
+          }
+        }
+        // Check worlds 22..29 level files & BMPs
+        if (w.id >= 22) {
+          const reqFiles = [`${w.prefix}_t.trg`, `${w.prefix}_l.psx`, `${w.prefix}_o.psx`, `${w.prefix}.psx`, `${w.prefix}_2.psx`];
+          let prevRel = -1, wLocalErr = 0;
+          for (const rf of reqFiles) {
+            const en = thps1Man.entries.find(e => e.name.toLowerCase() === rf);
+            if (!en) { fail('SPECIAL30', `Arquivo da fase Especial ID ${w.id} (${w.name}) ausente: ${rf}`); spErr++; wLocalErr++; continue; }
+            if (en.relOffset < prevRel) { fail('SPECIAL30', `${rf} fora da ordem linear em THPS1.WAD!`); spErr++; wLocalErr++; }
+            prevRel = en.relOffset;
+            const raw = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
+            if (rf.endsWith('_t.trg')) {
+              const numN = raw.readUInt32LE(8);
+              const lastType = raw.readUInt16LE(raw.readUInt32LE(12 + (numN - 1) * 4));
+              const hasPreloadA = raw.indexOf(Buffer.from(w.walkers[0].model.toUpperCase(), 'ascii')) >= 0;
+              if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 50 || lastType !== 255 || !hasPreloadA) {
+                fail('SPECIAL30', `${rf} invalido (nodes=${numN}, lastType=${lastType}, preload=${hasPreloadA})`); spErr++; wLocalErr++;
+              }
+            } else if (rf.endsWith('_o.psx')) {
+              const oInfo = psxLib.parsePsxStructure(raw);
+              const h4 = nsHash(w.g4Villain.hashName), h5 = nsHash(w.g5Villain.hashName), hs = nsHash(w.secretGem.hashName);
+              if (!oInfo.meshHashes.includes(h5) || !oInfo.meshHashes.includes(h4) || !oInfo.meshHashes.includes(hs)) {
+                fail('SPECIAL30', `${rf} sem hashes G4/G5/Secret esperados!`); spErr++; wLocalErr++;
+              }
+            } else if (rf === `${w.prefix}.psx`) {
+              const pm = raw.readUInt32LE(4);
+              let p = pm, okGrid = false;
+              while (p + 4 <= raw.length) {
+                const tag = raw.readUInt32LE(p); p += 4;
+                if (tag === 0xFFFFFFFF) break;
+                const len = raw.readUInt32LE(p); p += 4;
+                if (tag === 0x0000000A && len >= 4000) okGrid = true;
+                p += len;
+              }
+              if (!okGrid) { fail('SPECIAL30', `${rf} sem CWorldGrid Tag 0x0A!`); spErr++; wLocalErr++; }
+            }
+          }
+          // Check THPS1.WAD BMPs t1rend11..18 & t1levl11..18
+          const kk = String(w.id - 11).padStart(2, '0');
+          for (const [bn, ew, eh] of [[`t1rend${kk}.bmp`, 176, 48], [`t1levl${kk}.bmp`, 212, 52]]) {
+            const en = thps1Man.entries.find(e => e.name.toLowerCase() === bn);
+            if (!en) { fail('SPECIAL30', `BMP de menu ausente em THPS1.WAD: ${bn}`); spErr++; continue; }
+            const rb = thps1Iso.subarray(en.relOffset, en.relOffset + en.size);
+            if (rb.subarray(0, 2).toString('ascii') !== 'BM' || rb.readInt32LE(18) !== ew || rb.readInt32LE(22) !== eh || rb.readUInt16LE(28) !== 8) {
+              fail('SPECIAL30', `BMP ${bn} dimensao/formato invalido (${rb.readInt32LE(18)}x${rb.readInt32LE(22)} ${rb.readUInt16LE(28)}bpp)`); spErr++;
+            } else {
+              bmpOk++;
+            }
+          }
+          if (wLocalErr === 0) worldOk++;
+        }
+      }
+      if (spErr === 0) {
+        pass(`Expansao 10 Fases Especiais Crash 3 (IDs 20..29, Paridade 1:1 com 10 Fases THPS2): ${worldOk}/8 novos mundos (22..29) + 2 upgrades v2 (20..21) + ${walkerOk}/40 personagens 3D andando (Tag 0x2a, 0 pixel 0x0000, 0 flag 0x18C3) + ${bmpOk}/16 BMPs THPS1.WAD 100% validos!`);
       }
     }
     // Crash Bandicoot ("Crash B.", Brand-New Slot 20) Forensic Validation:

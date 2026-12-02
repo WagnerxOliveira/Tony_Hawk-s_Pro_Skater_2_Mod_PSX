@@ -27,7 +27,7 @@ flowchart TB
     DUMP --> EXT["Scripts/extract_thps1.js<br/>Parser CD.HED ASCII + Desempacotador .PRE"]
     EXT --> TREE["📂 EXTRAIDOS_ARQUIVOS_THPS1/<br/>669 arquivos do CD.WAD + 58 sub-arquivos .PRE<br/>organizados em 9 categorias / 25 subpastas"]
     TREE --> PORT["Scripts/port_thps1_levels.js + mod_thps1_custom_objects.js<br/>• Converte 2.301 trilhos .TRG + 68 moedas -> $100 Cash + 333 remapes SFX/Shatter<br/>• Esculpe 6 objetos 3D satiricos (fl=0x2003) nos sk*_o.psx<br/>• Injeta 30 coletaveis Type 5 subtype 33 (5 por fase regular, Mall #3/#4 auditados)<br/>• Gera 18 BMPs Level Select + 3 telas Comp (t1comp0..2.bmp) + 60 metas + 24 Gaps"]
-    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>2,52 MB • 1288 setores • 20 arquivos prioritários"]
+    PORT --> WAD["📦 THPS1.WAD (50º arquivo da ISO)<br/>10,65 MB • 5452 setores • 116 arquivos prioritários"]
     WAD --> ENG["⚡ Motor Residente MIPS (0x800E6000..0x800EC7FF)<br/>• g_ExtLevelTable[20] (60 metas) + g_Thps1GapList[24] + CASHART @ 0x800EB000<br/>• Hook_CdWadFallback + Entry_CompLoadBmp + FastBurst 1-Visita + Fade 2×<br/>• 70+13+8 relocações + Carrossel Intercalado 19 fases"]
 ```
 
@@ -120,18 +120,18 @@ Porém, **não era possível simplesmente apontar o THPS2 para essas sobras orig
 2. **4 modelos `.PSX` diferiam da versão final USA do THPS1** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`), **`skvans_t.psx`** (Skate Park Chicago) **estava ausente**, e **`c_cable.psx`** no THPS2 tinha apenas 1 textura placeholder em vez das 11 texturas reais do bonde de San Francisco.
 3. **Os outros 43 arquivos `.PSX` eram 100% idênticos bit-a-bit ao THPS1 USA!**
 
-### Solução Cirúrgica: Alojamento Zero-Seek *In-Place* em `CD.WAD` (37 Ativos) + `THPS1.WAD` Ultraleve (20 Ativos Exclusivos)
+### Solução Cirúrgica: Alojamento Zero-Seek *In-Place* em `CD.WAD` (37 Ativos) + `THPS1.WAD` Ultraleve (116 Ativos Exclusivos)
 Em vez de duplicar 7,7 MB de geometria ou forçar o canhão laser a saltar até o Minuto 71 (`LBA 319.067`), [`Scripts/port_thps1_levels.js`](../Scripts/port_thps1_levels.js) + [`Scripts/mod_thps1_custom_objects.js`](../Scripts/mod_thps1_custom_objects.js) aplicam uma arquitetura híbrida de máxima velocidade em hardware real PS1 2× (preservando **48/48 LBAs Redump** e **0 deslocamento em todas as 1.472 entradas do THPS2**!):
 - **18 BMPs de Level Select alojados *in-place* em slots órfãos 100% sombreados por `.PRE` dentro do `CD.WAD`:** `t1rend00..08.bmp` (`45s`) em `CD.WAD[573]` (`LBA 7.955`, ex-`s2bgd3.bmp`) e `t1levl00..08.bmp` (`54s`) em `CD.WAD[578]` (`LBA 8.049`, ex-`s2bgd5.bmp`), permitindo que `FastMap` carregue **40/40 fotos em 5 rajadas estritamente crescentes sem sair do `CD.WAD` (`139f = 2,32 s`)**!
 - **19 arquivos modificados de fase alojados na zona fechada `CD.WAD[1127..1185]` (exatos `4.577 / 4.577` setores, `Delta = 0`, ordenados na sequência real `_T.trg → _o.psx → _l.psx → .psx`!):**
   - **9 arquivos `.TRG` integralmente convertidos** (2.301 trilhos + 68 moedas → `$100 Cash` + **30 coletáveis 3D `Type 5 subtype 33` injetados** — 5 por fase regular, com Malas #3/#4 de *Mall NY* auditadas em espaço aberto contra os 11.126 triângulos — + **333 remapes cirúrgicos SFX/Shatter** (`84` shatters + `249` SFX) + `C_Cable → C_Cabl1`),
   - **6 arquivos `sk*_o.psx` com novos objetos 3D geométricos esculpidos** (`skware_o`, `skschl_o`, `skmall_o`, `skdown_o`, `skjam_o`, `sksf_o`: `+2,8 KB..+3,9 KB` cada, todos em `fl = 0x2003` full-quad + texturas `64×48` 4-bit 16 cores),
   - **4 `.PSX` divergentes do THPS1 USA** (`skware.psx`, `skware_2.psx`, `skware_l.psx`, `skschl.psx`).
-- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `2,52 MB` / `1288 setores`, apenas 20 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
+- **`THPS1.WAD` ultraleve (50º arquivo da ISO, `10,65 MB` / `5452 setores`, apenas 116 arquivos sem correspondente em `CD.WAD`):** `skvans_t.psx` (Chicago), `c_cabl1.psx` (bonde 11 texturas de San Francisco) e as **3 telas oficiais de competição `512×240` 8bpp** (`t1comp0.bmp` *Skate Park Chicago*, `t1comp1.bmp` *Burnside* e `t1comp2.bmp` *Roswell*, `123.960 B` / `61` set. cada, despachadas por `Entry_CompLoadBmp @ 0x80022E2C`).
 
-No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (20 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
+No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (116 entradas) PRIMEIRO** (sem nunca chamar `CdSearchFile` em runtime — calcula `thps1BaseLba = g_VoicesBaseLba + 1174` diretamente da RAM!) e cai imediatamente para o `CD.HED` original (com suporte a `TURBO_BURST`), lendo todos os 37 ativos *in-place* em velocidade nativa de `CD.WAD`!
 
-### Tabela dos 20 Arquivos Empacotados em `THPS1.WAD`
+### Tabela dos 116 Arquivos Empacotados em `THPS1.WAD`
 
 | # | Arquivo | Hash Neversoft | Offset em `THPS1.WAD` | Tamanho | Setores | Função |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -140,21 +140,117 @@ No executável, `Hook_CdWadFallback @ 0x80054190` consulta **`g_Thps1Hed` (20 en
 | 3 | `t1comp1.bmp` | `0X679DCF3A` | `0x00022800` | 123.960 B | 61 | Tela oficial de competição `512×240` 8bpp (`123.960 B`, despachada por `Entry_CompLoadBmp`) |
 | 4 | `t1comp2.bmp` | `0X1B7F5645` | `0x00041000` | 123.960 B | 61 | Tela oficial de competição `512×240` 8bpp (`123.960 B`, despachada por `Entry_CompLoadBmp`) |
 | 5 | `c_cabl1.psx` | `0X85651A4D` | `0x0005F800` | 21.004 B | 11 | Bonde de San Francisco (11 texturas originais THPS1) |
-| 6 | `skegyp_t.trg` | `0XE0C0961F` | `0x00065000` | 24.820 B | 13 | `.TRG v2.0` convertido (trilhos THPS2 + moedas → `$100` Cash + 5 coletáveis 3D + remapeamento SFX/Shatter) |
-| 7 | `skegyp_l.psx` | `0X47AC578A` | `0x0006B800` | 316.604 B | 155 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 8 | `skegyp_o.psx` | `0X3B4ECEF5` | `0x000B9000` | 133.232 B | 66 | Objetos da fase + **Novo Objeto 3D Geométrico Satírico esculpido (`fl=0x2003`)** |
-| 9 | `skegyp.psx` | `0X333D0C49` | `0x000DA000` | 312.364 B | 153 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 10 | `skegyp_2.psx` | `0XB02F9C74` | `0x00126800` | 276.568 B | 136 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 11 | `skflm_t.trg` | `0XCED85F98` | `0x0016A800` | 28.736 B | 15 | `.TRG v2.0` convertido (trilhos THPS2 + moedas → `$100` Cash + 5 coletáveis 3D + remapeamento SFX/Shatter) |
-| 12 | `skflm_l.psx` | `0X69B49E0D` | `0x00172000` | 341.176 B | 167 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 13 | `skflm_o.psx` | `0X15560772` | `0x001C5800` | 10.264 B | 6 | Objetos da fase + **Novo Objeto 3D Geométrico Satírico esculpido (`fl=0x2003`)** |
-| 14 | `skflm.psx` | `0X2AB4BA81` | `0x001C8800` | 393.228 B | 193 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 15 | `skflm_2.psx` | `0X9E3755F3` | `0x00229000` | 180.444 B | 89 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 16 | `cr_down.psx` | `0X00863604` | `0x00255800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 17 | `cr_jam.psx` | `0X89CDB8F3` | `0x0025A800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 18 | `cr_mall.psx` | `0X24A822FD` | `0x00266000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 19 | `crash_L.psx` | `0X5B4B3564` | `0x0026F000` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
-| 20 | `crashb_L.psx` | `0XA4E62AC1` | `0x00279800` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 6 | `skegyp_t.trg` | `0XE0C0961F` | `0x00065000` | 25.832 B | 13 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 7 | `skegyp_l.psx` | `0X47AC578A` | `0x0006B800` | 316.604 B | 155 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 8 | `skegyp_o.psx` | `0X3B4ECEF5` | `0x000B9000` | 162.768 B | 80 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 9 | `skegyp.psx` | `0X333D0C49` | `0x000E1000` | 312.364 B | 153 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 10 | `skegyp_2.psx` | `0XB02F9C74` | `0x0012D800` | 276.568 B | 136 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 11 | `c_cr20a.psx` | `0X0A5F801A` | `0x00171800` | 13.496 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 12 | `c_cr20b.psx` | `0X76BD1965` | `0x00175000` | 13.688 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 13 | `c_cr20c.psx` | `0X350120E8` | `0x00178800` | 10.780 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 14 | `c_cr20d.psx` | `0X50CCAFB2` | `0x0017B800` | 12.152 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 15 | `skflm_t.trg` | `0XCED85F98` | `0x0017E800` | 29.708 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 16 | `skflm_l.psx` | `0X69B49E0D` | `0x00186000` | 341.176 B | 167 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 17 | `skflm_o.psx` | `0X15560772` | `0x001D9800` | 43.156 B | 22 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 18 | `skflm.psx` | `0X2AB4BA81` | `0x001E4800` | 393.228 B | 193 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 19 | `skflm_2.psx` | `0X9E3755F3` | `0x00245000` | 180.444 B | 89 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 20 | `c_cr21a.psx` | `0XEB07481C` | `0x00271800` | 13.688 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 21 | `c_cr21b.psx` | `0X97E5D163` | `0x00275000` | 13.296 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 22 | `c_cr21c.psx` | `0XD459E8EE` | `0x00278800` | 13.024 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 23 | `c_cr21d.psx` | `0XB19467B4` | `0x0027C000` | 13.592 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 24 | `t1rend11.bmp` | `0X04D88350` | `0x0027F800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 25 | `t1levl11.bmp` | `0XC8AE54C7` | `0x00282000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 26 | `sktod_t.trg` | `0XFB362B9E` | `0x00285000` | 23.862 B | 12 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 27 | `sktod_l.psx` | `0X5C5AEA0B` | `0x0028B000` | 314.992 B | 154 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 28 | `sktod_o.psx` | `0X20B87374` | `0x002D8000` | 42.012 B | 21 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 29 | `c_cr22a.psx` | `0XD7302AFB` | `0x002E2800` | 13.688 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 30 | `c_cr22b.psx` | `0XABD2B384` | `0x002E6000` | 13.752 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 31 | `c_cr22c.psx` | `0XE86E8A09` | `0x002E9800` | 12.592 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 32 | `c_cr22d.psx` | `0X8DA30553` | `0x002ED000` | 13.504 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 33 | `sktod.psx` | `0X3832E8BB` | `0x002F0800` | 298.124 B | 146 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 34 | `sktod_2.psx` | `0XABD921F5` | `0x00339800` | 221.576 B | 109 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 35 | `t1rend12.bmp` | `0X783A1A2F` | `0x00370000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 36 | `t1levl12.bmp` | `0XB44CCDB8` | `0x00372800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 37 | `skbon_t.trg` | `0X3EABB2ED` | `0x00375800` | 30.648 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 38 | `skbon_l.psx` | `0X99C77378` | `0x0037D000` | 345.016 B | 169 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 39 | `skbon_o.psx` | `0XE525EA07` | `0x003D1800` | 37.864 B | 19 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 40 | `c_cr23a.psx` | `0X3668E2FD` | `0x003DB000` | 12.456 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 41 | `c_cr23b.psx` | `0X4A8A7B82` | `0x003DE800` | 13.592 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 42 | `c_cr23c.psx` | `0X0936420F` | `0x003E2000` | 12.000 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 43 | `c_cr23d.psx` | `0X6CFBCD55` | `0x003E5000` | 12.704 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 44 | `skbon.psx` | `0XFE12B078` | `0x003E8800` | 406.052 B | 199 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 45 | `skbon_2.psx` | `0X6E44B886` | `0x0044C000` | 272.776 B | 134 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 46 | `t1rend13.bmp` | `0X3B8623A2` | `0x0048F000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 47 | `t1levl13.bmp` | `0XF7F0F435` | `0x00491800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 48 | `skori_t.trg` | `0XC2A79EDC` | `0x00494800` | 32.880 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 49 | `skori_l.psx` | `0X65CB5F49` | `0x0049D000` | 333.164 B | 163 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 50 | `skori_o.psx` | `0X1929C636` | `0x004EE800` | 74.424 B | 37 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 51 | `c_cr24a.psx` | `0XF8FA5DEB` | `0x00501000` | 12.904 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 52 | `c_cr24b.psx` | `0X8418C494` | `0x00504800` | 11.844 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 53 | `c_cr24c.psx` | `0XC7A4FD19` | `0x00507800` | 13.568 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 54 | `c_cr24d.psx` | `0XA2697243` | `0x0050B000` | 13.624 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 55 | `skori.psx` | `0X3FCB0545` | `0x0050E800` | 402.564 B | 197 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 56 | `skori_2.psx` | `0X924894B7` | `0x00571000` | 248.716 B | 122 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 57 | `t1rend14.bmp` | `0X5E4BACF8` | `0x005AE000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 58 | `t1levl14.bmp` | `0X923D7B6F` | `0x005B0800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 59 | `skfut_t.trg` | `0X5EDF5D5E` | `0x005B3800` | 29.648 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 60 | `skfut_l.psx` | `0XF9B39CCB` | `0x005BB000` | 305.348 B | 150 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 61 | `skfut_o.psx` | `0X855105B4` | `0x00606000` | 49.584 B | 25 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 62 | `c_cr25a.psx` | `0X19A295ED` | `0x00612800` | 13.528 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 63 | `c_cr25b.psx` | `0X65400C92` | `0x00616000` | 13.520 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 64 | `c_cr25c.psx` | `0X26FC351F` | `0x00619800` | 12.220 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 65 | `c_cr25d.psx` | `0X4331BA45` | `0x0061C800` | 11.000 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 66 | `skfut.psx` | `0X1C8D9735` | `0x0061F800` | 421.484 B | 206 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 67 | `skfut_2.psx` | `0X0E305735` | `0x00686800` | 250.996 B | 123 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 68 | `t1rend15.bmp` | `0X1DF79575` | `0x006C4000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 69 | `t1levl15.bmp` | `0XD18142E2` | `0x006C6800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 70 | `skatl_t.trg` | `0X589783AB` | `0x006C9800` | 25.782 B | 13 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 71 | `skatl_l.psx` | `0XFFFB423E` | `0x006D0000` | 350.520 B | 172 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 72 | `skatl_o.psx` | `0X8319DB41` | `0x00726000` | 33.896 B | 17 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 73 | `c_cr26a.psx` | `0X2595F70A` | `0x0072E800` | 12.664 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 74 | `c_cr26b.psx` | `0X59776E75` | `0x00732000` | 9.324 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 75 | `c_cr26c.psx` | `0X1ACB57F8` | `0x00734800` | 9.688 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 76 | `c_cr26d.psx` | `0X7F06D8A2` | `0x00737000` | 8.908 B | 5 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 77 | `skatl.psx` | `0X1EA65EEF` | `0x00739800` | 309.064 B | 151 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 78 | `skatl_2.psx` | `0X087889C0` | `0x00785000` | 205.180 B | 101 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 79 | `t1rend16.bmp` | `0X61150C0A` | `0x007B7800` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 80 | `t1levl16.bmp` | `0XAD63DB9D` | `0x007BA000` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 81 | `skh51_t.trg` | `0XDECECD9C` | `0x007BD000` | 7.546 B | 4 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 82 | `skh51_l.psx` | `0X79A20C09` | `0x007BF000` | 240.836 B | 118 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 83 | `skh51_o.psx` | `0X05409576` | `0x007FA000` | 82.772 B | 41 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 84 | `c_cr27a.psx` | `0XC4CD3F0C` | `0x0080E800` | 13.084 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 85 | `c_cr27b.psx` | `0XB82FA673` | `0x00812000` | 12.796 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 86 | `c_cr27c.psx` | `0XFB939FFE` | `0x00815800` | 13.496 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 87 | `c_cr27d.psx` | `0X9E5E10A4` | `0x00819000` | 12.224 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 88 | `skh51.psx` | `0X14539DB3` | `0x0081C000` | 195.692 B | 96 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 89 | `skh51_2.psx` | `0X8E21C7F7` | `0x0084C000` | 153.632 B | 76 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 90 | `t1rend17.bmp` | `0X22A93587` | `0x00872000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 91 | `t1levl17.bmp` | `0XEEDFE210` | `0x00874800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 92 | `skcol_t.trg` | `0X298B6CCB` | `0x00877800` | 42.282 B | 21 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 93 | `skcol_l.psx` | `0X8EE7AD5E` | `0x00882000` | 330.576 B | 162 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 94 | `skcol_o.psx` | `0XF2053421` | `0x008D3000` | 50.700 B | 25 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 95 | `c_cr28a.psx` | `0X172C7B8A` | `0x008DF800` | 13.244 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 96 | `c_cr28b.psx` | `0X6BCEE2F5` | `0x008E3000` | 13.624 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 97 | `c_cr28c.psx` | `0X2872DB78` | `0x008E6800` | 13.688 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 98 | `c_cr28d.psx` | `0X4DBF5422` | `0x008EA000` | 13.576 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 99 | `skcol.psx` | `0X40B4BA4D` | `0x008ED800` | 352.544 B | 173 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 100 | `skcol_2.psx` | `0X796466A0` | `0x00944000` | 182.508 B | 90 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 101 | `t1rend18.bmp` | `0X63C81BBC` | `0x00971000` | 9.526 B | 5 | Banner 3D/Render `176×48` 8bpp no carrossel do Level Select |
+| 102 | `t1levl18.bmp` | `0XAFBECC2B` | `0x00973800` | 12.102 B | 6 | Cartão/Mapa `212×52` 8bpp no painel direito do Level Select |
+| 103 | `skctx_t.trg` | `0X43C0D29B` | `0x00976800` | 40.750 B | 20 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 104 | `skctx_l.psx` | `0XE4AC130E` | `0x00980800` | 339.072 B | 166 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 105 | `skctx_o.psx` | `0X984E8A71` | `0x009D3800` | 30.616 B | 15 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 106 | `c_cr29a.psx` | `0XF674B38C` | `0x009DB000` | 13.720 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 107 | `c_cr29b.psx` | `0X8A962AF3` | `0x009DE800` | 13.464 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 108 | `c_cr29c.psx` | `0XC92A137E` | `0x009E2000` | 13.744 B | 7 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 109 | `c_cr29d.psx` | `0XACE79C24` | `0x009E5800` | 11.048 B | 6 | Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames) |
+| 110 | `skctx.psx` | `0XD5DDB3D1` | `0x009E8800` | 394.208 B | 193 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 111 | `skctx_2.psx` | `0X132FD8F0` | `0x00A49000` | 190.084 B | 93 | Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`) |
+| 112 | `cr_down.psx` | `0X00863604` | `0x00A77800` | 18.792 B | 10 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 113 | `cr_jam.psx` | `0X89CDB8F3` | `0x00A7C800` | 45.916 B | 23 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 114 | `cr_mall.psx` | `0X24A822FD` | `0x00A88000` | 36.072 B | 18 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 115 | `crash_L.psx` | `0X5B4B3564` | `0x00A91000` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
+| 116 | `crashb_L.psx` | `0XA4E62AC1` | `0x00A9B800` | 42.468 B | 21 | Geometria/Texturas THPS1 USA (override sobre sobra divergente do THPS2) |
 
 ---
 
@@ -220,14 +316,46 @@ Cada uma das 6 fases regulares do THPS1 recebeu **4 Gaps reais verificados** con
 | 22 | [18] Streets SF | `3311` | `G7` Multi-Gap | `300` | `[CANTEIRO DA FUGA]` |
 | 23 | [18] Streets SF | `3314` | `G7` Multi-Gap | `500` | `[RAMPA DO HABEAS]` |
 | 24 | [18] Streets SF | `3320` | `G7` Multi-Gap | `500` | `[KICKER DO INDULTO]` |
-| 25 | [18] Streets SF | `4300` | `G6` Trick+Gap | `400` | `[GRIND DO FARAO]` |
-| 26 | [18] Streets SF | `4301` | `G7` Multi-Gap | `500` | `[VOO DO HALFPIPE]` |
-| 27 | [18] Streets SF | `4302` | `G7` Multi-Gap | `500` | `[VOO DA ESFINGE]` |
-| 28 | [18] Streets SF | `4303` | `G7` Multi-Gap | `500` | `[SALTO DA TUMBA]` |
-| 29 | [18] Streets SF | `4400` | `G6` Trick+Gap | `500` | `[VOO TAPETE MAGICO]` |
-| 30 | [18] Streets SF | `4401` | `G7` Multi-Gap | `400` | `[TRILHO DO SULTAO]` |
-| 31 | [18] Streets SF | `4402` | `G7` Multi-Gap | `600` | `[TRILHO DO GENIO]` |
-| 32 | [18] Streets SF | `4403` | `G7` Multi-Gap | `500` | `[TRILHO DE AGRABAH]` |
+| 25 | [20] Tomb Time | `4300` | `G6` Trick+Gap | `1000` | `[SALTO DA ESFINGE]` |
+| 26 | [20] Tomb Time | `4301` | `G7` Multi-Gap | `1000` | `[GRIND DA TUMBA REAL]` |
+| 27 | [20] Tomb Time | `4302` | `G7` Multi-Gap | `1000` | `[VOO DO FARAO]` |
+| 28 | [20] Tomb Time | `4303` | `G7` Multi-Gap | `1000` | `[TRANSFERENCIA ANUBIS]` |
+| 29 | [21] Flaming Passion | `4400` | `G6` Trick+Gap | `1000` | `[SALTO DO TAPETE MAGICO]` |
+| 30 | [21] Flaming Passion | `4401` | `G7` Multi-Gap | `1000` | `[GRIND DA TORRE ARABE]` |
+| 31 | [21] Flaming Passion | `4402` | `G7` Multi-Gap | `1000` | `[ARCO DO SULTAO]` |
+| 32 | [21] Flaming Passion | `4403` | `G7` Multi-Gap | `1000` | `[VOO DO OASIS DOURADO]` |
+| 33 | [22] Toad Village | `4500` | `G6` Trick+Gap | `1000` | `[SALTO DA PONTE MEDIEVAL]` |
+| 34 | [22] Toad Village | `4501` | `G7` Multi-Gap | `1000` | `[GRIND DA MURALLA REAL]` |
+| 35 | [22] Toad Village | `4502` | `G7` Multi-Gap | `1000` | `[CALDEIRAO DO FEITICEIRO]` |
+| 36 | [22] Toad Village | `4503` | `G7` Multi-Gap | `1000` | `[VOO DO CASTELO DO SAPO]` |
+| 37 | [23] Bone Yard | `4600` | `G6` Trick+Gap | `1000` | `[SALTO DO T-REX]` |
+| 38 | [23] Bone Yard | `4601` | `G7` Multi-Gap | `1000` | `[GRIND DA LAVA JURASSICA]` |
+| 39 | [23] Bone Yard | `4602` | `G7` Multi-Gap | `1000` | `[VOO DO PTERODACTILO]` |
+| 40 | [23] Bone Yard | `4603` | `G7` Multi-Gap | `1000` | `[CRATERA PRE-HISTORICA]` |
+| 41 | [24] Orient Express | `4700` | `G6` Trick+Gap | `1000` | `[SALTO DA GRANDE MURALHA]` |
+| 42 | [24] Orient Express | `4701` | `G7` Multi-Gap | `1000` | `[GRIND DO DRAGAO IMPERIAL]` |
+| 43 | [24] Orient Express | `4702` | `G7` Multi-Gap | `1000` | `[TELHADO DE JADE]` |
+| 44 | [24] Orient Express | `4703` | `G7` Multi-Gap | `1000` | `[VOO DO TIGRE PURA]` |
+| 45 | [25] Future Frenzy | `4800` | `G6` Trick+Gap | `1000` | `[SALTO HIPERESPACIAL]` |
+| 46 | [25] Future Frenzy | `4801` | `G7` Multi-Gap | `1000` | `[GRIND NEON CIBERNETICO]` |
+| 47 | [25] Future Frenzy | `4802` | `G7` Multi-Gap | `1000` | `[PONTE HOVER FUTURISTA]` |
+| 48 | [25] Future Frenzy | `4803` | `G7` Multi-Gap | `1000` | `[VOO DA TORRE LASER]` |
+| 49 | [26] Under Pressure | `4900` | `G6` Trick+Gap | `1000` | `[SALTO DE ATLANTIDA]` |
+| 50 | [26] Under Pressure | `4901` | `G7` Multi-Gap | `1000` | `[GRIND DO CORAL SUBMERSO]` |
+| 51 | [26] Under Pressure | `4902` | `G7` Multi-Gap | `1000` | `[ONDA DO TUBARAO]` |
+| 52 | [26] Under Pressure | `4903` | `G7` Multi-Gap | `1000` | `[TEMPLO ABISSAL DOURADO]` |
+| 53 | [27] Hog Ride 51 | `5000` | `G6` Trick+Gap | `1000` | `[SALTO DA ROTA 51]` |
+| 54 | [27] Hog Ride 51 | `5001` | `G7` Multi-Gap | `1000` | `[GRIND DO DISCO VOADOR]` |
+| 55 | [27] Hog Ride 51 | `5002` | `G7` Multi-Gap | `1000` | `[HALF-PIPE ALIENIGENA]` |
+| 56 | [27] Hog Ride 51 | `5003` | `G7` Multi-Gap | `1000` | `[TRANSFERENCIA AREA 51]` |
+| 57 | [28] Colosseum Chaos | `5100` | `G6` Trick+Gap | `1000` | `[SALTO DO TINY TIGER]` |
+| 58 | [28] Colosseum Chaos | `5101` | `G7` Multi-Gap | `1000` | `[ARENA DO DINGODILE]` |
+| 59 | [28] Colosseum Chaos | `5102` | `G7` Multi-Gap | `1000` | `[GRIND DO DR. N. TROPY]` |
+| 60 | [28] Colosseum Chaos | `5103` | `G7` Multi-Gap | `1000` | `[COROA DO COLISEU]` |
+| 61 | [29] Cortex Warp Finale | `5200` | `G6` Trick+Gap | `1000` | `[PORTAL TIME TWISTER]` |
+| 62 | [29] Cortex Warp Finale | `5201` | `G7` Multi-Gap | `1000` | `[VORTICE DO DR. CORTEX]` |
+| 63 | [29] Cortex Warp Finale | `5202` | `G7` Multi-Gap | `1000` | `[GRIND DO N. GIN]` |
+| 64 | [29] Cortex Warp Finale | `5203` | `G7` Multi-Gap | `1000` | `[SALTO SUPREMO UKA UKA]` |
 
 ---
 
@@ -263,14 +391,14 @@ Seguindo rigorosamente a mecânica de desbloqueio e a interface de Seleção de 
 | Endereço RAM | Tamanho | Estrutura / Código Residente | Papel no Motor de 20 Fases |
 | :--- | :---: | :--- | :--- |
 | `0x800E6000..0x800E7D0F` | `7.440 B` | `g_ExtLevelTable[20]` | Cópia expandida de `0x800B8444` (stride `0x174`): slots `0..10` do THPS2 intactos + slots `11..19` das 9 fases THPS1 (**60 objetivos satíricos completos `G0..G9`** nas 6 fases regulares + `gapMin/gapMax` disjuntos + `+0x50 primBufDelta` calibrado: `+12000` *Warehouse*, `-20000` *School*, `-18000` *Downtown*, `-24000` *Downhill Jam*, `-28000` *Mall*/*Streets SF*). Todas as **70 referências em `SLUS_010.66`**, **13 em `levelsel.bin`** e **8 em `options.bin`** foram relocadas para cá! |
-| `0x800E7D20..0x800E7D6F` | `80 B` | `g_DisplayOrderWords[20]` | Ordem intercalada do carrossel: `[0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21]`. |
+| `0x800E7D20..0x800E7D6F` | `80 B` | `g_DisplayOrderWords[20]` | Ordem intercalada do carrossel: `[0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]`. |
 | `0x800E7D70..0x800E7D83` | `20 B` | `g_SlotOfLevel[20]` | Mapa inverso instantâneo `levelId → displaySlot`. |
 | `0x800E7DE0..0x800E7E5F` | `128 B` | `FastBurst Descriptors` | Descritores unificados **1-Visita a `THPS1.WAD`** (mantendo `XA` pausado entre `CLevelRend` e `CLevelMap`, `-20%` no Level Select: `471f → 378f`, **40/40 fotos no Frame 1**) + **vídeos preview inferiores restaurados** (`vlcBufSize=16896`, `ringSec=16`, `90,8 KB` livres na `Heap[1]`). |
 | `0x800E7E60..0x800E7FFF` | `416 B` | `g_Thps1GapList[24+1]` | **24 Gaps ao vivo do THPS1** (`300 B` usados / `116 B` livres: 4 por fase regular, `1× G6 Trick+Gap` + `3× G7 Multi-Gap`), selecionados dinamicamente por `Entry_SetGapList @ 0x80083848`. |
 | `0x800E8000..0x800E840F` | `1.040 B` | `g_ExtLightTable[20]` | Tabela expandida de iluminação direcional (stride `52 B`). |
 | `0x800E8410..0x800E854F` | `320 B` | `g_ExtShadowTable[20]` | Tabela expandida de cor/intensidade de sombra (stride `16 B`). |
 | `0x800E8550..0x800E8A4F` | `1.280 B` | `g_ExtHighScoreTable[20]` | Tabela expandida de recordes (*High Scores*, stride `64 B`), com 6 hooks seguros mantendo `0..10` nativos para compatibilidade de Memory Card! |
-| `0x800E8A50..0x800E8C7F` | `560 B` | `g_Thps1Hed[20+1]` | Índice residente em RAM de `THPS1.WAD` (**20 entradas prioritárias** + sentinela `0xFFFFFFFF`, suporte até 46 entradas). |
+| `0x800E8A50..0x800E8C7F` | `560 B` | `g_Thps1Hed[116+1]` | Índice residente em RAM de `THPS1.WAD` (**116 entradas prioritárias** + sentinela `0xFFFFFFFF`, suporte até 46 entradas). |
 | `0x800E8C80..0x800E96DF` | `2.656 B` | `g_Thps1Strings` (2 segmentos) | Pool compacto byte-packed em 2 segmentos (`0x800E9000..0x800E96DF` primário + `0x800E8C80..0x800E8FFF` spill): nomes das 9 fases, **60 títulos satíricos pixel-validados em `s2goal.fnt`**, `t1comp0..2.bmp`, rótulos HUD e **24 nomes de Gaps**. |
 | `0x800E96E0..0x800E96FF` | `32 B` | Estado de Runtime | `g_Thps1BaseLba`, `g_VoicesTotalSectors (1174)`, `g_SavedRendSprites @ 0x800E96F4`, `g_FastBurstXaSaved @ 0x800E96F8`. |
 | `0x800E9700..0x800E9ECF` | `2.000 B` | `g_ExtCareer[20 × 100 B]` | Progresso completo (flags das **10 metas/fase**, medalhas, `secretFlags` via 6 hooks `.TRG`, bits de `$100` Cash) dos 20 skatistas nas 9 fases THPS1 (`11..19`), limpo em `Career_InitAll @ 0x80023988`. |

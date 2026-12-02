@@ -1,5 +1,5 @@
 {
-  "totalLevels": 22,
+  "totalLevels": 30,
   "layers": [
     {
       "id": "thps2",
@@ -13,172 +13,332 @@
     },
     {
       "id": "special",
-      "label": "Camada 3 — ▼ Fases Especiais Crash 3 (20..21)",
-      "count": 2
+      "label": "Camada 3 — ▼ Fases Especiais Crash 3 (20..29)",
+      "count": 10
     }
   ],
   "totalVanillaGaps": 0,
-  "totalExtendedGaps": 32,
+  "totalExtendedGaps": 64,
   "extendedGaps": [
     {
       "idx": 0,
       "name": "[TRILHAO DA TAXA]",
-      "ram": "0x800E8898"
+      "ram": "0x800E8000"
     },
     {
       "idx": 1,
       "name": "[CANAL DA JANJA]",
-      "ram": "0x800E88A4"
+      "ram": "0x800E800C"
     },
     {
       "idx": 2,
       "name": "[RAMPA DO ICMS]",
-      "ram": "0x800E88B0"
+      "ram": "0x800E8018"
     },
     {
       "idx": 3,
       "name": "[PULO DO HALFPIPE]",
-      "ram": "0x800E88BC"
+      "ram": "0x800E8024"
     },
     {
       "idx": 4,
       "name": "[CANTEIRO DO L]",
-      "ram": "0x800E88C8"
+      "ram": "0x800E8030"
     },
     {
       "idx": 5,
       "name": "[MINI SALTO DO MEC]",
-      "ram": "0x800E88D4"
+      "ram": "0x800E803C"
     },
     {
       "idx": 6,
       "name": "[RAMPA DO ENEM]",
-      "ram": "0x800E88E0"
+      "ram": "0x800E8048"
     },
     {
       "idx": 7,
       "name": "[CORRIMAO DA GREVE]",
-      "ram": "0x800E88EC"
+      "ram": "0x800E8054"
     },
     {
       "idx": 8,
       "name": "[ATRIO DO BNDES]",
-      "ram": "0x800E88F8"
+      "ram": "0x800E8060"
     },
     {
       "idx": 9,
       "name": "[VOO DA ALFANDEGA]",
-      "ram": "0x800E8904"
+      "ram": "0x800E806C"
     },
     {
       "idx": 10,
       "name": "[JARDIM DO IMPOSTO]",
-      "ram": "0x800E8910"
+      "ram": "0x800E8078"
     },
     {
       "idx": 11,
       "name": "[FONTE DA PROPINA]",
-      "ram": "0x800E891C"
+      "ram": "0x800E8084"
     },
     {
       "idx": 12,
       "name": "[BORDA DO INSS]",
-      "ram": "0x800E8928"
+      "ram": "0x800E8090"
     },
     {
       "idx": 13,
       "name": "[RAMPA SINDICATO]",
-      "ram": "0x800E8934"
+      "ram": "0x800E809C"
     },
     {
       "idx": 14,
       "name": "[PULO NO TAXI DO L]",
-      "ram": "0x800E8940"
+      "ram": "0x800E80A8"
     },
     {
       "idx": 15,
       "name": "[SALTO ESCRITORIO]",
-      "ram": "0x800E894C"
+      "ram": "0x800E80B4"
     },
     {
       "idx": 16,
       "name": "[LAGO DE ATIBAIA]",
-      "ram": "0x800E8958"
+      "ram": "0x800E80C0"
     },
     {
       "idx": 17,
       "name": "[INFLACAO 25%]",
-      "ram": "0x800E8964"
+      "ram": "0x800E80CC"
     },
     {
       "idx": 18,
       "name": "[INFLACAO 50%]",
-      "ram": "0x800E8970"
+      "ram": "0x800E80D8"
     },
     {
       "idx": 19,
       "name": "[INFLACAO 100%]",
-      "ram": "0x800E897C"
+      "ram": "0x800E80E4"
     },
     {
       "idx": 20,
       "name": "[HUBBA DA PF]",
-      "ram": "0x800E8988"
+      "ram": "0x800E80F0"
     },
     {
       "idx": 21,
       "name": "[CANTEIRO DA FUGA]",
-      "ram": "0x800E8994"
+      "ram": "0x800E80FC"
     },
     {
       "idx": 22,
       "name": "[RAMPA DO HABEAS]",
-      "ram": "0x800E89A0"
+      "ram": "0x800E8108"
     },
     {
       "idx": 23,
       "name": "[KICKER DO INDULTO]",
-      "ram": "0x800E89AC"
+      "ram": "0x800E8114"
     },
     {
       "idx": 24,
-      "name": "[GRIND DO FARAO]",
-      "ram": "0x800E89B8"
+      "name": "[SALTO DA ESFINGE]",
+      "ram": "0x800E8120"
     },
     {
       "idx": 25,
-      "name": "[VOO DO HALFPIPE]",
-      "ram": "0x800E89C4"
+      "name": "[GRIND DA TUMBA REAL]",
+      "ram": "0x800E812C"
     },
     {
       "idx": 26,
-      "name": "[VOO DA ESFINGE]",
-      "ram": "0x800E89D0"
+      "name": "[VOO DO FARAO]",
+      "ram": "0x800E8138"
     },
     {
       "idx": 27,
-      "name": "[SALTO DA TUMBA]",
-      "ram": "0x800E89DC"
+      "name": "[TRANSFERENCIA ANUBIS]",
+      "ram": "0x800E8144"
     },
     {
       "idx": 28,
-      "name": "[VOO TAPETE MAGICO]",
-      "ram": "0x800E89E8"
+      "name": "[SALTO DO TAPETE MAGICO]",
+      "ram": "0x800E8150"
     },
     {
       "idx": 29,
-      "name": "[TRILHO DO SULTAO]",
-      "ram": "0x800E89F4"
+      "name": "[GRIND DA TORRE ARABE]",
+      "ram": "0x800E815C"
     },
     {
       "idx": 30,
-      "name": "[TRILHO DO GENIO]",
-      "ram": "0x800E8A00"
+      "name": "[ARCO DO SULTAO]",
+      "ram": "0x800E8168"
     },
     {
       "idx": 31,
-      "name": "[TRILHO DE AGRABAH]",
-      "ram": "0x800E8A0C"
+      "name": "[VOO DO OASIS DOURADO]",
+      "ram": "0x800E8174"
+    },
+    {
+      "idx": 32,
+      "name": "[SALTO DA PONTE MEDIEVAL]",
+      "ram": "0x800E8180"
+    },
+    {
+      "idx": 33,
+      "name": "[GRIND DA MURALLA REAL]",
+      "ram": "0x800E818C"
+    },
+    {
+      "idx": 34,
+      "name": "[CALDEIRAO DO FEITICEIRO]",
+      "ram": "0x800E8198"
+    },
+    {
+      "idx": 35,
+      "name": "[VOO DO CASTELO DO SAPO]",
+      "ram": "0x800E81A4"
+    },
+    {
+      "idx": 36,
+      "name": "[SALTO DO T-REX]",
+      "ram": "0x800E81B0"
+    },
+    {
+      "idx": 37,
+      "name": "[GRIND DA LAVA JURASSICA]",
+      "ram": "0x800E81BC"
+    },
+    {
+      "idx": 38,
+      "name": "[VOO DO PTERODACTILO]",
+      "ram": "0x800E81C8"
+    },
+    {
+      "idx": 39,
+      "name": "[CRATERA PRE-HISTORICA]",
+      "ram": "0x800E81D4"
+    },
+    {
+      "idx": 40,
+      "name": "[SALTO DA GRANDE MURALHA]",
+      "ram": "0x800E81E0"
+    },
+    {
+      "idx": 41,
+      "name": "[GRIND DO DRAGAO IMPERIAL]",
+      "ram": "0x800E81EC"
+    },
+    {
+      "idx": 42,
+      "name": "[TELHADO DE JADE]",
+      "ram": "0x800E81F8"
+    },
+    {
+      "idx": 43,
+      "name": "[VOO DO TIGRE PURA]",
+      "ram": "0x800E8204"
+    },
+    {
+      "idx": 44,
+      "name": "[SALTO HIPERESPACIAL]",
+      "ram": "0x800E8210"
+    },
+    {
+      "idx": 45,
+      "name": "[GRIND NEON CIBERNETICO]",
+      "ram": "0x800E821C"
+    },
+    {
+      "idx": 46,
+      "name": "[PONTE HOVER FUTURISTA]",
+      "ram": "0x800E8228"
+    },
+    {
+      "idx": 47,
+      "name": "[VOO DA TORRE LASER]",
+      "ram": "0x800E8234"
+    },
+    {
+      "idx": 48,
+      "name": "[SALTO DE ATLANTIDA]",
+      "ram": "0x800E8240"
+    },
+    {
+      "idx": 49,
+      "name": "[GRIND DO CORAL SUBMERSO]",
+      "ram": "0x800E824C"
+    },
+    {
+      "idx": 50,
+      "name": "[ONDA DO TUBARAO]",
+      "ram": "0x800E8258"
+    },
+    {
+      "idx": 51,
+      "name": "[TEMPLO ABISSAL DOURADO]",
+      "ram": "0x800E8264"
+    },
+    {
+      "idx": 52,
+      "name": "[SALTO DA ROTA 51]",
+      "ram": "0x800E8270"
+    },
+    {
+      "idx": 53,
+      "name": "[GRIND DO DISCO VOADOR]",
+      "ram": "0x800E827C"
+    },
+    {
+      "idx": 54,
+      "name": "[HALF-PIPE ALIENIGENA]",
+      "ram": "0x800E8288"
+    },
+    {
+      "idx": 55,
+      "name": "[TRANSFERENCIA AREA 51]",
+      "ram": "0x800E8294"
+    },
+    {
+      "idx": 56,
+      "name": "[SALTO DO TINY TIGER]",
+      "ram": "0x800E82A0"
+    },
+    {
+      "idx": 57,
+      "name": "[ARENA DO DINGODILE]",
+      "ram": "0x800E82AC"
+    },
+    {
+      "idx": 58,
+      "name": "[GRIND DO DR. N. TROPY]",
+      "ram": "0x800E82B8"
+    },
+    {
+      "idx": 59,
+      "name": "[COROA DO COLISEU]",
+      "ram": "0x800E82C4"
+    },
+    {
+      "idx": 60,
+      "name": "[PORTAL TIME TWISTER]",
+      "ram": "0x800E82D0"
+    },
+    {
+      "idx": 61,
+      "name": "[VORTICE DO DR. CORTEX]",
+      "ram": "0x800E82DC"
+    },
+    {
+      "idx": 62,
+      "name": "[GRIND DO N. GIN]",
+      "ram": "0x800E82E8"
+    },
+    {
+      "idx": 63,
+      "name": "[SALTO SUPREMO UKA UKA]",
+      "ram": "0x800E82F4"
     }
   ],
   "parks": [
@@ -652,11 +812,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6000",
+        "extLevelTableRam": "0x800EE000",
         "origLevelTableRam": "0x800B8444",
         "origLevelTableSlus": "0x0A8C44",
-        "lightTableRam": "0x800E8000",
-        "shadowTableRam": "0x800E8478",
+        "lightTableRam": "0x800E715C",
+        "shadowTableRam": "0x800E7774",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -779,11 +939,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6174",
+        "extLevelTableRam": "0x800EE174",
         "origLevelTableRam": "0x800B85B8",
         "origLevelTableSlus": "0x0A8DB8",
-        "lightTableRam": "0x800E8034",
-        "shadowTableRam": "0x800E8488",
+        "lightTableRam": "0x800E7190",
+        "shadowTableRam": "0x800E7784",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -839,11 +999,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E62E8",
+        "extLevelTableRam": "0x800EE2E8",
         "origLevelTableRam": "0x800B872C",
         "origLevelTableSlus": "0x0A8F2C",
-        "lightTableRam": "0x800E8068",
-        "shadowTableRam": "0x800E8498",
+        "lightTableRam": "0x800E71C4",
+        "shadowTableRam": "0x800E7794",
         "gapPtrRam": "0x800BA1A0"
       }
     },
@@ -960,11 +1120,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E645C",
+        "extLevelTableRam": "0x800EE45C",
         "origLevelTableRam": "0x800B88A0",
         "origLevelTableSlus": "0x0A90A0",
-        "lightTableRam": "0x800E809C",
-        "shadowTableRam": "0x800E84A8",
+        "lightTableRam": "0x800E71F8",
+        "shadowTableRam": "0x800E77A4",
         "gapPtrRam": "0x800BA1F8"
       }
     },
@@ -1084,11 +1244,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E65D0",
+        "extLevelTableRam": "0x800EE5D0",
         "origLevelTableRam": "0x800B8A14",
         "origLevelTableSlus": "0x0A9214",
-        "lightTableRam": "0x800E80D0",
-        "shadowTableRam": "0x800E84B8",
+        "lightTableRam": "0x800E722C",
+        "shadowTableRam": "0x800E77B4",
         "gapPtrRam": "0x800BA1B8"
       }
     },
@@ -1157,11 +1317,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6744",
+        "extLevelTableRam": "0x800EE744",
         "origLevelTableRam": "0x800B8B88",
         "origLevelTableSlus": "0x0A9388",
-        "lightTableRam": "0x800E8104",
-        "shadowTableRam": "0x800E84C8",
+        "lightTableRam": "0x800E7260",
+        "shadowTableRam": "0x800E77C4",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1282,11 +1442,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E68B8",
+        "extLevelTableRam": "0x800EE8B8",
         "origLevelTableRam": "0x800B8CFC",
         "origLevelTableSlus": "0x0A94FC",
-        "lightTableRam": "0x800E8138",
-        "shadowTableRam": "0x800E84D8",
+        "lightTableRam": "0x800E7294",
+        "shadowTableRam": "0x800E77D4",
         "gapPtrRam": "0x800BA1D4"
       }
     },
@@ -1346,11 +1506,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6A2C",
+        "extLevelTableRam": "0x800EEA2C",
         "origLevelTableRam": "0x800B8E70",
         "origLevelTableSlus": "0x0A9670",
-        "lightTableRam": "0x800E816C",
-        "shadowTableRam": "0x800E84E8",
+        "lightTableRam": "0x800E72C8",
+        "shadowTableRam": "0x800E77E4",
         "gapPtrRam": "0x800BA218"
       }
     },
@@ -1395,11 +1555,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6BA0",
+        "extLevelTableRam": "0x800EEBA0",
         "origLevelTableRam": "0x800B8FE4",
         "origLevelTableSlus": "0x0A97E4",
-        "lightTableRam": "0x800E81A0",
-        "shadowTableRam": "0x800E84F8",
+        "lightTableRam": "0x800E72FC",
+        "shadowTableRam": "0x800E77F4",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1447,11 +1607,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6D14",
+        "extLevelTableRam": "0x800EED14",
         "origLevelTableRam": "0x800B9158",
         "origLevelTableSlus": "0x0A9958",
-        "lightTableRam": "0x800E81D4",
-        "shadowTableRam": "0x800E8508",
+        "lightTableRam": "0x800E7330",
+        "shadowTableRam": "0x800E7804",
         "gapPtrRam": "0x800BA22C"
       }
     },
@@ -1506,11 +1666,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6E88",
+        "extLevelTableRam": "0x800EEE88",
         "origLevelTableRam": "0x800B92CC",
         "origLevelTableSlus": "0x0A9ACC",
-        "lightTableRam": "0x800E8208",
-        "shadowTableRam": "0x800E8518",
+        "lightTableRam": "0x800E7364",
+        "shadowTableRam": "0x800E7814",
         "gapPtrRam": "0x800BA188"
       }
     },
@@ -1630,11 +1790,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E6FFC",
+        "extLevelTableRam": "0x800EEFFC",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E823C",
-        "shadowTableRam": "0x800E8528",
+        "lightTableRam": "0x800E7398",
+        "shadowTableRam": "0x800E7824",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1751,11 +1911,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7170",
+        "extLevelTableRam": "0x800EF170",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E8270",
-        "shadowTableRam": "0x800E8538",
+        "lightTableRam": "0x800E73CC",
+        "shadowTableRam": "0x800E7834",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1874,11 +2034,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E72E4",
+        "extLevelTableRam": "0x800EF2E4",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E82A4",
-        "shadowTableRam": "0x800E8548",
+        "lightTableRam": "0x800E7400",
+        "shadowTableRam": "0x800E7844",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -1924,11 +2084,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7458",
+        "extLevelTableRam": "0x800EF458",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E82D8",
-        "shadowTableRam": "0x800E8558",
+        "lightTableRam": "0x800E7434",
+        "shadowTableRam": "0x800E7854",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2048,11 +2208,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E75CC",
+        "extLevelTableRam": "0x800EF5CC",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E830C",
-        "shadowTableRam": "0x800E8568",
+        "lightTableRam": "0x800E7468",
+        "shadowTableRam": "0x800E7864",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2171,11 +2331,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7740",
+        "extLevelTableRam": "0x800EF740",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E8340",
-        "shadowTableRam": "0x800E8578",
+        "lightTableRam": "0x800E749C",
+        "shadowTableRam": "0x800E7874",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2221,11 +2381,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E78B4",
+        "extLevelTableRam": "0x800EF8B4",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E8374",
-        "shadowTableRam": "0x800E8588",
+        "lightTableRam": "0x800E74D0",
+        "shadowTableRam": "0x800E7884",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2347,11 +2507,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7A28",
+        "extLevelTableRam": "0x800EFA28",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E83A8",
-        "shadowTableRam": "0x800E8598",
+        "lightTableRam": "0x800E7504",
+        "shadowTableRam": "0x800E7894",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2398,11 +2558,11 @@
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7B9C",
+        "extLevelTableRam": "0x800EFB9C",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E83DC",
-        "shadowTableRam": "0x800E85A8",
+        "lightTableRam": "0x800E7538",
+        "shadowTableRam": "0x800E78A4",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2425,42 +2585,42 @@
         {
           "relOff": "+0x90",
           "ptrRam": "0x800E8D46",
-          "text": "Tumba - 15,000"
+          "text": "Pontos - 25,000"
         },
         {
           "relOff": "+0xa8",
-          "ptrRam": "0x800E8D55",
-          "text": "Farao Pro - 45,000"
+          "ptrRam": "0x800E8D56",
+          "text": "Pro - 75,000"
         },
         {
           "relOff": "+0xc0",
-          "ptrRam": "0x800E8D68",
-          "text": "Insano - 95,000"
+          "ptrRam": "0x800E8D63",
+          "text": "Insano - 150,000"
         },
         {
           "relOff": "+0xd8",
-          "ptrRam": "0x800E8D78",
+          "ptrRam": "0x800E8D74",
           "text": "Formar C-R-A-S-H"
         },
         {
           "relOff": "+0xe8",
-          "ptrRam": "0x800E8D89",
-          "text": "VASOS FARAO"
+          "ptrRam": "0x800E8D85",
+          "text": "5 MUMIAS"
         },
         {
           "relOff": "+0xf0",
-          "ptrRam": "0x800E8D95",
-          "text": "Quebrar 5 Vasos Farao"
+          "ptrRam": "0x800E8D8E",
+          "text": "Derrube 5 Mumias do Farao"
         },
         {
           "relOff": "+0x100",
-          "ptrRam": "0x800E8DAB",
-          "text": "ESCARAVELHOS"
+          "ptrRam": "0x800E8DA8",
+          "text": "5 NAJAS"
         },
         {
           "relOff": "+0x108",
-          "ptrRam": "0x800E8DB8",
-          "text": "5 Escaravelhos Reais"
+          "ptrRam": "0x800E8DB0",
+          "text": "Capture 5 Najas Douradas"
         },
         {
           "relOff": "+0x118",
@@ -2469,64 +2629,68 @@
         },
         {
           "relOff": "+0x120",
-          "ptrRam": "0x800E8DCD",
-          "text": "Kickflip Grind Farao"
+          "ptrRam": "0x800E8DC9",
+          "text": "Kickflip Salto da Esfinge"
         },
         {
           "relOff": "+0x130",
-          "ptrRam": "0x800E8DE2",
-          "text": "GAPS TUMBA"
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
         },
         {
           "relOff": "+0x138",
-          "ptrRam": "0x800E8DED",
-          "text": "3 Gaps da Tumba"
+          "ptrRam": "0x800E8DF0",
+          "text": "3 Gaps Tomb Time"
         },
         {
           "relOff": "+0x150",
-          "ptrRam": "0x800E8DFD",
-          "text": "Gema Verde Secreta"
+          "ptrRam": "0x800E8E01",
+          "text": "Reliquia Dourada do Egito"
         },
         {
           "relOff": "+0x168",
-          "ptrRam": "0x800E8E10",
-          "text": "100% Rei do Egito!"
+          "ptrRam": "0x800E8E1B",
+          "text": "100% Tomb Time!"
         }
       ],
       "lulaoGoals": [],
       "specialCollectibles": [
-        "Fase Especial #1 — Tomb Time v4 (Egito, 1P + 2P, 15 correções forenses)",
-        "Parede Falsa (SF_DECO) → Tumba Secreta 12.000×12.000 com curvas côncavas reais (1 - sin a)",
-        "2 Piscinas Vazias, 2 Grand Half-Pipes, Spine, QP Norte da Esfinge, Arco 360° passável",
-        "Gema Verde Secreta do Crash 3 (Ge10G 0x5120A108 + SFX #02 GSh2A via Entry_SecretGemCollect @ 0x800E2FB4)",
-        "Estátuas reais do Crash 3 (Anúbis / Faraó / Esfinge) encostadas nos muros"
+        "Fase Especial #1/10 — Tomb Time (skegyp ← skhan, Música Crash 3 #12)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Mumia Egipcia (c_cr20a), Crocodilo do Nilo (c_cr20b), Naja do Farao (c_cr20c), Guarda Egipcio (c_cr20d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Mumias do Farao (Mu1iG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Najas Douradas (CbriG — subtype 33)",
+        "Segredo 3D (G8): Reliquia Dourada do Egito (cr20_sec_relic — Entry_SpecialSecretGemSpawn)"
       ],
       "trg": {
         "fileName": "skegyp_t.trg",
         "container": "THPS1.WAD",
         "offsetHex": "0x00065000",
-        "isoLba": 319425,
-        "sizeBytes": 24820,
-        "numNodes": 758,
-        "restartsCount": 9,
+        "isoLba": 319432,
+        "sizeBytes": 25832,
+        "numNodes": 784,
+        "restartsCount": 8,
         "powerupsCount": 17,
-        "baddiesCount": 37,
+        "baddiesCount": 46,
         "railsCount": 226,
         "railSegmentsCount": 162,
-        "triggersCount": 188,
+        "triggersCount": 189,
         "autoexecMeshes": [
           "SkEgyp_l",
-          "SkEgyp_O"
+          "SkEgyp_O",
+          "C_CR20A",
+          "C_CR20B",
+          "C_CR20C",
+          "C_CR20D"
         ],
         "mapJsonUrl": "data/trg_maps/level_20.json"
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7D10",
+        "extLevelTableRam": "0x800EFD10",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E8410",
-        "shadowTableRam": "0x800E85B8",
+        "lightTableRam": "0x800E756C",
+        "shadowTableRam": "0x800E78B4",
         "gapPtrRam": "0x800BA174"
       }
     },
@@ -2548,43 +2712,43 @@
       "goals": [
         {
           "relOff": "+0x90",
-          "ptrRam": "0x800E8E66",
-          "text": "Arabia - 20,000"
+          "ptrRam": "0x800E8E6E",
+          "text": "Pontos - 35,000"
         },
         {
           "relOff": "+0xa8",
-          "ptrRam": "0x800E8E76",
-          "text": "Sultao Pro - 55,000"
+          "ptrRam": "0x800E8E7E",
+          "text": "Pro - 95,000"
         },
         {
           "relOff": "+0xc0",
-          "ptrRam": "0x800E8E8A",
-          "text": "Genio Insano - 120k"
+          "ptrRam": "0x800E8E8B",
+          "text": "Insano - 180,000"
         },
         {
           "relOff": "+0xd8",
-          "ptrRam": "0x800E8D78",
+          "ptrRam": "0x800E8D74",
           "text": "Formar C-R-A-S-H"
         },
         {
           "relOff": "+0xe8",
-          "ptrRam": "0x800E8E9E",
-          "text": "SINOS ARABES"
+          "ptrRam": "0x800E8E9C",
+          "text": "5 GUARDAS"
         },
         {
           "relOff": "+0xf0",
-          "ptrRam": "0x800E8EAB",
-          "text": "Tocar 5 Sinos Arabes"
+          "ptrRam": "0x800E8EA6",
+          "text": "Derrube 5 Guardas Arabes"
         },
         {
           "relOff": "+0x100",
-          "ptrRam": "0x800E8EC0",
-          "text": "RELIQUIAS"
+          "ptrRam": "0x800E8EBF",
+          "text": "5 ESCORPIOES"
         },
         {
           "relOff": "+0x108",
-          "ptrRam": "0x800E8ECA",
-          "text": "5 Reliquias da Arabia"
+          "ptrRam": "0x800E8ECC",
+          "text": "Capture 5 Escorpioes"
         },
         {
           "relOff": "+0x118",
@@ -2593,68 +2757,1100 @@
         },
         {
           "relOff": "+0x120",
-          "ptrRam": "0x800E8EE0",
-          "text": "Kickflip Tapete Magico"
+          "ptrRam": "0x800E8EE1",
+          "text": "Kickflip Salto do Tapete Magico"
         },
         {
           "relOff": "+0x130",
-          "ptrRam": "0x800E8EF7",
-          "text": "TRILHOS SULTAO"
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
         },
         {
           "relOff": "+0x138",
-          "ptrRam": "0x800E8F06",
-          "text": "3 Trilhos do Sultao"
+          "ptrRam": "0x800E8F01",
+          "text": "3 Gaps Arabia"
         },
         {
           "relOff": "+0x150",
-          "ptrRam": "0x800E8F1A",
-          "text": "Fita Secreta + Portal"
+          "ptrRam": "0x800E8F0F",
+          "text": "Reliquia Safira da Arabia"
         },
         {
           "relOff": "+0x168",
-          "ptrRam": "0x800E8F30",
-          "text": "100% Sultao da Arabia!"
+          "ptrRam": "0x800E8F29",
+          "text": "100% Arabia!"
         }
       ],
       "lulaoGoals": [],
       "specialCollectibles": [
-        "Fase Especial #2 — Flaming Passion v2 (Arábia, extraída de S0000022 — 422 entries NSF)",
-        "Estrutura School II 100% preservada lossless + Céu Noturno Estrelado Puro 360°",
-        "2 Portais Árabes nos jardins da Secret Tape → Reino Árabe Gigante 12.000×16.000 (49 setores)",
-        "Piscina Oásis Turquesa 3.000×4.000, Twin Half-Pipes, Linha Aérea de Grind Tapete Mágico 4.200 u, QP Leste + 3 Minaretes",
-        "Relíquia Dourada 3D real do Crash 3 (Rel1G em skflm_o.psx o[4]) + 13 props 3D reais Crash 3 (Pl8mG/TN1mG/FFimG/GuamG/VA1mG/BalmG)"
+        "Fase Especial #2/10 — Flaming Passion (skflm ← sksl2, Música Crash 3 #15)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Guarda Arabe (c_cr21a), Carregador de Vasos (c_cr21b), Escorpiao Arabe (c_cr21c), Genio da Lampada (c_cr21d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Guardas Arabes (GuamG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Escorpioes (ScomG — subtype 33)",
+        "Segredo 3D (G8): Reliquia Safira da Arabia (cr21_sec_gem — Entry_SpecialSecretGemSpawn)"
       ],
       "trg": {
         "fileName": "skflm_t.trg",
         "container": "THPS1.WAD",
-        "offsetHex": "0x0016A800",
-        "isoLba": 319948,
-        "sizeBytes": 28736,
-        "numNodes": 971,
-        "restartsCount": 5,
+        "offsetHex": "0x0017E800",
+        "isoLba": 319995,
+        "sizeBytes": 29708,
+        "numNodes": 997,
+        "restartsCount": 6,
         "powerupsCount": 29,
-        "baddiesCount": 15,
+        "baddiesCount": 23,
         "railsCount": 543,
         "railSegmentsCount": 405,
-        "triggersCount": 179,
+        "triggersCount": 181,
         "autoexecMeshes": [
           "Skate",
-          "C_Kart",
           "SkFlm_L",
           "SkFlm_O",
-          "SkFlm_L2",
-          "SkFlm_O2"
+          "C_CR21A",
+          "C_CR21B",
+          "C_CR21C",
+          "C_CR21D"
         ],
         "mapJsonUrl": "data/trg_maps/level_21.json"
       },
       "gaps": [],
       "offsets": {
-        "extLevelTableRam": "0x800E7E84",
+        "extLevelTableRam": "0x800EFE84",
         "origLevelTableRam": "— (Adicionada no Mod v2.0)",
         "origLevelTableSlus": "—",
-        "lightTableRam": "0x800E8444",
-        "shadowTableRam": "0x800E85C8",
+        "lightTableRam": "0x800E75A0",
+        "shadowTableRam": "0x800E78C4",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 22,
+      "name": "Toad Village",
+      "location": "Medieval - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "mar",
+      "isCompetition": false,
+      "previewStr": "MAR.STR",
+      "vabBank": "mar.vab",
+      "images": {
+        "levlBmp": "t1levl11.bmp",
+        "rendBmp": "t1rend11.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800E8F78",
+          "text": "Pontos - 30,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800E8F88",
+          "text": "Pro - 80,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800E8F95",
+          "text": "Insano - 160,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E8FA6",
+          "text": "5 CAVALEIROS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800E8FB3",
+          "text": "Derrube 5 Cavaleiros Negros"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800E8FCF",
+          "text": "5 SAPOS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800E8FD7",
+          "text": "Capture 5 Sapos Malditos"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800EB318",
+          "text": "Kickflip Salto da Ponte Medieval"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800EB339",
+          "text": "3 Gaps Toad Vill"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800EB34A",
+          "text": "Gema Esmeralda Medieval"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800E8FF0",
+          "text": "100% Toad Vill!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #3/10 — Toad Village (sktod ← skmar, Música Crash 3 #8)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Gigante Medieval (c_cr22a), Sapo Enfeiticado (c_cr22b), Cavaleiro Negro (c_cr22c), Cabra da Vila (c_cr22d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Cavaleiros Negros (Kn10G — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Sapos Malditos (Fr2bG — subtype 33)",
+        "Segredo 3D (G8): Gema Esmeralda Medieval (cr22_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "sktod_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00285000",
+        "isoLba": 320520,
+        "sizeBytes": 23862,
+        "numNodes": 729,
+        "restartsCount": 3,
+        "powerupsCount": 21,
+        "baddiesCount": 17,
+        "railsCount": 288,
+        "railSegmentsCount": 244,
+        "triggersCount": 185,
+        "autoexecMeshes": [
+          "Skate",
+          "SkTod_L",
+          "SkTod_O",
+          "C_CR22A",
+          "C_CR22B",
+          "C_CR22C",
+          "C_CR22D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_22.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800EFFF8",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E75D4",
+        "shadowTableRam": "0x800E78D4",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 23,
+      "name": "Bone Yard",
+      "location": "Pre-Historia - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "venice",
+      "isCompetition": false,
+      "previewStr": "VENICE.STR",
+      "vabBank": "venice.vab",
+      "images": {
+        "levlBmp": "t1levl12.bmp",
+        "rendBmp": "t1rend12.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800EB3A5",
+          "text": "Pontos - 40,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800EB3B5",
+          "text": "Pro - 100,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800EB3C3",
+          "text": "Insano - 200,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800EB3D4",
+          "text": "5 DINOS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800EB3DC",
+          "text": "Derrube 5 Dinos de Lava"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800EB3F4",
+          "text": "5 PTEROS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800EB3FD",
+          "text": "Capture 5 Pterodactilos"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800EB415",
+          "text": "Kickflip Salto do T-Rex"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800EB42D",
+          "text": "3 Gaps Bone Yard"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800EB43E",
+          "text": "Gema Rubi Pre-Historica"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800EB456",
+          "text": "100% Bone Yard!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #4/10 — Bone Yard (skbon ← skven, Música Crash 3 #9)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Dinossauro Gigante (c_cr23a), Dino Bebe T-Rex (c_cr23b), Pterodactilo (c_cr23c), Monstro de Lava (c_cr23d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Dinos de Lava (TctcG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Pterodactilos (Pt1cG — subtype 33)",
+        "Segredo 3D (G8): Gema Rubi Pre-Historica (cr23_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skbon_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00375800",
+        "isoLba": 321001,
+        "sizeBytes": 30648,
+        "numNodes": 1023,
+        "restartsCount": 11,
+        "powerupsCount": 22,
+        "baddiesCount": 21,
+        "railsCount": 427,
+        "railSegmentsCount": 334,
+        "triggersCount": 300,
+        "autoexecMeshes": [
+          "Skate",
+          "SkBon_L",
+          "SkBon_O",
+          "C_CR23A",
+          "C_CR23B",
+          "C_CR23C",
+          "C_CR23D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_23.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F016C",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E7608",
+        "shadowTableRam": "0x800E78E4",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 24,
+      "name": "Orient Express",
+      "location": "China - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "philly",
+      "isCompetition": false,
+      "previewStr": "PHILLY.STR",
+      "vabBank": "philly.vab",
+      "images": {
+        "levlBmp": "t1levl13.bmp",
+        "rendBmp": "t1rend13.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800EB4A7",
+          "text": "Pontos - 45,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800EB4B7",
+          "text": "Pro - 115,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800EB4C5",
+          "text": "Insano - 220,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800E8E9C",
+          "text": "5 GUARDAS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800EB4D6",
+          "text": "Derrube 5 Guardas da Muralha"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800EB4F3",
+          "text": "5 DRAGOES"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800EB000",
+          "text": "Capture 5 Dragoes Imperiais"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800EB01C",
+          "text": "Kickflip Salto da Grande Muralha"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800EB03D",
+          "text": "3 Gaps Orient Exp"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800EB04F",
+          "text": "Gema Jade da Muralha"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800EB064",
+          "text": "100% Orient Exp!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #5/10 — Orient Express (skori ← skph, Música Crash 3 #7)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Guarda Imperial (c_cr24a), Dragao Chines (c_cr24b), Tigre Pura (c_cr24c), Tigre da Muralha (c_cr24d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Guardas da Muralha (Gu1aG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Dragoes Imperiais (StuaG — subtype 33)",
+        "Segredo 3D (G8): Gema Jade da Muralha (cr24_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skori_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00494800",
+        "isoLba": 321575,
+        "sizeBytes": 32880,
+        "numNodes": 1171,
+        "restartsCount": 6,
+        "powerupsCount": 20,
+        "baddiesCount": 34,
+        "railsCount": 570,
+        "railSegmentsCount": 450,
+        "triggersCount": 234,
+        "autoexecMeshes": [
+          "SkOri_l",
+          "SkOri_O",
+          "C_CR24A",
+          "C_CR24B",
+          "C_CR24C",
+          "C_CR24D",
+          "SkOri_L"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_24.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F02E0",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E763C",
+        "shadowTableRam": "0x800E78F4",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 25,
+      "name": "Future Frenzy",
+      "location": "Futuro - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "ny",
+      "isCompetition": false,
+      "previewStr": "NY.STR",
+      "vabBank": "ny.vab",
+      "images": {
+        "levlBmp": "t1levl14.bmp",
+        "rendBmp": "t1rend14.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800EB0B6",
+          "text": "Pontos - 50,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800EB0C6",
+          "text": "Pro - 125,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800EB0D4",
+          "text": "Insano - 250,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800EB0E5",
+          "text": "5 ROBOS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800EB0ED",
+          "text": "Derrube 5 Robos Ciberneticos"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800EB10A",
+          "text": "5 DRONES"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800EB113",
+          "text": "Capture 5 Drones Laser"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800EB12A",
+          "text": "Kickflip Salto Hiperespacial"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800EB147",
+          "text": "3 Gaps Future Fr"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800EB158",
+          "text": "Cristal Ciano do Futuro"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800EB170",
+          "text": "100% Future Fr!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #6/10 — Future Frenzy (skfut ← skny, Música Crash 3 #17)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Robo Mecha Cyber (c_cr25a), Androide Patrulha (c_cr25b), Soldado Futurista (c_cr25c), Aranha Laser (c_cr25d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Robos Ciberneticos (Me3rG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Drones Laser (Uf1rG — subtype 33)",
+        "Segredo 3D (G8): Cristal Ciano do Futuro (cr25_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skfut_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x005B3800",
+        "isoLba": 322149,
+        "sizeBytes": 29648,
+        "numNodes": 1041,
+        "restartsCount": 10,
+        "powerupsCount": 16,
+        "baddiesCount": 27,
+        "railsCount": 388,
+        "railSegmentsCount": 272,
+        "triggersCount": 255,
+        "autoexecMeshes": [
+          "SkFut_L",
+          "SkFut_O",
+          "SkFut_l",
+          "C_CR25A",
+          "C_CR25B",
+          "C_CR25C",
+          "C_CR25D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_25.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F0454",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E7670",
+        "shadowTableRam": "0x800E7904",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 26,
+      "name": "Under Pressure",
+      "location": "Atlantida - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "ss",
+      "isCompetition": false,
+      "previewStr": "SS.STR",
+      "vabBank": "ss.vab",
+      "images": {
+        "levlBmp": "t1levl15.bmp",
+        "rendBmp": "t1rend15.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800EB1C5",
+          "text": "Pontos - 55,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800EB1D5",
+          "text": "Pro - 135,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800EB1E3",
+          "text": "Insano - 260,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800EB1F4",
+          "text": "5 TUBAROES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800EB1FF",
+          "text": "Derrube 5 Tubaroes Abissais"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800EB21B",
+          "text": "5 BAIACUS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800EB225",
+          "text": "Capture 5 Baiacus Espinhosos"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800EB242",
+          "text": "Kickflip Salto de Atlantida"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800EB25E",
+          "text": "3 Gaps Atlantis"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800EB26E",
+          "text": "Gema Safira de Atlantida"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800EB287",
+          "text": "100% Atlantis!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #7/10 — Under Pressure (skatl ← skss, Música Crash 3 #11)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Tubarao Atlantida (c_cr26a), Baiacu Gigante (c_cr26b), Enguia Eletrica (c_cr26c), Submarino Cortex (c_cr26d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Tubaroes Abissais (ShaeG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Baiacus Espinhosos (PufeG — subtype 33)",
+        "Segredo 3D (G8): Gema Safira de Atlantida (cr26_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skatl_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x006C9800",
+        "isoLba": 322705,
+        "sizeBytes": 25782,
+        "numNodes": 889,
+        "restartsCount": 10,
+        "powerupsCount": 21,
+        "baddiesCount": 25,
+        "railsCount": 328,
+        "railSegmentsCount": 246,
+        "triggersCount": 158,
+        "autoexecMeshes": [
+          "SkAtl_l",
+          "SkAtl_O",
+          "C_CR26A",
+          "C_CR26B",
+          "C_CR26C",
+          "C_CR26D",
+          "SkAtl_L"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_26.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F05C8",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E76A4",
+        "shadowTableRam": "0x800E7914",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 27,
+      "name": "Hog Ride 51",
+      "location": "Area 51 - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "b1",
+      "isCompetition": false,
+      "previewStr": "B1.STR",
+      "vabBank": "b1.vab",
+      "images": {
+        "levlBmp": "t1levl16.bmp",
+        "rendBmp": "t1rend16.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F0BB2",
+          "text": "Pontos - 60,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F0BC2",
+          "text": "Pro - 150,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F0BD0",
+          "text": "Insano - 280,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F0BE1",
+          "text": "5 MOTOQUEIROS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F0BEF",
+          "text": "Derrube 5 Motoqueiros"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F0C05",
+          "text": "5 OVNIS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F0C0D",
+          "text": "Capture 5 OVNIs Area 51"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F0C25",
+          "text": "Kickflip Salto da Rota 51"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F0C3F",
+          "text": "3 Gaps Hog Ride 51"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F0C52",
+          "text": "Gema Alienigena Area 51"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F0C6A",
+          "text": "100% Hog Ride 51!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #8/10 — Hog Ride 51 (skh51 ← skb1, Música Crash 3 #14)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Policia Rota 51 (c_cr27a), Motoqueiro Hot Rod (c_cr27b), Motoqueiro Rival (c_cr27c), OVNI Area 51 (c_cr27d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Motoqueiros (HR1kG — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 OVNIs Area 51 (UF1BG — subtype 33)",
+        "Segredo 3D (G8): Gema Alienigena Area 51 (cr27_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skh51_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x007BD000",
+        "isoLba": 323192,
+        "sizeBytes": 7546,
+        "numNodes": 223,
+        "restartsCount": 4,
+        "powerupsCount": 21,
+        "baddiesCount": 28,
+        "railsCount": 78,
+        "railSegmentsCount": 54,
+        "triggersCount": 24,
+        "autoexecMeshes": [
+          "Skate",
+          "SkH51_O",
+          "C_CR27A",
+          "C_CR27B",
+          "C_CR27C",
+          "C_CR27D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_27.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F073C",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E76D8",
+        "shadowTableRam": "0x800E7924",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 28,
+      "name": "Colosseum Chaos",
+      "location": "Coliseu - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "bullring",
+      "isCompetition": false,
+      "previewStr": "BULLRING.STR",
+      "vabBank": "bullring.vab",
+      "images": {
+        "levlBmp": "t1levl17.bmp",
+        "rendBmp": "t1rend17.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F0CC0",
+          "text": "Pontos - 70,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F0CD0",
+          "text": "Pro - 175,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F0CDE",
+          "text": "Insano - 320,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F0CEF",
+          "text": "5 LEOES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F0CF7",
+          "text": "Derrube 5 Leoes do Tiny"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F0D0F",
+          "text": "5 GLADIADORES"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F0D1D",
+          "text": "Capture 5 Gladiadores"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F0D33",
+          "text": "Kickflip Salto do Tiny Tiger"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F0D50",
+          "text": "3 Gaps Colosseum"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F0D61",
+          "text": "Reliquia Dourada do Coliseu"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F0D7D",
+          "text": "100% Colosseum!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #9/10 — Colosseum Chaos (skcol ← skbul, Música Crash 3 #5)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Tiny Tiger Chefe (c_cr28a), Dingodile Chefe (c_cr28b), Dr. N. Tropy Chefe (c_cr28c), Leao do Coliseu (c_cr28d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Leoes do Tiny (Sk16G — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Gladiadores (TSw6G — subtype 33)",
+        "Segredo 3D (G8): Reliquia Dourada do Coliseu (cr28_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skcol_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00877800",
+        "isoLba": 323565,
+        "sizeBytes": 42282,
+        "numNodes": 1547,
+        "restartsCount": 7,
+        "powerupsCount": 21,
+        "baddiesCount": 52,
+        "railsCount": 673,
+        "railSegmentsCount": 573,
+        "triggersCount": 366,
+        "autoexecMeshes": [
+          "Skate",
+          "SkCol_L",
+          "SkCol_O",
+          "C_CR28A",
+          "C_CR28B",
+          "C_CR28C",
+          "C_CR28D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_28.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F08B0",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E770C",
+        "shadowTableRam": "0x800E7934",
+        "gapPtrRam": "0x800BA174"
+      }
+    },
+    {
+      "id": 29,
+      "name": "Cortex Warp Finale",
+      "location": "Time Twister - Crash 3",
+      "layer": "special",
+      "layerLabel": "▼ Especiais Crash 3",
+      "prefix": "heaven",
+      "isCompetition": false,
+      "previewStr": "HEAVEN.STR",
+      "vabBank": "heaven.vab",
+      "images": {
+        "levlBmp": "t1levl18.bmp",
+        "rendBmp": "t1rend18.bmp",
+        "compBmp": null
+      },
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F0DE0",
+          "text": "Pontos - 85,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F0DF0",
+          "text": "Pro - 200,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F0DFE",
+          "text": "Insano - 400,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800E8D74",
+          "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F0E0F",
+          "text": "5 CIENTISTAS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F0E1C",
+          "text": "Derrube 5 Cientistas Cortex"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F0E38",
+          "text": "5 UKA UKAS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F0E43",
+          "text": "Capture 5 Mascaras Uka Uka"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800E921F",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F0E5E",
+          "text": "Kickflip Portal Time Twister"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800E8DE3",
+          "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F0E7B",
+          "text": "3 Gaps Cortex Warp"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F0E8E",
+          "text": "Cristal Mestre do Cortex"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F0EA7",
+          "text": "100% Cortex Warp!"
+        }
+      ],
+      "lulaoGoals": [],
+      "specialCollectibles": [
+        "Fase Especial #10/10 — Cortex Warp Finale (skctx ← skhvn, Música Crash 3 #6)",
+        "4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): Dr. Neo Cortex (c_cr29a), Dr. N. Gin Chefe (c_cr29b), Uka Uka Supremo (c_cr29c), Cientista do Cortex (c_cr29d)",
+        "Objetivo G4 (Colisão de Skate 5/5): Derrube 5 Cientistas Cortex (NE10G — Entry_SpecialKnockDownG4)",
+        "Objetivo G5 (Coletáveis 3D 5/5): Capture 5 Mascaras Uka Uka (Uk17G — subtype 33)",
+        "Segredo 3D (G8): Cristal Mestre do Cortex (cr29_sec_gem — Entry_SpecialSecretGemSpawn)"
+      ],
+      "trg": {
+        "fileName": "skctx_t.trg",
+        "container": "THPS1.WAD",
+        "offsetHex": "0x00976800",
+        "isoLba": 324075,
+        "sizeBytes": 40750,
+        "numNodes": 1336,
+        "restartsCount": 14,
+        "powerupsCount": 21,
+        "baddiesCount": 17,
+        "railsCount": 758,
+        "railSegmentsCount": 616,
+        "triggersCount": 192,
+        "autoexecMeshes": [
+          "Skate",
+          "SkCtx_L",
+          "SkCtx_O",
+          "C_CR29A",
+          "C_CR29B",
+          "C_CR29C",
+          "C_CR29D"
+        ],
+        "mapJsonUrl": "data/trg_maps/level_29.json"
+      },
+      "gaps": [],
+      "offsets": {
+        "extLevelTableRam": "0x800F0A24",
+        "origLevelTableRam": "— (Adicionada no Mod v2.0)",
+        "origLevelTableSlus": "—",
+        "lightTableRam": "0x800E7740",
+        "shadowTableRam": "0x800E7944",
         "gapPtrRam": "0x800BA174"
       }
     }

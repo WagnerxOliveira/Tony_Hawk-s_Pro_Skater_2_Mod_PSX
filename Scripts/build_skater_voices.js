@@ -687,13 +687,13 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     if (prev.length >= 2048) prev.copy(sec0, 0, 0, 2048);
   }
 
-  // Resident Sectors 2..22 (43008 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [22528 B] + CASHART+FAST_MENU+ASYNC_VOICE [8192 B] + CRASH_MUS/LS3 [2048 B]!)
-  const RESIDENT_EXTRA_SECTORS = 21;
+  // Resident Sectors 2..29 (57,344 B = LULAO_CODE [6144 B] + LULAO_STRDATA [4096 B] + THPS1_ENGINE [22528 B] + CASHART+FAST_MENU+ASYNC_VOICE [8192 B] + CRASH_MUS/LS3 [2048 B] + EXT30_LEVELS [14336 B]!)
+  const RESIDENT_EXTRA_SECTORS = 28;
   const RESIDENT_EXTRA_BYTES = RESIDENT_EXTRA_SECTORS * 2048;
 
   const allEntries = [];
   const payloads = [];
-  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..17=THPS1_ENGINE, 18..21=CASHART+FAST_MENU, 22=CRASH_MUS/LS3
+  let curSector = 2 + RESIDENT_EXTRA_SECTORS; // Sector 0=MODCODE, 1=VOICETBL+Sec1Code, 2..4=LULAO_CODE, 5..6=LULAO_STRDATA, 7..17=THPS1_ENGINE, 18..21=CASHART+FAST_MENU, 22=CRASH_MUS/LS3, 23..29=EXT30_LEVELS
 
   const groups = [
     { skater: 'Lulao',         skaterIdx: 2, dir: lulaoDir,  files: lulaoFiles,  prefix: 'lulao' },
@@ -850,7 +850,8 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
     const extraBuf = Buffer.isBuffer(resolvedExtra) ? resolvedExtra : resolvedExtra.extra;
     const fastMenuBuf = Buffer.isBuffer(resolvedExtra) ? null : resolvedExtra.fastMenu;
     const crashMusBuf = Buffer.isBuffer(resolvedExtra) ? null : resolvedExtra.crashMus;
-    if (extraBuf.length === (RESIDENT_EXTRA_SECTORS - 5) * 2048) {
+    const ext30Buf = Buffer.isBuffer(resolvedExtra) ? null : resolvedExtra.ext30;
+    if (extraBuf.length === (RESIDENT_EXTRA_SECTORS - 12) * 2048) {
       extraBuf.copy(secExtra, 0);
       for (let k = 0x1220; k < cashArtBuf.length; k++) {
         if (cashArtBuf[k] !== 0) throw new Error(`cashArtBuf non-zero byte @ +0x${k.toString(16)} overlaps FAST_MENU @ +0x1220!`);
@@ -863,6 +864,10 @@ function buildVoicesBank(modCodeSector = null, force = false, sec1ExtraCode = nu
       if (crashMusBuf) {
         if (crashMusBuf.length !== 2048) throw new Error(`crashMusBuf (${crashMusBuf.length} B) != 2048 B!`);
         crashMusBuf.copy(secExtra, extraBuf.length + 0x2000);
+      }
+      if (ext30Buf) {
+        if (ext30Buf.length !== 7 * 2048) throw new Error(`ext30Buf (${ext30Buf.length} B) != 14336 B!`);
+        ext30Buf.copy(secExtra, extraBuf.length + 0x2800);
       }
     } else if (extraBuf.length === RESIDENT_EXTRA_BYTES) {
       extraBuf.copy(secExtra, 0);

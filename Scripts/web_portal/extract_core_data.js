@@ -8,7 +8,8 @@ const {
   readSlusStr, createRamReader, parseIsoFiles, parsePreArchive, loadWadCatalog,
 } = require('./common');
 
-const { THPS1_GAPS } = require('../thps1_engine_mod');
+const { THPS1_ADDR, THPS1_GAPS } = require('../thps1_engine_mod');
+const { SPECIAL_WORLDS_CATALOG } = require('../build_crash3_special_levels');
 
 const STAT_NAMES = ['Air', 'Hangtime', 'Ollie', 'Speed', 'Spin', 'Landing', 'Switch', 'Rail', 'Lip', 'Manual'];
 
@@ -430,15 +431,24 @@ function runExtractCoreData() {
   writeJson(path.join(DATA_DIR, 'characters.json'), { total: characters.length, characters });
 
   // =========================================================================
-  // 2. ALL 22 LEVELS + .TRG MAPS + GAPS + COLLECTIBLES + 50 PARKS
+  // 2. ALL 30 LEVELS + .TRG MAPS + GAPS + COLLECTIBLES + 50 PARKS
   // =========================================================================
-  console.log('  [2/5] Extraindo todas as 22 fases, mapas .TRG, objetivos, coletaveis e gaps...');
+  console.log('  [2/5] Extraindo todas as 30 fases, mapas .TRG, objetivos, coletaveis e gaps...');
   const trgDir = path.join(DATA_DIR, 'trg_maps');
   ensureDir(trgDir);
 
   const vanillaGaps = parseVanillaGaps(slusOrig);
   const lulaoStrs = parseLulaoStrData(voicesBuf, slusOrig);
   const crashStrs = parseCrashCareerStrings(slusMod);
+
+  const BASE_PREVIEW_STR = {
+    skhan: 'HANGAR.STR', sksl2: 'SCHOOL.STR', skmar: 'MAR.STR', skven: 'VENICE.STR',
+    skph: 'PHILLY.STR', skny: 'NY.STR', skss: 'SS.STR', skb1: 'B1.STR', skbul: 'BULLRING.STR', skhvn: 'HEAVEN.STR',
+  };
+  const BASE_VAB = {
+    skhan: 'hangar.vab', sksl2: 'school2.vab', skmar: 'mar.vab', skven: 'venice.vab',
+    skph: 'philly.vab', skny: 'ny.vab', skss: 'ss.vab', skb1: 'b1.vab', skbul: 'bullring.vab', skhvn: 'heaven.vab',
+  };
 
   const LEVEL_STATIC_INFO = [
     // Layer 1: THPS2 (0..10)
@@ -465,9 +475,24 @@ function runExtractCoreData() {
     { id: 18, layer: 'thps1', layerLabel: '▲ THPS1 Integradas', previewStr: 'PHILLY.STR', trgName: 'sksf_t.trg', vab: 'philly.vab', levlBmp: 't1levl07.bmp', rendBmp: 't1rend07.bmp', specialCollectibles: ['5 Picanhas da Promessa 3D (G5 subtype 33)', 'Bonde Dinâmico de San Francisco (c_cabl1.psx, 11 texturas em THPS1.WAD!)'] },
     { id: 19, layer: 'thps1', layerLabel: '▲ THPS1 Integradas', previewStr: 'BULLRING.STR', trgName: 'skros_t.trg', vab: 'bullring.vab', levlBmp: 't1levl08.bmp', rendBmp: 't1rend08.bmp', compBmp: 't1comp2.bmp', specialCollectibles: ['Competição Final THPS1 — Área 51 / Roswell + Alien Tanque + Tela Oficial t1comp2.bmp'] },
 
-    // Layer 3: ▼ FASES ESPECIAIS Crash 3 (20..21)
-    { id: 20, layer: 'special', layerLabel: '▼ Especiais Crash 3', previewStr: 'HANGAR.STR', trgName: 'skegyp_t.trg', vab: 'hangar.vab', levlBmp: 't1levl09.bmp', rendBmp: 't1rend09.bmp', specialCollectibles: ['Fase Especial #1 — Tomb Time v4 (Egito, 1P + 2P, 15 correções forenses)', 'Parede Falsa (SF_DECO) → Tumba Secreta 12.000×12.000 com curvas côncavas reais (1 - sin a)', '2 Piscinas Vazias, 2 Grand Half-Pipes, Spine, QP Norte da Esfinge, Arco 360° passável', 'Gema Verde Secreta do Crash 3 (Ge10G 0x5120A108 + SFX #02 GSh2A via Entry_SecretGemCollect @ 0x800E2FB4)', 'Estátuas reais do Crash 3 (Anúbis / Faraó / Esfinge) encostadas nos muros'] },
-    { id: 21, layer: 'special', layerLabel: '▼ Especiais Crash 3', previewStr: 'SCHOOL.STR', trgName: 'skflm_t.trg', vab: 'school2.vab', levlBmp: 't1levl10.bmp', rendBmp: 't1rend10.bmp', specialCollectibles: ['Fase Especial #2 — Flaming Passion v2 (Arábia, extraída de S0000022 — 422 entries NSF)', 'Estrutura School II 100% preservada lossless + Céu Noturno Estrelado Puro 360°', '2 Portais Árabes nos jardins da Secret Tape → Reino Árabe Gigante 12.000×16.000 (49 setores)', 'Piscina Oásis Turquesa 3.000×4.000, Twin Half-Pipes, Linha Aérea de Grind Tapete Mágico 4.200 u, QP Leste + 3 Minaretes', 'Relíquia Dourada 3D real do Crash 3 (Rel1G em skflm_o.psx o[4]) + 13 props 3D reais Crash 3 (Pl8mG/TN1mG/FFimG/GuamG/VA1mG/BalmG)'] },
+    // Layer 3: ▼ ALL 10 FASES ESPECIAIS Crash Bandicoot 3 (IDs 20..29 — Paridade 1:1 com as 10 Fases Normais THPS2!)
+    ...SPECIAL_WORLDS_CATALOG.map((w, wi) => ({
+      id: w.id,
+      layer: 'special',
+      layerLabel: '▼ Especiais Crash 3',
+      previewStr: BASE_PREVIEW_STR[w.base] || 'HANGAR.STR',
+      trgName: `${w.prefix}_t.trg`,
+      vab: BASE_VAB[w.base] || 'hangar.vab',
+      levlBmp: w.levlBmp,
+      rendBmp: w.rendBmp,
+      specialCollectibles: [
+        `Fase Especial #${wi + 1}/10 — ${w.name} (${w.prefix} ← ${w.base}, Música Crash 3 #${w.musicTrack})`,
+        `4 Personagens 3D Crash 3 Andando (Tag 0x2a 16f): ${w.walkers.map(x => `${x.label} (${x.model})`).join(', ')}`,
+        `Objetivo G4 (Colisão de Skate 5/5): ${w.g4Villain.label} (${w.g4Villain.obj} — Entry_SpecialKnockDownG4)`,
+        `Objetivo G5 (Coletáveis 3D 5/5): ${w.g5Villain.label} (${w.g5Villain.obj} — subtype 33)`,
+        `Segredo 3D (G8): ${w.secretGem.label} (${w.secretGem.hashName} — Entry_SpecialSecretGemSpawn)`,
+      ],
+    })),
   ];
 
   // Helper to locate a TRG buffer in CD.WAD or THPS1.WAD
@@ -507,9 +532,9 @@ function runExtractCoreData() {
   }
 
   const levels = [];
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < 30; i++) {
     const st = LEVEL_STATIC_INFO[i];
-    const extAddr = 0x800E6000 + i * 0x174;
+    const extAddr = THPS1_ADDR.ExtLevelTable + i * 0x174;
     const origAddr = i < 11 ? (0x800B8444 + i * 0x174) : null;
 
     const name = (ramMod.readStr(ramMod.readU32(extAddr)) || (origAddr ? ramOrig.readStr(ramOrig.readU32(origAddr)) : '') || `Level ${i}`).trim();
@@ -552,7 +577,7 @@ function runExtractCoreData() {
       levelGaps = vanillaGaps.filter(g => g.levelBucket === i).slice(0, 60);
     } else {
       const thps1GapsForLevel = (THPS1_GAPS || []).filter(g => g.levelId === i || Math.floor(g.id / 100) === (i + 23));
-      levelGaps = thps1GapsForLevel.map(g => ({ id: g.id, score: g.score, name: g.name, ram: '0x800E8898 (g_Thps1GapList)' }));
+      levelGaps = thps1GapsForLevel.map(g => ({ id: g.id, score: g.score, name: g.name, ram: `${hex(THPS1_ADDR.Thps1GapList)} (g_Thps1GapList)` }));
     }
 
     // Level-specific Lulao satirical goal overrides (match by vanilla goals)
@@ -601,8 +626,8 @@ function runExtractCoreData() {
         extLevelTableRam: hex(extAddr),
         origLevelTableRam: origAddr ? hex(origAddr) : '— (Adicionada no Mod v2.0)',
         origLevelTableSlus: origAddr ? hex(ramToOff(origAddr), 6) : '—',
-        lightTableRam: hex(0x800E8000 + i * 52),
-        shadowTableRam: hex(0x800E8478 + i * 16),
+        lightTableRam: hex(THPS1_ADDR.ExtLightTable + i * 52),
+        shadowTableRam: hex(THPS1_ADDR.ExtShadowTable + i * 16),
         gapPtrRam: hex(gapPtr),
       },
     });
@@ -618,12 +643,12 @@ function runExtractCoreData() {
     layers: [
       { id: 'thps2', label: 'Camada 1 — THPS2 Padrão (0..10)', count: levels.filter(l => l.layer === 'thps2').length },
       { id: 'thps1', label: 'Camada 2 — ▲ THPS1 Integradas (11..19)', count: levels.filter(l => l.layer === 'thps1').length },
-      { id: 'special', label: 'Camada 3 — ▼ Fases Especiais Crash 3 (20..21)', count: levels.filter(l => l.layer === 'special').length },
+      { id: 'special', label: 'Camada 3 — ▼ Fases Especiais Crash 3 (20..29)', count: levels.filter(l => l.layer === 'special').length },
     ],
     totalVanillaGaps: vanillaGaps.length,
     totalExtendedGaps: (THPS1_GAPS || []).length,
     extendedGaps: (THPS1_GAPS || []).map((g, gi) => ({
-      idx: gi, id: g.id, score: g.score, name: g.name, ram: hex(0x800E8898 + gi * 12),
+      idx: gi, id: g.id, score: g.score, name: g.name, ram: hex(THPS1_ADDR.Thps1GapList + gi * 12),
     })),
     parks,
     levels,
@@ -835,30 +860,34 @@ function runExtractCoreData() {
     { start: '0x800B82C4', end: '0x800B943F', sizeKb: 4.4, slusOff: '0x0A8AC4..0x0A9C3F', color: '#f43f5e', name: 'Slot 20 Crash B. & Freed g_LevelTable (Zero-Heap!)', desc: 'Antiga g_LevelTable (102 refs relocadas) reaproveitada para g_SkaterTable[20], Crash Career, DeckShadow, g_Thps1Hed[46] e LS_SPECIAL.' },
     { start: '0x800B9440', end: '0x800D8673', sizeKb: 125, slusOff: '0x0A9C40..0x0C8E73', color: '#a855f7', name: 'Tabelas Mestras (.data/.rodata)', desc: 'g_XATrackLengths (0x800BA4F4), g_GapList (0x800BC52C), g_StringTable (0x800BF2E0), g_MovieTable (0x800C1CB4), strings de assets.' },
     { start: '0x800D8674', end: '0x800E2673', sizeKb: 40, slusOff: '0x0C8E74..0x0D2E73', color: '#475569', name: '.bss (Estado Runtime & Heap Headers)', desc: 'Variáveis globais zeradas no boot; inclui freeList[1] @ 0x800D7294.' },
-    { start: '0x800E2674', end: '0x800EDFFF', sizeKb: 46.4, slusOff: 'SLUS Tail + VOICES.DAT Set. 0..22', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (23 Setores!)', desc: 'MODCODE, VOICETBL (53 vozes), Hook_BailSfx, LULAO_CODE/STRDATA, CRASH_SFX_CODE, g_ExtLevelTable[22], THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE e Setor 22 CRASH_MUS3.' },
-    { start: '0x800EE000', end: '0x801FFEFF', sizeKb: 1096, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.096 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX, triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
+    { start: '0x800E2674', end: '0x800F17FF', sizeKb: 60.4, slusOff: 'SLUS Tail + VOICES.DAT Set. 0..29', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (30 Setores!)', desc: 'MODCODE, VOICETBL (53 vozes), Hook_BailSfx, LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps1Hed[160], SPEC_HOOKS (NPCs andando + Vilões G4), THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, CRASH_MUS3 e g_ExtLevelTable[30] @ 0x800EE000.' },
+    { start: '0x800F1800', end: '0x801FFEFF', sizeKb: 1082, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.082 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX, triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
   ];
 
   const residentArena = [
-    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800EE000', desc: 'Nova base da Heap dinâmica do THPS2 (também ajustada em InitHeap @ 0x800A294C/50).' },
-    { ram: '0x800E2680..0x800E27FF', size: '384 B', sector: 'SLUS .bss tail', name: 'Mod_BootInit + Trampolins + Estado', desc: 'Carrega os 23 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC.' },
-    { ram: '0x800E2800..0x800E2FFF', size: '2.048 B', sector: 'Setor 0', name: 'MODCODE + Entry_SecretGemSpawn', desc: 'BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80) & Entry_SecretGemCollect (0x800E2FB4).' },
+    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800F1800', desc: 'Nova base da Heap dinâmica do THPS2 (também ajustada em InitHeap @ 0x800A294C/50).' },
+    { ram: '0x800E2680..0x800E27FF', size: '384 B', sector: 'SLUS .bss tail', name: 'Mod_BootInit + Trampolins + Estado', desc: 'Carrega os 30 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC.' },
+    { ram: '0x800E2800..0x800E2FFF', size: '2.048 B', sector: 'Setor 0', name: 'MODCODE + Entry_SecretGemSpawn', desc: 'BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80 → 0x800E84B8) & Entry_SecretGemCollect (0x800E2FB4).' },
     { ram: '0x800E3000..0x800E37FF', size: '2.048 B', sector: 'Setor 1', name: 'VOICETBL + Hook_BailSfx + VoiceSelect', desc: '53 descritores de vozes (magic VOIC), Hook_BailSfx @ 0x800E3400 (9 gritos / 8 Crash bails), Entry_BurstXaResume @ 0x800E3540, VoiceSelect_Lookup @ 0x800E35D8.' },
     { ram: '0x800E3800..0x800E4FFF', size: '6.144 B', sector: 'Setores 2..4', name: 'LULAO_CODE (Zero-Stall Streamer)', desc: 'Swapper 93 strings, pré-cache dual LULAO_GPBANK/BOLSO_GPBANK, OOM Guard freeList[1], streamer SPU 2 KB Ping-Pong Anti-Chiado (vLOUT/vROUT=0), Hook_PsxUpload.' },
     { ram: '0x800E5000..0x800E5FFF', size: '4.096 B', sector: 'Setores 5..6', name: 'LULAO_STRDATA + CRASH_SFX_CODE', desc: '93 pares de ponteiros/strings satíricas do Lulão + CRASH_SFX_CODE @ 0x800E5B40 (704 B, pitch individual GOOL 0x0299..0x045A).' },
-    { ram: '0x800E6000..0x800E7FF8', size: '8.184 B', sector: 'Setores 7..10', name: 'g_ExtLevelTable[22]', desc: 'Tabela viva expandida para 22 fases × 0x174 B (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egito, 21 Flaming Passion Arábia).' },
-    { ram: '0x800E8000..0x800E9FFF', size: '8.192 B', sector: 'Setores 11..14', name: 'Tabelas THPS1 + Gaps + TurboBurst + ExtCareer', desc: 'g_ExtLightTable[22], g_ExtShadowTable[22], g_ExtSkyTable, g_Thps1GapList (32 gaps @ 0x800E8898), TurboBurstBase, g_Thps1Strings, g_ExtCareer[20].' },
-    { ram: '0x800EA000..0x800EB7FF', size: '6.144 B', sector: 'Setores 15..17', name: 'THPS1_CODE + CRASH_FK (GTE)', desc: 'Motor MIPS 22 fases, Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1 + CrashMusOnCdBusy).' },
+    { ram: '0x800E6000..0x800E7FFF', size: '8.192 B', sector: 'Setores 7..10', name: 'SpecialCareer[10][21] + Thps1Hed[160] + Tabelas 30 Fases', desc: 'Progresso carreira das 10 Fases Especiais, índice THPS1.WAD/in-place (145 ativos), ExtLight/Shadow/Sky, DisplayOrder[30], LevelBmpSec[30], SpecialSecretHash[10], SpecialLevelMusic[10] e g_LevelSelSlotOwner (Pool Modulo-13).' },
+    { ram: '0x800E8000..0x800E9FFF', size: '8.192 B', sector: 'Setores 11..14', name: 'GapList[72] + SpecialNpcModelTable[10][8] + SPEC_HOOKS + ExtCareer', desc: '64 Gaps ao vivo (24 THPS1 + 40 Especiais), 40 ponteiros de personagens andando, SPEC_HOOKS (0x800E84A0: SpecialCarDispatch, SpecialCarCollision, SpecialKnockDownG4, SpecialSecretGemSpawn), TurboBurst e ExtCareer[20].' },
+    { ram: '0x800EA000..0x800EB7FF', size: '6.144 B', sector: 'Setores 15..17', name: 'THPS1_CODE + CRASH_FK (GTE)', desc: 'Motor MIPS 30 fases, Pool Modulo-13 LevelSel (+331 KB livres!), Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1 + CrashMusOnCdBusy).' },
     { ram: '0x800EB800..0x800ECFFF', size: '6.144 B', sector: 'Setores 18..20', name: 'LULAO_CASHART (RAM) + FAST_MENU', desc: 'Arte das notas do Lulão residente no boot (-1,92s em fase!) + Turbo Menu Engine v2 (FastVramCoalesce O(1), Preload CarSel/PlaySel, Zero-Copy PreMgr_MountBuf).' },
     { ram: '0x800ED000..0x800ED7FF', size: '2.048 B', sector: 'Setor 21', name: 'FAST_MENU + ASYNC_VOICE @ 0x800ED430', desc: 'Streamer DMA 100% assíncrono a 60 Hz para vozes do PlaySel (0 travamento, maxFrameGap=2f) + Helper_EnsureLevelBmps.' },
-    { ram: '0x800ED800..0x800EDFFF', size: '2.048 B', sector: 'Setor 22', name: 'CRASH_MUS3 (LevelSel 3 Camadas + 28 Músicas CD-XA)', desc: 'Controla navegação THPS2 / ▲ THPS1 / ▼ ESPECIAIS + exclusividade SPU/CD-XA (silencia shell.vab #157) + loop 27→0 e sorteio anti-repetição das 28 faixas de CRASHMUS.XA.' },
+    { ram: '0x800ED800..0x800EDFFF', size: '2.048 B', sector: 'Setor 22', name: 'CRASH_MUS3 (LevelSel 3 Camadas + 28 Músicas CD-XA)', desc: 'Controla navegação THPS2 (0..10) / ▲ THPS1 (11..19) / ▼ ESPECIAIS (20..29) + troca automática da trilha temática em CRASHMUS.XA para cada uma das 10 Fases Especiais.' },
+    { ram: '0x800EE000..0x800F17FF', size: '14.336 B', sector: 'Setores 23..29', name: 'g_ExtLevelTable[30] + StringPool Spill4', desc: 'Tabela viva completa de 30 fases × 0x174 B = 11.160 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 em paridade 1:1!) + 3.176 B de strings estendidas.' },
   ];
 
   const mipsHooks = [
-    { ram: '0x800A2950', target: 'SLUS_010.66', patch: 'InitHeap → 0x800EE000', desc: 'Empurra base da heap para acomodar os 23 setores residentes.' },
-    { ram: '0x800E2674', target: 'SLUS_010.66', patch: 'HeapStartPtr = 0x800EE000', desc: 'Base dinâmica do alocador Neversoft.' },
+    { ram: '0x800A2950', target: 'SLUS_010.66', patch: 'InitHeap → 0x800F1800', desc: 'Empurra base da heap para acomodar os 30 setores residentes.' },
+    { ram: '0x800E2674', target: 'SLUS_010.66', patch: 'HeapStartPtr = 0x800F1800', desc: 'Base dinâmica do alocador Neversoft.' },
     { ram: '0x80053690', target: 'SLUS_010.66', patch: 'slti $v0, $v1, 23', desc: 'Reserva Voz 23 da SPU exclusivamente para vozes/streamers do Mod (SFX usa 0..22).' },
-    { ram: '0x8006CAD4', target: 'SLUS_010.66', patch: 'jal 0x800E2680 (Mod_BootInit)', desc: 'Executa Movies_Init(), carrega 23 setores de VOICES.DAT e chama FlushCache().' },
+    { ram: '0x8006CAD4', target: 'SLUS_010.66', patch: 'jal 0x800E2680 (Mod_BootInit)', desc: 'Executa Movies_Init(), carrega 30 setores de VOICES.DAT e chama FlushCache().' },
+    { ram: '0x800619FC', target: 'SLUS_010.66', patch: 'j 0x800E84A0 (SpecialCarDispatch)', desc: 'Spawna os 40 personagens 3D fiéis do Crash 3 (c_cr20a..c_cr29d.psx) andando pelas 10 Fases Especiais.' },
+    { ram: '0x800620AC', target: 'SLUS_010.66', patch: 'j 0x800E84A8 (SpecialCarCollision)', desc: 'Interação amigável zero-bail com personagens andando do Crash 3 (SFX Wumpa boop com cooldown 45f).' },
+    { ram: '0x800442E0', target: 'SLUS_010.66', patch: 'j 0x800E84B0 (SpecialKnockDownG4)', desc: 'Colisão de skate com Vilões do Mal 3D (shatter=5): contabiliza Objetivo G4 (1/5..5/5) + SFX Smash + voo limpo sem bail.' },
     { ram: '0x8003CFB0 / CFE8 / D024', target: 'SLUS_010.66', patch: 'jal 0x800E2734 (BootRand_PlaySlot)', desc: 'Sorteio persistente de 3 vídeos de boot (Setor 60 MC + HW Timers) com duração exata (208/266/≤1486f).' },
     { ram: '0x80038950', target: 'SLUS_010.66', patch: 'jal 0x800E2798 (Hook_CdMix)', desc: 'Ducking automático -12 dB (25%) em COMPILED.XA quando g_InPlaySel != 0.' },
     { ram: '0x80082B80', target: 'SLUS_010.66', patch: 'jal 0x800E2764 (Hook_RunPlaySel)', desc: 'Gerencia g_InPlaySel, preload assíncrono e sincronia de strings do Lulão.' },
@@ -871,7 +900,7 @@ function runExtractCoreData() {
     { ram: '0x80022E2C', target: 'SLUS_010.66', patch: 'Entry_CompLoadBmp', desc: 'Carrega telas oficiais de competição t1comp0/1/2.bmp para Chicago, Burnside e Roswell.' },
     { ram: '0x8004E33C', target: 'SLUS_010.66', patch: 'Fix ClearScreen (0 black clear)', desc: 'Elimina 100% da tela preta momentânea nas transições de menu.' },
     { ram: 'playsel.bin +0x3388 / +0x100C', target: 'CD.WAD[61]', patch: 'Tramp_PlaySelScroll/Confirm', desc: 'Dispara vozes assíncronas 60 Hz de Silvio, Lulao, Bolsonaro e Crash B. + expansão 20→21 slots.' },
-    { ram: 'levelsel.bin / equipsel.bin / options.bin', target: 'CD.WAD overlays', patch: 'Relocação 22 fases + 21 skatistas', desc: 'Menu em 3 camadas, 8 shapes Crash B. e carregamento FastMap/Zero-Copy.' },
+    { ram: 'levelsel.bin / equipsel.bin / options.bin', target: 'CD.WAD overlays', patch: 'Relocação 30 fases + 21 skatistas', desc: 'Menu em 3 camadas (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3), Pool Modulo-13 (+331 KB!) e 8 shapes Crash B.' },
   ];
 
   const restoredOpcodes = [

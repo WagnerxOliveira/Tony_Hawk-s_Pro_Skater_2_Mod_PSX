@@ -42,6 +42,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { nsHash } = require('./psx_skater_lib');
+const { SPECIAL_WORLDS_CATALOG } = require('./build_crash3_special_levels');
 
 const ROOT = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT, 'build', 'thps1_manifest.json');
@@ -56,25 +58,46 @@ const SLUS_HDR = 0x800;
 const THPS1_ADDR = {
   Base:              0x800E6000,
   TotalBytes:        11 * 2048, // 22,528 B (0x800E6000..0x800EB7FF = VOICES.DAT Sectors 7..17!)
-  NewHeapStart:      0x800EE000, // Heap begins right after boot-resident CASHART + FAST_MENU/ASYNC_VOICE + CRASH_MUS/LS3 (0x800EB800..0x800EDFFF)
+  Ext30Base:         0x800EE000, // 7 * 2048 = 14,336 B (0x800EE000..0x800F17FF = VOICES.DAT Sectors 23..29!)
+  Ext30Bytes:        7 * 2048,
+  NewHeapStart:      0x800F1800, // Heap begins right after 30 boot-resident sectors (0x800E2800..0x800F17FF)!
 
-  ExtLevelTable:     0x800E6000, // 22 * 0x174 = 8,184 B -> 0x800E7FF8 (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egypt, 21 Flaming Passion Arabia!)
+  // Relocated 30-level ExtLevelTable inside Sectors 23..29 (0x800EE000..0x800F17FF):
+  ExtLevelTable:      0x800EE000, // 30 * 0x174 = 11,160 B -> 0x800F0B98 (0..10 THPS2, 11..19 THPS1, 20..29 ALL 10 Crash 3 Specials!)
+  Thps1StringsSpill4: 0x800F0B98, // 3,176 B overflow string pool -> 0x800F1800!
+
+  // Freed 0x800E6000..0x800E7FFF (8,192 B): SpecialCareer[10][21] + Thps1Hed[160] + Light/Shadow/Sky/Order/BMP/Special tables!
+  SpecialCareer:           0x800E6000, // 10 special levels (20..29) * 21 skaters * 12 B = 2,520 B -> 0x800E69D8
+  Thps1Hed:                0x800E69D8, // 160 * 12 + 4 = 1,924 B -> 0x800E715C (28 in-place Crash + 116 THPS1.WAD = 144 used!)
+  ExtLightTable:           0x800E715C, // 30 * 52 = 1,560 B -> 0x800E7774
+  ExtShadowTable:          0x800E7774, // 30 * 16 =   480 B -> 0x800E7954
+  ExtSkyTable:             0x800E7954, // 19 * 64 = 1,216 B -> 0x800E7E14 (HighScore for levels 11..29!)
+  DisplayOrderWords:       0x800E7E14, // 30 * 4  =   120 B -> 0x800E7E8C
+  SlotOfLevel:             0x800E7E8C, // 30 B (padded 32 B) -> 0x800E7EAC
+  LevelBmpSecTable:        0x800E7EAC, // 30 * 4  =   120 B -> 0x800E7F24 ({ u16 rendSec, u16 levlSec }; bit15=THPS1.WAD!)
+  SpecialSecretHashTable:  0x800E7F24, // 10 * 4  =    40 B -> 0x800E7F4C (3D Secret Gem/Relic mesh hash for levels 20..29!)
+  SpecialLevelMusic:       0x800E7F4C, // 10 B (padded 12 B) -> 0x800E7F58 (Crash 3 XA track idx 0..27 per Special World 20..29!)
+  g_SpecialCarCool:        0x800E7F58, //  8 B -> 0x800E7F60 (frame cooldown for friendly walking NPC bump SFX)
+  g_LevelSelSlotOwner:     0x800E7F60, // 16 B -> 0x800E7F70 (13-slot modulo-13 sprite pool owner levelId [0..29 | 0xFF]!)
 
   // Resident Special Levels Code inside freed SLUS g_LevelTable tail (0x800B92C0..0x800B943F = 384 B, ZERO Heap shift!)
-  // Secret Crash 3 Green Gem Spawn Hook lives in MODCODE free tail @ 0x800E2F80 (128 B slot, 52 B used)!
   LevelSelSpecialBase:        0x800B92C0,
-  Entry_SecretGemSpawn:       0x800E2F80, //  52 B inside MODCODE free tail: Tomb Time (20) Secret sub=16 -> o[20] Green Gem (0x5120A108)!
-  Entry_LevelSelUpDown:       0x800B92C0, //   8 B forwarder -> Entry_LevelSelUpDown3 (0x800ED808)
+  Entry_SecretGemSpawn:       0x800E2F80, //   8 B forwarder inside MODCODE -> Entry_SpecialSecretGemSpawn (0x800E84B8)!
+  Entry_LevelSelUpDown:       0x800B92C0, //   8 B forwarder -> Entry_LevelSelUpDown3 (0x800ED800)
   Entry_LevelSelResetImpl:    0x800B92C8, // 216 B -> 0x800B93A0: Leaf THPS2-default resetter on every LevelSel open!
   Entry_LevelSelUpdatePrompt: 0x800B93A0, // 160 B -> 0x800B9440: 4-mode CButtonPrompt updater (1=THPS2, 2=THPS1, 3=ESPECIAIS, 4=CAP)!
   LevelSelSpecialEnd:         0x800B9440,
 
-  ExtLightTable:     0x800E8000, // 22 * 52 = 1,144 B -> 0x800E8478
-  ExtShadowTable:    0x800E8478, // 22 * 16 = 352 B   -> 0x800E85D8
-  ExtSkyTable:       0x800E85D8, // 11 * 64 = 704 B   -> 0x800E8898 (HighScore for levels 11..21)
-  Thps1GapList:      0x800E8898, // 32+1 * 12 B = 396 B -> 0x800E8A24 (live THPS1 + Egypt + Flaming Passion G6/G7 gap table!)
-  CareerResetAux:    0x800E8A24, // 68 B -> 0x800E8A68: Entry_CareerResetAux (zeroes ExtCareer 2000B + SpecialCareer 504B!)
-  Thps1Hed:          0x800B873C, // Relocated into freed SLUS g_LevelTable RAM (54 * 12 + 4 = 652 B, 48 used!)
+  // 0x800E8000..0x800E8A23 (2,596 B): Expanded GapList[72] + SpecialNpcModelTable[10][8] + SpecialHooksCode!
+  Thps1GapList:                0x800E8000, // 71+1 * 12 B = 864 B -> 0x800E8360 (24 THPS1 + 40 Special + 1 sentinel = 65 used!)
+  SpecialNpcModelTable:        0x800E8360, // 10 * 8 * 4 B = 320 B -> 0x800E84A0 (8 CCar walking char string ptrs per Special World!)
+  SpecialHooksBase:            0x800E84A0, // 1,412 B -> 0x800E8A24 (4 resident Special Gameplay Hooks!)
+  Entry_SpecialCarDispatch:    0x800E84A0, // Hooks SLUS 0x800619FC (CCar::CCar model dispatch for Crash 3 walking NPCs!)
+  Entry_SpecialCarCollision:   0x800E84A8, // Hooks SLUS 0x800620AC (CCar::CheckCollision friendly zero-bail interaction!)
+  Entry_SpecialKnockDownG4:    0x800E84B0, // Hooks SLUS 0x800442E0 (CModel::KnockDown shatter=5 -> Evil Villain G4 5/5 + Crash SFX!)
+  Entry_SpecialSecretGemSpawn: 0x800E84B8, // Forwarded from 0x800E2F80 (PowerUp_Spawn sub=16 -> 10 Special 3D Gems/Relics!)
+
+  CareerResetAux:    0x800E8A24, // 68 B -> 0x800E8A68: Entry_CareerResetAux (zeroes ExtCareer 2000B + SpecialCareer 2520B!)
   TurboBurstBase:    0x800E8A68, // 608 B -> 0x800E8CC8: Entry_BurstCdOpen (contiguous CD-ROM streaming cache + 24KB PlaySel margin!)
   Thps1StringsSpill: 0x800E8CC8, // 824 B overflow string pool -> 0x800E9000
 
@@ -99,10 +122,7 @@ const THPS1_ADDR = {
   CodeBase:          0x800EA000, // 4,096 B -> 0x800EAFFF
 
   // 11th Resident THPS1_ENGINE Sector (0x800EB000..0x800EB7FF = 2,048 B):
-  SpecialCareer:     0x800EB000, // 2 special levels (20 & 21) * 21 skaters * 12 B = 504 B -> 0x800EB1F8 (+0 u16 flags, +2 u8 secret, +4 u32[2] cashBits!)
-  DisplayOrderWords: 0x800EB1F8, // 22 * 4 = 88 B -> 0x800EB250
-  SlotOfLevel:       0x800EB250, // 22 B (padded 24 B) -> 0x800EB268
-  LevelBmpSecTable:  0x800EB268, // 22 * 4 = 88 B -> 0x800EB2C0: { u16 rendSec, u16 levlSec } inside CD.WAD for O(1) lazy load!
+  Thps1StringsSpill3:0x800EB000, // 704 B tertiary overflow string pool -> 0x800EB2C0!
   g_LevelSelState:   0x800EB2C0, // 32 B -> 0x800EB2E0: +0 RendSpr, +4 MapSpr, +8 Mode, +12 LoadedMask, +16 SpecialMode, +20 SavedNormLv, +24 PromptState, +28 SavedSpecLv!
   g_TurboState:      0x800EB2E0, // 32 B -> 0x800EB300: LastBarFrame(+0), LastPadFrame(+4), BurstBuf(+8), StartSec(+12), EndSec(+16), XaSaved(+20)
   LevelSelPromptCfg: 0x800EB300, // 24 B -> 0x800EB318: 3 x { u16 x, u16 y, u32 strPtr } for Entry_LevelSelUpdatePrompt!
@@ -205,8 +225,8 @@ const THPS1_ADDR = {
 //   - UP (Category 1):      ALL 9 THPS1 levels (11..19, starting with Warehouse unlocked at $0!)
 //   - DEFAULT (Category 0): ALL THPS2 levels (0..9 Career / 0..10 Free Skate incl. Custom Park) — ALWAYS shown first!
 //   - DOWN (Category 2):    FASES ESPECIAIS (20 Tomb Time Egypt & 21 Flaming Passion Arabia + 28 Crash 3 CD-XA tracks!)
-const DISPLAY_ORDER = [0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21];
-const SLOT_OF_LEVEL = new Array(22).fill(0);
+const DISPLAY_ORDER = [0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
+const SLOT_OF_LEVEL = new Array(30).fill(0);
 for (let s = 0; s < DISPLAY_ORDER.length; s++) SLOT_OF_LEVEL[DISPLAY_ORDER[s]] = s;
 
 // Career unlock requirements (cashRequired @ +0x44, medalsRequired @ +0x48) keyed by internal levelId (0..21)
@@ -232,8 +252,16 @@ const UNLOCK_REQS = {
   19: { cash: 60000, medals: 0 }, // Slot 17: THPS1 Roswell (Comp)
   9:  { cash: 0,     medals: 6 }, // Slot 18: THPS2 Skate Heaven
   10: { cash: 0,     medals: 0 }, // Slot 19: Custom Park (Free Skate / Create-A-Park)
-  20: { cash: 0,     medals: 0 }, // Special #1: Tomb Time - Egito (Crash 3) -> UNLOCKED IMMEDIATELY!
-  21: { cash: 0,     medals: 0 }, // Special #2: Flaming Passion - Arabia (Crash 3) -> UNLOCKED IMMEDIATELY!
+  20: { cash: 0,     medals: 0 }, // Special #1:  Tomb Time (Egito)
+  21: { cash: 0,     medals: 0 }, // Special #2:  Flaming Passion (Arabia)
+  22: { cash: 0,     medals: 0 }, // Special #3:  Toad Village (Medieval)
+  23: { cash: 0,     medals: 0 }, // Special #4:  Bone Yard (Pre-Historia)
+  24: { cash: 0,     medals: 0 }, // Special #5:  Orient Express (China)
+  25: { cash: 0,     medals: 0 }, // Special #6:  Future Frenzy (Futuro)
+  26: { cash: 0,     medals: 0 }, // Special #7:  Under Pressure (Atlantida)
+  27: { cash: 0,     medals: 0 }, // Special #8:  Hog Ride 51 (Area 51)
+  28: { cash: 0,     medals: 0 }, // Special #9:  Colosseum Chaos (Coliseu)
+  29: { cash: 0,     medals: 0 }, // Special #10: Cortex Warp Finale (Warp)
 };
 
 // All 9 THPS1 Level Definitions:
@@ -370,52 +398,48 @@ const THPS1_DEFS = [
     scores: [75000, 55000, 35000], par: [5000, 3500, 2000],
     goals: [],
   },
-  {
-    // Brand-New Special Crash Bandicoot 3 Egypt Level (Accessed via D-Pad DOWN -> "FASES ESPECIAIS" in LevelSel!)
-    // Built on 100% watertight Hangar Hall + Creative False Wall -> Massive 16,000x16,000 Marseille-sized Secret Tomb!
-    // primBufDelta=-30000 (+60 KB Heap[1] headroom) guarantees ~75-95 KB free even with Crash B. + 12 SFX clips!
-    id: 20, name: 'Tomb Time', loc: 'Egito - Crash 3', vab: 'hangar', isComp: 0, trg: 'SkEgyp_T',
-    rend: 't1rend09.bmp', levl: 't1levl09.bmp', globeLon: 340, globeLat: -14, lightFrom: 0, primBufDelta: -30000,
-    gapMin: 4300, gapMax: 4399,
-    scores: [15000, 45000, 95000], par: [20000, 7000, 3000],
-    goals: [
-      { type: 0, p1: 15000,      p2: 0,              text: 'Tumba - 15,000',        cash: 500 },
-      { type: 0, p1: 45000,      p2: 0,              text: 'Farao Pro - 45,000',    cash: 800 },
-      { type: 0, p1: 95000,      p2: 0,              text: 'Insano - 95,000',       cash: 1200 },
-      { type: 1, p1: 0,          p2: 0,              text: 'Formar C-R-A-S-H',      cash: 600 },
-      { type: 4, p1: 5,          p2: 'VASOS FARAO',  text: 'Quebrar 5 Vasos Farao', cash: 700 },
-      { type: 3, p1: 0x5120A107, p2: 'ESCARAVELHOS', text: '5 Escaravelhos Reais',  cash: 800 },
-      { type: 5, p1: 0,          p2: 'Kickflip',     text: 'Kickflip Grind Farao',  cash: 800 },
-      { type: 2, p1: 0,          p2: 'GAPS TUMBA',   text: '3 Gaps da Tumba',       cash: 900 },
-      { type: 6, p1: 0,          p2: 0,              text: 'Gema Verde Secreta',    cash: 900 },
-      { type: 7, p1: 0,          p2: 0,              text: '100% Rei do Egito!',    cash: 1500 },
-    ],
-  },
-  {
-    // Second Special Crash Bandicoot 3 Level ("Flaming Passion", Arabia - Crash 3, ID 21, accessed via FASES ESPECIAIS!)
-    // Preserves 100% of School II skeleton + 2 secret garden portals right by the Secret Tape -> Massive 12,000x16,000 Arabian Kingdom!
-    // primBufDelta=-29000 (68.3 KB/frame OT buffer + 100% lossless 383.6 KB skflm.psx + drawDist=6000 -> ~75% Start / ~86% Pause PrimBuf, CRASH_SFXBANK core 8 clips ACTIVE + ~14 KB free Heap[1]!)
-    id: 21, name: 'Flaming Passion', loc: 'Arabia - Crash 3', vab: 'school2', isComp: 0, trg: 'SkFlm_T',
-    rend: 't1rend10.bmp', levl: 't1levl10.bmp', globeLon: 510, globeLat: -10, lightFrom: 1, primBufDelta: -29000,
-    gapMin: 4400, gapMax: 4499,
-    scores: [20000, 55000, 120000], par: [20000, 7000, 3000],
-    goals: [
-      { type: 0, p1: 20000,      p2: 0,              text: 'Arabia - 20,000',       cash: 500 },
-      { type: 0, p1: 55000,      p2: 0,              text: 'Sultao Pro - 55,000',   cash: 850 },
-      { type: 0, p1: 120000,     p2: 0,              text: 'Genio Insano - 120k',   cash: 1300 },
-      { type: 1, p1: 0,          p2: 0,              text: 'Formar C-R-A-S-H',      cash: 600 },
-      { type: 4, p1: 5,          p2: 'SINOS ARABES', text: 'Tocar 5 Sinos Arabes',  cash: 750 },
-      { type: 3, p1: 0x12F6063F, p2: 'RELIQUIAS',    text: '5 Reliquias da Arabia', cash: 850 },
-      { type: 5, p1: 0,          p2: 'Kickflip',     text: 'Kickflip Tapete Magico',cash: 850 },
-      { type: 2, p1: 0,          p2: 'TRILHOS SULTAO',text: '3 Trilhos do Sultao',  cash: 950 },
-      { type: 6, p1: 0,          p2: 0,              text: 'Fita Secreta + Portal', cash: 1000 },
-      { type: 7, p1: 0,          p2: 0,              text: '100% Sultao da Arabia!',cash: 1600 },
-    ],
-  },
+  // ALL 10 SPECIAL CRASH BANDICOOT 3 WORLDS (IDs 20..29 — 1:1 parity with THPS2's 10 normal levels!)
+  ...(() => {
+    const BASE_VAB_LIGHT = {
+      skhan: { vab: 'hangar',   lightFrom: 0, loc: 'Egito - Crash 3',        lon: 340,  lat: -14 },
+      sksl2: { vab: 'school2',  lightFrom: 1, loc: 'Arabia - Crash 3',       lon: 510,  lat: -10 },
+      skmar: { vab: 'mar',      lightFrom: 2, loc: 'Medieval - Crash 3',     lon: 140,  lat: -28 },
+      skven: { vab: 'venice',   lightFrom: 4, loc: 'Pre-Historia - Crash 3', lon: 2660, lat: -18 },
+      skph:  { vab: 'philly',   lightFrom: 6, loc: 'China - Crash 3',        lon: 1180, lat: -22 },
+      skny:  { vab: 'ny',       lightFrom: 3, loc: 'Futuro - Crash 3',       lon: 3250, lat: -26 },
+      skss:  { vab: 'ss',       lightFrom: 5, loc: 'Atlantida - Crash 3',    lon: 3580, lat: 10  },
+      skb1:  { vab: 'b1',       lightFrom: 8, loc: 'Area 51 - Crash 3',      lon: 2740, lat: -24 },
+      skbul: { vab: 'bullring', lightFrom: 7, loc: 'Coliseu - Crash 3',      lon: 190,  lat: -24 },
+      skhvn: { vab: 'heaven',   lightFrom: 9, loc: 'Time Twister - Crash 3', lon: 1800, lat: -4  },
+    };
+    return SPECIAL_WORLDS_CATALOG.map((w) => {
+      const m = BASE_VAB_LIGHT[w.base];
+      const g5Hash = nsHash(w.g5Villain.hashName);
+      const s0 = w.scores[0], s1 = w.scores[1], s2 = w.scores[2];
+      return {
+        id: w.id, name: w.name, loc: m.loc, vab: m.vab, isComp: 0, trg: `${w.trgPrefix}_T`,
+        rend: w.rendBmp, levl: w.levlBmp, globeLon: m.lon, globeLat: m.lat,
+        lightFrom: m.lightFrom, primBufDelta: w.primBufDelta,
+        gapMin: w.gapBase, gapMax: w.gapBase + 99,
+        scores: [s0, s1, s2], par: [20000, 7000, 3000],
+        goals: [
+          { type: 0, p1: s0,     p2: 0,                        text: `Pontos - ${s0.toLocaleString('en-US')}`,   cash: 500 },
+          { type: 0, p1: s1,     p2: 0,                        text: `Pro - ${s1.toLocaleString('en-US')}`,      cash: 850 },
+          { type: 0, p1: s2,     p2: 0,                        text: `Insano - ${s2.toLocaleString('en-US')}`,   cash: 1300 },
+          { type: 1, p1: 0,      p2: 0,                        text: 'Formar C-R-A-S-H',                         cash: 600 },
+          { type: 4, p1: 5,      p2: w.g4Villain.short.toUpperCase(), text: w.g4Villain.label,                   cash: 800 },
+          { type: 3, p1: g5Hash, p2: w.g5Villain.short.toUpperCase(), text: w.g5Villain.label,                   cash: 900 },
+          { type: 5, p1: 0,      p2: 'Kickflip',               text: `Kickflip ${w.gaps[0].name}`,               cash: 850 },
+          { type: 2, p1: 0,      p2: '3 GAPS CRASH',           text: `3 Gaps ${w.shortName}`,                    cash: 950 },
+          { type: 6, p1: 0,      p2: 0,                        text: w.secretGem.label,                          cash: 1000 },
+          { type: 7, p1: 0,      p2: 0,                        text: `100% ${w.shortName}!`,                     cash: 1800 },
+        ],
+      };
+    });
+  })(),
 ];
 
-// 32 Live Verified Extended Gaps (24 THPS1 + 4 Crash 3 Egypt Tomb Time + 4 Crash 3 Arabia Flaming Passion!)
-// Every gapId matches an exact live 0x00C9 EndGap trigger inside its level's .TRG and falls inside [gapMin, gapMax]!
+// 64 Live Verified Extended Gaps (24 THPS1 + 40 Crash 3 Special Worlds [4 per world x 10 worlds]!)
 const THPS1_GAPS = [
   // [11] Warehouse (gapMin=1000, gapMax=1099)
   { f0: 25, gt: 2, gapId: 21000, pts: 300, name: '[TRILHAO DA TAXA]'   },
@@ -447,16 +471,14 @@ const THPS1_GAPS = [
   { f0: 19, gt: 1, gapId:  3311, pts: 300, name: '[CANTEIRO DA FUGA]'  },
   { f0: 19, gt: 1, gapId:  3314, pts: 500, name: '[RAMPA DO HABEAS]'   },
   { f0: 19, gt: 1, gapId:  3320, pts: 500, name: '[KICKER DO INDULTO]' },
-  // [20] Tomb Time - Egito (Crash 3, Hangar geometry, gapMin=4300, gapMax=4399)
-  { f0: 25, gt: 2, gapId:  4300, pts: 400, name: '[GRIND DO FARAO]'    },
-  { f0: 23, gt: 1, gapId:  4301, pts: 500, name: '[VOO DO HALFPIPE]'   },
-  { f0: 19, gt: 1, gapId:  4302, pts: 500, name: '[VOO DA ESFINGE]'    },
-  { f0: 19, gt: 1, gapId:  4303, pts: 500, name: '[SALTO DA TUMBA]'    },
-  // [21] Flaming Passion - Arabia (Crash 3, School II + Arabian Kingdom, gapMin=4400, gapMax=4499)
-  { f0: 19, gt: 2, gapId:  4400, pts: 500, name: '[VOO TAPETE MAGICO]' },
-  { f0: 25, gt: 1, gapId:  4401, pts: 400, name: '[TRILHO DO SULTAO]'  },
-  { f0: 25, gt: 1, gapId:  4402, pts: 600, name: '[TRILHO DO GENIO]'   },
-  { f0: 25, gt: 1, gapId:  4403, pts: 500, name: '[TRILHO DE AGRABAH]' },
+  // [20..29] ALL 40 Special Crash 3 Gaps (4 per world, exact match to SPECIAL_WORLDS_CATALOG!)
+  ...SPECIAL_WORLDS_CATALOG.flatMap((w) => w.gaps.map((g, gi) => ({
+    f0: gi === 0 ? 25 : 19,
+    gt: gi === 0 ? 2 : 1,
+    gapId: g.id,
+    pts: Math.min(g.pts, 1000),
+    name: `[${g.name.toUpperCase()}]`,
+  }))),
 ];
 
 // ============================================================================
@@ -613,30 +635,42 @@ function buildThps1ResidentBlock() {
   const origSlus = fs.readFileSync(ORIG_SLUS_PATH);
   const ramToFile = (ram) => (ram - SLUS_BASE) + SLUS_HDR;
 
-  const block = Buffer.alloc(THPS1_ADDR.TotalBytes, 0);
-  const putAt = (ram, buf) => buf.copy(block, ram - THPS1_ADDR.Base);
+  const block = Buffer.alloc(THPS1_ADDR.TotalBytes, 0); // 0x800E6000..0x800EB7FF (22,528 B)
+  const ext30 = Buffer.alloc(THPS1_ADDR.Ext30Bytes, 0); // 0x800EE000..0x800F1FFF (16,384 B)
+  const putAt = (ram, buf) => {
+    if (ram >= THPS1_ADDR.Ext30Base && ram + buf.length <= THPS1_ADDR.Ext30Base + THPS1_ADDR.Ext30Bytes) {
+      buf.copy(ext30, ram - THPS1_ADDR.Ext30Base);
+    } else if (ram >= THPS1_ADDR.Base && ram + buf.length <= THPS1_ADDR.Base + THPS1_ADDR.TotalBytes) {
+      buf.copy(block, ram - THPS1_ADDR.Base);
+    } else {
+      throw new Error(`putAt out-of-range: 0x${ram.toString(16)} (+${buf.length}B)`);
+    }
+  };
 
-  // --- A. Build THPS1 String Pool (Primary @ 0x800E9000 + Spill1 @ 0x800E8D50 + Spill2 @ 0x800E7F90) ---
+  // --- A. Build THPS1+Special String Pool (Primary + Spill1..4 = 9,000 B total!) ---
   let strCursor = THPS1_ADDR.Thps1Strings;
   let strSpillCursor = THPS1_ADDR.Thps1StringsSpill;
   let strSpill2Cursor = THPS1_ADDR.Thps1StringsSpill2;
+  let strSpill3Cursor = THPS1_ADDR.Thps1StringsSpill3;
+  let strSpill4Cursor = THPS1_ADDR.Thps1StringsSpill4;
   const strMap = new Map();
   function internStr(s) {
     if (strMap.has(s)) return strMap.get(s);
     const raw = Buffer.from(s + '\0', 'ascii');
-    const len = raw.length; // byte-packed C strings (lbu), zero wasted alignment padding!
+    const len = raw.length;
     let addr;
     if (strCursor + len <= THPS1_ADDR.g_Thps1BaseLba) {
-      addr = strCursor;
-      strCursor += len;
+      addr = strCursor; strCursor += len;
     } else if (strSpillCursor + len <= THPS1_ADDR.Thps1Strings) {
-      addr = strSpillCursor;
-      strSpillCursor += len;
+      addr = strSpillCursor; strSpillCursor += len;
     } else if (strSpill2Cursor + len <= THPS1_ADDR.CrashFkBase) {
-      addr = strSpill2Cursor;
-      strSpill2Cursor += len;
+      addr = strSpill2Cursor; strSpill2Cursor += len;
+    } else if (strSpill3Cursor + len <= THPS1_ADDR.g_LevelSelState) {
+      addr = strSpill3Cursor; strSpill3Cursor += len;
+    } else if (strSpill4Cursor + len <= THPS1_ADDR.NewHeapStart) {
+      addr = strSpill4Cursor; strSpill4Cursor += len;
     } else {
-      throw new Error(`Thps1Strings overflow (primary=0x${strCursor.toString(16)}, spill1=0x${strSpillCursor.toString(16)}, spill2=0x${strSpill2Cursor.toString(16)}, str="${s}")`);
+      throw new Error(`Thps1Strings overflow em "${s}"!`);
     }
     putAt(addr, raw);
     strMap.set(s, addr);
@@ -651,129 +685,140 @@ function buildThps1ResidentBlock() {
   const strT1Comp2 = internStr('t1comp2.bmp');
   block.writeUInt32LE(strThps1WadPath >>> 0, THPS1_ADDR.g_Thps1StrPathPtr - THPS1_ADDR.Base);
 
-  // --- B. Build g_ExtLevelTable[20] @ 0x800E6000 ---
-  // Copy original THPS2 11 entries [0..10] verbatim (preserving all pointers & goals!)
+  // --- B. Build g_ExtLevelTable[30] @ 0x800EE000 (inside ext30 buffer!) ---
   const origLtOff = ramToFile(0x800B8444);
-  origSlus.copy(block, 0, origLtOff, origLtOff + 11 * 0x174);
-  // Apply fixed School II G6 "Kickflip" pointer intact (data in SLUS is patched too)
-  // Update interleaved unlock thresholds (+0x44 cash, +0x48 medals) for [0..10]
+  origSlus.copy(ext30, 0, origLtOff, origLtOff + 11 * 0x174);
   for (let i = 0; i < 11; i++) {
     const req = UNLOCK_REQS[i];
     const baseOff = i * 0x174;
-    block.writeUInt32LE(req.cash >>> 0, baseOff + 0x44);
-    block.writeUInt32LE(req.medals >>> 0, baseOff + 0x48);
+    ext30.writeUInt32LE(req.cash >>> 0, baseOff + 0x44);
+    ext30.writeUInt32LE(req.medals >>> 0, baseOff + 0x48);
   }
 
-  // Construct entries [11..19] for ALL 9 THPS1 levels!
-  // Start each from a clean template of Hangar [0] (for career) or Marseille [2] (for comp) so
-  // all secondary physics/camera/OOB fields (+0x60..+0x7C, +0x170) are 100% valid!
   for (const def of THPS1_DEFS) {
     const dstOff = def.id * 0x174;
     const tplIdx = def.isComp ? 2 : 0;
-    origSlus.copy(block, dstOff, origLtOff + tplIdx * 0x174, origLtOff + (tplIdx + 1) * 0x174);
+    origSlus.copy(ext30, dstOff, origLtOff + tplIdx * 0x174, origLtOff + (tplIdx + 1) * 0x174);
 
-    block.writeUInt32LE(internStr(def.name) >>> 0, dstOff + 0x00);
-    block.writeUInt32LE(internStr(def.loc) >>> 0,  dstOff + 0x04);
-    block.writeUInt32LE(internStr(def.vab) >>> 0,  dstOff + 0x08);
-    block.writeUInt32LE(def.isComp >>> 0,          dstOff + 0x0C);
-    block.writeUInt32LE(0,                         dstOff + 0x10);
-    block.writeUInt32LE(internStr(def.trg) >>> 0,  dstOff + 0x14);
-    block.writeUInt32LE(def.scores[0] >>> 0,       dstOff + 0x18);
-    block.writeUInt32LE(def.scores[1] >>> 0,       dstOff + 0x1C);
-    block.writeUInt32LE(def.scores[2] >>> 0,       dstOff + 0x20);
-    block.writeUInt32LE(def.par[0] >>> 0,          dstOff + 0x24);
-    block.writeUInt32LE(def.par[1] >>> 0,          dstOff + 0x28);
-    block.writeUInt32LE(def.par[2] >>> 0,          dstOff + 0x2C);
-    block.writeUInt32LE(internStr(def.rend) >>> 0, dstOff + 0x30);
-    block.writeUInt32LE(0,                         dstOff + 0x34); // videoSlot=0 -> crisp static BMP preview!
-    block.writeUInt32LE(def.globeLon >>> 0,        dstOff + 0x38);
-    block.writeInt32LE(def.globeLat,               dstOff + 0x3C);
-    block.writeUInt32LE(internStr(def.levl) >>> 0, dstOff + 0x40);
+    ext30.writeUInt32LE(internStr(def.name) >>> 0, dstOff + 0x00);
+    ext30.writeUInt32LE(internStr(def.loc) >>> 0,  dstOff + 0x04);
+    ext30.writeUInt32LE(internStr(def.vab) >>> 0,  dstOff + 0x08);
+    ext30.writeUInt32LE(def.isComp >>> 0,          dstOff + 0x0C);
+    ext30.writeUInt32LE(0,                         dstOff + 0x10);
+    ext30.writeUInt32LE(internStr(def.trg) >>> 0,  dstOff + 0x14);
+    ext30.writeUInt32LE(def.scores[0] >>> 0,       dstOff + 0x18);
+    ext30.writeUInt32LE(def.scores[1] >>> 0,       dstOff + 0x1C);
+    ext30.writeUInt32LE(def.scores[2] >>> 0,       dstOff + 0x20);
+    ext30.writeUInt32LE(def.par[0] >>> 0,          dstOff + 0x24);
+    ext30.writeUInt32LE(def.par[1] >>> 0,          dstOff + 0x28);
+    ext30.writeUInt32LE(def.par[2] >>> 0,          dstOff + 0x2C);
+    ext30.writeUInt32LE(internStr(def.rend) >>> 0, dstOff + 0x30);
+    ext30.writeUInt32LE(0,                         dstOff + 0x34);
+    ext30.writeUInt32LE(def.globeLon >>> 0,        dstOff + 0x38);
+    ext30.writeInt32LE(def.globeLat,               dstOff + 0x3C);
+    ext30.writeUInt32LE(internStr(def.levl) >>> 0, dstOff + 0x40);
 
     const req = UNLOCK_REQS[def.id];
-    block.writeUInt32LE(req.cash >>> 0,            dstOff + 0x44);
-    block.writeUInt32LE(req.medals >>> 0,          dstOff + 0x48);
-    block.writeUInt32LE(def.isComp ? 1 : 0,        dstOff + 0x4C);
-    block.writeInt32LE(def.primBufDelta || 0,      dstOff + 0x50); // Native Neversoft per-level PrimBuf delta (2x in Heap[1]!)
-    block.writeUInt32LE(0,                         dstOff + 0x54);
-    block.writeUInt32LE(0,                         dstOff + 0x58);
-    block.writeUInt32LE(0,                         dstOff + 0x5C);
-    block.writeInt32LE(-18,                        dstOff + 0x60);
-    block.writeUInt32LE(def.gapMin >>> 0,          dstOff + 0x78); // Gap ID range min (Career_IsGapInCurrentLevel @ 0x80024780!)
-    block.writeUInt32LE(def.gapMax >>> 0,          dstOff + 0x7C); // Gap ID range max (Career_IsGapInCurrentLevel @ 0x80024798!)
-    block.writeUInt32LE(0x800BA174,                dstOff + 0x170); // OOB bail strings
+    ext30.writeUInt32LE(req.cash >>> 0,            dstOff + 0x44);
+    ext30.writeUInt32LE(req.medals >>> 0,          dstOff + 0x48);
+    ext30.writeUInt32LE(def.isComp ? 1 : 0,        dstOff + 0x4C);
+    ext30.writeInt32LE(def.primBufDelta || 0,      dstOff + 0x50);
+    ext30.writeUInt32LE(0,                         dstOff + 0x54);
+    ext30.writeUInt32LE(0,                         dstOff + 0x58);
+    ext30.writeUInt32LE(0,                         dstOff + 0x5C);
+    ext30.writeInt32LE(-18,                        dstOff + 0x60);
+    ext30.writeUInt32LE(def.gapMin >>> 0,          dstOff + 0x78);
+    ext30.writeUInt32LE(def.gapMax >>> 0,          dstOff + 0x7C);
+    ext30.writeUInt32LE(0x800BA174,                dstOff + 0x170);
 
-    // Populate ALL 10 Goal slots (+0x80, stride 24):
-    // Career THPS1 levels fill ALL 10 slots G0..G9 (identical to THPS2!), comp levels use Marseille template.
     for (let g = 0; g < 10; g++) {
       const gf = dstOff + 0x80 + g * 24;
       if (!def.isComp && g < def.goals.length) {
         const gd = def.goals[g];
-        block.writeUInt32LE(gd.type >>> 0, gf + 0);
-        block.writeUInt32LE(gd.p1 >>> 0,   gf + 4);
-        block.writeUInt32LE((typeof gd.p2 === 'string' ? internStr(gd.p2) : gd.p2) >>> 0, gf + 8);
-        block.writeUInt32LE(gd.cash >>> 0, gf + 12);
-        block.writeUInt32LE(internStr(gd.text) >>> 0, gf + 16);
-        block.writeUInt32LE(0, gf + 20);
+        ext30.writeUInt32LE(gd.type >>> 0, gf + 0);
+        ext30.writeUInt32LE(gd.p1 >>> 0,   gf + 4);
+        ext30.writeUInt32LE((typeof gd.p2 === 'string' ? internStr(gd.p2) : gd.p2) >>> 0, gf + 8);
+        ext30.writeUInt32LE(gd.cash >>> 0, gf + 12);
+        ext30.writeUInt32LE(internStr(gd.text) >>> 0, gf + 16);
+        ext30.writeUInt32LE(0, gf + 20);
       } else if (def.isComp) {
-        // Comp template placeholder (same as Marseille)
-        block.writeUInt32LE(0, gf + 0);
-        block.writeUInt32LE(10000000, gf + 4);
-        block.writeUInt32LE(0, gf + 8);
-        block.writeUInt32LE(1000, gf + 12);
-        block.writeUInt32LE(strEmpty >>> 0, gf + 16);
-        block.writeUInt32LE(0, gf + 20);
+        ext30.writeUInt32LE(0, gf + 0);
+        ext30.writeUInt32LE(10000000, gf + 4);
+        ext30.writeUInt32LE(0, gf + 8);
+        ext30.writeUInt32LE(1000, gf + 12);
+        ext30.writeUInt32LE(strEmpty >>> 0, gf + 16);
+        ext30.writeUInt32LE(0, gf + 20);
       } else {
-        // Unused goal slots G5..G9 -> type=8 (inactive, empty text)
-        block.writeUInt32LE(8, gf + 0);
-        block.writeUInt32LE(10000000, gf + 4);
-        block.writeUInt32LE(0, gf + 8);
-        block.writeUInt32LE(0, gf + 12);
-        block.writeUInt32LE(strEmpty >>> 0, gf + 16);
-        block.writeUInt32LE(0, gf + 20);
+        ext30.writeUInt32LE(8, gf + 0);
+        ext30.writeUInt32LE(10000000, gf + 4);
+        ext30.writeUInt32LE(0, gf + 8);
+        ext30.writeUInt32LE(0, gf + 12);
+        ext30.writeUInt32LE(strEmpty >>> 0, gf + 16);
+        ext30.writeUInt32LE(0, gf + 20);
       }
     }
   }
 
-  // --- C. Display Order, Inverse Lookup & Contiguous Fast-Burst Level Select Tables (22 levels!) ---
-  for (let i = 0; i < 22; i++) {
+  // --- C. Display Order, Inverse Lookup & LevelBmpSecTable[30] ---
+  for (let i = 0; i < 30; i++) {
     block.writeUInt32LE(DISPLAY_ORDER[i] >>> 0, (THPS1_ADDR.DisplayOrderWords - THPS1_ADDR.Base) + i * 4);
     block.writeUInt8(SLOT_OF_LEVEL[i] & 0xFF, (THPS1_ADDR.SlotOfLevel - THPS1_ADDR.Base) + i);
   }
-  // Build direct O(1) LevelBmpSecTable @ 0x800EB268 (22 x { u16 rendSec, u16 levlSec } = 88 B -> 0x800EB2C0)
-  // Enables Instant 1-Level On-Demand LevelSel BMP Loading (11 sectors = 0.07s on entry!):
-  //   - THPS2 0..10: s2rend (sec 9553..9607, 5s each) & s2levl (sec 9476..9541, 6s each)
-  //   - THPS1+Special 11..21: t1rend00..10 & t1levl00..10 in dead .PRE-shadowed CD.WAD slots (0 shift!)
   const S2_REND_DISC_ORDER = [2, 5, 3, 1, 6, 0, 4, 7, 8, 9, 10];
   const S2_LEVL_DISC_ORDER = [9, 2, 5, 3, 1, 6, 4, 0, 7, 8, 10];
   const inPlace = manifest.cdWadInPlace;
   if (!inPlace || !Array.isArray(inPlace.bmps) || inPlace.bmps.length !== 22) {
     throw new Error('thps1_manifest.json sem 22 cdWadInPlace.bmps (rode tools/port_thps1_levels.js primeiro!)');
   }
-  const rendSecByLvl = new Array(22).fill(0);
-  const levlSecByLvl = new Array(22).fill(0);
+  const rendSecByLvl = new Array(30).fill(0);
+  const levlSecByLvl = new Array(30).fill(0);
   for (let k = 0; k < 11; k++) {
     rendSecByLvl[S2_REND_DISC_ORDER[k]] = 9553 + k * 5;
     levlSecByLvl[S2_LEVL_DISC_ORDER[k]] = 9476 + k * 6;
   }
   for (let k = 0; k < 11; k++) {
     const kk = String(k).padStart(2, '0');
-    const rName = `t1rend${kk}.bmp`, lName = `t1levl${kk}.bmp`;
-    const rEnt = inPlace.bmps.find(e => e.name === rName);
-    const lEnt = inPlace.bmps.find(e => e.name === lName);
-    if (!rEnt || (rEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: ${rName}`);
-    if (!lEnt || (lEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: ${lName}`);
+    const rEnt = inPlace.bmps.find(e => e.name === `t1rend${kk}.bmp`);
+    const lEnt = inPlace.bmps.find(e => e.name === `t1levl${kk}.bmp`);
+    if (!rEnt || (rEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: t1rend${kk}.bmp`);
+    if (!lEnt || (lEnt.cdWadOff & 2047) !== 0) throw new Error(`FastMap mismatch: t1levl${kk}.bmp`);
     rendSecByLvl[11 + k] = rEnt.cdWadOff >> 11;
     levlSecByLvl[11 + k] = lEnt.cdWadOff >> 11;
   }
+  // Levels 22..29 BMPs live inside THPS1.WAD -> bit 15 (0x8000) tells Helper_EnsureLevelBmps to read from THPS1.WAD!
+  for (let k = 11; k <= 18; k++) {
+    const kk = String(k).padStart(2, '0');
+    const rEnt = manifest.entries.find(e => e.name === `t1rend${kk}.bmp`);
+    const lEnt = manifest.entries.find(e => e.name === `t1levl${kk}.bmp`);
+    if (!rEnt || (rEnt.relOffset & 2047) !== 0) throw new Error(`THPS1.WAD BMP ausente: t1rend${kk}.bmp`);
+    if (!lEnt || (lEnt.relOffset & 2047) !== 0) throw new Error(`THPS1.WAD BMP ausente: t1levl${kk}.bmp`);
+    rendSecByLvl[11 + k] = (0x8000 | (rEnt.relOffset >> 11)) & 0xFFFF;
+    levlSecByLvl[11 + k] = (0x8000 | (lEnt.relOffset >> 11)) & 0xFFFF;
+  }
   const bmpTblOff = THPS1_ADDR.LevelBmpSecTable - THPS1_ADDR.Base;
-  for (let lv = 0; lv < 22; lv++) {
+  for (let lv = 0; lv < 30; lv++) {
     if (!rendSecByLvl[lv] || !levlSecByLvl[lv]) throw new Error(`Missing LevelBmpSecTable entry for level ${lv}`);
     block.writeUInt16LE(rendSecByLvl[lv] & 0xFFFF, bmpTblOff + lv * 4 + 0);
     block.writeUInt16LE(levlSecByLvl[lv] & 0xFFFF, bmpTblOff + lv * 4 + 2);
   }
-  // Zero g_LevelSelState (32 B @ 0x800EB2C0..0x800EB2DF: RendSpr, MapSpr, Mode, LoadedMask, SpecialMode, SavedNormLv, PromptState, SavedSpecLv!)
   block.fill(0, THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base, (THPS1_ADDR.g_LevelSelState - THPS1_ADDR.Base) + 32);
+
+  // --- C1. Populate SpecialSecretHashTable[10], SpecialLevelMusic[10], & SpecialNpcModelTable[10][8] ---
+  {
+    const secTblOff = THPS1_ADDR.SpecialSecretHashTable - THPS1_ADDR.Base;
+    const musTblOff = THPS1_ADDR.SpecialLevelMusic - THPS1_ADDR.Base;
+    const npcTblOff = THPS1_ADDR.SpecialNpcModelTable - THPS1_ADDR.Base;
+    for (let i = 0; i < 10; i++) {
+      const w = SPECIAL_WORLDS_CATALOG[i];
+      block.writeUInt32LE(nsHash(w.secretGem.hashName) >>> 0, secTblOff + i * 4);
+      block.writeUInt8(w.musicTrack & 0xFF, musTblOff + i);
+      for (let s = 0; s < 8; s++) {
+        const wk = w.walkers[s % w.walkers.length];
+        const ptr = internStr(wk.model);
+        block.writeUInt32LE(ptr >>> 0, npcTblOff + (i * 8 + s) * 4);
+      }
+    }
+  }
 
   // Intern the 3 LevelSel Special-Mode prompt strings & populate LevelSelPromptCfg @ 0x800EB300 (24 B)!
   const strSpecialDown = internStr('BAIXO: FASES ESPECIAIS');
@@ -781,12 +826,12 @@ function buildThps1ResidentBlock() {
   const strCapSelect   = internStr('SELECT');
   {
     const pOff = THPS1_ADDR.LevelSelPromptCfg - THPS1_ADDR.Base;
-    block.writeUInt32LE(((201 << 16) | 172) >>> 0, pOff + 0);  block.writeUInt32LE(strSpecialDown >>> 0, pOff + 4);  // Mode 1: Normal
-    block.writeUInt32LE(((201 << 16) | 184) >>> 0, pOff + 8);  block.writeUInt32LE(strSpecialUp   >>> 0, pOff + 12); // Mode 2: Special
-    block.writeUInt32LE(((220 << 16) | 67)  >>> 0, pOff + 16); block.writeUInt32LE(strCapSelect   >>> 0, pOff + 20); // Mode 3: CAP
+    block.writeUInt32LE(((201 << 16) | 172) >>> 0, pOff + 0);  block.writeUInt32LE(strSpecialDown >>> 0, pOff + 4);
+    block.writeUInt32LE(((201 << 16) | 184) >>> 0, pOff + 8);  block.writeUInt32LE(strSpecialUp   >>> 0, pOff + 12);
+    block.writeUInt32LE(((220 << 16) | 67)  >>> 0, pOff + 16); block.writeUInt32LE(strCapSelect   >>> 0, pOff + 20);
   }
 
-  // --- C2. Build Live THPS1 + Egypt + Flaming Passion Gap Table @ 0x800E8898 (32 gaps + sentinel = 396 B!) ---
+  // --- C2. Build Live 64-Gap Table @ 0x800E8000 (24 THPS1 + 40 Special + 1 sentinel = 780 B <= 864 B!) ---
   let gapOff = THPS1_ADDR.Thps1GapList - THPS1_ADDR.Base;
   for (const g of THPS1_GAPS) {
     block.writeUInt16LE(g.f0 & 0xFFFF, gapOff + 0);
@@ -796,18 +841,17 @@ function buildThps1ResidentBlock() {
     block.writeUInt32LE(internStr(g.name) >>> 0, gapOff + 8);
     gapOff += 12;
   }
-  // Sentinel entry (gapId = -1 terminates all g_GapList scans!)
   block.writeUInt16LE(0, gapOff + 0);
   block.writeUInt16LE(0, gapOff + 2);
   block.writeInt16LE(-1, gapOff + 4);
   block.writeUInt16LE(0, gapOff + 6);
   block.writeUInt32LE(0, gapOff + 8);
   gapOff += 12;
-  if (THPS1_ADDR.Base + gapOff > THPS1_ADDR.CareerResetAux) {
-    throw new Error(`Thps1GapList overflow: 0x${(THPS1_ADDR.Base + gapOff).toString(16)} > 0x${THPS1_ADDR.CareerResetAux.toString(16)}`);
+  if (THPS1_ADDR.Base + gapOff > THPS1_ADDR.SpecialNpcModelTable) {
+    throw new Error(`Thps1GapList overflow: 0x${(THPS1_ADDR.Base + gapOff).toString(16)} > 0x${THPS1_ADDR.SpecialNpcModelTable.toString(16)}`);
   }
 
-  // --- D. Extended Light (stride 52), Shadow (stride 16), and THPS1 HighScore Table (stride 64 @ 0x800E8550) ---
+  // --- D. Extended Light (30x52), Shadow (30x16), and HighScore Table (19x64 for 11..29!) ---
   const origLightOff = ramToFile(0x800B961C);
   const origShadowOff = ramToFile(0x800B9824);
   origSlus.copy(block, THPS1_ADDR.ExtLightTable - THPS1_ADDR.Base, origLightOff, origLightOff + 11 * 52);
@@ -816,25 +860,41 @@ function buildThps1ResidentBlock() {
     const src = def.lightFrom;
     origSlus.copy(block, (THPS1_ADDR.ExtLightTable - THPS1_ADDR.Base) + def.id * 52, origLightOff + src * 52, origLightOff + (src + 1) * 52);
     origSlus.copy(block, (THPS1_ADDR.ExtShadowTable - THPS1_ADDR.Base) + def.id * 16, origShadowOff + src * 16, origShadowOff + (src + 1) * 16);
-    // Initialize THPS1 per-level HighScore leaderboard (8 entries * 8 B = 64 B) at ExtSkyTable + (id - 11) * 64
     const hsBase = (THPS1_ADDR.ExtSkyTable - THPS1_ADDR.Base) + (def.id - 11) * 64;
     for (let r = 0; r < 8; r++) {
       const eOff = hsBase + r * 8;
-      block[eOff + 0] = 0x4E; // 'N'
-      block[eOff + 1] = 0x45; // 'E'
-      block[eOff + 2] = 0x56; // 'V'
-      block[eOff + 3] = 0;    // skaterId 0
+      block[eOff + 0] = 0x4E; block[eOff + 1] = 0x45; block[eOff + 2] = 0x56; block[eOff + 3] = 0;
       block.writeUInt32LE((8 - r) * 1000, eOff + 4);
     }
   }
 
-  // --- E. THPS1.HED Lookup Table is now relocated inside SLUS_010.66 @ 0x800B873C (written by mod_crash_engine.js!) ---
-  const maxHedEntries = 52;
+  // --- E. Populate Expanded g_Thps1Hed[160] @ 0x800E69D8 (28 in-place Crash + 116 THPS1.WAD = 144/160!) ---
+  const maxHedEntries = Math.floor((THPS1_ADDR.ExtLightTable - THPS1_ADDR.Thps1Hed - 4) / 12);
+  const inPlaceCrash = (manifest.cdWadInPlace && manifest.cdWadInPlace.crashFiles) || [];
+  const totalHedEntries = manifest.entries.length + inPlaceCrash.length;
+  if (totalHedEntries > maxHedEntries) {
+    throw new Error(`g_Thps1Hed overflow: ${totalHedEntries} > ${maxHedEntries}!`);
+  }
+  let hedOff = THPS1_ADDR.Thps1Hed - THPS1_ADDR.Base;
+  for (const e of inPlaceCrash) {
+    block.writeUInt32LE(e.hash >>> 0, hedOff + 0);
+    block.writeUInt32LE(((e.cdWadOff | 0x80000000) >>> 0), hedOff + 4);
+    block.writeUInt32LE(e.size >>> 0, hedOff + 8);
+    hedOff += 12;
+  }
+  for (const e of manifest.entries) {
+    block.writeUInt32LE(e.hash >>> 0, hedOff + 0);
+    block.writeUInt32LE(e.relOffset >>> 0, hedOff + 4);
+    block.writeUInt32LE(e.size >>> 0, hedOff + 8);
+    hedOff += 12;
+  }
+  block.writeUInt32LE(0, hedOff); // terminator
 
-  // --- E2. Assemble CareerResetAux @ 0x800E8A6C (68 B), TurboBurst @ 0x800E8AB0 (576 B) & TurboAux @ 0x800E9ED0 (304 B) ---
-  putAt(THPS1_ADDR.CareerResetAux, assembleCareerResetAuxCode());
-  putAt(THPS1_ADDR.TurboBurstBase, assembleTurboBurstCode());
-  putAt(THPS1_ADDR.TurboAuxBase,   assembleTurboAuxCode());
+  // --- E2. Assemble SpecialHooksCode @ 0x800E84A0, CareerResetAux @ 0x800E8A24, TurboBurst @ 0x800E8A68 & TurboAux @ 0x800E9ED0 ---
+  putAt(THPS1_ADDR.SpecialHooksBase, assembleSpecialHooksCode());
+  putAt(THPS1_ADDR.CareerResetAux,   assembleCareerResetAuxCode());
+  putAt(THPS1_ADDR.TurboBurstBase,   assembleTurboBurstCode());
+  putAt(THPS1_ADDR.TurboAuxBase,     assembleTurboAuxCode());
 
   // --- F. Assemble THPS1_CODE @ 0x800EA000 (4,096 B) & CRASH_FK @ 0x800EB500 (768 B) ---
   const codeBuf = assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1Comp1, strT1Comp2);
@@ -844,11 +904,348 @@ function buildThps1ResidentBlock() {
   const primaryUsed = strCursor - THPS1_ADDR.Thps1Strings;
   const spillUsed = strSpillCursor - THPS1_ADDR.Thps1StringsSpill;
   const spill2Used = strSpill2Cursor - THPS1_ADDR.Thps1StringsSpill2;
-  const spill2Cap = THPS1_ADDR.CrashFkBase - THPS1_ADDR.Thps1StringsSpill2;
-  console.log(`  [THPS1] StringPool: primary=${primaryUsed}/1760B + spill1=${spillUsed}/856B + spill2=${spill2Used}/${spill2Cap}B (total ${primaryUsed + spillUsed + spill2Used} B)`);
+  const spill3Used = strSpill3Cursor - THPS1_ADDR.Thps1StringsSpill3;
+  const spill4Used = strSpill4Cursor - THPS1_ADDR.Thps1StringsSpill4;
+  console.log(`  [THPS1] StringPool: p=${primaryUsed} + s1=${spillUsed} + s2=${spill2Used} + s3=${spill3Used} + s4=${spill4Used}/5224B (total ${primaryUsed + spillUsed + spill2Used + spill3Used + spill4Used} B)`);
   console.log(`  [THPS1] GapTable  : ${THPS1_GAPS.length} gaps + sentinel @ 0x${THPS1_ADDR.Thps1GapList.toString(16)} (${(THPS1_GAPS.length + 1) * 12} B)`);
-  console.log(`  [THPS1] THPS1.HED : ${manifest.entries.length} arquivos indexados em 0x${THPS1_ADDR.Thps1Hed.toString(16)} (max 54)`);
-  return { block, manifest, specialPromptStrs: { strSpecialDown, strSpecialUp, strCapSelect } };
+  console.log(`  [THPS1] THPS1.HED : ${totalHedEntries}/${maxHedEntries} entradas em 0x${THPS1_ADDR.Thps1Hed.toString(16)} (${inPlaceCrash.length} in-place + ${manifest.entries.length} THPS1.WAD!)`);
+  return { block, ext30, manifest, specialPromptStrs: { strSpecialDown, strSpecialUp, strCapSelect } };
+}
+
+// ============================================================================
+// 1B. Assemble Special Crash 3 Gameplay Hooks @ 0x800E84A0..0x800E8A23 (1,412 B)
+//     - Entry_SpecialCarDispatch    (0x800E84A0): Hooks CCar::CCar @ 0x800619FC -> spawns Crash 3 walking NPCs!
+//     - Entry_SpecialCarCollision   (0x800E84A8): Hooks CCar::CheckCollision @ 0x800620AC -> zero-bail friendly interaction!
+//     - Entry_SpecialKnockDownG4    (0x800E84B0): Hooks CModel::KnockDown @ 0x800442E0 -> Evil Villain G4 5/5 + Crash 3 SFX!
+//     - Entry_SpecialSecretGemSpawn (0x800E84B8): Forwarded from 0x800E2F80 -> spawns per-world 3D Secret Colored Gem/Relic!
+// ============================================================================
+function assembleSpecialHooksCode() {
+  const a = new MipsAsm(THPS1_ADDR.SpecialHooksBase);
+  const MAX_BYTES = THPS1_ADDR.CareerResetAux - THPS1_ADDR.SpecialHooksBase; // 1,412 B
+
+  // Fixed 9-entry jump table (8 B each)
+  a.j('SpecialCarDispatch');      a.nop(); // 0x800E84A0
+  a.j('SpecialCarCollision');     a.nop(); // 0x800E84A8
+  a.j('SpecialKnockDownG4');      a.nop(); // 0x800E84B0
+  a.j('SpecialSecretGemSpawn');   a.nop(); // 0x800E84B8
+  a.j('SpecialCareerPtrImpl');    a.nop(); // 0x800E84C0
+  a.j('LevelSelMoveCursorImpl');  a.nop(); // 0x800E84C8
+  a.j('LevelSelInitDoneImpl');    a.nop(); // 0x800E84D0
+  a.j('SafeMapUploadImpl');       a.nop(); // 0x800E84D8 (+0x38): guards CLevelMap +0x3728 against modulo-13 double-VRAM-alloc!
+  a.j('SafeMapUnloadImpl');       a.nop(); // 0x800E84E0 (+0x40): guards CLevelMap +0x3844 against unloading active modulo-13 sprite!
+
+  // 1. SpecialCarDispatch (Hook @ SLUS 0x800619FC: s0 = sub - 213 [0..7], s1 = CCar* this)
+  a.label('SpecialCarDispatch');
+  a.lui(R.v0, 0x800D);
+  a.lw(R.v0, 25200, R.v0);         // g_CurrentLevel (0x800D6270)
+  a.nop();
+  a.addiu(R.v1, R.v0, -20);
+  a.sltiu(R.t8, R.v1, 10);         // Special world 20..29?
+  a.beq(R.t8, R.zero, 'scd_orig');
+  a.sll(R.v1, R.v1, 3);            // delay slot: (lv - 20) * 8
+  a.addu(R.v1, R.v1, R.s0);        // * 8 + (sub - 213)
+  a.sll(R.v1, R.v1, 2);            // * 4
+  a.la(R.t8, THPS1_ADDR.SpecialNpcModelTable);
+  a.addu(R.t8, R.t8, R.v1);
+  a.lw(R.a1, 0, R.t8);             // a1 = modelNamePtr ("c_cr20a".."c_cr29d")
+  a.nop();
+  a.beq(R.a1, R.zero, 'scd_orig');
+  a.sw(R.zero, 464, R.s1);         // delay slot: silence car engine SFX loop (matches c_bull @ 0x80061A34!)
+  a.sw(R.zero, 460, R.s1);         // silence engine voice handle
+  a.jal(0x80049EA4);               // CBody::SetModel(s1, modelNamePtr)
+  a.move(R.a0, R.s1);
+  a.j(0x80061AEC);                 // resume CCar::CCar cleanly (starts 16-frame Tag 0x2a walking loop!)
+  a.nop();
+  a.label('scd_orig');
+  a.lui(R.v0, 0x800B);
+  a.j(0x80061A04);
+  a.addiu(R.v0, R.v0, 16824);
+
+  // 2. SpecialCarCollision (Hook @ SLUS 0x800620AC; delay slot already ran `lhu v1, 56(s4)`)
+  a.label('SpecialCarCollision');
+  a.lui(R.t8, 0x800D);
+  a.lw(R.t8, 25200, R.t8);         // g_CurrentLevel (0x800D6270)
+  a.nop();
+  a.sltiu(R.t9, R.t8, 20);
+  a.bne(R.t9, R.zero, 'scc_orig');
+  a.nop();
+  // Special World: friendly interaction with walking Crash 3 character (ZERO bail, ZERO wipeout, 45-frame SFX cooldown!)
+  a.jal(0x800A38C4);               // VSync(-1)
+  a.addiu(R.a0, R.zero, -1);
+  a.la(R.t8, THPS1_ADDR.g_SpecialCarCool);
+  a.lw(R.t9, 0, R.t8);
+  a.nop();
+  a.subu(R.t0, R.v0, R.t9);
+  a.sltiu(R.t1, R.t0, 45);
+  a.bne(R.t1, R.zero, 'scc_done');
+  a.nop();
+  a.sw(R.v0, 0, R.t8);             // update cooldown frame
+  a.lui(R.t8, 0x800E);
+  a.lw(R.t9, 0x5FC0, R.t8);        // g_CrashSfxActive
+  a.addiu(R.t0, R.zero, 4);        // mode 4 = Wumpa pop/boop SFX!
+  a.beq(R.t9, R.zero, 'scc_done');
+  a.nop();
+  a.sw(R.t0, 0x5FE0, R.t8);        // g_CrashPendingMode = 4
+  a.label('scc_done');
+  a.j(0x800623C0);                 // jump straight to CCar::CheckCollision clean epilogue (ZERO bail!)
+  a.nop();
+  a.label('scc_orig');
+  a.j(0x800620B4);
+  a.addiu(R.v0, R.zero, 215);      // replay original 0x800620B0 instruction!
+
+  // 3. SpecialKnockDownG4 (Hook @ SLUS 0x800442E0; delay slot already ran `addiu v1, a0, -1`)
+  //    On Special Worlds (20..29) when shatterType == 5 (a0 == 5, v1 == 4):
+  //    Increments Goal G4 (5/5) via Career_IncrementG4Counter(0) + fires Crash 3 Smash SFX + routes to shatter=3 tumble!
+  a.label('SpecialKnockDownG4');
+  a.addiu(R.t8, R.zero, 5);
+  a.bne(R.a0, R.t8, 'skd_orig');
+  a.lui(R.t9, 0x800D);
+  a.lw(R.t9, 25200, R.t9);         // g_CurrentLevel (0x800D6270)
+  a.nop();
+  a.sltiu(R.t8, R.t9, 20);
+  a.bne(R.t8, R.zero, 'skd_orig');
+  a.nop();
+  // Save ra on tiny 24B stack frame (s0=CModel*, s1=CSkater* preserved by callees!)
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  // Fire Crash 3 Villain Smash SFX (mode 7 = Aku Aku / Villain Knockdown!) unconditionally in all modes!
+  a.lui(R.t8, 0x800E);
+  a.lw(R.t9, 0x5FC0, R.t8);        // g_CrashSfxActive
+  a.addiu(R.t0, R.zero, 7);
+  a.beq(R.t9, R.zero, 'skd_chk_career');
+  a.nop();
+  a.sw(R.t0, 0x5FE0, R.t8);        // g_CrashPendingMode = 7
+  a.label('skd_chk_career');
+  // Exact retail Career G4 check (matching 0x80046C6C..0x80046CA8!):
+  a.lui(R.t8, 0x800D);
+  a.lw(R.t8, 25196, R.t8);         // g_GameMode (0x800D626C) == 1 (Career)?
+  a.addiu(R.t9, R.zero, 1);
+  a.bne(R.t8, R.t9, 'skd_pop');
+  a.nop();
+  a.jal(0x8002461C);               // Career_GoalAlreadyDone(4)
+  a.addiu(R.a0, R.zero, 4);
+  a.bne(R.v0, R.zero, 'skd_pop');
+  a.nop();
+  a.jal(0x8006198C);               // Career_IsFreeSkate()
+  a.nop();
+  a.bne(R.v0, R.zero, 'skd_pop');
+  a.nop();
+  a.jal(0x80065534);               // Career_IncrementG4Counter(0) -> increments 1/5..5/5 & completes Goal G4!
+  a.move(R.a0, R.zero);
+  a.label('skd_pop');
+  a.lw(R.ra, 20, R.sp);
+  a.addiu(R.sp, R.sp, 24);
+  a.addiu(R.v1, R.zero, 4);        // route to shatter=5 @ 0x800443B0->0x800443EC (flying knockdown tumble, zero bail, no competing THPS2 SFX!)
+  a.label('skd_orig');
+  a.j(0x800442E8);
+  a.sltiu(R.v0, R.v1, 5);          // replay original 0x800442E4 instruction!
+
+  // 4. SpecialSecretGemSpawn (Forwarded from 0x800E2F80 -> SLUS 0x80035E34 PowerUp_Spawn sub=16)
+  //    Swaps Secret Tape mesh -> per-world 3D Colored Crash 3 Gem / Relic in sk*_o.psx for ALL 10 Special Worlds (20..29)!
+  a.label('SpecialSecretGemSpawn');
+  a.lui(R.t8, 0x800D);
+  a.lw(R.t8, 25200, R.t8);         // g_CurrentLevel (0x800D6270)
+  a.nop();
+  a.addiu(R.t8, R.t8, -20);
+  a.sltiu(R.t9, R.t8, 10);         // 20..29?
+  a.beq(R.t9, R.zero, 'ssg_orig');
+  a.sll(R.t8, R.t8, 2);            // delay slot: idx * 4
+  a.la(R.t9, THPS1_ADDR.SpecialSecretHashTable);
+  a.addu(R.t9, R.t9, R.t8);
+  a.lw(R.t8, 0, R.t9);             // secretMeshHash
+  a.nop();
+  a.beq(R.t8, R.zero, 'ssg_orig');
+  a.lui(R.a1, 0x800D);             // delay slot
+  a.move(R.a0, R.t8);
+  a.lbu(R.a1, 28845, R.a1);        // g_LevelObjBankIdx (0x800D70AD)
+  a.nop();
+  a.sb(R.a1, 27, R.s4);            // obj->bankIdx = g_LevelObjBankIdx!
+  a.label('ssg_orig');
+  a.j(0x800667BC);                 // tail-call Mesh_FindByHash(a0, a1)
+  a.nop();
+
+  // 5. SpecialCareerPtrImpl (Forwarded from Entry_SpecialCareerPtr @ 0x800E9F98)
+  //    Leaf skaterIdx*12 + (levelId-20)*252 resolver for ALL 10 Special Worlds (20..29)! Clobbers ONLY $v0, $t8, $t9!
+  a.label('SpecialCareerPtrImpl');
+  a.la(R.t8, 0x800B85C4);
+  a.beq(R.a0, R.t8, 'spcp_ok');
+  a.addiu(R.v0, R.zero, 20);       // delay slot: Slot 20 = Crash B.!
+  a.la(R.t8, 0x800BA78C);
+  a.subu(R.v0, R.a0, R.t8);
+  a.addiu(R.t9, R.zero, 228);
+  a.divu(R.v0, R.t9);
+  a.mflo(R.v0);
+  a.sltiu(R.t8, R.v0, 20);
+  a.bne(R.t8, R.zero, 'spcp_ok');
+  a.nop();
+  a.move(R.v0, R.zero);
+  a.label('spcp_ok');
+  a.sll(R.t8, R.v0, 3);
+  a.sll(R.t9, R.v0, 2);
+  a.addu(R.v0, R.t8, R.t9);        // skaterIdx * 12
+  a.la(R.t8, THPS1_ADDR.SpecialCareer);
+  a.addu(R.v0, R.v0, R.t8);        // &SpecialCareer[0][skaterIdx]
+  a.addiu(R.t9, R.a1, -20);        // specialIdx = levelId - 20 (0..9)
+  a.sltiu(R.t8, R.t9, 10);
+  a.beq(R.t8, R.zero, 'spcp_ret');
+  a.sll(R.t8, R.t9, 8);            // delay slot: specialIdx * 256
+  a.sll(R.t9, R.t9, 2);            // specialIdx * 4
+  a.subu(R.t8, R.t8, R.t9);        // specialIdx * 252 (21 skaters * 12 B)!
+  a.addu(R.v0, R.v0, R.t8);        // &SpecialCareer[specialIdx][skaterIdx]!
+  a.label('spcp_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  // 6. LevelSelMoveCursorImpl (Forwarded from Entry_LevelSelMoveCursor @ 0x800EA078)
+  //    Clean 3-tier per-category Left/Right carousel ($s1=this, $s2=delta):
+  //      Cat 0 (THPS2):     0..9 (Career) / 0..10 (Free/Single/2P)
+  //      Cat 1 (THPS1):     11..19 (ALL 9 THPS1 levels!)
+  //      Cat 2 (ESPECIAIS): 20..29 (ALL 10 Crash 3 Special Worlds + thematic XA switch!)
+  a.label('LevelSelMoveCursorImpl');
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, -32136, R.t0);        // t1 = cur g_SelectedLevel
+  a.lw(R.t2, -31844, R.t0);        // t2 = g_GameMode (1=Career)
+  a.la(R.t6, THPS1_ADDR.g_LevelSelCatState);
+  a.bne(R.s2, R.zero, 'mc3_rd_cat');
+  a.sltiu(R.t5, R.t1, 20);
+  a.beq(R.t5, R.zero, 'mc3_sync_c');
+  a.addiu(R.t7, R.zero, 2);
+  a.sltiu(R.t5, R.t1, 11);
+  a.xori(R.t7, R.t5, 1);
+  a.label('mc3_sync_c');
+  a.j('mc3_bounds');
+  a.sw(R.t7, 0, R.t6);
+  a.label('mc3_rd_cat');
+  a.lw(R.t7, 0, R.t6);
+  a.nop();
+  a.label('mc3_bounds');
+  a.bne(R.t7, R.zero, 'mc3_chk_c1');
+  a.addiu(R.t5, R.zero, 1);
+  a.move(R.t3, R.zero);
+  a.beq(R.t2, R.t5, 'mc3_step');
+  a.addiu(R.t4, R.zero, 9);        // Career THPS2: 0..9
+  a.j('mc3_step');
+  a.addiu(R.t4, R.zero, 10);       // Free/Single/2P THPS2: 0..10
+  a.label('mc3_chk_c1');
+  a.bne(R.t7, R.t5, 'mc3_c2');
+  a.addiu(R.t3, R.zero, 11);       // THPS1: 11..19
+  a.j('mc3_step');
+  a.addiu(R.t4, R.zero, 19);
+  a.label('mc3_c2');
+  a.addiu(R.t3, R.zero, 20);       // ESPECIAIS: 20..29 (ALL 10 Crash 3 Worlds!)
+  a.addiu(R.t4, R.zero, 29);
+  a.label('mc3_step');
+  a.addu(R.v0, R.t1, R.s2);
+  a.slt(R.t5, R.v0, R.t3);
+  a.bne(R.t5, R.zero, 'mc3_st_max');
+  a.slt(R.t5, R.t4, R.v0);
+  a.beq(R.t5, R.zero, 'mc3_store');
+  a.nop();
+  a.j('mc3_store');
+  a.move(R.v0, R.t3);
+  a.label('mc3_st_max');
+  a.move(R.v0, R.t4);
+  a.label('mc3_store');
+  a.sw(R.v0, -32136, R.t0);
+  a.sll(R.t5, R.t7, 2);
+  a.addu(R.t5, R.t6, R.t5);
+  a.sw(R.v0, 4, R.t5);             // save savedThps2Lv / savedThps1Lv / savedSpecLv
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.sw(R.v0, 8, R.sp);
+  a.jal(THPS1_ADDR.Entry_EnsureLevelBmps);
+  a.move(R.a0, R.v0);
+  // If scrolling Left/Right inside ESPECIAIS (20..29), switch Crash 3 XA music to that world's exact theme!
+  a.beq(R.s2, R.zero, 'mc3_prompt');
+  a.lw(R.t8, 8, R.sp);
+  a.nop();
+  a.sltiu(R.t9, R.t8, 20);
+  a.bne(R.t9, R.zero, 'mc3_prompt');
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_CrashMusEnterSpecial);
+  a.nop();
+  a.label('mc3_prompt');
+  a.lw(R.a0, 196, R.s1);
+  a.jal(THPS1_ADDR.Entry_LevelSelUpdatePrompt);
+  a.move(R.a1, R.zero);
+  a.lw(R.v0, 8, R.sp);
+  a.lw(R.ra, 12, R.sp);
+  a.move(R.s0, R.zero);
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 16);
+
+  // 7. LevelSelInitDoneImpl (Forwarded from Entry_LevelSelInitDone @ 0x800ECA58, hooks levelsel +0x0154)
+  //    Unloads 27 KB ls_x.pre FIRST -> unlocks +27 KB contiguous Heap[1], THEN publishes g_SavedMapSprites
+  //    and loads initial active level's rend+levl BMPs BEFORE Frame 1 (ZERO OOM, 0.00f Frame-1 render!)
+  a.label('LevelSelInitDoneImpl');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a0);
+  a.lui(R.a1, 0x800F);
+  a.sw(R.zero, -10316, R.a1);      // Release XA transition hold (0x800ED7B4) right before LevelSel Frame 1!
+  a.lui(R.a0, 0x800D);
+  a.lw(R.a0, 29968, R.a0);         // g_PreMgr
+  a.nop();
+  a.jal(0x8005A968);               // PreMgr_Unload(g_PreMgr, "ls_x.pre") -> frees +27 KB Heap[1]!
+  a.addiu(R.a1, R.a1, -10268);     // 0x800ED7E4 = FastMenuStrLsExtra ("ls_x.pre")
+  // Publish deferred g_SavedMapSprites (+28 -> +4) and load initial active level's BMPs with +50 KB Heap[1] free!
+  a.la(R.t0, THPS1_ADDR.g_LevelSelState);
+  a.lw(R.t1, 28, R.t0);            // pending mapSprites
+  a.lw(R.a0, 20, R.t0);            // initial active levelId (0..29)
+  a.sw(R.t1, 4, R.t0);             // g_SavedMapSprites = pending
+  a.jal(THPS1_ADDR.Entry_EnsureLevelBmps);
+  a.nop();
+  a.move(R.a0, R.s0);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x8006B398);                 // tail-call Pad_Clear
+  a.addiu(R.sp, R.sp, 24);
+
+  // 8. SafeMapUploadImpl (0x800E84D8, hooks levelsel +0x3728):
+  //    If CLevelMap transitions oldLv -> newLv sharing the same physical modulo-13 CSprite (e.g. 0 -> 26),
+  //    sprites[newLv]->inVram (+33) is ALREADY 1! Unload its old 4 VRAM_AllocNodes FIRST so ZERO 16B nodes leak mid-Heap[1]!
+  a.label('SafeMapUploadImpl');
+  a.lbu(R.t0, 33, R.a0);           // spr->inVram
+  a.nop();
+  a.beq(R.t0, R.zero, 'smup_go');
+  a.nop();
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.jal(0x8005DA94);               // CSprite::UnloadFromVram(spr) -> frees old 4x 16B VRAM_AllocNodes cleanly!
+  a.move(R.s0, R.a0);
+  a.move(R.a0, R.s0);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.addiu(R.sp, R.sp, 24);
+  a.label('smup_go');
+  a.j(0x8005D884);                 // tail-call CSprite::UploadToVram(spr)
+  a.nop();
+
+  // 9. SafeMapUnloadImpl (0x800E84E0, hooks levelsel +0x3844):
+  //    When CLevelMap finishes cross-fading oldLv -> curLv and sprites[oldLv] === sprites[curLv] (same modulo-13 slot),
+  //    do NOT unload the active map sprite — keep it visible and let CLevelMap::dtor free it cleanly!
+  a.label('SafeMapUnloadImpl');
+  a.lw(R.t0, 472, R.s4);           // CLevelMap->curLv
+  a.addiu(R.t1, R.s4, 624);        // &CLevelMap->sprites[0] (fills lw delay!)
+  a.sll(R.t0, R.t0, 2);
+  a.addu(R.t1, R.t1, R.t0);
+  a.lw(R.t2, 0, R.t1);             // sprites[curLv]
+  a.nop();
+  a.beq(R.a0, R.t2, 'smun_skip');
+  a.nop();
+  a.j(0x8005DA94);                 // different physical sprite -> normal UnloadFromVram!
+  a.nop();
+  a.label('smun_skip');
+  a.jr(R.ra);
+  a.nop();
+
+  const used = a.pc() - THPS1_ADDR.SpecialHooksBase;
+  if (used > MAX_BYTES) throw new Error(`SPECIAL_HOOKS exceeds ${MAX_BYTES} B (${used} B)!`);
+  console.log(`  [ASM] SPEC_HOOKS  : 0x${THPS1_ADDR.SpecialHooksBase.toString(16)}..0x${a.pc().toString(16)} (${used} B / ${MAX_BYTES} B, livre: ${MAX_BYTES - used} B)`);
+  a.padTo(THPS1_ADDR.SpecialHooksBase + MAX_BYTES);
+  return a.emit();
 }
 
 // ============================================================================
@@ -1150,7 +1547,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
 
   a.label('ccm_next');
   a.addiu(R.s2, R.s2, 1);
-  a.slti(R.v0, R.s2, 22);
+  a.slti(R.v0, R.s2, 30);
   a.bne(R.v0, R.zero, 'ccm_loop');
   a.nop();
 
@@ -1184,10 +1581,10 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.nop();
 
   a.bltz(R.a0, 'clio_open');
-  a.slti(R.v0, R.a0, 22);
+  a.slti(R.v0, R.a0, 30);
   a.beq(R.v0, R.zero, 'clio_closed');
   a.nop();
-  // Custom park (id=10) AND ALL Special Crash 3 Levels (id=20 Tomb Time, id=21 Flaming Passion) are ALWAYS open right away!
+  // Custom park (id=10) AND ALL 10 Special Crash 3 Levels (20..29) are ALWAYS open right away!
   a.addiu(R.v0, R.zero, 10);
   a.beq(R.a0, R.v0, 'clio_open');
   a.slti(R.v0, R.a0, 20);
@@ -1611,73 +2008,11 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
 
   // --------------------------------------------------------------------------
   // 15. Hook_LevelSelMoveCursor [jal @ levelsel.bin +0x12A8]
-  //     Clean 3-tier per-category Left/Right carousel ($s1=this, $s2=delta):
-  //       Cat 0 (THPS2):     0..9 (Career) / 0..10 (Free/Single/2P)
-  //       Cat 1 (THPS1):     11..19 (ALL 9 THPS1 levels!)
-  //       Cat 2 (ESPECIAIS): 20..21 (Tomb Time Egypt <-> Flaming Passion Arabia!)
+  //     Forwarded to LevelSelMoveCursorImpl @ 0x800E84C8 (in SPEC_HOOKS)!
   // --------------------------------------------------------------------------
   a.label('Hook_LevelSelMoveCursor');
-  a.lui(R.t0, 0x800E);
-  a.lw(R.t1, -32136, R.t0);        // t1 = cur g_SelectedLevel
-  a.lw(R.t2, -31844, R.t0);        // t2 = g_GameMode (1=Career)
-  a.la(R.t6, THPS1_ADDR.g_LevelSelCatState);
-  a.bne(R.s2, R.zero, 'mc3_rd_cat');
-  a.sltiu(R.t5, R.t1, 20);
-  a.beq(R.t5, R.zero, 'mc3_sync_c');
-  a.addiu(R.t7, R.zero, 2);
-  a.sltiu(R.t5, R.t1, 11);
-  a.xori(R.t7, R.t5, 1);
-  a.label('mc3_sync_c');
-  a.j('mc3_bounds');
-  a.sw(R.t7, 0, R.t6);
-  a.label('mc3_rd_cat');
-  a.lw(R.t7, 0, R.t6);
+  a.j(THPS1_ADDR.SpecialHooksBase + 0x28);
   a.nop();
-  a.label('mc3_bounds');
-  a.bne(R.t7, R.zero, 'mc3_chk_c1');
-  a.addiu(R.t5, R.zero, 1);
-  a.move(R.t3, R.zero);
-  a.beq(R.t2, R.t5, 'mc3_step');
-  a.addiu(R.t4, R.zero, 9);        // Career THPS2: 0..9
-  a.j('mc3_step');
-  a.addiu(R.t4, R.zero, 10);       // Free/Single/2P THPS2: 0..10
-  a.label('mc3_chk_c1');
-  a.bne(R.t7, R.t5, 'mc3_c2');
-  a.addiu(R.t3, R.zero, 11);       // THPS1: 11..19
-  a.j('mc3_step');
-  a.addiu(R.t4, R.zero, 19);
-  a.label('mc3_c2');
-  a.addiu(R.t3, R.zero, 20);       // ESPECIAIS: 20..21
-  a.addiu(R.t4, R.zero, 21);
-  a.label('mc3_step');
-  a.addu(R.v0, R.t1, R.s2);
-  a.slt(R.t5, R.v0, R.t3);
-  a.bne(R.t5, R.zero, 'mc3_st_max');
-  a.slt(R.t5, R.t4, R.v0);
-  a.beq(R.t5, R.zero, 'mc3_store');
-  a.nop();
-  a.j('mc3_store');
-  a.move(R.v0, R.t3);
-  a.label('mc3_st_max');
-  a.move(R.v0, R.t4);
-  a.label('mc3_store');
-  a.sw(R.v0, -32136, R.t0);
-  a.sll(R.t5, R.t7, 2);
-  a.addu(R.t5, R.t6, R.t5);
-  a.sw(R.v0, 4, R.t5);             // save savedThps2Lv / savedThps1Lv / savedSpecLv
-  a.addiu(R.sp, R.sp, -16);
-  a.sw(R.ra, 12, R.sp);
-  a.sw(R.v0, 8, R.sp);
-  a.jal('Helper_EnsureLevelBmps');
-  a.move(R.a0, R.v0);
-  a.lw(R.a0, 196, R.s1);
-  a.jal(THPS1_ADDR.Entry_LevelSelUpdatePrompt);
-  a.move(R.a1, R.zero);
-  a.lw(R.v0, 8, R.sp);
-  a.lw(R.ra, 12, R.sp);
-  a.move(R.s0, R.zero);
-  a.jr(R.ra);
-  a.addiu(R.sp, R.sp, 16);
 
   // --------------------------------------------------------------------------
   // 16. Hook_LevelSelPct(SCareerSkater* $a0, int levelId $a1, int isComp $a2) -> $v0 = pct (0..100)
@@ -1860,7 +2195,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.label('ccg_next');
   a.addiu(R.s3, R.s3, 0x174);
   a.addiu(R.s1, R.s1, 1);
-  a.slti(R.t0, R.s1, 22);
+  a.slti(R.t0, R.s1, 30);
   a.bne(R.t0, R.zero, 'ccg_loop');
   a.nop();
   a.move(R.v0, R.s2);
@@ -1939,8 +2274,24 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.la(R.t0, THPS1_ADDR.g_LevelSelState);
   a.addiu(R.t1, R.s1, 300);        // &CLevelRend->sprites[0]
   a.sw(R.t1, 0, R.t0);             // g_SavedRendSprites
+  a.sw(R.zero, 4, R.t0);           // defer g_SavedMapSprites until LevelSelInitDone
   a.sw(R.zero, 24, R.t0);          // g_PromptTextState = 0
   a.sw(R.zero, 12, R.t0);          // g_LoadedLevelMask = 0
+  // Mirror 13 physical CSprites across all 30 slots: sprites[13..29] = sprites[i % 13] (+331 KB Heap[1] & VRAM saved!)
+  a.addiu(R.t2, R.t1, 0);
+  a.addiu(R.t3, R.t1, 17 * 4);
+  a.label('lsfr_mir');
+  a.lw(R.t4, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);          // fills lw delay!
+  a.bne(R.t2, R.t3, 'lsfr_mir');
+  a.sw(R.t4, 12 * 4, R.t2);        // (t2 - 4) + 13*4 = t2 + 12*4!
+  // Reset 13-slot owner table to 0xFF (all empty)
+  a.la(R.t0, THPS1_ADDR.g_LevelSelSlotOwner);
+  a.addiu(R.t1, R.zero, -1);
+  a.sw(R.t1, 0, R.t0);
+  a.sw(R.t1, 4, R.t0);
+  a.sw(R.t1, 8, R.t0);
+  a.sw(R.t1, 12, R.t0);
   a.la(R.t0, THPS1_ADDR.g_LevelSelCatState);
   a.jr(R.ra);
   a.sw(R.zero, 16, R.t0);          // g_LevelSelCatState.promptState = 0 (force fresh 3-tier prompt label!)
@@ -1950,30 +2301,46 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.addiu(R.t1, R.s2, 624);        // &CLevelMap->sprites[0]
   a.lw(R.t2, 36, R.s2);            // CLevelMap->gameMode
   a.lw(R.a0, 472, R.s2);           // initial active levelId (exact level drawn on Frame 1!)
-  a.sw(R.t1, 4, R.t0);             // g_SavedMapSprites
+  a.sw(R.t1, 28, R.t0);            // stash pending mapSprites -> published by LevelSelInitDone!
   a.sw(R.t2, 8, R.t0);             // g_SavedMapMode
   a.sw(R.zero, 12, R.t0);          // g_LoadedLevelMask = 0
-  a.sltiu(R.t3, R.a0, 22);
-  a.bne(R.t3, R.zero, 'lsfm_go');
+  // Mirror 13 physical CLevelMap CSprites across all 30 slots: sprites[13..29] = sprites[i % 13]!
+  a.addiu(R.t2, R.t1, 0);
+  a.addiu(R.t3, R.t1, 17 * 4);
+  a.label('lsfm_mir');
+  a.lw(R.t4, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);
+  a.bne(R.t2, R.t3, 'lsfm_mir');
+  a.sw(R.t4, 12 * 4, R.t2);
+  a.sltiu(R.t3, R.a0, 30);
+  a.bne(R.t3, R.zero, 'lsfm_ok');
   a.nop();
   a.move(R.a0, R.zero);
-  a.label('lsfm_go');
-  a.j('Helper_EnsureLevelBmps');
-  a.nop();
+  a.label('lsfm_ok');
+  a.jr(R.ra);
+  a.sw(R.a0, 20, R.t0);            // save initial active levelId for LevelSelInitDone!
 
-  // Helper_EnsureLevelBmps($a0 = levelId 0..21)
-  // Fast path (<8 CPU cycles): returns immediately if bit (1 << levelId) is already set in g_LoadedLevelMask!
-  // Slow path (~0.07s): loads rend (5s) + levl (6s) into a tiny 12 KB Heap[1] temp buffer & uploads to VRAM!
+  // Helper_EnsureLevelBmps($a0 = levelId 0..29)
+  // Fast path (<12 CPU cycles): returns immediately if g_LevelSelSlotOwner[levelId % 13] == levelId!
+  // Slow path (~0.06s): loads rend (5s) + levl (6s) into shared physical slot sprites[levelId % 13] & updates owner!
   a.label('Helper_EnsureLevelBmps');
-  a.sltiu(R.t0, R.a0, 22);
+  a.sltiu(R.t0, R.a0, 30);
   a.beq(R.t0, R.zero, 'elb_fast_ret');
+  a.move(R.t2, R.a0);              // t2 = slot = levelId % 13
+  a.sltiu(R.t3, R.t2, 13);
+  a.bne(R.t3, R.zero, 'elb_s1');
   a.nop();
-  a.la(R.t1, THPS1_ADDR.g_LevelSelState);
-  a.lw(R.t2, 12, R.t1);            // g_LoadedLevelMask
-  a.addiu(R.t3, R.zero, 1);
-  a.sllv(R.t3, R.t3, R.a0);        // bit = 1 << levelId (also fills $t2 load delay!)
-  a.and(R.t4, R.t2, R.t3);
-  a.bne(R.t4, R.zero, 'elb_fast_ret');
+  a.addiu(R.t2, R.t2, -13);
+  a.sltiu(R.t3, R.t2, 13);
+  a.bne(R.t3, R.zero, 'elb_s1');
+  a.nop();
+  a.addiu(R.t2, R.t2, -13);
+  a.label('elb_s1');
+  a.la(R.t3, THPS1_ADDR.g_LevelSelSlotOwner);
+  a.addu(R.t3, R.t3, R.t2);
+  a.lbu(R.t4, 0, R.t3);            // current owner of physical slot (0..29 or 0xFF)
+  a.la(R.t1, THPS1_ADDR.g_LevelSelState); // fills lbu delay!
+  a.beq(R.t4, R.a0, 'elb_fast_ret');
   a.nop();
   a.lw(R.t4, 0, R.t1);             // g_SavedRendSprites
   a.lw(R.t5, 4, R.t1);             // g_SavedMapSprites
@@ -1998,7 +2365,12 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.move(R.s0, R.a0);              // s0 = levelId (0..20)
   a.move(R.s1, R.t1);              // s1 = &g_LevelSelState
 
-  // Free any lingering burst buffer & allocate tiny 12,288 B (6-sector) temp buffer top-down in Heap[1]
+  // Stop any active LevelSel preview FMV FIRST (frees ~69 KB Heap[1] BEFORE allocating 12 KB temp buffer!),
+  // wait CDWAD idle, free lingering burst buffer, then allocate tiny 12,288 B temp buffer top-down in Heap[1]!
+  a.jal(0x8007AFE4);               // Movie_Stop
+  a.nop();
+  a.jal(0x800544C4);               // CDWAD_WaitIdle
+  a.nop();
   a.jal(THPS1_ADDR.Entry_BurstFree);
   a.nop();
   a.li(R.a0, 12288);
@@ -2009,11 +2381,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.beq(R.v0, R.zero, 'elb_epilogue');
   a.move(R.s2, R.v0);              // s2 = buf (12 KB)
 
-  // Stop any active LevelSel preview FMV, wait CDWAD idle, suspend Crash 3 XA if streaming, and pause THPS2 XA once!
-  a.jal(0x8007AFE4);               // Movie_Stop
-  a.nop();
-  a.jal(0x800544C4);               // CDWAD_WaitIdle
-  a.nop();
+  // Suspend Crash 3 XA if streaming, and pause THPS2 XA once!
   a.jal(THPS1_ADDR.Entry_CrashMusOnCdBusy); // Suspend Crash 3 XA cleanly (state 2 -> 3) during first-visit Special BMP CdRead!
   a.nop();
   a.lw(R.t0, 14704, R.gp);         // xaActive
@@ -2037,11 +2405,21 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.move(R.s4, R.zero);            // phase = 0 (rend)
 
   a.label('elb_phase_lp');
-  a.lw(R.t0, 24440, R.gp);         // CD.WAD start LBA (455)
   a.sll(R.t2, R.s4, 1);            // 0 or 2
   a.addu(R.t2, R.s3, R.t2);
-  a.lhu(R.t1, 0, R.t2);            // rendSec (phase 0) or levlSec (phase 1)
+  a.lhu(R.t1, 0, R.t2);            // rendSec (phase 0) or levlSec (phase 1); bit 15 = THPS1.WAD!
+  a.lw(R.t0, 24440, R.gp);         // default base LBA = CD.WAD start LBA (455)
+  a.andi(R.t3, R.t1, 0x8000);
+  a.beq(R.t3, R.zero, 'elb_lba_ok');
+  a.andi(R.t1, R.t1, 0x7FFF);      // strip bit 15 in delay slot!
+  // Bit 15 set -> read directly from THPS1.WAD (base LBA = g_VoicesBaseLba + g_VoicesTotalSectors!)
+  a.lui(R.t3, 0x800E);
+  a.lw(R.t0, 0x27C4, R.t3);        // g_VoicesBaseLba
+  a.la(R.t2, THPS1_ADDR.g_Thps1Inited);
+  a.lw(R.t2, 0, R.t2);             // g_VoicesTotalSectors
   a.nop();
+  a.addu(R.t0, R.t0, R.t2);        // exact THPS1.WAD base LBA!
+  a.label('elb_lba_ok');
   a.addu(R.a0, R.t0, R.t1);
   a.jal(0x800A1698);               // CdIntToPos(lba, &loc @ 16(sp))
   a.addiu(R.a1, R.sp, 16);
@@ -2105,7 +2483,21 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.beq(R.s4, R.zero, 'elb_phase_lp');
   a.addiu(R.s4, R.s4, 1);
 
-  // Mark bit (1 << levelId) in g_LoadedLevelMask & free 12 KB temp buffer
+  // Update 13-slot owner g_LevelSelSlotOwner[levelId % 13] = levelId & mark bit (1 << levelId) in g_LoadedLevelMask
+  a.move(R.t0, R.s0);
+  a.sltiu(R.t1, R.t0, 13);
+  a.bne(R.t1, R.zero, 'elb_ow1');
+  a.nop();
+  a.addiu(R.t0, R.t0, -13);
+  a.sltiu(R.t1, R.t0, 13);
+  a.bne(R.t1, R.zero, 'elb_ow1');
+  a.nop();
+  a.addiu(R.t0, R.t0, -13);
+  a.label('elb_ow1');
+  a.la(R.t1, THPS1_ADDR.g_LevelSelSlotOwner);
+  a.addu(R.t1, R.t1, R.t0);
+  a.sb(R.s0, 0, R.t1);
+
   a.lw(R.t2, 12, R.s1);
   a.addiu(R.t3, R.zero, 1);
   a.sllv(R.t3, R.t3, R.s0);        // fills $t2 load delay!
@@ -2430,32 +2822,9 @@ function assembleTurboAuxCode() {
   a.jr(R.ra);
   a.nop();
 
-  // Entry_SpecialCareerPtr @ 0x800E9F98 (92 B / 104 B): Leaf skaterIdx*12 resolver for Special Levels 20 (Tomb Time) & 21 (Flaming Passion)!
-  // Inputs: $a0 = SCareerSkater*, $a1 = levelId (20 -> base+0, 21 -> base+252). Clobbers ONLY $v0, $t8, $t9!
+  // Entry_SpecialCareerPtr @ 0x800E9F98: 8 B forwarder -> SpecialCareerPtrImpl @ 0x800E84C0 (all 10 Special Worlds 20..29)!
   a.padTo(THPS1_ADDR.Entry_SpecialCareerPtr);
-  a.la(R.t8, 0x800B85C4);
-  a.beq(R.a0, R.t8, 'spcp_ok');
-  a.addiu(R.v0, R.zero, 20);       // delay slot: Slot 20 = Crash B.!
-  a.la(R.t8, 0x800BA78C);
-  a.subu(R.v0, R.a0, R.t8);
-  a.addiu(R.t9, R.zero, 228);
-  a.divu(R.v0, R.t9);
-  a.mflo(R.v0);
-  a.sltiu(R.t8, R.v0, 20);
-  a.bne(R.t8, R.zero, 'spcp_ok');
-  a.nop();
-  a.move(R.v0, R.zero);
-  a.label('spcp_ok');
-  a.sll(R.t8, R.v0, 3);
-  a.sll(R.t9, R.v0, 2);
-  a.addu(R.v0, R.t8, R.t9);        // skaterIdx * 12
-  a.la(R.t8, THPS1_ADDR.SpecialCareer);
-  a.addiu(R.t9, R.zero, 20);
-  a.beq(R.a1, R.t9, 'spcp_ret');
-  a.addu(R.v0, R.v0, R.t8);        // delay slot: &SpecialCareer[0][skaterIdx]
-  a.addiu(R.v0, R.v0, 252);        // level 21 (Flaming Passion) -> &SpecialCareer[1][skaterIdx]!
-  a.label('spcp_ret');
-  a.jr(R.ra);
+  a.j(THPS1_ADDR.SpecialHooksBase + 0x20);
   a.nop();
 
   const used = a.pc() - THPS1_ADDR.TurboAuxBase;
@@ -2466,7 +2835,7 @@ function assembleTurboAuxCode() {
 }
 
 // ============================================================================
-// 2D. Assemble CareerResetAux @ 0x800E8A24 (68 B): zeroes ExtCareer[2000B] + SpecialCareer[504B]
+// 2D. Assemble CareerResetAux @ 0x800E8A24 (68 B): zeroes ExtCareer[2000B] + SpecialCareer[2520B]
 // ============================================================================
 function assembleCareerResetAuxCode() {
   const a = new MipsAsm(THPS1_ADDR.CareerResetAux);
@@ -2479,7 +2848,7 @@ function assembleCareerResetAuxCode() {
   a.bne(R.t8, R.t9, 'cre_loop');
   a.nop();
   a.la(R.t8, THPS1_ADDR.SpecialCareer);
-  a.addiu(R.t9, R.t8, 504);
+  a.addiu(R.t9, R.t8, 2520);
   a.label('cre_eg_loop');
   a.sw(R.zero, 0, R.t8);
   a.addiu(R.t8, R.t8, 4);
@@ -2811,71 +3180,9 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
   a.j('mpac_r');
   a.nop();
 
-  // ---- 6..9. Zero-CDRead RAM ls_x.pre (27 KB: s2font3 + s2win4 + s2medal1..3) ----
+  // ---- 6..9. RAM ls_x.pre disabled under 30-level layout (gives +27 KB Heap[1] peak headroom in CLevelSelect::ctor!) ----
   a.label('BuildLsExtraPre');
-  a.addiu(R.sp, R.sp, -32);
-  a.sw(R.ra, 28, R.sp);
-  a.sw(R.s0, 24, R.sp);
-  a.sw(R.s1, 20, R.sp);
-  a.sw(R.s2, 16, R.sp);
-  a.move(R.s0, R.a0);
-  a.move(R.s1, R.a1);
-  a.lui(R.t0, 0x800F);
-  a.lw(R.t1, FMS_OFF + 4, R.t0);
-  a.addiu(R.t2, R.s0, 4);
-  a.bne(R.t1, R.zero, 'blep_u');
-  a.addiu(R.t3, R.zero, 16);
-  a.addiu(R.t5, R.zero, 33);       // player.pre has exactly 33 files
-  a.label('blep_f');
-  a.lw(R.s2, 0, R.t2);
-  a.nop();
-  a.beq(R.s2, R.zero, 'blep_nx');
-  a.nop();
-  a.lw(R.t4, 0, R.s2);
-  a.nop();
-  a.beq(R.t4, R.t5, 'blep_ok');
-  a.label('blep_nx');
-  a.addiu(R.t3, R.t3, -1);
-  a.bne(R.t3, R.zero, 'blep_f');
-  a.addiu(R.t2, R.t2, 4);
-  a.j('blep_u');
-  a.nop();
-  a.label('blep_ok');
-  a.ori(R.a0, R.zero, 27000);      // 4 + 3440 + 23552 = 26,996 B
-  a.addiu(R.a1, R.zero, 1);
-  a.addiu(R.a2, R.zero, 1);
-  a.jal(0x8005515C);
-  a.move(R.a3, R.zero);
-  a.beq(R.v0, R.zero, 'blep_u');
-  a.lui(R.t0, 0x800F);
-  a.sw(R.v0, FMS_OFF + 4, R.t0);
-  a.addiu(R.t1, R.zero, 5);
-  a.sw(R.t1, 0, R.v0);
-  a.addiu(R.t2, R.s2, 0x359C);     // [3] s2font3.fnt: 3,440 B
-  a.addiu(R.t3, R.v0, 4);
-  a.jal('blep_cp');
-  a.addiu(R.t4, R.t3, 0x0D70);
-  a.li(R.t1, 0x0002C38C);          // [15..18] s2win4 + s2medal1..3: 23,552 B
-  a.addu(R.t2, R.s2, R.t1);
-  a.jal('blep_cp');
-  a.addiu(R.t4, R.t3, 0x5C00);
-  a.label('blep_u');
-  a.move(R.a0, R.s0);
-  a.move(R.a1, R.s1);
-  a.lw(R.s2, 16, R.sp);
-  a.lw(R.s1, 20, R.sp);
-  a.lw(R.s0, 24, R.sp);
-  a.lw(R.ra, 28, R.sp);
-  a.j(0x8005A968);                 // tail-call PreMgr_Unload(g_PreMgr, "player.pre")
-  a.addiu(R.sp, R.sp, 32);
-  a.label('blep_cp');
-  a.lw(R.t5, 0, R.t2);
-  a.addiu(R.t2, R.t2, 4);
-  a.sw(R.t5, 0, R.t3);
-  a.addiu(R.t3, R.t3, 4);
-  a.bne(R.t3, R.t4, 'blep_cp');
-  a.nop();
-  a.jr(R.ra);
+  a.j(0x8005A968);                 // tail-call PreMgr_Unload(g_PreMgr, "player.pre") directly (+27 KB Heap[1] free!)
   a.nop();
 
   a.label('FreeLsExtraPre');
@@ -2972,30 +3279,27 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
   a.jal(0x8005A968);               // PreMgr_Unload(g_PreMgr, "ls_x.pre")
   a.addiu(R.a1, R.a1, FMS_OFF + 44);
   a.move(R.a0, R.s0);
+  a.jal(0x8005A968);               // PreMgr_Unload(g_PreMgr, "levelsel.pre")
   a.move(R.a1, R.s1);
+  // Launching a level (outSelectedLevel >= 0): reset VRAM free-list (0x80051B70) so ZERO 16B VRAM_FreeNode islands
+  // from CLevelMap remain stranded mid-Heap[1] when returning Level -> LevelSel -> Level (guarantees ~880KB contiguous for 605KB sk2anim!)
+  a.lw(R.t0, 80, R.sp);
+  a.nop();
+  a.bltz(R.t0, 'hlsu_ret');
+  a.nop();
+  a.jal(0x80051B70);               // VRAM_FullReset()
+  a.nop();
+  a.label('hlsu_ret');
   a.lw(R.s1, 12, R.sp);
   a.lw(R.s0, 16, R.sp);
   a.lw(R.ra, 20, R.sp);
-  a.j(0x8005A968);                 // tail-call PreMgr_Unload(g_PreMgr, "levelsel.pre")
+  a.nop();
+  a.jr(R.ra);
   a.addiu(R.sp, R.sp, 24);
 
   a.label('LevelSelInitDone');
-  a.addiu(R.sp, R.sp, -24);
-  a.sw(R.ra, 20, R.sp);
-  a.sw(R.s0, 16, R.sp);
-  a.move(R.s0, R.a0);
-  a.lui(R.a1, 0x800F);
-  a.sw(R.zero, FMS_OFF - 4, R.a1); // Release XA transition hold right before LevelSel Frame 1!
-  a.lui(R.a0, 0x800D);
-  a.lw(R.a0, 29968, R.a0);
+  a.j(THPS1_ADDR.SpecialHooksBase + 0x30); // Forward -> LevelSelInitDoneImpl (frees 27 KB ls_x.pre THEN loads initial LevelSel BMPs!)
   a.nop();
-  a.jal(0x8005A968);               // Free 27 KB ls_x.pre BEFORE Frame 1 / preview FMV!
-  a.addiu(R.a1, R.a1, FMS_OFF + 44);
-  a.move(R.a0, R.s0);
-  a.lw(R.s0, 16, R.sp);
-  a.lw(R.ra, 20, R.sp);
-  a.j(0x8006B398);                 // tail-call Pad_Clear
-  a.addiu(R.sp, R.sp, 24);
 
   // ---- 10..11. PlaySelSubmenuEnter / Cancel & MenuPreloadBusy ----
   a.label('PlaySelSubmenuEnter');
@@ -3716,10 +4020,10 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.sw(R.t3, 0, R.t0);             // category = 2 (ESPECIAIS)
   a.sw(R.t5, 4, R.t0);             // savedThps2Lv
   a.label('ud3_t2_sps');
-  a.lw(R.t6, 12, R.t0);            // savedSpecLv (20 or 21)
+  a.lw(R.t6, 12, R.t0);            // savedSpecLv (20..29)
   a.addiu(R.t7, R.zero, 1);        // musicAction = 1 (ENTER SPECIAL!)
   a.addiu(R.t9, R.t6, -20);
-  a.sltiu(R.t9, R.t9, 2);
+  a.sltiu(R.t9, R.t9, 10);
   a.bne(R.t9, R.zero, 'ud3_sp_ok');
   a.nop();
   a.addiu(R.t6, R.zero, 20);       // default Tomb Time (20)
@@ -3743,7 +4047,7 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.beq(R.t2, R.zero, 'ud3_fast_ret'); // Cat 2: only UP leaves ESPECIAIS (DOWN already cleared above!)
   a.addiu(R.t7, R.zero, 2);        // musicAction = 2 (LEAVE SPECIAL!)
   a.addiu(R.t9, R.t5, -20);
-  a.sltiu(R.t9, R.t9, 2);
+  a.sltiu(R.t9, R.t9, 10);
   a.beq(R.t9, R.zero, 'ud3_to_thps2');
   a.nop();
   a.sw(R.t5, 12, R.t0);            // savedSpecLv
@@ -3861,38 +4165,21 @@ function assembleCrashMusicAndLevelSel3Code() {
   a.sw(R.t3, 14712, R.gp);         // g_XaPaused = 1
 
   a.label('cme_pick');
-  a.jal(SYM.VSync);
-  a.addiu(R.a0, R.zero, -1);
-  a.lui(R.t0, 0x1F80);
-  a.lhu(R.t1, 0x1100, R.t0);
-  a.lhu(R.t2, 0x1110, R.t0);
-  a.lhu(R.t3, 0x1120, R.t0);
-  a.lw(R.t4, 36, R.s0);
-  a.sll(R.t2, R.t2, 11);
-  a.sll(R.t3, R.t3, 21);
-  a.xor(R.t4, R.t4, R.v0);
-  a.xor(R.t4, R.t4, R.t1);
-  a.xor(R.t4, R.t4, R.t2);
-  a.xor(R.t4, R.t4, R.t3);
-  a.bne(R.t4, R.zero, 'cme_xs');
+  // Select the exact thematic Crash 3 music track for the currently highlighted Special World (20..29) from SpecialLevelMusic[10]!
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, -32136, R.t0);        // g_SelectedLevel (0x800D8278)
+  a.lw(R.t2, 52, R.s0);            // enterCount (fills lw t1 delay!)
+  a.addiu(R.t1, R.t1, -20);        // idx = lv - 20 (0..9)
+  a.sltiu(R.t3, R.t1, 10);
+  a.beq(R.t3, R.zero, 'cme_def_trk');
+  a.addiu(R.t2, R.t2, 1);          // delay slot: enterCount++
+  a.la(R.t4, THPS1_ADDR.SpecialLevelMusic);
+  a.addu(R.t4, R.t4, R.t1);
+  a.lbu(R.t6, 0, R.t4);            // exact Crash 3 track idx (0..27) for this world!
+  a.j('cme_tok');
   a.nop();
-  a.addiu(R.t4, R.zero, 0x4303);   // non-zero fallback seed
-  a.label('cme_xs');
-  a.sll(R.t5, R.t4, 13); a.xor(R.t4, R.t4, R.t5);
-  a.srl(R.t5, R.t4, 17); a.xor(R.t4, R.t4, R.t5);
-  a.sll(R.t5, R.t4, 5);  a.xor(R.t4, R.t4, R.t5);
-  a.sw(R.t4, 36, R.s0);
-  a.addiu(R.t5, R.zero, 28);
-  a.divu(R.t4, R.t5);
-  a.mfhi(R.t6);
-  a.lw(R.t7, 12, R.s0);            // lastTrack
-  a.lw(R.t2, 52, R.s0);            // enterCount (fills lw t7 delay!)
-  a.bne(R.t6, R.t7, 'cme_tok');
-  a.addiu(R.t2, R.t2, 1);
-  a.addiu(R.t6, R.t6, 1);
-  a.bne(R.t6, R.t5, 'cme_tok');
-  a.nop();
-  a.move(R.t6, R.zero);
+  a.label('cme_def_trk');
+  a.addiu(R.t6, R.zero, 12);       // fallback Tomb Time Egypt track
   a.label('cme_tok');
   a.sw(R.t6, 8, R.s0);             // trackIdx
   a.sw(R.t6, 12, R.s0);            // lastTrack
@@ -4302,24 +4589,25 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   //    (Explicitly verify long-range $s5 uses @ 0x80024430, 0x80034370, 0x80034558!)
   const slusRelocs = relocateLevelTableRefs(slusBuf, origSlus, SLUS_HDR, 0xA0000, 'SLUS_010.66');
   if (slusRelocs !== 70) throw new Error(`Expected 70 g_LevelTable relocs in SLUS_010.66, got ${slusRelocs}`);
+  const wantLtLo = THPS1_ADDR.ExtLevelTable & 0xFFFF;
   for (const checkPc of [0x80024430, 0x80034370, 0x80034558]) {
-    if ((slusBuf.readUInt32LE(r2f(checkPc)) & 0xFFFF) !== 0x6000) {
+    if ((slusBuf.readUInt32LE(r2f(checkPc)) & 0xFFFF) !== wantLtLo) {
       throw new Error(`Long-range g_LevelTable reloc FAILED at 0x${checkPc.toString(16)}!`);
     }
   }
 
-  // 2. Relocate ExtLightTable (0x800B961C -> 0x800E8000) @ 0x800484AC / 0x800484B8
+  // 2. Relocate ExtLightTable (0x800B961C -> 0x800E715C) @ 0x800484AC / 0x800484B8
   {
     const { hi, lo } = splitHiLo(THPS1_ADDR.ExtLightTable);
-    patchExact(slusBuf, r2f(0x800484AC), 0x3C04800C, (0x3C040000 | hi) >>> 0, 'ExtLightTable lui @ 0x800484AC');
-    patchExact(slusBuf, r2f(0x800484B8), 0x2484961C, (0x24840000 | lo) >>> 0, 'ExtLightTable lo  @ 0x800484B8');
+    patchExact(slusBuf, r2f(0x800484AC), 0x3C04800C, (0x3C040000 | hi) >>> 0, 'ExtLightTable lui @ 0x800484AC', [0x3C04800F, 0x3C04800E]);
+    patchExact(slusBuf, r2f(0x800484B8), 0x2484961C, (0x24840000 | lo) >>> 0, 'ExtLightTable lo  @ 0x800484B8', [0x24848000]);
   }
-  // 3. Relocate ExtShadowTable (0x800B9824 -> 0x800E8478) @ 0x8004907C / 0x80049088 / 0x800490E0
+  // 3. Relocate ExtShadowTable (0x800B9824 -> 0x800E7774) @ 0x8004907C / 0x80049088 / 0x800490E0
   {
     const { hi, lo } = splitHiLo(THPS1_ADDR.ExtShadowTable);
-    patchExact(slusBuf, r2f(0x8004907C), 0x3C09800C, (0x3C090000 | hi) >>> 0, 'ExtShadowTable lui @ 0x8004907C', [0x3C09800F]);
-    patchExact(slusBuf, r2f(0x80049088), 0x25239824, (0x25230000 | lo) >>> 0, 'ExtShadowTable lo1 @ 0x80049088', [0x25238410, 0x25238444]);
-    patchExact(slusBuf, r2f(0x800490E0), 0x25249824, (0x25240000 | lo) >>> 0, 'ExtShadowTable lo2 @ 0x800490E0', [0x25248410, 0x25248444]);
+    patchExact(slusBuf, r2f(0x8004907C), 0x3C09800C, (0x3C090000 | hi) >>> 0, 'ExtShadowTable lui @ 0x8004907C', [0x3C09800F, 0x3C09800E]);
+    patchExact(slusBuf, r2f(0x80049088), 0x25239824, (0x25230000 | lo) >>> 0, 'ExtShadowTable lo1 @ 0x80049088', [0x25238410, 0x25238444, 0x25238478]);
+    patchExact(slusBuf, r2f(0x800490E0), 0x25249824, (0x25240000 | lo) >>> 0, 'ExtShadowTable lo2 @ 0x800490E0', [0x25248410, 0x25248444, 0x25248478]);
   }
   // 4. High Score Table Safe Redirection (6 sites: 0..10 -> 0x800BB95C, 11..19 -> 0x800E8550, ZERO memory corruption & ZERO delay-slot hazards!)
   patchExact(slusBuf, r2f(0x8002E988), 0x0012B980, jalW(THPS1_ADDR.Entry_HiScore_s7_s2), 'HiScoreDisplay1 sll s7,s2,6 @ 0x8002E988');
@@ -4441,8 +4729,8 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchExact(slusBuf, r2f(0x8007C9BC), 0x00003021, 0x00402021,                                 'Comp_CountMedals1 move a0,v0 @ 0x8007C9BC');
   patchExact(slusBuf, r2f(0x8007C9C0), 0x00002821, jalW(THPS1_ADDR.Entry_CareerCountMedals),   'Comp_CountMedals1 jal @ 0x8007C9C0');
   patchExact(slusBuf, r2f(0x8007C9C4), 0x2444000C, 0x00000000,                                 'Comp_CountMedals1 nop');
-  patchExact(slusBuf, r2f(0x8007C9C8), 0x3C03800E, jW(0x8007CA0C),                             'Comp_CountMedals1 skip loop');
-  patchExact(slusBuf, r2f(0x8007C9CC), 0x2463600C, 0x00403021,                                 'Comp_CountMedals1 move a2,v0 (delay)');
+  patchExact(slusBuf, r2f(0x8007C9C8), 0x3C03800F, jW(0x8007CA0C),                             'Comp_CountMedals1 skip loop', [0x3C03800E]);
+  patchExact(slusBuf, r2f(0x8007C9CC), 0x2463E00C, 0x00403021,                                 'Comp_CountMedals1 move a2,v0 (delay)', [0x2463600C]);
   patchExact(slusBuf, r2f(0x8007CA0C), 0x38C20003, 0x28C20003,                                 'Comp_CountMedals1 slti v0,a2,3 (>=3)');
   patchExact(slusBuf, r2f(0x8007CA14), 0x2C420001, 0x38420001,                                 'Comp_CountMedals1 xori v0,v0,1 (>=3)');
 
@@ -4450,8 +4738,8 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchExact(slusBuf, r2f(0x8007CA3C), 0x00003021, 0x00402021,                                 'Comp_CountMedals2 move a0,v0 @ 0x8007CA3C');
   patchExact(slusBuf, r2f(0x8007CA40), 0x00002821, jalW(THPS1_ADDR.Entry_CareerCountGolds),    'Comp_CountMedals2 jal @ 0x8007CA40');
   patchExact(slusBuf, r2f(0x8007CA44), 0x2444000C, 0x00000000,                                 'Comp_CountMedals2 nop');
-  patchExact(slusBuf, r2f(0x8007CA48), 0x3C03800E, jW(0x8007CA8C),                             'Comp_CountMedals2 skip loop');
-  patchExact(slusBuf, r2f(0x8007CA4C), 0x2463600C, 0x00403021,                                 'Comp_CountMedals2 move a2,v0 (delay)');
+  patchExact(slusBuf, r2f(0x8007CA48), 0x3C03800F, jW(0x8007CA8C),                             'Comp_CountMedals2 skip loop', [0x3C03800E]);
+  patchExact(slusBuf, r2f(0x8007CA4C), 0x2463E00C, 0x00403021,                                 'Comp_CountMedals2 move a2,v0 (delay)', [0x2463600C]);
   patchExact(slusBuf, r2f(0x8007CA8C), 0x38C20003, 0x28C20003,                                 'Comp_CountMedals2 slti v0,a2,3 (>=3)');
   patchExact(slusBuf, r2f(0x8007CA94), 0x2C420001, 0x38420001,                                 'Comp_CountMedals2 xori v0,v0,1 (>=3)');
 
@@ -4478,10 +4766,21 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   // Install Resident LevelSel Special Mode Code @ 0x800B92C0..0x800B943F (384 B in SLUS_010.66!)
   const lsSpecialBuf = assembleLevelSelSpecialCode();
   lsSpecialBuf.copy(slusBuf, r2f(THPS1_ADDR.LevelSelSpecialBase));
-  // Hook PowerUp_Spawn Secret Tape (subtype 16) @ 0x80035E34 -> Entry_SecretGemSpawn (Tomb Time 20 -> o[20] Green Gem 0x5120A108!)
+  // Hook PowerUp_Spawn Secret Tape (subtype 16) @ 0x80035E34 -> Entry_SecretGemSpawn (forwarded to Entry_SpecialSecretGemSpawn for ALL 10 Special Worlds 20..29!)
   // AND PowerUp_Collect Secret Tape @ 0x800367E4 -> Entry_SecretGemCollect (0x800E2FB4 -> Crash 3 Gem Fanfare SFX #02 GSh2A!)
-  patchExact(slusBuf, r2f(0x80035E34), 0x0C0199EF, jalW(THPS1_ADDR.Entry_SecretGemSpawn),      'PowerUp_Spawn Secret Green Gem @ 0x80035E34');
-  patchExact(slusBuf, r2f(0x800367E4), 0x0C009149, jalW(0x800E2FB4),                            'PowerUp_Collect Secret Green Gem SFX @ 0x800367E4');
+  patchExact(slusBuf, r2f(0x80035E34), 0x0C0199EF, jalW(THPS1_ADDR.Entry_SecretGemSpawn),      'PowerUp_Spawn Secret 3D Gem/Relic @ 0x80035E34');
+  patchExact(slusBuf, r2f(0x800367E4), 0x0C009149, jalW(0x800E2FB4),                            'PowerUp_Collect Secret 3D Gem SFX @ 0x800367E4');
+
+  // Hook ALL 10 Crash 3 Special Worlds Gameplay (20..29):
+  //   1. CCar::CCar model dispatch @ 0x800619FC -> spawns faithful 3D Crash 3 walking characters (c_cr20a..c_cr29d)!
+  //   2. CCar::CheckCollision @ 0x800620AC -> zero-bail friendly interaction + Wumpa SFX on walking Crash 3 NPCs!
+  //   3. CModel::KnockDown @ 0x800442E0 -> Evil Crash 3 Villains (shatterType=5) increment Goal G4 (5/5) + Crash 3 Smash SFX + flying tumble (zero bail)!
+  patchExact(slusBuf, r2f(0x800619FC), 0x3C02800B, jW(THPS1_ADDR.Entry_SpecialCarDispatch),     'CCar::CCar Special Crash 3 Walker Dispatch @ 0x800619FC');
+  patchExact(slusBuf, r2f(0x80061A00), 0x244241B8, 0x00000000,                                  'CCar::CCar Special Dispatch delay nop @ 0x80061A00');
+  patchExact(slusBuf, r2f(0x800620AC), 0x96830038, jW(THPS1_ADDR.Entry_SpecialCarCollision),    'CCar::CheckCollision Special Friendly Zero-Bail @ 0x800620AC');
+  patchExact(slusBuf, r2f(0x800620B0), 0x240200D7, 0x96830038,                                  'CCar::CheckCollision delay lhu v1,56(s4) @ 0x800620B0');
+  patchExact(slusBuf, r2f(0x800442E0), 0x2483FFFF, jW(THPS1_ADDR.Entry_SpecialKnockDownG4),     'CModel::KnockDown Special Evil Villain G4 @ 0x800442E0');
+  patchExact(slusBuf, r2f(0x800442E4), 0x2C620005, 0x2483FFFF,                                  'CModel::KnockDown delay addiu v1,a0,-1 @ 0x800442E4');
 
   // Native PS1 GTE Forward Kinematics Retargeter for Crash B. 1:1:1 Cr10V[0] Rig (PlaySel + Gameplay 1P/2P!):
   //   - AnimRender #1 @ 0x80092DFC: jal Entry_CrashRetargetPose1; move a0, s0
@@ -4533,7 +4832,7 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
     const vlcRam  = 0x800C1CB4 + m * 36 + 16;
     const ringRam = 0x800C1CB4 + m * 36 + 20;
     patchExact(slusBuf, r2f(vlcRam),  33792, 16896, `g_MovieTable[${m}].vlcBufSize 33792->16896`);
-    patchExact(slusBuf, r2f(ringRam),    48,    16, `g_MovieTable[${m}].ringSec 48->16`, [20]);
+    patchExact(slusBuf, r2f(ringRam),    48,    10, `g_MovieTable[${m}].ringSec 48->10`, [20, 16]);
   }
 
   // --- B. Patch levelsel.bin (WAD[33]) AND its uncompressed copy in levelsel.pre (WAD[47] + 0x18)! ---
@@ -4560,47 +4859,49 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
     patchExact(lsMod, off, origVal, newVal, `levelsel +0x${off.toString(16)} ${desc}`);
   }
 
-  // 1. Relocate all 13 g_LevelTable references in levelsel.bin -> 0x800E6000
+  // 1. Relocate all 13 g_LevelTable references in levelsel.bin -> 0x800EE000
   const lsRelocs = relocateLevelTableRefs(lsMod, lsOrig, 0, lsOrig.length, 'levelsel.bin');
   if (lsRelocs !== 13) throw new Error(`Expected 13 g_LevelTable relocs in levelsel.bin, got ${lsRelocs}`);
 
-  // 2. Expand CLevelRend (300 -> 476 B, sprites[22] @ +300) & hook Instant On-Demand CD-ROM Loader!
-  patchLs(0x0970, 0x2404012C, 0x240401DC, 'CLevelRend new(300 -> 476)');
+  // 2. Expand CLevelRend (300 -> 480 B, sprites[30] @ +300 -> +420) & hook Instant On-Demand CD-ROM Loader!
+  patchLs(0x0970, 0x2404012C, 0x240401E0, 'CLevelRend new(300 -> 480)');
   // Skip FileIO_Kick (+0x0ABC) because our on-demand CdRead loader already uploaded active BMPs synchronously;
   // calling FileIO_Kick on an empty queue unconditionally sets active=1 and reads stale playsel ring entries!
   patchLs(0x0ABC, 0x0C0168EE, 0x00000000, 'LevelSel::ctor skip empty FileIO_Kick');
   patchLs(0x287C, 0x263400CC, 0x2634012C, 'CLevelRend sprites +204->+300 (ctor)');
-  patchLs(0x28B0, 0x2A62000B, 0x2A620016, 'CLevelRend ctor loop 11->22');
+  patchLs(0x28B0, 0x2A62000B, 0x2A62000D, 'CLevelRend ctor loop 11->13 (modulo-13 pool for 30 levels!)');
   // Tighten initial preview video countdown (32 -> 10 frames = 0.16s) so bottom FMV starts smoothly right away!
   patchLs(0x2AD4, 0x24030020, 0x2403000A, 'CLevelRend init video delay 32->10 frames');
-  // At +0x2AF8: jal Entry_LevelSelFastRend (keeps delay slot +0x2AFC `sw v1, 296(s1)`!) then `b +0x2B7C` (skip 22 FileIO queues!)
+  // At +0x2AF8: jal Entry_LevelSelFastRend (keeps delay slot +0x2AFC `sw v1, 296(s1)`!) then `b +0x2B7C` (skip 30 FileIO queues!)
   patchLs(0x2AF8, 0x0C0167FF, jalW(THPS1_ADDR.Entry_LevelSelFastRend), 'CLevelRend jal FastRend');
   patchLs(0x2B00, 0x263500F8, 0x1000001E, 'CLevelRend b +0x2B7C (+30 words)');
   patchLs(0x2B04, 0x27B30050, 0x00000000, 'CLevelRend delay nop');
   patchLs(0x2BE4, 0x265000CC, 0x2650012C, 'CLevelRend dtor +204->+300');
-  patchLs(0x2C14, 0x2A22000B, 0x2A220016, 'CLevelRend dtor loop 11->22');
+  patchLs(0x2C14, 0x2A22000B, 0x2A22000D, 'CLevelRend dtor loop 11->13 (exact free!)');
   patchLs(0x2DA0, 0x8C4400CC, 0x8C44012C, 'CLevelRend draw +204->+300');
   // Skip now-unused FileIO async polling loop in CLevelRend::Update State 0 (+0x2EA0 -> b +0x2F18)!
   patchLs(0x2EA0, 0x00009821, 0x1000001D, 'CLevelRend::Update skip async poll -> +0x2F18');
   patchLs(0x2EA4, 0x269200CC, 0x00000000, 'CLevelRend::Update delay nop');
   patchLs(0x3048, 0x269000CC, 0x2690012C, 'CLevelRend swap +204->+300');
 
-  // 3. Expand CLevelMap (624 -> 800 B, sprites[22] @ +624) & hook Instant On-Demand CD-ROM Loader!
+  // 3. Expand CLevelMap (624 -> 800 B, sprites[30] @ +624 -> +744) & hook Instant On-Demand CD-ROM Loader!
   patchLs(0x09B8, 0x24040270, 0x24040320, 'CLevelMap new(624 -> 800)');
   patchLs(0x32B0, 0x265401E8, 0x26540270, 'CLevelMap sprites +488->+624 (ctor)');
-  patchLs(0x3314, 0x2A22000B, 0x2A220016, 'CLevelMap ctor loop 11->22');
-  // At +0x343C: jal Entry_LevelSelFastMap (keeps delay slot +0x3440 `sw zero, 620(s2)`!) then `b +0x34BC` (skip 22 FileIO queues!)
+  patchLs(0x3314, 0x2A22000B, 0x2A22000D, 'CLevelMap ctor loop 11->13 (modulo-13 pool for 30 levels!)');
+  // At +0x343C: jal Entry_LevelSelFastMap (keeps delay slot +0x3440 `sw zero, 620(s2)`!) then `b +0x34BC` (skip 30 FileIO queues!)
   patchLs(0x343C, 0x0C0167FF, jalW(THPS1_ADDR.Entry_LevelSelFastMap), 'CLevelMap jal FastMap');
   patchLs(0x3444, 0x26550224, 0x1000001D, 'CLevelMap b +0x34BC (+29 words)');
   patchLs(0x3448, 0x27B40050, 0x00000000, 'CLevelMap delay nop');
   patchLs(0x351C, 0x265001E8, 0x26500270, 'CLevelMap dtor +488->+624');
-  patchLs(0x3554, 0x2A22000B, 0x2A220016, 'CLevelMap dtor loop 11->22');
+  patchLs(0x3554, 0x2A22000B, 0x2A22000D, 'CLevelMap dtor loop 11->13 (exact free!)');
   // Skip now-unused FileIO async polling loop in CLevelMap::Update (+0x3630 -> b +0x36C0)!
   patchLs(0x3630, 0x3C04800D, 0x10000023, 'CLevelMap::Update skip async poll -> +0x36C0');
   patchLs(0x3634, 0x8C8474E4, 0x00000000, 'CLevelMap::Update delay nop');
   patchLs(0x36CC, 0x268501E8, 0x26850270, 'CLevelMap draw1 +488->+624');
   patchLs(0x3724, 0x8C6401E8, 0x8C640270, 'CLevelMap draw2 +488->+624');
+  patchLs(0x3728, 0x0C017621, jalW(THPS1_ADDR.SpecialHooksBase + 0x38), 'CLevelMap SafeMapUpload (zero VRAM_AllocNode leak on mod-13!)');
   patchLs(0x3818, 0x268501E8, 0x26850270, 'CLevelMap draw3 +488->+624');
+  patchLs(0x3844, 0x0C0176A5, jalW(THPS1_ADDR.SpecialHooksBase + 0x40), 'CLevelMap SafeMapUnload (preserve active mod-13 sprite!)');
   patchLs(0x3BBC, 0x8C4401E8, 0x8C440270, 'CLevelMap draw4 +488->+624');
   patchLs(0x3C00, 0x8C4401E8, 0x8C440270, 'CLevelMap draw5 +488->+624');
 

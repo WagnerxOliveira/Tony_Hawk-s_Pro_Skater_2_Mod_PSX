@@ -744,40 +744,18 @@ function applyCrashEnginePatches(slusBuf, wadBuf, hedBuf, thps1Manifest) {
   slusBuf.writeUInt32LE(1,                dst20 + 0x13C); // unlocked & visible in PlaySel!
   slusBuf.writeUInt32LE(0,                dst20 + 0x140); // standard Pro skater flags!
 
-  // --- D. Initialize g_CrashDeckShadow (+2=0, +22=20, +42=1), g_CrashStyle=0, & Relocated g_Thps1Hed @ 0x800B873C ---
+  // --- D. Initialize g_CrashDeckShadow (+2=0, +22=20, +42=1), g_CrashStyle=0 ---
+  // Note: g_Thps1Hed[160] now lives in resident RAM @ THPS1_ADDR.Thps1Hed (0x800E69D8, built by thps1_engine_mod.js)
+  //       to support all 144+ files (28 in-place Crash + 116 THPS1.WAD incl. all 10 Special Worlds & 40 Walking NPCs)!
   slusBuf.writeUInt32LE(0, r2f(CRASH_ADDR.CrashStyle));
   slusBuf[r2f(CRASH_ADDR.CrashDeckShadow + 2)]  = 0;  // Deck 0 (Wumpa Blast)
   slusBuf[r2f(CRASH_ADDR.CrashDeckShadow + 22)] = 20; // Brand Skater 20 (Crash B.)
   slusBuf[r2f(CRASH_ADDR.CrashDeckShadow + 42)] = 1;  // Wheel color 1
 
-  const maxHed = Math.floor((CRASH_ADDR.CodeBase - CRASH_ADDR.Thps1Hed - 4) / 12);
-  const inPlaceCrash = (thps1Manifest.cdWadInPlace && thps1Manifest.cdWadInPlace.crashFiles) || [];
-  const totalHedEntries = thps1Manifest.entries.length + inPlaceCrash.length;
-  if (totalHedEntries > maxHed) {
-    throw new Error(`THPS1+Crash HED entries (${totalHedEntries}) > maxHed (${maxHed})!`);
-  }
-  let hedRam = CRASH_ADDR.Thps1Hed;
-  // 1. Direct CD.WAD in-place Crash B. files first (bit 31 = 0x80000000 -> ZERO Minute-71 seek + Entry_BurstCdOpen!)
-  for (const e of inPlaceCrash) {
-    slusBuf.writeUInt32LE(e.hash >>> 0,                     r2f(hedRam + 0));
-    slusBuf.writeUInt32LE(((e.cdWadOff | 0x80000000) >>> 0), r2f(hedRam + 4));
-    slusBuf.writeUInt32LE(e.size >>> 0,                     r2f(hedRam + 8));
-    hedRam += 12;
-  }
-  // 2. Remaining THPS1.WAD files (bit 31 == 0 -> relative offset inside THPS1.WAD)
-  for (const e of thps1Manifest.entries) {
-    slusBuf.writeUInt32LE(e.hash      >>> 0, r2f(hedRam + 0));
-    slusBuf.writeUInt32LE(e.relOffset >>> 0, r2f(hedRam + 4));
-    slusBuf.writeUInt32LE(e.size      >>> 0, r2f(hedRam + 8));
-    hedRam += 12;
-  }
-  slusBuf.writeUInt32LE(0, r2f(hedRam)); // null terminator
-  console.log(`  [HED]   g_Thps1Hed relocado em SLUS @ 0x${CRASH_ADDR.Thps1Hed.toString(16)}: ${totalHedEntries}/${maxHed} entradas (${inPlaceCrash.length} in-place CD.WAD + ${thps1Manifest.entries.length} THPS1.WAD!)`);
-
-  // --- E. Build Crash B. Dynamic Goal/HUD/Cash/Podium String Map @ 0x800B8E80..0x800B943F ---
+  // --- E. Build Crash B. Dynamic Goal/HUD/Cash/Podium String Map @ 0x800B8F30..0x800B92BF ---
   //        Applied ONLY when Crash B. (Slot 20) is active; 100% restored for all other skaters!
-  const goalNamePtr = (lvlIdx, gIdx) => (0x800E6000 + lvlIdx * 0x174 + 0x80 + gIdx * 24 + 16) >>> 0;
-  const goalShortPtr = (lvlIdx, gIdx) => (0x800E6000 + lvlIdx * 0x174 + 0x80 + gIdx * 24 + 8) >>> 0;
+  const goalNamePtr = (lvlIdx, gIdx) => (0x800EE000 + lvlIdx * 0x174 + 0x80 + gIdx * 24 + 16) >>> 0;
+  const goalShortPtr = (lvlIdx, gIdx) => (0x800EE000 + lvlIdx * 0x174 + 0x80 + gIdx * 24 + 8) >>> 0;
 
   const crashMappings = [
     // THPS2 Hangar (0): Barrels -> TNT Crates, Pilot Wings -> Aku Aku Masks, SKATE -> CRASH, Tape -> Power Crystal

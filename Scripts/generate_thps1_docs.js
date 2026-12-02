@@ -270,6 +270,8 @@ man.entries.forEach((en, idx) => {
   if (en.name.startsWith('t1rend')) role = 'Banner 3D/Render `176×48` 8bpp no carrossel do Level Select';
   else if (en.name.startsWith('t1levl')) role = 'Cartão/Mapa `212×52` 8bpp no painel direito do Level Select';
   else if (en.name.startsWith('t1comp')) role = 'Tela oficial de competição `512×240` 8bpp (`123.960 B`, despachada por `Entry_CompLoadBmp`)';
+  else if (/^c_cr2\d[a-d]\.psx$/i.test(en.name)) role = 'Personagem 3D fiel do Crash Bandicoot 3 andando/patrulhando pela Fase Especial (`Tag 0x2a`, 16 frames)';
+  else if (/^sk(egyp|flm|tod|bon|ori|fut|atl|h51|col|ctx)/i.test(en.name)) role = 'Asset de Fase Especial Crash Bandicoot 3 (`IDs 20..29`: geometria, texturas, vilões G4/G5, gema 3D ou `.TRG`)';
   else if (en.name.endsWith('.trg')) role = '`.TRG v2.0` convertido (trilhos THPS2 + moedas → `$100` Cash + 5 coletáveis 3D + remapeamento SFX/Shatter)';
   else if (en.name.endsWith('_o.psx')) role = 'Objetos da fase + **Novo Objeto 3D Geométrico Satírico esculpido (`fl=0x2003`)**';
   else if (en.name === 'c_cabl1.psx') role = 'Bonde de San Francisco (11 texturas originais THPS1)';
@@ -350,6 +352,16 @@ const gapLvlName = (gid) => {
   if (base >= 2300 && base <= 2399) return '[13] Mall';
   if (base >= 1100 && base <= 1299) return '[15] Downtown';
   if (base >= 2600 && base <= 2699) return '[16] Downhill Jam';
+  if (base >= 4300 && base <= 4399) return '[20] Tomb Time';
+  if (base >= 4400 && base <= 4499) return '[21] Flaming Passion';
+  if (base >= 4500 && base <= 4599) return '[22] Toad Village';
+  if (base >= 4600 && base <= 4699) return '[23] Bone Yard';
+  if (base >= 4700 && base <= 4799) return '[24] Orient Express';
+  if (base >= 4800 && base <= 4899) return '[25] Future Frenzy';
+  if (base >= 4900 && base <= 4999) return '[26] Under Pressure';
+  if (base >= 5000 && base <= 5099) return '[27] Hog Ride 51';
+  if (base >= 5100 && base <= 5199) return '[28] Colosseum Chaos';
+  if (base >= 5200 && base <= 5299) return '[29] Cortex Warp Finale';
   return '[18] Streets SF';
 };
 THPS1_GAPS.forEach((gp, idx) => {

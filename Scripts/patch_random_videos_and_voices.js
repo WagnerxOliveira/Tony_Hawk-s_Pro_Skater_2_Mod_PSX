@@ -95,16 +95,16 @@ const SYM = {
   NewCardAck:             0x800A8EF4,
   _card_read:             0x800AF1F0,
   _card_write:            0x800A9CF4,
-  g_LevelTable:           0x800E6000, // Relocated 20-entry g_ExtLevelTable (0..10 THPS2 + 11..19 THPS1!), stride 0x174
+  g_LevelTable:           0x800EE000, // Relocated 30-entry g_ExtLevelTable (0..10 THPS2 + 11..19 THPS1 + 20..29 Crash 3 Specials!), stride 0x174
   g_PsxBanks:             0x800BF434, // 20 PSX bank structs, stride 64 B (+0=name, +20=psxBuf)
   g_MovieTable:           0x800C1CB4, // stride 36 bytes, +14 = uint16 num_frames
   g_Career:               0x800C2958,
 };
 
-// Fixed Mod RAM Addresses (reserved below heap 0x800EE000 = 23 resident sectors from VOICES.DAT!)
+// Fixed Mod RAM Addresses (reserved below heap 0x800F2000 = 31 resident sectors from VOICES.DAT!)
 const ADDR = {
   HeapStartPtr:        0x800E2674,
-  NewHeapStart:        0x800EE000,
+  NewHeapStart:        0x800F1800,
   CashArtBase:         0x800EB800, // Sectors 18..22 of VOICES.DAT (CASHART 4,640 B + FAST_MENU/ASYNC_VOICE 3,552 B + CRASH_MUS/LS3 2,048 B!)
   Mod_BootInit:        0x800E2680,
   Tramp_BootMovie:     0x800E2734,
@@ -404,8 +404,8 @@ function assembleSlusTailCompact() {
   a.jal(SYM.CdControl);
   a.move(R.a2, R.zero);
 
-  // CdRead(23 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART+FAST_MENU+ASYNC_VOICE (Sec18..21), CRASH_MUS/LS3 (Sec22)
-  a.addiu(R.a0, R.zero, 23);
+  // CdRead(30 sectors, 0x800E2800, 0x80) -> loads MODCODE (Sec0), VOICETBL+Sec1 (Sec1), LULAO_CODE (Sec2..4), LULAO_STRDATA (Sec5..6), THPS1_ENGINE (Sec7..17), CASHART+FAST_MENU+ASYNC_VOICE (Sec18..21), CRASH_MUS/LS3 (Sec22), EXT30_LEVELS (Sec23..29)
+  a.addiu(R.a0, R.zero, 30);
   a.addiu(R.a1, R.s0, ADDR.ModCodeBase & 0xffff);
   a.jal(SYM.CdRead);
   a.addiu(R.a2, R.zero, 0x80);
@@ -1408,23 +1408,10 @@ function assembleModCode() {
   a.padTo(ADDR.g_VaStateAddr);
   for (let i = 0; i < 10; i++) a.word(0);
 
-  // Fixed Entry @ 0x800E2F80 (52 B): Secret Crash 3 Emerald Green Gem Spawn Hook (SLUS 0x80035E34)!
-  // Delay slot @ 0x80035E38 already ran `ori a0, a0, 0x2C4A` -> a0 = 0x7C1B2C4A.
-  // If g_CurrentLevel == 20 (Tomb Time), swaps mesh -> o[20] (0x5120A108) in g_LevelObjBankIdx (0x800D70AD)
-  // and writes obj->bankIdx @ 27(s4)!
+  // Fixed Entry @ 0x800E2F80 (8 B forwarder -> THPS1_ADDR.Entry_SpecialSecretGemSpawn @ 0x800E84B8):
+  // Generalized 10-Special-Level (20..29) Secret 3D Crash 3 Gem / Relic spawner!
   a.padTo(0x800E2F80);
-  a.lui(R.t8, 0x800D);
-  a.lw(R.t8, 25200, R.t8);         // g_CurrentLevel (0x800D6270)
-  a.addiu(R.t9, R.zero, 20);       // fills load delay!
-  a.bne(R.t8, R.t9, 'sgs_orig');
-  a.nop();
-  a.li(R.a0, 0x5120A108);          // o[20] Real Crash 3 Glowing Emerald Green Gem!
-  a.lui(R.a1, 0x800D);
-  a.lbu(R.a1, 28845, R.a1);        // g_LevelObjBankIdx (0x800D70AD)
-  a.nop();
-  a.sb(R.a1, 27, R.s4);            // obj->bankIdx = g_LevelObjBankIdx!
-  a.label('sgs_orig');
-  a.j(0x800667BC);                 // tail-call Mesh_FindByHash(a0, a1)
+  a.j(THPS1_ADDR.Entry_SpecialSecretGemSpawn);
   a.nop();
 
   // Fixed Entry @ 0x800E2FB4 (32 B): Secret Emerald Green Gem Collect SFX Hook (SLUS 0x800367E4)!
@@ -3978,11 +3965,11 @@ function applyAll() {
     }
   }
 
-  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx, THPS1 Engine Block (22 KB), ASYNC_VOICE, FAST_MENU (3,552 B) & CRASH_MUS/LS3 (2,048 B!)
+  // 1. Assemble resident SLUS tail, MODCODE, Hook_BailSfx, THPS1 Engine Block (22 KB + 16 KB ext30), ASYNC_VOICE, FAST_MENU (3,552 B) & CRASH_MUS/LS3 (2,048 B!)
   const slusTail = assembleSlusTailCompact();
   const modCode = assembleModCode();
   const bailHookCode = assembleBailHookCode();
-  const { block: thps1Block, manifest: thps1Manifest, specialPromptStrs } = buildThps1ResidentBlock();
+  const { block: thps1Block, ext30: thps1Ext30, manifest: thps1Manifest, specialPromptStrs } = buildThps1ResidentBlock();
   const asyncVoiceBuf = assembleAsyncVoiceTick();
   const fastMenuCode = assembleFastMenuCode(asyncVoiceBuf);
   const crashMusCode = assembleCrashMusicAndLevelSel3Code();
@@ -4004,11 +3991,11 @@ function applyAll() {
     // Embed Crash B. Zero-Stall SFX Code (704 B) into LULAO_STRDATA free slack @ +0xB40..+0xDFF!
     const crashSfxCode = assembleCrashSfxCode(gpMeta, lulaoLabels);
     crashSfxCode.copy(lulaoStrData, 0xB40);
-    return { extra: Buffer.concat([lulaoCode, lulaoStrData, thps1Block]), fastMenu: fastMenuCode, crashMus: crashMusCode };
+    return { extra: Buffer.concat([lulaoCode, lulaoStrData, thps1Block]), fastMenu: fastMenuCode, crashMus: crashMusCode, ext30: thps1Ext30 };
   });
 
   // 3. Patch SLUS_010.66 (exact same file size 864,256 B!)
-  console.log('\n=== Aplicando 33 Hooks Cirurgicos + Fix School II G6 + Motor THPS1 em SLUS_010.66 ===');
+  console.log('\n=== Aplicando 33 Hooks Cirurgicos + Fix School II G6 + Motor THPS1/30-Fases em SLUS_010.66 ===');
   const slus = fs.readFileSync(slusPath);
   const ramToOff = (ram) => (ram - SLUS_BASE) + SLUS_HDR;
 
@@ -4017,9 +4004,9 @@ function applyAll() {
   patchWord(slus, ramToOff(0x800D50F8), 0x74756843, 0x6B63694B,                   'Fix School II G6 "Kick" @ 0x800D50F8');
   patchWord(slus, ramToOff(0x800D50FC), 0x6F686E69, 0x70696C66,                   'Fix School II G6 "flip" @ 0x800D50FC');
 
-  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800, 0x800ED000, 0x800ED800]);
+  patchWord(slus, ramToOff(0x800E2674), 0x800E2678, ADDR.NewHeapStart,            'HeapStartPtr @ 0x800E2674', [0x800E3800, 0x800E5000, 0x800E5800, 0x800E6000, 0x800EB000, 0x800EC000, 0x800EC800, 0x800ED000, 0x800ED800, 0x800EE000, 0x800F2000]);
   patchWord(slus, ramToOff(0x800A294C), 0x3C04800E, 0x3C04800F,                   'InitHeap lui @ 0x800A294C');
-  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x2484E000,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800, 0x2484D000, 0x2484D800]);
+  patchWord(slus, ramToOff(0x800A2950), 0x24842674, 0x24841800,                   'InitHeap addiu @ 0x800A2950', [0x24843800, 0x24845000, 0x24845800, 0x24846000, 0x2484B000, 0x2484C000, 0x2484C800, 0x2484D000, 0x2484D800, 0x2484E000, 0x24842000]);
   patchWord(slus, ramToOff(0x80053690), 0x28620018, 0x28620017,                   'Reserve SPU Voice 23 @ 0x80053690');
   patchWord(slus, ramToOff(0x800527B8), jalWord(SYM.SFX_FindGlobal),      jalWord(ADDR.Tramp_BailSfx),        'Hook SFX_Play Bail Round-Robin @ 0x800527B8');
   patchWord(slus, ramToOff(0x8006CAD4), jalWord(SYM.Movies_Init),         jalWord(ADDR.Mod_BootInit),         'Hook Movies_Init @ 0x8006CAD4');
@@ -4079,10 +4066,10 @@ function applyAll() {
   patchWord(wad, playselOff + 0x4160, 0x0C0138C7,                        0x00000000,                                    'playsel.bin NOP Fade_Start(PlaySel->LevelSel) +0x4160');
   patchWord(wad, playselOff + 0x428C, 0x0C0146DC,                        jalWord(THPS1_ADDR.Entry_VramFullResetWrap),   'playsel.bin VramFullResetWrap (exit) +0x428C');
   patchWord(wad, playselOff + 0x45A8, 0x0C014606,                        jalWord(THPS1_ADDR.Entry_FastVramCoalesce),    'playsel.bin FastVramCoalesce (<0.5ms scroll) +0x45A8');
-  patchWord(wad, playselOff + 0x4C1C, 0x28420007,                        0x28420004,                                    'playsel.bin CSkaterCache evict threshold 7->4 +0x4C1C');
-  patchWord(wad, playselOff + 0x4C28, 0x24120007,                        0x24120003,                                    'playsel.bin CSkaterCache evict start idx 7->3 +0x4C28');
-  patchWord(wad, playselOff + 0x4C30, 0x27B10034,                        0x27B10024,                                    'playsel.bin CSkaterCache evict stack ptr 52->36 +0x4C30');
-  patchWord(wad, playselOff + 0x4D9C, 0x28820006,                        0x28820003,                                    'playsel.bin CSkaterCache prefetch window 6->3 +0x4D9C');
+  patchWord(wad, playselOff + 0x4C1C, 0x28420007,                        0x28420003,                                    'playsel.bin CSkaterCache evict threshold 7->3 +0x4C1C', [0x28420004]);
+  patchWord(wad, playselOff + 0x4C28, 0x24120007,                        0x24120002,                                    'playsel.bin CSkaterCache evict start idx 7->2 +0x4C28', [0x24120003]);
+  patchWord(wad, playselOff + 0x4C30, 0x27B10034,                        0x27B10020,                                    'playsel.bin CSkaterCache evict stack ptr 52->32 +0x4C30', [0x27B10024]);
+  patchWord(wad, playselOff + 0x4D9C, 0x28820006,                        0x28820002,                                    'playsel.bin CSkaterCache prefetch window 6->2 +0x4D9C', [0x28820003]);
 
   // 5. Apply Complete THPS1-in-THPS2 Interleaved 19-Level + Special Levels Engine Patches (SLUS_010.66 + levelsel.bin + levelsel.pre + options.bin + frontend overlays)
   applyThps1EnginePatches(slus, wad, hed, specialPromptStrs);

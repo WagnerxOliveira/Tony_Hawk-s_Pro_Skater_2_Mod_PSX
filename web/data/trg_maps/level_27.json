@@ -1,0 +1,999 @@
+{
+  "levelId": 27,
+  "levelName": "Hog Ride 51",
+  "trgName": "skh51_t.trg",
+  "container": "THPS1.WAD",
+  "offsetHex": "0x007BD000",
+  "isoLba": 323192,
+  "version": "2.0",
+  "sizeBytes": 7546,
+  "numNodes": 223,
+  "counts": {
+    "1": 29,
+    "4": 1,
+    "5": 21,
+    "6": 24,
+    "8": 8,
+    "10": 78,
+    "12": 30,
+    "13": 6,
+    "15": 1,
+    "255": 1,
+    "1000": 24
+  },
+  "autoexecMeshes": [
+    "Skate",
+    "SkH51_O",
+    "C_CR27A",
+    "C_CR27B",
+    "C_CR27C",
+    "C_CR27D"
+  ],
+  "bounds": {
+    "minX": -3400,
+    "maxX": 65284,
+    "minY": -10801,
+    "maxY": 12041,
+    "minZ": -1520,
+    "maxZ": 14800
+  },
+  "restarts": [
+    {
+      "node": 6,
+      "name": "Re_Start_Dist",
+      "x": 2549,
+      "y": -2082,
+      "z": -1452,
+      "trgOff": "0x04A8",
+      "wadOff": "0x007BD4A8",
+      "links": [
+        0,
+        34,
+        50
+      ]
+    },
+    {
+      "node": 106,
+      "name": "Re_2P",
+      "x": -1011,
+      "y": -1689,
+      "z": 1614,
+      "trgOff": "0x10AC",
+      "wadOff": "0x007BE0AC",
+      "links": [
+        0
+      ]
+    },
+    {
+      "node": 137,
+      "name": "Ho_SkB1_BigRoll",
+      "x": 2549,
+      "y": -2082,
+      "z": -1455,
+      "trgOff": "0x13DC",
+      "wadOff": "0x007BE3DC",
+      "links": [
+        0,
+        34,
+        50
+      ]
+    },
+    {
+      "node": 138,
+      "name": "Ho_SkB1_Dock",
+      "x": 2379,
+      "y": 476,
+      "z": 6629,
+      "trgOff": "0x1430",
+      "wadOff": "0x007BE430",
+      "links": [
+        34,
+        0,
+        43
+      ]
+    }
+  ],
+  "powerups": [
+    {
+      "node": 189,
+      "subtype": 33,
+      "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
+      "x": -935,
+      "y": -1086,
+      "z": 1200,
+      "trgOff": "0x1A94",
+      "wadOff": "0x007BEA94"
+    },
+    {
+      "node": 190,
+      "subtype": 33,
+      "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
+      "x": 0,
+      "y": 149,
+      "z": 11600,
+      "trgOff": "0x1AAC",
+      "wadOff": "0x007BEAAC"
+    },
+    {
+      "node": 191,
+      "subtype": 33,
+      "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
+      "x": -2200,
+      "y": 69,
+      "z": 11800,
+      "trgOff": "0x1AC4",
+      "wadOff": "0x007BEAC4"
+    },
+    {
+      "node": 192,
+      "subtype": 33,
+      "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
+      "x": 2200,
+      "y": 69,
+      "z": 11800,
+      "trgOff": "0x1ADC",
+      "wadOff": "0x007BEADC"
+    },
+    {
+      "node": 193,
+      "subtype": 33,
+      "label": "Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)",
+      "x": 0,
+      "y": 379,
+      "z": 14800,
+      "trgOff": "0x1AF4",
+      "wadOff": "0x007BEAF4"
+    },
+    {
+      "node": 194,
+      "subtype": 4,
+      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "x": -935,
+      "y": -1109,
+      "z": 1444,
+      "trgOff": "0x1B0C",
+      "wadOff": "0x007BEB0C"
+    },
+    {
+      "node": 195,
+      "subtype": 5,
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "x": 1800,
+      "y": 404,
+      "z": 6600,
+      "trgOff": "0x1B24",
+      "wadOff": "0x007BEB24"
+    },
+    {
+      "node": 196,
+      "subtype": 6,
+      "label": "Nota $50 (Manga Wumpa p/ Crash B.)",
+      "x": 0,
+      "y": 399,
+      "z": 9200,
+      "trgOff": "0x1B3C",
+      "wadOff": "0x007BEB3C"
+    },
+    {
+      "node": 197,
+      "subtype": 10,
+      "label": "Dinheiro $50 / Bônus",
+      "x": 0,
+      "y": 169,
+      "z": 11600,
+      "trgOff": "0x1B54",
+      "wadOff": "0x007BEB54"
+    },
+    {
+      "node": 198,
+      "subtype": 15,
+      "label": "Item de Objetivo Especial (Tipo 15)",
+      "x": 0,
+      "y": 49,
+      "z": 13600,
+      "trgOff": "0x1B6C",
+      "wadOff": "0x007BEB6C"
+    },
+    {
+      "node": 199,
+      "subtype": 16,
+      "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
+      "x": 0,
+      "y": -161,
+      "z": 12200,
+      "trgOff": "0x1B84",
+      "wadOff": "0x007BEB84"
+    },
+    {
+      "node": 200,
+      "subtype": 25,
+      "label": "Coletável Subtipo 25",
+      "x": -400,
+      "y": 584,
+      "z": 6500,
+      "trgOff": "0x1B9C",
+      "wadOff": "0x007BEB9C"
+    },
+    {
+      "node": 201,
+      "subtype": 25,
+      "label": "Coletável Subtipo 25",
+      "x": 0,
+      "y": 414,
+      "z": 8200,
+      "trgOff": "0x1BB4",
+      "wadOff": "0x007BEBB4"
+    },
+    {
+      "node": 202,
+      "subtype": 25,
+      "label": "Coletável Subtipo 25",
+      "x": -1400,
+      "y": 414,
+      "z": 9800,
+      "trgOff": "0x1BCC",
+      "wadOff": "0x007BEBCC"
+    },
+    {
+      "node": 203,
+      "subtype": 25,
+      "label": "Coletável Subtipo 25",
+      "x": 1400,
+      "y": 414,
+      "z": 9800,
+      "trgOff": "0x1BE4",
+      "wadOff": "0x007BEBE4"
+    },
+    {
+      "node": 204,
+      "subtype": 26,
+      "label": "Coletável Subtipo 26",
+      "x": -2400,
+      "y": 59,
+      "z": 11800,
+      "trgOff": "0x1BFC",
+      "wadOff": "0x007BEBFC"
+    },
+    {
+      "node": 205,
+      "subtype": 26,
+      "label": "Coletável Subtipo 26",
+      "x": 2400,
+      "y": 59,
+      "z": 11800,
+      "trgOff": "0x1C14",
+      "wadOff": "0x007BEC14"
+    },
+    {
+      "node": 206,
+      "subtype": 26,
+      "label": "Coletável Subtipo 26",
+      "x": 0,
+      "y": 399,
+      "z": 14400,
+      "trgOff": "0x1C2C",
+      "wadOff": "0x007BEC2C"
+    },
+    {
+      "node": 207,
+      "subtype": 24,
+      "label": "Coletável Subtipo 24",
+      "x": 0,
+      "y": -151,
+      "z": 10600,
+      "trgOff": "0x1C44",
+      "wadOff": "0x007BEC44"
+    },
+    {
+      "node": 208,
+      "subtype": 24,
+      "label": "Coletável Subtipo 24",
+      "x": 0,
+      "y": -151,
+      "z": 13400,
+      "trgOff": "0x1C5C",
+      "wadOff": "0x007BEC5C"
+    },
+    {
+      "node": 209,
+      "subtype": 24,
+      "label": "Coletável Subtipo 24",
+      "x": 2549,
+      "y": -2168,
+      "z": -1452,
+      "trgOff": "0x1C74",
+      "wadOff": "0x007BEC74"
+    }
+  ],
+  "baddies": [
+    {
+      "node": 26,
+      "subtype": 402,
+      "x": 65284,
+      "y": -6329,
+      "z": 680,
+      "trgOff": "0x0660",
+      "wadOff": "0x007BD660"
+    },
+    {
+      "node": 27,
+      "subtype": 402,
+      "x": 65284,
+      "y": -6329,
+      "z": 680,
+      "trgOff": "0x06B0",
+      "wadOff": "0x007BD6B0"
+    },
+    {
+      "node": 28,
+      "subtype": 402,
+      "x": 65284,
+      "y": -4198,
+      "z": 680,
+      "trgOff": "0x0700",
+      "wadOff": "0x007BD700"
+    },
+    {
+      "node": 29,
+      "subtype": 402,
+      "x": 65284,
+      "y": -4198,
+      "z": 680,
+      "trgOff": "0x0750",
+      "wadOff": "0x007BD750"
+    },
+    {
+      "node": 31,
+      "subtype": 402,
+      "x": -1141,
+      "y": -2368,
+      "z": 1874,
+      "trgOff": "0x07A8",
+      "wadOff": "0x007BD7A8"
+    },
+    {
+      "node": 34,
+      "subtype": 203,
+      "x": -1003,
+      "y": -1009,
+      "z": 1486,
+      "trgOff": "0x0818",
+      "wadOff": "0x007BD818"
+    },
+    {
+      "node": 38,
+      "subtype": 402,
+      "x": 65284,
+      "y": 10893,
+      "z": 680,
+      "trgOff": "0x08EC",
+      "wadOff": "0x007BD8EC"
+    },
+    {
+      "node": 39,
+      "subtype": 402,
+      "x": 65284,
+      "y": 10893,
+      "z": 680,
+      "trgOff": "0x093C",
+      "wadOff": "0x007BD93C"
+    },
+    {
+      "node": 41,
+      "subtype": 402,
+      "x": 65284,
+      "y": 12041,
+      "z": 680,
+      "trgOff": "0x09A4",
+      "wadOff": "0x007BD9A4"
+    },
+    {
+      "node": 42,
+      "subtype": 402,
+      "x": 65284,
+      "y": 12041,
+      "z": 680,
+      "trgOff": "0x09F4",
+      "wadOff": "0x007BD9F4"
+    },
+    {
+      "node": 45,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10644,
+      "z": 680,
+      "trgOff": "0x0A70",
+      "wadOff": "0x007BDA70"
+    },
+    {
+      "node": 47,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10644,
+      "z": 680,
+      "trgOff": "0x0AD4",
+      "wadOff": "0x007BDAD4"
+    },
+    {
+      "node": 49,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10244,
+      "z": 680,
+      "trgOff": "0x0B3C",
+      "wadOff": "0x007BDB3C"
+    },
+    {
+      "node": 51,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10244,
+      "z": 680,
+      "trgOff": "0x0BA0",
+      "wadOff": "0x007BDBA0"
+    },
+    {
+      "node": 54,
+      "subtype": 402,
+      "x": 65284,
+      "y": 5629,
+      "z": 680,
+      "trgOff": "0x0C1C",
+      "wadOff": "0x007BDC1C"
+    },
+    {
+      "node": 55,
+      "subtype": 402,
+      "x": 65284,
+      "y": 5629,
+      "z": 680,
+      "trgOff": "0x0C6C",
+      "wadOff": "0x007BDC6C"
+    },
+    {
+      "node": 57,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10801,
+      "z": 680,
+      "trgOff": "0x0CD4",
+      "wadOff": "0x007BDCD4"
+    },
+    {
+      "node": 58,
+      "subtype": 402,
+      "x": 65284,
+      "y": -10801,
+      "z": 680,
+      "trgOff": "0x0D24",
+      "wadOff": "0x007BDD24"
+    },
+    {
+      "node": 151,
+      "subtype": 203,
+      "x": -935,
+      "y": -1651,
+      "z": 2014,
+      "trgOff": "0x15B8",
+      "wadOff": "0x007BE5B8"
+    },
+    {
+      "node": 164,
+      "subtype": 213,
+      "x": 65284,
+      "y": -2400,
+      "z": 509,
+      "trgOff": "0x175C",
+      "wadOff": "0x007BE75C"
+    },
+    {
+      "node": 169,
+      "subtype": 214,
+      "x": 65284,
+      "y": -2200,
+      "z": 509,
+      "trgOff": "0x17F0",
+      "wadOff": "0x007BE7F0"
+    },
+    {
+      "node": 174,
+      "subtype": 215,
+      "x": 65284,
+      "y": -2200,
+      "z": 679,
+      "trgOff": "0x1884",
+      "wadOff": "0x007BE884"
+    },
+    {
+      "node": 179,
+      "subtype": 216,
+      "x": 65284,
+      "y": -1800,
+      "z": 509,
+      "trgOff": "0x1918",
+      "wadOff": "0x007BE918"
+    },
+    {
+      "node": 184,
+      "subtype": 402,
+      "x": 0,
+      "y": 617,
+      "z": 6400,
+      "trgOff": "0x19AC",
+      "wadOff": "0x007BE9AC"
+    },
+    {
+      "node": 185,
+      "subtype": 402,
+      "x": 1600,
+      "y": 447,
+      "z": 8800,
+      "trgOff": "0x19DC",
+      "wadOff": "0x007BE9DC"
+    },
+    {
+      "node": 186,
+      "subtype": 402,
+      "x": -1600,
+      "y": 447,
+      "z": 10800,
+      "trgOff": "0x1A0C",
+      "wadOff": "0x007BEA0C"
+    },
+    {
+      "node": 187,
+      "subtype": 402,
+      "x": 1800,
+      "y": 447,
+      "z": 13200,
+      "trgOff": "0x1A3C",
+      "wadOff": "0x007BEA3C"
+    },
+    {
+      "node": 188,
+      "subtype": 402,
+      "x": -1800,
+      "y": 447,
+      "z": 14200,
+      "trgOff": "0x1A6C",
+      "wadOff": "0x007BEA6C"
+    }
+  ],
+  "railsCount": 78,
+  "railSegments": [
+    [
+      2040,
+      -887,
+      713,
+      -887,
+      3,
+      4
+    ],
+    [
+      713,
+      -887,
+      679,
+      -853,
+      4,
+      5
+    ],
+    [
+      680,
+      -910,
+      -679,
+      -910,
+      13,
+      14
+    ],
+    [
+      -679,
+      -910,
+      -2039,
+      -910,
+      14,
+      93
+    ],
+    [
+      -2040,
+      910,
+      -3400,
+      910,
+      15,
+      101
+    ],
+    [
+      -1190,
+      910,
+      -2040,
+      910,
+      16,
+      15
+    ],
+    [
+      679,
+      910,
+      -680,
+      910,
+      17,
+      98
+    ],
+    [
+      2039,
+      910,
+      679,
+      910,
+      18,
+      17
+    ],
+    [
+      -1054,
+      1598,
+      -1088,
+      1564,
+      61,
+      105
+    ],
+    [
+      -815,
+      1596,
+      -1054,
+      1598,
+      62,
+      61
+    ],
+    [
+      -680,
+      1503,
+      -1189,
+      1503,
+      63,
+      64
+    ],
+    [
+      -1223,
+      1486,
+      -2040,
+      1486,
+      65,
+      66
+    ],
+    [
+      -2040,
+      1486,
+      -3399,
+      1486,
+      66,
+      102
+    ],
+    [
+      2039,
+      1486,
+      679,
+      1486,
+      67,
+      68
+    ],
+    [
+      679,
+      1486,
+      -646,
+      1486,
+      68,
+      99
+    ],
+    [
+      -679,
+      -1486,
+      -2039,
+      -1486,
+      69,
+      94
+    ],
+    [
+      680,
+      -1486,
+      -679,
+      -1486,
+      70,
+      69
+    ],
+    [
+      713,
+      -1486,
+      679,
+      -1520,
+      72,
+      71
+    ],
+    [
+      2005,
+      -1486,
+      713,
+      -1486,
+      73,
+      72
+    ],
+    [
+      2039,
+      -1520,
+      2005,
+      -1486,
+      74,
+      73
+    ],
+    [
+      3059,
+      -1486,
+      2040,
+      -1486,
+      89,
+      90
+    ],
+    [
+      -2039,
+      -910,
+      -3399,
+      -910,
+      93,
+      92
+    ],
+    [
+      -2039,
+      -1486,
+      -3399,
+      -1486,
+      94,
+      91
+    ],
+    [
+      3059,
+      1486,
+      2074,
+      1486,
+      95,
+      96
+    ],
+    [
+      2074,
+      1486,
+      2039,
+      1520,
+      96,
+      97
+    ],
+    [
+      -646,
+      1486,
+      -680,
+      1520,
+      99,
+      100
+    ],
+    [
+      -1190,
+      1520,
+      -1223,
+      1486,
+      103,
+      65
+    ],
+    [
+      -781,
+      1562,
+      -815,
+      1596,
+      104,
+      62
+    ],
+    [
+      -1748,
+      1746,
+      -2612,
+      1797,
+      114,
+      115
+    ],
+    [
+      -1748,
+      1923,
+      -2612,
+      1872,
+      117,
+      116
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      118,
+      119
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      120,
+      118
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      121,
+      122
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      122,
+      123
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      124,
+      125
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      125,
+      126
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      127,
+      128
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      128,
+      129
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      130,
+      131
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      131,
+      132
+    ],
+    [
+      -826,
+      -1427,
+      -986,
+      -1427,
+      133,
+      134
+    ],
+    [
+      -986,
+      -1427,
+      -1020,
+      -1393,
+      134,
+      135
+    ],
+    [
+      3059,
+      3909,
+      1700,
+      3909,
+      153,
+      154
+    ],
+    [
+      1700,
+      3909,
+      1699,
+      7989,
+      154,
+      155
+    ],
+    [
+      1699,
+      7989,
+      3059,
+      7990,
+      155,
+      156
+    ],
+    [
+      3059,
+      7990,
+      3059,
+      3909,
+      156,
+      153
+    ],
+    [
+      -2650,
+      9800,
+      -2650,
+      11800,
+      210,
+      211
+    ],
+    [
+      -2650,
+      11800,
+      -2650,
+      13800,
+      211,
+      212
+    ],
+    [
+      2650,
+      9800,
+      2650,
+      11800,
+      213,
+      214
+    ],
+    [
+      2650,
+      11800,
+      2650,
+      13800,
+      214,
+      215
+    ],
+    [
+      -1000,
+      11600,
+      0,
+      11600,
+      216,
+      217
+    ],
+    [
+      0,
+      11600,
+      1000,
+      11600,
+      217,
+      218
+    ],
+    [
+      0,
+      9800,
+      0,
+      11800,
+      219,
+      220
+    ],
+    [
+      0,
+      11800,
+      0,
+      13800,
+      220,
+      221
+    ]
+  ],
+  "triggersCount": 24,
+  "camerasCount": 5
+}

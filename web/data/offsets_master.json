@@ -93,20 +93,20 @@
     },
     {
       "start": "0x800E2674",
-      "end": "0x800EDFFF",
-      "sizeKb": 46.4,
-      "slusOff": "SLUS Tail + VOICES.DAT Set. 0..22",
+      "end": "0x800F17FF",
+      "sizeKb": 60.4,
+      "slusOff": "SLUS Tail + VOICES.DAT Set. 0..29",
       "color": "#ef4444",
-      "name": "ARENA RESIDENTE MOD v2.0 (23 Setores!)",
-      "desc": "MODCODE, VOICETBL (53 vozes), Hook_BailSfx, LULAO_CODE/STRDATA, CRASH_SFX_CODE, g_ExtLevelTable[22], THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE e Setor 22 CRASH_MUS3."
+      "name": "ARENA RESIDENTE MOD v2.0 (30 Setores!)",
+      "desc": "MODCODE, VOICETBL (53 vozes), Hook_BailSfx, LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps1Hed[160], SPEC_HOOKS (NPCs andando + Vilões G4), THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, CRASH_MUS3 e g_ExtLevelTable[30] @ 0x800EE000."
     },
     {
-      "start": "0x800EE000",
+      "start": "0x800F1800",
       "end": "0x801FFEFF",
-      "sizeKb": 1096,
+      "sizeKb": 1082,
       "slusOff": "Heap Dinâmico (NewHeapStart)",
       "color": "#22c55e",
-      "name": "Heap Dinâmico Livre (1.096 KB)",
+      "name": "Heap Dinâmico Livre (1.082 KB)",
       "desc": "Alocação dinâmica de overlays .BIN, fases .PSX, triggers .TRG, caches de voz e ring buffers de vídeo/CD."
     }
   ],
@@ -115,7 +115,7 @@
       "ram": "0x800E2674",
       "size": "4 B",
       "sector": "SLUS inline",
-      "name": "HeapStartPtr = 0x800EE000",
+      "name": "HeapStartPtr = 0x800F1800",
       "desc": "Nova base da Heap dinâmica do THPS2 (também ajustada em InitHeap @ 0x800A294C/50)."
     },
     {
@@ -123,14 +123,14 @@
       "size": "384 B",
       "sector": "SLUS .bss tail",
       "name": "Mod_BootInit + Trampolins + Estado",
-      "desc": "Carrega os 23 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC."
+      "desc": "Carrega os 30 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC."
     },
     {
       "ram": "0x800E2800..0x800E2FFF",
       "size": "2.048 B",
       "sector": "Setor 0",
       "name": "MODCODE + Entry_SecretGemSpawn",
-      "desc": "BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80) & Entry_SecretGemCollect (0x800E2FB4)."
+      "desc": "BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80 → 0x800E84B8) & Entry_SecretGemCollect (0x800E2FB4)."
     },
     {
       "ram": "0x800E3000..0x800E37FF",
@@ -154,25 +154,25 @@
       "desc": "93 pares de ponteiros/strings satíricas do Lulão + CRASH_SFX_CODE @ 0x800E5B40 (704 B, pitch individual GOOL 0x0299..0x045A)."
     },
     {
-      "ram": "0x800E6000..0x800E7FF8",
-      "size": "8.184 B",
+      "ram": "0x800E6000..0x800E7FFF",
+      "size": "8.192 B",
       "sector": "Setores 7..10",
-      "name": "g_ExtLevelTable[22]",
-      "desc": "Tabela viva expandida para 22 fases × 0x174 B (0..10 THPS2, 11..19 THPS1, 20 Tomb Time Egito, 21 Flaming Passion Arábia)."
+      "name": "SpecialCareer[10][21] + Thps1Hed[160] + Tabelas 30 Fases",
+      "desc": "Progresso carreira das 10 Fases Especiais, índice THPS1.WAD/in-place (145 ativos), ExtLight/Shadow/Sky, DisplayOrder[30], LevelBmpSec[30], SpecialSecretHash[10], SpecialLevelMusic[10] e g_LevelSelSlotOwner (Pool Modulo-13)."
     },
     {
       "ram": "0x800E8000..0x800E9FFF",
       "size": "8.192 B",
       "sector": "Setores 11..14",
-      "name": "Tabelas THPS1 + Gaps + TurboBurst + ExtCareer",
-      "desc": "g_ExtLightTable[22], g_ExtShadowTable[22], g_ExtSkyTable, g_Thps1GapList (32 gaps @ 0x800E8898), TurboBurstBase, g_Thps1Strings, g_ExtCareer[20]."
+      "name": "GapList[72] + SpecialNpcModelTable[10][8] + SPEC_HOOKS + ExtCareer",
+      "desc": "64 Gaps ao vivo (24 THPS1 + 40 Especiais), 40 ponteiros de personagens andando, SPEC_HOOKS (0x800E84A0: SpecialCarDispatch, SpecialCarCollision, SpecialKnockDownG4, SpecialSecretGemSpawn), TurboBurst e ExtCareer[20]."
     },
     {
       "ram": "0x800EA000..0x800EB7FF",
       "size": "6.144 B",
       "sector": "Setores 15..17",
       "name": "THPS1_CODE + CRASH_FK (GTE)",
-      "desc": "Motor MIPS 22 fases, Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1 + CrashMusOnCdBusy)."
+      "desc": "Motor MIPS 30 fases, Pool Modulo-13 LevelSel (+331 KB livres!), Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1 + CrashMusOnCdBusy)."
     },
     {
       "ram": "0x800EB800..0x800ECFFF",
@@ -193,20 +193,27 @@
       "size": "2.048 B",
       "sector": "Setor 22",
       "name": "CRASH_MUS3 (LevelSel 3 Camadas + 28 Músicas CD-XA)",
-      "desc": "Controla navegação THPS2 / ▲ THPS1 / ▼ ESPECIAIS + exclusividade SPU/CD-XA (silencia shell.vab #157) + loop 27→0 e sorteio anti-repetição das 28 faixas de CRASHMUS.XA."
+      "desc": "Controla navegação THPS2 (0..10) / ▲ THPS1 (11..19) / ▼ ESPECIAIS (20..29) + troca automática da trilha temática em CRASHMUS.XA para cada uma das 10 Fases Especiais."
+    },
+    {
+      "ram": "0x800EE000..0x800F17FF",
+      "size": "14.336 B",
+      "sector": "Setores 23..29",
+      "name": "g_ExtLevelTable[30] + StringPool Spill4",
+      "desc": "Tabela viva completa de 30 fases × 0x174 B = 11.160 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 em paridade 1:1!) + 3.176 B de strings estendidas."
     }
   ],
   "mipsHooks": [
     {
       "ram": "0x800A2950",
       "target": "SLUS_010.66",
-      "patch": "InitHeap → 0x800EE000",
-      "desc": "Empurra base da heap para acomodar os 23 setores residentes."
+      "patch": "InitHeap → 0x800F1800",
+      "desc": "Empurra base da heap para acomodar os 30 setores residentes."
     },
     {
       "ram": "0x800E2674",
       "target": "SLUS_010.66",
-      "patch": "HeapStartPtr = 0x800EE000",
+      "patch": "HeapStartPtr = 0x800F1800",
       "desc": "Base dinâmica do alocador Neversoft."
     },
     {
@@ -219,7 +226,25 @@
       "ram": "0x8006CAD4",
       "target": "SLUS_010.66",
       "patch": "jal 0x800E2680 (Mod_BootInit)",
-      "desc": "Executa Movies_Init(), carrega 23 setores de VOICES.DAT e chama FlushCache()."
+      "desc": "Executa Movies_Init(), carrega 30 setores de VOICES.DAT e chama FlushCache()."
+    },
+    {
+      "ram": "0x800619FC",
+      "target": "SLUS_010.66",
+      "patch": "j 0x800E84A0 (SpecialCarDispatch)",
+      "desc": "Spawna os 40 personagens 3D fiéis do Crash 3 (c_cr20a..c_cr29d.psx) andando pelas 10 Fases Especiais."
+    },
+    {
+      "ram": "0x800620AC",
+      "target": "SLUS_010.66",
+      "patch": "j 0x800E84A8 (SpecialCarCollision)",
+      "desc": "Interação amigável zero-bail com personagens andando do Crash 3 (SFX Wumpa boop com cooldown 45f)."
+    },
+    {
+      "ram": "0x800442E0",
+      "target": "SLUS_010.66",
+      "patch": "j 0x800E84B0 (SpecialKnockDownG4)",
+      "desc": "Colisão de skate com Vilões do Mal 3D (shatter=5): contabiliza Objetivo G4 (1/5..5/5) + SFX Smash + voo limpo sem bail."
     },
     {
       "ram": "0x8003CFB0 / CFE8 / D024",
@@ -296,8 +321,8 @@
     {
       "ram": "levelsel.bin / equipsel.bin / options.bin",
       "target": "CD.WAD overlays",
-      "patch": "Relocação 22 fases + 21 skatistas",
-      "desc": "Menu em 3 camadas, 8 shapes Crash B. e carregamento FastMap/Zero-Copy."
+      "patch": "Relocação 30 fases + 21 skatistas",
+      "desc": "Menu em 3 camadas (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3), Pool Modulo-13 (+331 KB!) e 8 shapes Crash B."
     }
   ],
   "restoredOpcodes": [
@@ -548,8 +573,8 @@
   ],
   "iso": {
     "totalFiles": 51,
-    "totalSectors": 350293,
-    "totalBytes": 823889136,
+    "totalSectors": 354464,
+    "totalBytes": 833699328,
     "files": [
       {
         "path": "SYSTEM.CNF",
@@ -938,22 +963,22 @@
       {
         "path": "VOICES.DAT",
         "lba": 317893,
-        "size": 2723840,
-        "sectors": 1330,
+        "size": 2738176,
+        "sectors": 1337,
         "isXaForm2": false,
         "xaAttr": "0x0D55"
       },
       {
         "path": "THPS1.WAD",
-        "lba": 319223,
-        "size": 2637824,
-        "sectors": 1288,
+        "lba": 319230,
+        "size": 11165696,
+        "sectors": 5452,
         "isXaForm2": false,
         "xaAttr": "0x0D55"
       },
       {
         "path": "CRASHMUS.XA",
-        "lba": 320511,
+        "lba": 324682,
         "size": 60686336,
         "sectors": 29632,
         "isXaForm2": true,
@@ -19400,17 +19425,17 @@
     }
   ],
   "thps1Wad": {
-    "isoLba": 319223,
-    "totalFiles": 20,
-    "totalBytes": 2637824,
-    "totalSectors": 1288,
+    "isoLba": 319230,
+    "totalFiles": 116,
+    "totalBytes": 11165696,
+    "totalSectors": 5452,
     "entries": [
       {
         "idx": 0,
         "name": "skvans_t.psx",
         "hashHex": "0x6835f66b",
         "relOffsetHex": "0x00000000",
-        "isoLba": 319223,
+        "isoLba": 319230,
         "size": 16304,
         "sectors": 8
       },
@@ -19419,7 +19444,7 @@
         "name": "t1comp0.bmp",
         "hashHex": "0x2421f6b7",
         "relOffsetHex": "0x00004000",
-        "isoLba": 319231,
+        "isoLba": 319238,
         "size": 123960,
         "sectors": 61
       },
@@ -19428,7 +19453,7 @@
         "name": "t1comp1.bmp",
         "hashHex": "0x679dcf3a",
         "relOffsetHex": "0x00022800",
-        "isoLba": 319292,
+        "isoLba": 319299,
         "size": 123960,
         "sectors": 61
       },
@@ -19437,7 +19462,7 @@
         "name": "t1comp2.bmp",
         "hashHex": "0x1b7f5645",
         "relOffsetHex": "0x00041000",
-        "isoLba": 319353,
+        "isoLba": 319360,
         "size": 123960,
         "sectors": 61
       },
@@ -19446,7 +19471,7 @@
         "name": "c_cabl1.psx",
         "hashHex": "0x85651a4d",
         "relOffsetHex": "0x0005F800",
-        "isoLba": 319414,
+        "isoLba": 319421,
         "size": 21004,
         "sectors": 11
       },
@@ -19455,8 +19480,8 @@
         "name": "skegyp_t.trg",
         "hashHex": "0xe0c0961f",
         "relOffsetHex": "0x00065000",
-        "isoLba": 319425,
-        "size": 24820,
+        "isoLba": 319432,
+        "size": 25832,
         "sectors": 13
       },
       {
@@ -19464,7 +19489,7 @@
         "name": "skegyp_l.psx",
         "hashHex": "0x47ac578a",
         "relOffsetHex": "0x0006B800",
-        "isoLba": 319438,
+        "isoLba": 319445,
         "size": 316604,
         "sectors": 155
       },
@@ -19473,16 +19498,16 @@
         "name": "skegyp_o.psx",
         "hashHex": "0x3b4ecef5",
         "relOffsetHex": "0x000B9000",
-        "isoLba": 319593,
-        "size": 133232,
-        "sectors": 66
+        "isoLba": 319600,
+        "size": 162768,
+        "sectors": 80
       },
       {
         "idx": 8,
         "name": "skegyp.psx",
         "hashHex": "0x333d0c49",
-        "relOffsetHex": "0x000DA000",
-        "isoLba": 319659,
+        "relOffsetHex": "0x000E1000",
+        "isoLba": 319680,
         "size": 312364,
         "sectors": 153
       },
@@ -19490,98 +19515,962 @@
         "idx": 9,
         "name": "skegyp_2.psx",
         "hashHex": "0xb02f9c74",
-        "relOffsetHex": "0x00126800",
-        "isoLba": 319812,
+        "relOffsetHex": "0x0012D800",
+        "isoLba": 319833,
         "size": 276568,
         "sectors": 136
       },
       {
         "idx": 10,
-        "name": "skflm_t.trg",
-        "hashHex": "0xced85f98",
-        "relOffsetHex": "0x0016A800",
-        "isoLba": 319948,
-        "size": 28736,
-        "sectors": 15
+        "name": "c_cr20a.psx",
+        "hashHex": "0x0a5f801a",
+        "relOffsetHex": "0x00171800",
+        "isoLba": 319969,
+        "size": 13496,
+        "sectors": 7
       },
       {
         "idx": 11,
-        "name": "skflm_l.psx",
-        "hashHex": "0x69b49e0d",
-        "relOffsetHex": "0x00172000",
-        "isoLba": 319963,
-        "size": 341176,
-        "sectors": 167
+        "name": "c_cr20b.psx",
+        "hashHex": "0x76bd1965",
+        "relOffsetHex": "0x00175000",
+        "isoLba": 319976,
+        "size": 13688,
+        "sectors": 7
       },
       {
         "idx": 12,
-        "name": "skflm_o.psx",
-        "hashHex": "0x15560772",
-        "relOffsetHex": "0x001C5800",
-        "isoLba": 320130,
-        "size": 10264,
+        "name": "c_cr20c.psx",
+        "hashHex": "0x350120e8",
+        "relOffsetHex": "0x00178800",
+        "isoLba": 319983,
+        "size": 10780,
         "sectors": 6
       },
       {
         "idx": 13,
+        "name": "c_cr20d.psx",
+        "hashHex": "0x50ccafb2",
+        "relOffsetHex": "0x0017B800",
+        "isoLba": 319989,
+        "size": 12152,
+        "sectors": 6
+      },
+      {
+        "idx": 14,
+        "name": "skflm_t.trg",
+        "hashHex": "0xced85f98",
+        "relOffsetHex": "0x0017E800",
+        "isoLba": 319995,
+        "size": 29708,
+        "sectors": 15
+      },
+      {
+        "idx": 15,
+        "name": "skflm_l.psx",
+        "hashHex": "0x69b49e0d",
+        "relOffsetHex": "0x00186000",
+        "isoLba": 320010,
+        "size": 341176,
+        "sectors": 167
+      },
+      {
+        "idx": 16,
+        "name": "skflm_o.psx",
+        "hashHex": "0x15560772",
+        "relOffsetHex": "0x001D9800",
+        "isoLba": 320177,
+        "size": 43156,
+        "sectors": 22
+      },
+      {
+        "idx": 17,
         "name": "skflm.psx",
         "hashHex": "0x2ab4ba81",
-        "relOffsetHex": "0x001C8800",
-        "isoLba": 320136,
+        "relOffsetHex": "0x001E4800",
+        "isoLba": 320199,
         "size": 393228,
         "sectors": 193
       },
       {
-        "idx": 14,
+        "idx": 18,
         "name": "skflm_2.psx",
         "hashHex": "0x9e3755f3",
-        "relOffsetHex": "0x00229000",
-        "isoLba": 320329,
+        "relOffsetHex": "0x00245000",
+        "isoLba": 320392,
         "size": 180444,
         "sectors": 89
       },
       {
-        "idx": 15,
+        "idx": 19,
+        "name": "c_cr21a.psx",
+        "hashHex": "0xeb07481c",
+        "relOffsetHex": "0x00271800",
+        "isoLba": 320481,
+        "size": 13688,
+        "sectors": 7
+      },
+      {
+        "idx": 20,
+        "name": "c_cr21b.psx",
+        "hashHex": "0x97e5d163",
+        "relOffsetHex": "0x00275000",
+        "isoLba": 320488,
+        "size": 13296,
+        "sectors": 7
+      },
+      {
+        "idx": 21,
+        "name": "c_cr21c.psx",
+        "hashHex": "0xd459e8ee",
+        "relOffsetHex": "0x00278800",
+        "isoLba": 320495,
+        "size": 13024,
+        "sectors": 7
+      },
+      {
+        "idx": 22,
+        "name": "c_cr21d.psx",
+        "hashHex": "0xb19467b4",
+        "relOffsetHex": "0x0027C000",
+        "isoLba": 320502,
+        "size": 13592,
+        "sectors": 7
+      },
+      {
+        "idx": 23,
+        "name": "t1rend11.bmp",
+        "hashHex": "0x04d88350",
+        "relOffsetHex": "0x0027F800",
+        "isoLba": 320509,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 24,
+        "name": "t1levl11.bmp",
+        "hashHex": "0xc8ae54c7",
+        "relOffsetHex": "0x00282000",
+        "isoLba": 320514,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 25,
+        "name": "sktod_t.trg",
+        "hashHex": "0xfb362b9e",
+        "relOffsetHex": "0x00285000",
+        "isoLba": 320520,
+        "size": 23862,
+        "sectors": 12
+      },
+      {
+        "idx": 26,
+        "name": "sktod_l.psx",
+        "hashHex": "0x5c5aea0b",
+        "relOffsetHex": "0x0028B000",
+        "isoLba": 320532,
+        "size": 314992,
+        "sectors": 154
+      },
+      {
+        "idx": 27,
+        "name": "sktod_o.psx",
+        "hashHex": "0x20b87374",
+        "relOffsetHex": "0x002D8000",
+        "isoLba": 320686,
+        "size": 42012,
+        "sectors": 21
+      },
+      {
+        "idx": 28,
+        "name": "c_cr22a.psx",
+        "hashHex": "0xd7302afb",
+        "relOffsetHex": "0x002E2800",
+        "isoLba": 320707,
+        "size": 13688,
+        "sectors": 7
+      },
+      {
+        "idx": 29,
+        "name": "c_cr22b.psx",
+        "hashHex": "0xabd2b384",
+        "relOffsetHex": "0x002E6000",
+        "isoLba": 320714,
+        "size": 13752,
+        "sectors": 7
+      },
+      {
+        "idx": 30,
+        "name": "c_cr22c.psx",
+        "hashHex": "0xe86e8a09",
+        "relOffsetHex": "0x002E9800",
+        "isoLba": 320721,
+        "size": 12592,
+        "sectors": 7
+      },
+      {
+        "idx": 31,
+        "name": "c_cr22d.psx",
+        "hashHex": "0x8da30553",
+        "relOffsetHex": "0x002ED000",
+        "isoLba": 320728,
+        "size": 13504,
+        "sectors": 7
+      },
+      {
+        "idx": 32,
+        "name": "sktod.psx",
+        "hashHex": "0x3832e8bb",
+        "relOffsetHex": "0x002F0800",
+        "isoLba": 320735,
+        "size": 298124,
+        "sectors": 146
+      },
+      {
+        "idx": 33,
+        "name": "sktod_2.psx",
+        "hashHex": "0xabd921f5",
+        "relOffsetHex": "0x00339800",
+        "isoLba": 320881,
+        "size": 221576,
+        "sectors": 109
+      },
+      {
+        "idx": 34,
+        "name": "t1rend12.bmp",
+        "hashHex": "0x783a1a2f",
+        "relOffsetHex": "0x00370000",
+        "isoLba": 320990,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 35,
+        "name": "t1levl12.bmp",
+        "hashHex": "0xb44ccdb8",
+        "relOffsetHex": "0x00372800",
+        "isoLba": 320995,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 36,
+        "name": "skbon_t.trg",
+        "hashHex": "0x3eabb2ed",
+        "relOffsetHex": "0x00375800",
+        "isoLba": 321001,
+        "size": 30648,
+        "sectors": 15
+      },
+      {
+        "idx": 37,
+        "name": "skbon_l.psx",
+        "hashHex": "0x99c77378",
+        "relOffsetHex": "0x0037D000",
+        "isoLba": 321016,
+        "size": 345016,
+        "sectors": 169
+      },
+      {
+        "idx": 38,
+        "name": "skbon_o.psx",
+        "hashHex": "0xe525ea07",
+        "relOffsetHex": "0x003D1800",
+        "isoLba": 321185,
+        "size": 37864,
+        "sectors": 19
+      },
+      {
+        "idx": 39,
+        "name": "c_cr23a.psx",
+        "hashHex": "0x3668e2fd",
+        "relOffsetHex": "0x003DB000",
+        "isoLba": 321204,
+        "size": 12456,
+        "sectors": 7
+      },
+      {
+        "idx": 40,
+        "name": "c_cr23b.psx",
+        "hashHex": "0x4a8a7b82",
+        "relOffsetHex": "0x003DE800",
+        "isoLba": 321211,
+        "size": 13592,
+        "sectors": 7
+      },
+      {
+        "idx": 41,
+        "name": "c_cr23c.psx",
+        "hashHex": "0x0936420f",
+        "relOffsetHex": "0x003E2000",
+        "isoLba": 321218,
+        "size": 12000,
+        "sectors": 6
+      },
+      {
+        "idx": 42,
+        "name": "c_cr23d.psx",
+        "hashHex": "0x6cfbcd55",
+        "relOffsetHex": "0x003E5000",
+        "isoLba": 321224,
+        "size": 12704,
+        "sectors": 7
+      },
+      {
+        "idx": 43,
+        "name": "skbon.psx",
+        "hashHex": "0xfe12b078",
+        "relOffsetHex": "0x003E8800",
+        "isoLba": 321231,
+        "size": 406052,
+        "sectors": 199
+      },
+      {
+        "idx": 44,
+        "name": "skbon_2.psx",
+        "hashHex": "0x6e44b886",
+        "relOffsetHex": "0x0044C000",
+        "isoLba": 321430,
+        "size": 272776,
+        "sectors": 134
+      },
+      {
+        "idx": 45,
+        "name": "t1rend13.bmp",
+        "hashHex": "0x3b8623a2",
+        "relOffsetHex": "0x0048F000",
+        "isoLba": 321564,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 46,
+        "name": "t1levl13.bmp",
+        "hashHex": "0xf7f0f435",
+        "relOffsetHex": "0x00491800",
+        "isoLba": 321569,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 47,
+        "name": "skori_t.trg",
+        "hashHex": "0xc2a79edc",
+        "relOffsetHex": "0x00494800",
+        "isoLba": 321575,
+        "size": 32880,
+        "sectors": 17
+      },
+      {
+        "idx": 48,
+        "name": "skori_l.psx",
+        "hashHex": "0x65cb5f49",
+        "relOffsetHex": "0x0049D000",
+        "isoLba": 321592,
+        "size": 333164,
+        "sectors": 163
+      },
+      {
+        "idx": 49,
+        "name": "skori_o.psx",
+        "hashHex": "0x1929c636",
+        "relOffsetHex": "0x004EE800",
+        "isoLba": 321755,
+        "size": 74424,
+        "sectors": 37
+      },
+      {
+        "idx": 50,
+        "name": "c_cr24a.psx",
+        "hashHex": "0xf8fa5deb",
+        "relOffsetHex": "0x00501000",
+        "isoLba": 321792,
+        "size": 12904,
+        "sectors": 7
+      },
+      {
+        "idx": 51,
+        "name": "c_cr24b.psx",
+        "hashHex": "0x8418c494",
+        "relOffsetHex": "0x00504800",
+        "isoLba": 321799,
+        "size": 11844,
+        "sectors": 6
+      },
+      {
+        "idx": 52,
+        "name": "c_cr24c.psx",
+        "hashHex": "0xc7a4fd19",
+        "relOffsetHex": "0x00507800",
+        "isoLba": 321805,
+        "size": 13568,
+        "sectors": 7
+      },
+      {
+        "idx": 53,
+        "name": "c_cr24d.psx",
+        "hashHex": "0xa2697243",
+        "relOffsetHex": "0x0050B000",
+        "isoLba": 321812,
+        "size": 13624,
+        "sectors": 7
+      },
+      {
+        "idx": 54,
+        "name": "skori.psx",
+        "hashHex": "0x3fcb0545",
+        "relOffsetHex": "0x0050E800",
+        "isoLba": 321819,
+        "size": 402564,
+        "sectors": 197
+      },
+      {
+        "idx": 55,
+        "name": "skori_2.psx",
+        "hashHex": "0x924894b7",
+        "relOffsetHex": "0x00571000",
+        "isoLba": 322016,
+        "size": 248716,
+        "sectors": 122
+      },
+      {
+        "idx": 56,
+        "name": "t1rend14.bmp",
+        "hashHex": "0x5e4bacf8",
+        "relOffsetHex": "0x005AE000",
+        "isoLba": 322138,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 57,
+        "name": "t1levl14.bmp",
+        "hashHex": "0x923d7b6f",
+        "relOffsetHex": "0x005B0800",
+        "isoLba": 322143,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 58,
+        "name": "skfut_t.trg",
+        "hashHex": "0x5edf5d5e",
+        "relOffsetHex": "0x005B3800",
+        "isoLba": 322149,
+        "size": 29648,
+        "sectors": 15
+      },
+      {
+        "idx": 59,
+        "name": "skfut_l.psx",
+        "hashHex": "0xf9b39ccb",
+        "relOffsetHex": "0x005BB000",
+        "isoLba": 322164,
+        "size": 305348,
+        "sectors": 150
+      },
+      {
+        "idx": 60,
+        "name": "skfut_o.psx",
+        "hashHex": "0x855105b4",
+        "relOffsetHex": "0x00606000",
+        "isoLba": 322314,
+        "size": 49584,
+        "sectors": 25
+      },
+      {
+        "idx": 61,
+        "name": "c_cr25a.psx",
+        "hashHex": "0x19a295ed",
+        "relOffsetHex": "0x00612800",
+        "isoLba": 322339,
+        "size": 13528,
+        "sectors": 7
+      },
+      {
+        "idx": 62,
+        "name": "c_cr25b.psx",
+        "hashHex": "0x65400c92",
+        "relOffsetHex": "0x00616000",
+        "isoLba": 322346,
+        "size": 13520,
+        "sectors": 7
+      },
+      {
+        "idx": 63,
+        "name": "c_cr25c.psx",
+        "hashHex": "0x26fc351f",
+        "relOffsetHex": "0x00619800",
+        "isoLba": 322353,
+        "size": 12220,
+        "sectors": 6
+      },
+      {
+        "idx": 64,
+        "name": "c_cr25d.psx",
+        "hashHex": "0x4331ba45",
+        "relOffsetHex": "0x0061C800",
+        "isoLba": 322359,
+        "size": 11000,
+        "sectors": 6
+      },
+      {
+        "idx": 65,
+        "name": "skfut.psx",
+        "hashHex": "0x1c8d9735",
+        "relOffsetHex": "0x0061F800",
+        "isoLba": 322365,
+        "size": 421484,
+        "sectors": 206
+      },
+      {
+        "idx": 66,
+        "name": "skfut_2.psx",
+        "hashHex": "0x0e305735",
+        "relOffsetHex": "0x00686800",
+        "isoLba": 322571,
+        "size": 250996,
+        "sectors": 123
+      },
+      {
+        "idx": 67,
+        "name": "t1rend15.bmp",
+        "hashHex": "0x1df79575",
+        "relOffsetHex": "0x006C4000",
+        "isoLba": 322694,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 68,
+        "name": "t1levl15.bmp",
+        "hashHex": "0xd18142e2",
+        "relOffsetHex": "0x006C6800",
+        "isoLba": 322699,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 69,
+        "name": "skatl_t.trg",
+        "hashHex": "0x589783ab",
+        "relOffsetHex": "0x006C9800",
+        "isoLba": 322705,
+        "size": 25782,
+        "sectors": 13
+      },
+      {
+        "idx": 70,
+        "name": "skatl_l.psx",
+        "hashHex": "0xfffb423e",
+        "relOffsetHex": "0x006D0000",
+        "isoLba": 322718,
+        "size": 350520,
+        "sectors": 172
+      },
+      {
+        "idx": 71,
+        "name": "skatl_o.psx",
+        "hashHex": "0x8319db41",
+        "relOffsetHex": "0x00726000",
+        "isoLba": 322890,
+        "size": 33896,
+        "sectors": 17
+      },
+      {
+        "idx": 72,
+        "name": "c_cr26a.psx",
+        "hashHex": "0x2595f70a",
+        "relOffsetHex": "0x0072E800",
+        "isoLba": 322907,
+        "size": 12664,
+        "sectors": 7
+      },
+      {
+        "idx": 73,
+        "name": "c_cr26b.psx",
+        "hashHex": "0x59776e75",
+        "relOffsetHex": "0x00732000",
+        "isoLba": 322914,
+        "size": 9324,
+        "sectors": 5
+      },
+      {
+        "idx": 74,
+        "name": "c_cr26c.psx",
+        "hashHex": "0x1acb57f8",
+        "relOffsetHex": "0x00734800",
+        "isoLba": 322919,
+        "size": 9688,
+        "sectors": 5
+      },
+      {
+        "idx": 75,
+        "name": "c_cr26d.psx",
+        "hashHex": "0x7f06d8a2",
+        "relOffsetHex": "0x00737000",
+        "isoLba": 322924,
+        "size": 8908,
+        "sectors": 5
+      },
+      {
+        "idx": 76,
+        "name": "skatl.psx",
+        "hashHex": "0x1ea65eef",
+        "relOffsetHex": "0x00739800",
+        "isoLba": 322929,
+        "size": 309064,
+        "sectors": 151
+      },
+      {
+        "idx": 77,
+        "name": "skatl_2.psx",
+        "hashHex": "0x087889c0",
+        "relOffsetHex": "0x00785000",
+        "isoLba": 323080,
+        "size": 205180,
+        "sectors": 101
+      },
+      {
+        "idx": 78,
+        "name": "t1rend16.bmp",
+        "hashHex": "0x61150c0a",
+        "relOffsetHex": "0x007B7800",
+        "isoLba": 323181,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 79,
+        "name": "t1levl16.bmp",
+        "hashHex": "0xad63db9d",
+        "relOffsetHex": "0x007BA000",
+        "isoLba": 323186,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 80,
+        "name": "skh51_t.trg",
+        "hashHex": "0xdececd9c",
+        "relOffsetHex": "0x007BD000",
+        "isoLba": 323192,
+        "size": 7546,
+        "sectors": 4
+      },
+      {
+        "idx": 81,
+        "name": "skh51_l.psx",
+        "hashHex": "0x79a20c09",
+        "relOffsetHex": "0x007BF000",
+        "isoLba": 323196,
+        "size": 240836,
+        "sectors": 118
+      },
+      {
+        "idx": 82,
+        "name": "skh51_o.psx",
+        "hashHex": "0x05409576",
+        "relOffsetHex": "0x007FA000",
+        "isoLba": 323314,
+        "size": 82772,
+        "sectors": 41
+      },
+      {
+        "idx": 83,
+        "name": "c_cr27a.psx",
+        "hashHex": "0xc4cd3f0c",
+        "relOffsetHex": "0x0080E800",
+        "isoLba": 323355,
+        "size": 13084,
+        "sectors": 7
+      },
+      {
+        "idx": 84,
+        "name": "c_cr27b.psx",
+        "hashHex": "0xb82fa673",
+        "relOffsetHex": "0x00812000",
+        "isoLba": 323362,
+        "size": 12796,
+        "sectors": 7
+      },
+      {
+        "idx": 85,
+        "name": "c_cr27c.psx",
+        "hashHex": "0xfb939ffe",
+        "relOffsetHex": "0x00815800",
+        "isoLba": 323369,
+        "size": 13496,
+        "sectors": 7
+      },
+      {
+        "idx": 86,
+        "name": "c_cr27d.psx",
+        "hashHex": "0x9e5e10a4",
+        "relOffsetHex": "0x00819000",
+        "isoLba": 323376,
+        "size": 12224,
+        "sectors": 6
+      },
+      {
+        "idx": 87,
+        "name": "skh51.psx",
+        "hashHex": "0x14539db3",
+        "relOffsetHex": "0x0081C000",
+        "isoLba": 323382,
+        "size": 195692,
+        "sectors": 96
+      },
+      {
+        "idx": 88,
+        "name": "skh51_2.psx",
+        "hashHex": "0x8e21c7f7",
+        "relOffsetHex": "0x0084C000",
+        "isoLba": 323478,
+        "size": 153632,
+        "sectors": 76
+      },
+      {
+        "idx": 89,
+        "name": "t1rend17.bmp",
+        "hashHex": "0x22a93587",
+        "relOffsetHex": "0x00872000",
+        "isoLba": 323554,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 90,
+        "name": "t1levl17.bmp",
+        "hashHex": "0xeedfe210",
+        "relOffsetHex": "0x00874800",
+        "isoLba": 323559,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 91,
+        "name": "skcol_t.trg",
+        "hashHex": "0x298b6ccb",
+        "relOffsetHex": "0x00877800",
+        "isoLba": 323565,
+        "size": 42282,
+        "sectors": 21
+      },
+      {
+        "idx": 92,
+        "name": "skcol_l.psx",
+        "hashHex": "0x8ee7ad5e",
+        "relOffsetHex": "0x00882000",
+        "isoLba": 323586,
+        "size": 330576,
+        "sectors": 162
+      },
+      {
+        "idx": 93,
+        "name": "skcol_o.psx",
+        "hashHex": "0xf2053421",
+        "relOffsetHex": "0x008D3000",
+        "isoLba": 323748,
+        "size": 50700,
+        "sectors": 25
+      },
+      {
+        "idx": 94,
+        "name": "c_cr28a.psx",
+        "hashHex": "0x172c7b8a",
+        "relOffsetHex": "0x008DF800",
+        "isoLba": 323773,
+        "size": 13244,
+        "sectors": 7
+      },
+      {
+        "idx": 95,
+        "name": "c_cr28b.psx",
+        "hashHex": "0x6bcee2f5",
+        "relOffsetHex": "0x008E3000",
+        "isoLba": 323780,
+        "size": 13624,
+        "sectors": 7
+      },
+      {
+        "idx": 96,
+        "name": "c_cr28c.psx",
+        "hashHex": "0x2872db78",
+        "relOffsetHex": "0x008E6800",
+        "isoLba": 323787,
+        "size": 13688,
+        "sectors": 7
+      },
+      {
+        "idx": 97,
+        "name": "c_cr28d.psx",
+        "hashHex": "0x4dbf5422",
+        "relOffsetHex": "0x008EA000",
+        "isoLba": 323794,
+        "size": 13576,
+        "sectors": 7
+      },
+      {
+        "idx": 98,
+        "name": "skcol.psx",
+        "hashHex": "0x40b4ba4d",
+        "relOffsetHex": "0x008ED800",
+        "isoLba": 323801,
+        "size": 352544,
+        "sectors": 173
+      },
+      {
+        "idx": 99,
+        "name": "skcol_2.psx",
+        "hashHex": "0x796466a0",
+        "relOffsetHex": "0x00944000",
+        "isoLba": 323974,
+        "size": 182508,
+        "sectors": 90
+      },
+      {
+        "idx": 100,
+        "name": "t1rend18.bmp",
+        "hashHex": "0x63c81bbc",
+        "relOffsetHex": "0x00971000",
+        "isoLba": 324064,
+        "size": 9526,
+        "sectors": 5
+      },
+      {
+        "idx": 101,
+        "name": "t1levl18.bmp",
+        "hashHex": "0xafbecc2b",
+        "relOffsetHex": "0x00973800",
+        "isoLba": 324069,
+        "size": 12102,
+        "sectors": 6
+      },
+      {
+        "idx": 102,
+        "name": "skctx_t.trg",
+        "hashHex": "0x43c0d29b",
+        "relOffsetHex": "0x00976800",
+        "isoLba": 324075,
+        "size": 40750,
+        "sectors": 20
+      },
+      {
+        "idx": 103,
+        "name": "skctx_l.psx",
+        "hashHex": "0xe4ac130e",
+        "relOffsetHex": "0x00980800",
+        "isoLba": 324095,
+        "size": 339072,
+        "sectors": 166
+      },
+      {
+        "idx": 104,
+        "name": "skctx_o.psx",
+        "hashHex": "0x984e8a71",
+        "relOffsetHex": "0x009D3800",
+        "isoLba": 324261,
+        "size": 30616,
+        "sectors": 15
+      },
+      {
+        "idx": 105,
+        "name": "c_cr29a.psx",
+        "hashHex": "0xf674b38c",
+        "relOffsetHex": "0x009DB000",
+        "isoLba": 324276,
+        "size": 13720,
+        "sectors": 7
+      },
+      {
+        "idx": 106,
+        "name": "c_cr29b.psx",
+        "hashHex": "0x8a962af3",
+        "relOffsetHex": "0x009DE800",
+        "isoLba": 324283,
+        "size": 13464,
+        "sectors": 7
+      },
+      {
+        "idx": 107,
+        "name": "c_cr29c.psx",
+        "hashHex": "0xc92a137e",
+        "relOffsetHex": "0x009E2000",
+        "isoLba": 324290,
+        "size": 13744,
+        "sectors": 7
+      },
+      {
+        "idx": 108,
+        "name": "c_cr29d.psx",
+        "hashHex": "0xace79c24",
+        "relOffsetHex": "0x009E5800",
+        "isoLba": 324297,
+        "size": 11048,
+        "sectors": 6
+      },
+      {
+        "idx": 109,
+        "name": "skctx.psx",
+        "hashHex": "0xd5ddb3d1",
+        "relOffsetHex": "0x009E8800",
+        "isoLba": 324303,
+        "size": 394208,
+        "sectors": 193
+      },
+      {
+        "idx": 110,
+        "name": "skctx_2.psx",
+        "hashHex": "0x132fd8f0",
+        "relOffsetHex": "0x00A49000",
+        "isoLba": 324496,
+        "size": 190084,
+        "sectors": 93
+      },
+      {
+        "idx": 111,
         "name": "cr_down.psx",
         "hashHex": "0x00863604",
-        "relOffsetHex": "0x00255800",
-        "isoLba": 320418,
+        "relOffsetHex": "0x00A77800",
+        "isoLba": 324589,
         "size": 18792,
         "sectors": 10
       },
       {
-        "idx": 16,
+        "idx": 112,
         "name": "cr_jam.psx",
         "hashHex": "0x89cdb8f3",
-        "relOffsetHex": "0x0025A800",
-        "isoLba": 320428,
+        "relOffsetHex": "0x00A7C800",
+        "isoLba": 324599,
         "size": 45916,
         "sectors": 23
       },
       {
-        "idx": 17,
+        "idx": 113,
         "name": "cr_mall.psx",
         "hashHex": "0x24a822fd",
-        "relOffsetHex": "0x00266000",
-        "isoLba": 320451,
+        "relOffsetHex": "0x00A88000",
+        "isoLba": 324622,
         "size": 36072,
         "sectors": 18
       },
       {
-        "idx": 18,
+        "idx": 114,
         "name": "crash_L.psx",
         "hashHex": "0x5b4b3564",
-        "relOffsetHex": "0x0026F000",
-        "isoLba": 320469,
+        "relOffsetHex": "0x00A91000",
+        "isoLba": 324640,
         "size": 42468,
         "sectors": 21
       },
       {
-        "idx": 19,
+        "idx": 115,
         "name": "crashb_L.psx",
         "hashHex": "0xa4e62ac1",
-        "relOffsetHex": "0x00279800",
-        "isoLba": 320490,
+        "relOffsetHex": "0x00A9B800",
+        "isoLba": 324661,
         "size": 42468,
         "sectors": 21
       }

@@ -42,10 +42,10 @@ for (const c of chars.characters) {
 if (badChars === 0) ok('Todos os 21 skatistas possuem nome, rosto, 10 stats e offsets validos');
 else fail(`${badChars} skatistas com campos invalidos`);
 
-// 3. Levels (22/22) + TRG maps
+// 3. Levels (30/30) + TRG maps
 const lvls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'levels.json'), 'utf8'));
-if (lvls.totalLevels === 22 && lvls.levels.length === 22) ok('22/22 fases (11 THPS2 + 9 THPS1 + 2 Especiais Crash 3) presentes');
-else fail(`Esperado 22 fases, obtido ${lvls.totalLevels}`);
+if (lvls.totalLevels === 30 && lvls.levels.length === 30) ok('30/30 fases (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3) presentes');
+else fail(`Esperado 30 fases, obtido ${lvls.totalLevels}`);
 
 let missingTrg = 0;
 for (const l of lvls.levels) {
@@ -55,7 +55,7 @@ for (const l of lvls.levels) {
   const tm = JSON.parse(fs.readFileSync(tp, 'utf8'));
   if (!tm.numNodes || tm.numNodes <= 0) missingTrg++;
 }
-if (missingTrg === 0) ok('22/22 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
+if (missingTrg === 0) ok('30/30 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
 else fail(`${missingTrg} fases sem mapa .TRG valido`);
 
 // 4. Offsets Master: 1,531 CD.HED + 51 ISO + nsHash check
@@ -119,12 +119,13 @@ if (badRuntime === 0) ok('Runtime PS1 WASM (Nostalgist + PCSX-ReARMed) e OpenBIO
 else fail(`${badRuntime} arquivos de runtime WASM/OpenBIOS ausentes ou incompletos`);
 
 const chdPath = path.join(BUILD_DIR, 'THPS2_MOD.chd');
+const expectedFrames = String(offM.iso.totalSectors);
 if (fs.existsSync(chdPath) && fs.statSync(chdPath).size > 100_000_000) {
   const vr = spawnSync(CHDMAN, ['info', '-i', chdPath], { encoding: 'utf8' });
-  if (vr.status === 0 && vr.stdout.includes('350293')) {
-    ok(`build/THPS2_MOD.chd valido (${(fs.statSync(chdPath).size / 1048576).toFixed(1)} MiB, 350.293 frames MODE2_RAW)`);
+  if (vr.status === 0 && vr.stdout.includes(expectedFrames)) {
+    ok(`build/THPS2_MOD.chd valido (${(fs.statSync(chdPath).size / 1048576).toFixed(1)} MiB, ${Number(expectedFrames).toLocaleString('pt-BR')} frames MODE2_RAW)`);
   } else {
-    fail(`chdman info falhou ou frame count divergente em THPS2_MOD.chd`);
+    fail(`chdman info falhou ou frame count divergente em THPS2_MOD.chd (esperado ${expectedFrames})`);
   }
 } else {
   fail('build/THPS2_MOD.chd ausente');

@@ -99,6 +99,7 @@ const scriptsToSync = [
   'mod_egypt_level.js',
   'extract_flaming_passion.js',
   'mod_flaming_passion_level.js',
+  'build_crash3_special_levels.js',
   'mod_skater_bios.js',
   'mod_bail_screams.js',
   'mod_hangar_walls.js',
@@ -132,6 +133,18 @@ for (const f of scriptsToSync) {
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, path.join(repoScriptsDir, f));
     console.log(`  [sync] Scripts/${f}`);
+  }
+}
+// Sync tools/lib/*.js (modular level compiler libraries e.g. crash3_level_kit.js)
+const libToolsSrc = path.join(rootDir, 'tools', 'lib');
+const libToolsDst = path.join(repoScriptsDir, 'lib');
+if (fs.existsSync(libToolsSrc)) {
+  fs.mkdirSync(libToolsDst, { recursive: true });
+  for (const f of fs.readdirSync(libToolsSrc)) {
+    if (f.endsWith('.js')) {
+      fs.copyFileSync(path.join(libToolsSrc, f), path.join(libToolsDst, f));
+      console.log(`  [sync] Scripts/lib/${f}`);
+    }
   }
 }
 // Sync tools/web_portal/*.js open-source extractors
@@ -384,6 +397,12 @@ for (const f of scriptsToSync) {
   const p = path.join(repoScriptsDir, f);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(toolkitPkgDir, 'Scripts', f));
 }
+if (fs.existsSync(libToolsDst)) {
+  fs.mkdirSync(path.join(toolkitPkgDir, 'Scripts', 'lib'), { recursive: true });
+  for (const f of fs.readdirSync(libToolsDst)) {
+    if (f.endsWith('.js')) fs.copyFileSync(path.join(libToolsDst, f), path.join(toolkitPkgDir, 'Scripts', 'lib', f));
+  }
+}
 if (fs.existsSync(toolkitZip)) fs.unlinkSync(toolkitZip);
 run('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${toolkitPkgDir}\\*' -DestinationPath '${toolkitZip}' -Force`]);
 fs.rmSync(toolkitPkgDir, { recursive: true, force: true });
@@ -402,17 +421,18 @@ const notes = [
   '4. Abra **`THPS2_MOD.cue`** no **DuckStation**, **PCSX-Redux** ou **RetroArch** e jogue!',
   '',
   '### ✨ Destaques do Mod',
-  '- **🎵🗂️ MENU `LevelSel` EM 3 CAMADAS (`THPS2` Padrão • `▲ THPS1` • `▼ FASES ESPECIAIS`) & 28 MÚSICAS DO *CRASH BANDICOOT 3* EM CD-XA REAL (`CRASHMUS.XA`):** o Menu de Seleção de Fases abre **sempre primeiro nas fases do THPS2 (`0..9/10`, legenda `CIMA: THPS1 - BAIXO: ESPECIAIS`)**; apertar **`▲ CIMA`** mostra **todas as 9 fases do THPS1 organizadas (`11..19`, *Warehouse* livre por `$0`)**; e apertar **`▼ BAIXO`** entra nas **Fases Especiais (*Tomb Time* Egito `ID 20` ↔ *Flaming Passion* Arábia `ID 21`)**, **silenciando instantaneamente a música de menu do THPS2 (`shell.vab` SFX `#157` + `COMPILED.XA`, preservando 100% dos cliques de UI!)** para tocar **exclusivamente todas as 28 músicas VAB/SEQ do *Crash Bandicoot 3: Warped*** (`CRASHMUS.XA`, 51º arquivo @ `LBA 320.511`, `29.632` set. / `66,47 MB`, 16 canais `18.900 Hz` Estéreo `-14,0 LUFS`, ~42m36s) **em loop infinito ao terminar a 28ª faixa (`27 → 0`)**, **sorteando automaticamente uma nova música aleatória (anti-repetição)** a cada ida `▲ → ▼` e retomando suavemente a música do THPS2 ao voltar para `THPS2` (`▲`) ou `PlaySel` (`△`, sem blip ao entrar em fase com `X`)! Provado ao vivo no DuckStation (`10/10` Exclusividade SPU/CD-XA + `13/13 PASS` + `12/12` Regressão + `4` capturas GPU)!',
-  '- **🔥🕌 2 FASES ESPECIAIS DO *CRASH BANDICOOT 3* (`▼ FASES ESPECIAIS` → `←/→`) — *Tomb Time v4* (`Egito`, `ID 20`) & *Flaming Passion v2* (`Arábia`, `ID 21`):**',
-  '  - **🔥 *Flaming Passion v2* (`Arabia - Crash 3`, `ID 21`):** estrutura óssea 100% preservada da ***School II*** com otimizador *lossless* em 3 estágios (`skflm.psx` `384,0 KB`, `PrimBuf = 68,3 KB/quadro`, `3/3` animações `TAG 0x06` preservadas), céu noturno estrelado puro 360°, Relíquia Dourada 3D real (`Rel1G`), **2 Portais Árabes nos jardins da *Secret Tape*** levando ao **Reino Árabe Gigante `12.000 × 16.000`** (Arco 360° passável, Spine, Hubbas, Piscina Oásis Turquesa `3.000 × 4.000`, Twin Half-Pipes, Cidadela → Linha Aérea de Tapete Mágico `4.200 u`, QP Leste + 3 Minaretes e 13 props 3D reais do Crash 3) — provado ao vivo (`11/11 PASS`, Menu de Pause 100% nítido, `Heap = 18,0 KB / 26,7 KB`, 60 FPS)!',
-  '  - **🏺 *Tomb Time v4* (`Egito - Crash 3`, `ID 20`, 1P + 2P):** *Hangar* intacto em paleta viva 60-30-10 (`skegyp_l.psx`) + **Parede Falsa (`SF_DECO`) → Tumba Secreta `12.000 × 12.000`** com 15 correções forenses, curvas côncavas reais (`1 - sin a`), 2 Piscinas Vazias, 2 Grand Half-Pipes, Spine, Arco 360° passável, Hubbas, **Gema Verde Secreta (`Ge10G`, SFX `#02 GSh2A`)** e estátuas Crash 3 encostadas nos muros (`18/18 PASS`, `Heap = 52,3 KB`, 60 FPS)!',
+  '- **🌍🦊 10 FASES ESPECIAIS DO *CRASH BANDICOOT 3: WARPED* (`▼ FASES ESPECIAIS`, `IDs 20..29` — Paridade 1:1 com as 10 Fases Normais do THPS2, Total de `30` Slots!) + `40` Personagens 3D Andando + Vilões do Mal Coletáveis por Colisão de Skate:**',
+  '  - **10 Mundos Icônicos Jogáveis (`IDs 20..29`, desbloqueados em `$0`, cada um com trilha temática própria em `CRASHMUS.XA`, Sky Dome panorâmico, paleta 60-30-10 `TPAG` Crash 3, 10 objetivos completos, `C-R-A-S-H`, 4 Gaps nomeados = `40` Gaps Especiais e 1 Gema/Relíquia Colorida 3D secreta):** `20` **Tomb Time** (Egito), `21` **Flaming Passion** (Arábia), `22` **Toad Village** (Medieval), `23` **Bone Yard** (Pré-História), `24` **Orient Express** (Muralha da China), `25` **Future Frenzy** (Futuro), `26` **Under Pressure** (Atlântida), `27` **Hog Ride 51** (Área 51 + Expansão Desértica com Half-Pipes côncavos, UFO Spine e trilho trator aéreo), `28` **Colosseum Chaos** (Coliseu dos Chefes: Tiny Tiger, Dingodile e N. Tropy) e `29` **Cortex Warp Finale** (Time Twister & Fortaleza Dr. Neo Cortex).',
+  '  - **`40` Personagens Icônicos do Crash 3 Andando em Tempo Real (`c_cr20a..c_cr29d.psx`, `4` por fase):** compilados diretamente dos `.OBJ`/`.PNG` reais do Crash 3 com ciclo de caminhada `Tag 0x2a` de 16 frames (`0` pixels opacos `0x0000`, `0` flags inválidas `0x18C3`), patrulhando rotas fechadas via `Entry_SpecialCarDispatch` (`0x800619FC`) e interação amigável zero-bail (`Entry_SpecialCarCollision` @ `0x800620AC`).',
+  '  - **Vilões do Mal Coletáveis por Colisão de Skate (`G4` + `G5`):** `5` vilões 3D físicos derrubáveis diretamente de skate (`Type 1 sub=402`, `shatter=5` → `Entry_SpecialKnockDownG4` @ `0x800442E0` contabiliza objetivo `1/5..5/5` + dispara SFX Crash 3 + arremessa o vilão sem derrubar o Crash!) + `5` vilões 3D giratórios coletáveis (`Type 5 sub=33`) + Gema/Relíquia Colorida 3D secreta (`Entry_SpecialSecretGemSpawn` @ `0x800E84B8`).',
+  '- **🎵🗂️ MENU `LevelSel` EM 3 CAMADAS (`THPS2` Padrão `0..10` • `▲ THPS1` `11..19` • `▼ FASES ESPECIAIS` `20..29`) & Pool Compartilhado Modulo-13 (`+331 KB` Heap/VRAM livres!):** abre sempre nas fases do THPS2; **`▲ CIMA`** mostra as 9 fases do THPS1; **`▼ BAIXO`** navega entre todas as **10 Fases Especiais do Crash 3**, tocando automaticamente a **faixa temática correspondente de `CRASHMUS.XA` (`28` músicas em 16 canais CD-XA Stereo 18,9 kHz)** e mantendo **`265 KB` livres em `Heap[1]`** durante toda a navegação!',
   '- **🦊✨ *Crash B. v3* (Novo `Slot 20` — 21º Skatista Sem Excluir Ninguém, 100% Fiel a `crash_personagem.webm`!):** geometria **`Cr10V[0]` 100% intocada em escala `1:1:1`**, shading nativo PS1 **`521 POLY_G3` + `53 POLY_GT3` via `RGBs` lossless**, textura **`128×64` `Cr10T` lossless (`79` recortes `0x0000`)**, **motor GTE de Cinemática Direta `CRASH_FK @ 0x800EB500` (`0 B` de Heap!)** mantendo proporções `1:1:1` e tênis colados no grip, Style A Clássico & Style B Motoqueiro Warped (`42.468 B` cada), retrato `s2face20.bmp`, Bio PT-BR, **12 vozes do Crash 3 no `PlaySel`**, **moveset Bob Burnquist + `Casper to 360 Flip`**, **8 shapes exclusivos Crash 3**, **coletáveis 3D exclusivos** (`$50` Manga Wumpa, `$100` Cristal, `$250` Diamante, `C-R-A-S-H`, TNT/NITRO, Aku Aku/Uka Uka 256c) e **12 `.VAG` nativos (`CRASH_SFXBANK`, pitch SPU exato `0x0299..0x045A`)**!',
   '- **⚡🚀 *Turbo Menu Engine v2* + ZERO Tela Preta Momentânea (`12/12 PASS` em 1× CD Real!):** `0` frames pretos (`Fade_Stop ClearScreen NOP @ 0x8004E33C`), **vozes 100% assíncronas 60 Hz (`ASYNC_VOICE @ 0x800ED430`, `maxFrameGap = 2f`, 0 travamento nos 4 skatistas com voz!)**, fix $O(N^3)$ de VRAM (`FastVramCoalesce < 0,5 ms`), preload ocioso no `CarSel` (`CarSel → PlaySel` `4,07 s → 2,05 s`, overlay `0,10 s` / `12,2×`!), preload no submenu + **handoff zero-copy `PreMgr_MountBuf`** (`PlaySel → LevelSel` `3,41 s → 1,48 s`, overlay `0,18 s` / `10,2×`!), carregador *on-demand* `Helper_EnsureLevelBmps` (`0 CdReads` em revisitas) e **`GoalList (X) → Gameplay` em `0,00 s` (`0f` instantâneo!)**!',
-  '- **🏛️ Todas as 9 Fases de *Tony Hawk\'s Pro Skater 1* (`SLUS-00860`) Organizadas na Camada `▲ THPS1` + 21 Fases Jogáveis + Custom Park (`22` Slots!):** *Warehouse* (`$0`), *School*, *Mall*, *Skate Park Chicago*, *Downtown*, *Downhill Jam*, *Burnside*, *Streets SF* e *Roswell* com **80 objetivos estendidos**, **6 objetos 3D satíricos THPS1**, **32 Gaps ao vivo**, **3 telas oficiais de competição (`t1comp0/1/2.bmp`)**, **2.387+ trilhos**, **68 moedas → `$100` Cash**, **vídeos preview inferiores 100% restaurados** e **333 remapes SFX/Shatter `.TRG`**!',
+  '- **🏛️ Todas as 9 Fases de *Tony Hawk\'s Pro Skater 1* (`SLUS-00860`) Organizadas na Camada `▲ THPS1` + 29 Fases Jogáveis + Custom Park (`30` Slots!):** *Warehouse* (`$0`), *School*, *Mall*, *Skate Park Chicago*, *Downtown*, *Downhill Jam*, *Burnside*, *Streets SF* e *Roswell* com **160 objetivos estendidos (`60` THPS1 + `100` Crash 3)**, **6 objetos 3D satíricos THPS1**, **64 Gaps ao vivo (`24` THPS1 + `40` Crash 3)**, **3 telas oficiais de competição (`t1comp0/1/2.bmp`)**, **2.387+ trilhos**, **68 moedas → `$100` Cash**, **vídeos preview inferiores 100% restaurados** e **333 remapes SFX/Shatter `.TRG`**!',
   '- **Vídeos Aleatórios no Boot (Activision + Neversoft + Intro):** 3 vídeos customizados distintos sorteados a cada boot (Setor 60 do Memory Card + timers HW PS1) respeitando a duração exata original.',
   '- **53 Vozes Assíncronas 60 Hz na Seleção de Skatistas (`14` Lulão + `14` Bolsonaro + `13` Silvio Santos + `12` Crash B.) + 9 Gritos de Queda + Biografias PT-BR Nativas (`á, ã, ç, é, ê, í, ó`).**',
   '- **7 Skatistas Completamente Personalizados em Style A & B (28 `.PSX` + 7 retratos):** **Silvio Santos** (terno + microfone 3D geométrico / camisa havaiana), **Lulao** (terno + faixa / presidiário + barriguinha 3D + 93 strings + `T-A-X-A-S` + Haddad/Dilma/Bolsonaro no carrinho/51/Pitú 3D + falas zero-stall), **Bolsonaro** (terno + faixa / listrado 171 + pescoço anatômico fino), **Wagner Oliver** (moletom Ciência da Computação / Policja), **Francis Paulo** (Uber/99 / kimono Bleach), **Valter Pacheco** (chambray social / San Michel) e **Natan Oliver** (Lacta / terno preto).',
-  '- **Auditoria Forense 10/10 PASS (0 erros, 0 avisos):** **350.293 setores (`785,7 MB`, 51 arquivos)** preservando **48/48 LBAs Redump** + `VOICES.DAT` (`23` set. residentes, `NewHeapStart = 0x800EE000`) + `THPS1.WAD` + `CRASHMUS.XA` (`29.632` set. `16ch`) + perfil `SLUS-01066.ini` incluso.',
+  '- **Auditoria Forense 10/10 PASS (0 erros, 0 avisos):** **354.464 setores (`795,1 MB`, 51 arquivos)** preservando **48/48 LBAs Redump** + `VOICES.DAT` (`30` set. residentes, `NewHeapStart = 0x800F1800`) + `THPS1.WAD` (`5.452` set., `116` ativos) + `CRASHMUS.XA` (`29.632` set. `16ch`) + perfil `SLUS-01066.ini` incluso.',
   '',
   '### 🔐 Verificação de Integridade (Checksums)',
   '| Arquivo | Tamanho | Hash |',

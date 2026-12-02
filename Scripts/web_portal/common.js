@@ -83,7 +83,7 @@ function createRamReader(slusBuf, voicesBuf) {
     if (addr >= 0x80010000 && addr < 0x80010000 + slusBuf.length - 0x800) {
       return { buf: slusBuf, off: ramToOff(addr) };
     }
-    if (voicesBuf && addr >= 0x800E2800 && addr < 0x800EE000) {
+    if (voicesBuf && addr >= 0x800E2800 && addr < 0x800F1800) {
       return { buf: voicesBuf, off: addr - 0x800E2800 };
     }
     return null;
