@@ -1336,10 +1336,10 @@ try {
       if (slusCarDisp !== expCarDisp || slusCarCol !== expCarCol || slusKdG4 !== expKdG4) {
         fail('SPECIAL30', `SLUS Special Gameplay Hooks divergentes: disp=0x${slusCarDisp.toString(16)} col=0x${slusCarCol.toString(16)} kd=0x${slusKdG4.toString(16)}`); egErr++;
       }
-      // Verify 3-Tier MIPS g_PrimEnd Headroom Guard Hooks (0x80039F9C / 0x8003A3DC / 0x8003AB54 / 0x8003AB5C)!
+      // Verify 3-Tier MIPS g_PrimEnd Headroom Guard Hooks (0x80039F9C / 0x8003A0E8 / 0x8003AB54 / 0x8003AB5C)!
       for (const [ramAddr, tgtAddr, lbl] of [
         [0x80039F9C, T1A.Entry_PrimGuardWorld,  'PrimGuardWorld'],
-        [0x8003A3DC, T1A.Entry_PrimGuardActors, 'PrimGuardActors'],
+        [0x8003A0E8, T1A.Entry_PrimGuardActors, 'PrimGuardActors'],
         [0x8003AB54, T1A.Entry_PrimGuardHud1,   'PrimGuardHud1'],
         [0x8003AB5C, T1A.Entry_PrimGuardHud2,   'PrimGuardHud2'],
       ]) {
