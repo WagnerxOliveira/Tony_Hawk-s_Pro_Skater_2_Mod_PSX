@@ -181,7 +181,7 @@
     {
       "node": 150,
       "subtype": 16,
-      "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
+      "label": "Fita Secreta (THPS3 Secret Tape / Garrafa 51 / Cristal Secreto / Gema)",
       "x": -43510,
       "y": 3596,
       "z": 55831,
@@ -201,7 +201,7 @@
     {
       "node": 346,
       "subtype": 15,
-      "label": "Item de Objetivo Especial (Tipo 15)",
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -43652,
       "y": 9082,
       "z": 68729,

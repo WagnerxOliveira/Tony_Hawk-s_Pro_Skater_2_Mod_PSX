@@ -164,7 +164,7 @@
     {
       "node": 677,
       "subtype": 4,
-      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -1285,
       "y": -957,
       "z": -6702,
@@ -174,7 +174,7 @@
     {
       "node": 678,
       "subtype": 6,
-      "label": "Nota $50 (Manga Wumpa p/ Crash B.)",
+      "label": "Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 1963,
       "y": -198,
       "z": -7225,
@@ -184,7 +184,7 @@
     {
       "node": 679,
       "subtype": 15,
-      "label": "Item de Objetivo Especial (Tipo 15)",
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 7881,
       "y": -1150,
       "z": -8543,
@@ -194,7 +194,7 @@
     {
       "node": 680,
       "subtype": 10,
-      "label": "Dinheiro $50 / Bônus",
+      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 11408,
       "y": -897,
       "z": -7219,
@@ -214,7 +214,7 @@
     {
       "node": 753,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": 5347,
       "y": -778,
       "z": -8660,
@@ -224,7 +224,7 @@
     {
       "node": 754,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": 10107,
       "y": -1283,
       "z": -8006,
@@ -304,7 +304,7 @@
     {
       "node": 1088,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": -43,
       "y": -161,
       "z": -772,
@@ -314,7 +314,7 @@
     {
       "node": 1089,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": -40,
       "y": -161,
       "z": -3681,

@@ -14,31 +14,33 @@ const { SPECIAL_WORLDS_CATALOG } = require('../build_crash3_special_levels');
 
 const STAT_NAMES = ['Air', 'Hangtime', 'Ollie', 'Speed', 'Spin', 'Landing', 'Switch', 'Rail', 'Lip', 'Manual'];
 
-// Subtype human-readable catalog for THPS2/THPS1 .TRG Type 5 (Powerups / Collectibles)
+// Subtype human-readable catalog for THPS2/THPS1/THPS3 .TRG Type 5 (Powerups / Collectibles)
+// Exact Neversoft PS1 engine Type 5 subtype IDs (verified in SLUS_010.66 & SLUS_014.19):
+//   4=S, 5=K, 6=A, 10=T, 15=E, 16=Secret Tape, 24=Hidden Deck/$250, 25=$50, 26=Stat Point/$100, 32=THPS1 Coin->$100, 33=Custom G5
 const POWERUP_SUBTYPES = {
-  0: 'Nota $50 / Coletável Base',
-  1: 'Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
-  2: 'Letra K (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
-  3: 'Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
-  4: 'Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
-  5: 'Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
-  6: 'Nota $50 (Manga Wumpa p/ Crash B.)',
-  7: 'Nota $100 (Cristal de Poder p/ Crash B.)',
-  8: 'Nota $250 (Diamante p/ Crash B.)',
-  9: 'Stat Point (+1 Atributo)',
-  10: 'Dinheiro $50 / Bônus',
-  11: 'Dinheiro $100 / Bônus',
-  12: 'Dinheiro $250 / Bônus',
+  0: 'Coletável Base / Auxiliar (Subtipo 0)',
+  1: 'Objeto de Objetivo (Subtipo 1)',
+  2: 'Objeto de Objetivo (Subtipo 2)',
+  3: 'Objeto de Objetivo (Subtipo 3)',
+  4: 'Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
+  5: 'Letra K (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
+  6: 'Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
+  7: 'Item Especial (Subtipo 7)',
+  8: 'Item Especial (Subtipo 8)',
+  9: 'Item Especial (Subtipo 9)',
+  10: 'Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
+  11: 'Item de Objetivo (Subtipo 11)',
+  12: 'Item de Objetivo (Subtipo 12)',
   13: 'Item de Objetivo Especial (Tipo 13)',
   14: 'Item de Objetivo Especial (Tipo 14)',
-  15: 'Item de Objetivo Especial (Tipo 15)',
-  16: 'Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)',
+  15: 'Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)',
+  16: 'Fita Secreta (THPS3 Secret Tape / Garrafa 51 / Cristal Secreto / Gema)',
   17: 'Objeto de Objetivo (Subtipo 17)',
   18: 'Objeto de Objetivo (Subtipo 18)',
   19: 'Objeto de Objetivo (Subtipo 19)',
   20: 'Objeto de Objetivo (Subtipo 20)',
   24: 'Hidden Deck (THPS3) / Nota $250 (THPS2)',
-  25: 'Nota $50 (THPS2)',
+  25: 'Nota $50 (THPS2 / Manga Wumpa Crash B.)',
   26: 'Stat Point (THPS3) / Nota $100 (THPS2)',
   32: 'Nota $100 THPS1 (Convertida de Moeda)',
   33: 'Objeto 3D Customizado (G5 Mod — Mandioca/Triplex/Mala/Cofre/Pedalinho/Picanha/Crash)',
@@ -508,14 +510,15 @@ function runExtractCoreData() {
 
     // Layer 4: ▼ ALL 9 FASES THPS3 (SLUS-01419, IDs 30..38 — abaixo de THPS2 no LevelSel!)
     ...((thps3Manifest && thps3Manifest.levels) || []).map((lv) => {
-      const compMap = { 32: 't3comp0.bmp', 35: 't3comp1.bmp', 37: 't3comp2.bmp' };
+      const screenMap = { 32: 't3comp0.bmp', 35: 't3comp1.bmp', 37: 't3comp2.bmp', 38: 't3dnhl.bmp' };
       const pSubs = (lv.trgStats && lv.trgStats.powerSubs) || {};
       const cols = [
         `Fase THPS3 Original (SLUS-01419, ID ${lv.id2}) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD`,
-        `Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 8 guardas MIPS isolando Lulão e Crash B.)`,
+        `Coletáveis Autênticos THPS3 via thps3_it.psx (33.616 B, 13 malhas originais + 11 guardas MIPS isolando Lulão, Crash B., Replay e Competições)`,
         `HUD Autêntico THPS3: S-K-A-T-E, NEW DECK!!! (${pSubs['24'] || 0}), STAT POINT!!! (${pSubs['26'] || 0}), Secret Tape (${pSubs['16'] || 0})`,
       ];
-      if (compMap[lv.id2]) cols.push(`Competição Oficial THPS3 + Tela de Convite Original ${compMap[lv.id2]} (512×240 8bpp)`);
+      if (lv.id2 === 38) cols.push(`Tela Oficial THPS3 Downhill "Partido em Declive - Rio de Janeiro, Brazil" (t3dnhl.bmp ← Lev2Dwn2.bmp 512×240 8bpp)`);
+      else if (screenMap[lv.id2]) cols.push(`Competição Oficial THPS3 + Tela de Convite Original ${screenMap[lv.id2]} (512×240 8bpp)`);
       return {
         id: lv.id2,
         layer: 'thps3',
@@ -525,7 +528,7 @@ function runExtractCoreData() {
         vab: `${lv.shortName}.vab`,
         levlBmp: lv.levlBmp,
         rendBmp: lv.rendBmp,
-        compBmp: compMap[lv.id2] || null,
+        compBmp: screenMap[lv.id2] || null,
         specialCollectibles: cols,
       };
     }),

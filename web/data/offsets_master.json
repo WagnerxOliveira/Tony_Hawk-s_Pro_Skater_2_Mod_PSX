@@ -580,8 +580,8 @@
   ],
   "iso": {
     "totalFiles": 53,
-    "totalSectors": 398912,
-    "totalBytes": 938241024,
+    "totalSectors": 398973,
+    "totalBytes": 938384496,
     "files": [
       {
         "path": "SYSTEM.CNF",
@@ -994,14 +994,14 @@
       {
         "path": "THPS3.WAD",
         "lba": 354930,
-        "size": 14139392,
-        "sectors": 6904,
+        "size": 14264320,
+        "sectors": 6965,
         "isXaForm2": false,
         "xaAttr": "0x0D55"
       },
       {
         "path": "THPS3MUS.XA",
-        "lba": 361834,
+        "lba": 361895,
         "size": 75628544,
         "sectors": 36928,
         "isXaForm2": true,
@@ -20627,9 +20627,9 @@
   },
   "thps3Wad": {
     "isoLba": 354930,
-    "totalFiles": 99,
-    "totalBytes": 14139392,
-    "totalSectors": 6904,
+    "totalFiles": 100,
+    "totalBytes": 14264320,
+    "totalSectors": 6965,
     "entries": [
       {
         "idx": 0,
@@ -21519,6 +21519,15 @@
         "hashHex": "0xefa4d14b",
         "relOffsetHex": "0x00D5D800",
         "isoLba": 361773,
+        "size": 123960,
+        "sectors": 61
+      },
+      {
+        "idx": 99,
+        "name": "t3dnhl.bmp",
+        "hashHex": "0x85704827",
+        "relOffsetHex": "0x00D7C000",
+        "isoLba": 361834,
         "size": 123960,
         "sectors": 61
       }

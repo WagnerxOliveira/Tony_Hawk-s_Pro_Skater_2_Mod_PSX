@@ -58,7 +58,7 @@ for (const l of lvls.levels) {
 if (missingTrg === 0) ok('39/39 mapas .TRG v2.0 decodificados e gravados em web/data/trg_maps/');
 else fail(`${missingTrg} fases sem mapa .TRG valido`);
 
-// 4. Offsets Master: 1,531 CD.HED + 53 ISO + THPS3.WAD (99) + nsHash check
+// 4. Offsets Master: 1,531 CD.HED + 53 ISO + THPS3.WAD (100) + nsHash check
 const offM = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'offsets_master.json'), 'utf8'));
 if (offM.cdHedCount === 1531) ok('1.531/1.531 entradas CD.HED catalogadas');
 else fail(`Esperado 1531 entradas CD.HED, obtido ${offM.cdHedCount}`);
@@ -66,7 +66,7 @@ else fail(`Esperado 1531 entradas CD.HED, obtido ${offM.cdHedCount}`);
 if (offM.iso.totalFiles === 53) ok(`53/53 arquivos ISO-9660 catalogados (${offM.iso.totalSectors} setores)`);
 else fail(`Esperado 53 arquivos ISO, obtido ${offM.iso.totalFiles}`);
 
-if (offM.thps3Wad && offM.thps3Wad.totalFiles === 99) ok(`THPS3.WAD catalogado (${offM.thps3Wad.totalFiles} arquivos, LBA ${offM.thps3Wad.isoLba})`);
+if (offM.thps3Wad && offM.thps3Wad.totalFiles === 100) ok(`THPS3.WAD catalogado (${offM.thps3Wad.totalFiles} arquivos, LBA ${offM.thps3Wad.isoLba})`);
 else fail(`THPS3.WAD ausente ou divergente em offsets_master.json (got ${offM.thps3Wad && offM.thps3Wad.totalFiles})`);
 
 let badHash = 0;

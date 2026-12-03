@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T19:57:17.652Z",
+  "generatedAt": "2026-12-03T00:11:46.588Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
   "kpis": {
     "isoFiles": 53,
-    "isoSectors": 398912,
-    "isoBytes": 938241024,
-    "chdBytes": 575559120,
+    "isoSectors": 398973,
+    "isoBytes": 938384496,
+    "chdBytes": 575597976,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
     "skatersCustom": 7,
@@ -101,7 +101,7 @@
   "toolScripts": [
     {
       "name": "audit_game.js",
-      "bytes": 139645
+      "bytes": 139687
     },
     {
       "name": "build_crash3_music_xa.js",
@@ -245,7 +245,7 @@
     },
     {
       "name": "port_thps3_levels.js",
-      "bytes": 24149
+      "bytes": 24458
     },
     {
       "name": "psx_media.js",
@@ -265,11 +265,11 @@
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 28906
+      "bytes": 29110
     },
     {
       "name": "thps1_engine_mod.js",
-      "bytes": 241382
+      "bytes": 241657
     },
     {
       "name": "thps2_build.xml",
@@ -281,7 +281,7 @@
     },
     {
       "name": "thps3_engine_addon.js",
-      "bytes": 94780
+      "bytes": 100603
     },
     {
       "name": "verify_web_audio.js",

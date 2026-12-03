@@ -2073,12 +2073,14 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
 
   // --------------------------------------------------------------------------
   // 14. Hook_ShowGoalsBtn [jal @ 0x8002D904 in Pause Menu]
-  //     Original: `slti v0, v0, 8`. Returns v0 = 1 if level < 8 || level >= 11!
+  //     Original: `slti v0, v0, 8`. Returns v0 = 1 if level < 8 || (11 <= level <= 37)!
+  //     Excludes Chopper Drop (8), Skate Heaven (9), Custom Park (10), AND THPS3 Downhill (38)
+  //     so bonus free-skate levels with 0 career goals never display a blank "View Goals" checklist!
   // --------------------------------------------------------------------------
   a.label('Hook_ShowGoalsBtn');
   a.slti(R.t0, R.v0, 8);
-  a.slti(R.t1, R.v0, 11);
-  a.sltiu(R.t1, R.t1, 1);
+  a.addiu(R.t1, R.v0, -11);
+  a.sltiu(R.t1, R.t1, 27);         // 11..37 -> 1; excludes 38 (THPS3 Downhill bonus level!)
   a.jr(R.ra);
   a.or(R.v0, R.t0, R.t1);
 

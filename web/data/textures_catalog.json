@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-02T19:52:19.446Z",
-  "totalTextures": 1864,
+  "generatedAt": "2026-12-03T00:11:49.891Z",
+  "totalTextures": 1865,
   "totalFonts": 18,
   "totalRenders": 136,
   "byCategory": {
-    "screens": 26,
+    "screens": 27,
     "ui_misc": 809,
     "faces": 20,
     "cas_clothes": 2,
@@ -27,7 +27,7 @@
     {
       "id": "screens",
       "label": "Fundos, Loadings & Competições",
-      "count": 26
+      "count": 27
     },
     {
       "id": "levels_ui",
@@ -18415,6 +18415,21 @@
       "bpp": 8,
       "magIdx": -1,
       "imgUrl": "media_local/textures/mod_extra/t3comp2.bmp.png"
+    },
+    {
+      "id": "mod_bmp_t3dnhl.bmp",
+      "name": "t3dnhl.bmp",
+      "origin": "THPS3.WAD",
+      "category": "screens",
+      "cdHedIdx": null,
+      "hashHex": "0x85704827",
+      "offsetHex": "0x00D7C000",
+      "sizeBytes": 123960,
+      "w": 512,
+      "h": 240,
+      "bpp": 8,
+      "magIdx": -1,
+      "imgUrl": "media_local/textures/mod_extra/t3dnhl.bmp.png"
     },
     {
       "id": "psx_hawk2_0",

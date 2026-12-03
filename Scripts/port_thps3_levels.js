@@ -496,25 +496,27 @@ function portThps3Levels() {
     );
   }
 
-  // 3B. Pack the 3 authentic original THPS3 512x240 8bpp Competition Invitation BMPs
-  //     (s2bgd7 -> t3comp0.bmp Rio, s2bgd8 -> t3comp1.bmp Skater Island, s2bgd9 -> t3comp2.bmp Tokyo)
-  //     so Hook_CompLoadBmp39 displays genuine THPS3 competition art instead of a black pre-level screen!
-  const THPS3_COMP_BMPS = [
-    { src: 's2bgd7.bmp', dst: 't3comp0.bmp', levelId: 32, label: 'Rio De Janeiro (Quiksilver Rio Ruckus)' },
-    { src: 's2bgd8.bmp', dst: 't3comp1.bmp', levelId: 35, label: 'Skater Island (King of the Coast Jam)' },
-    { src: 's2bgd9.bmp', dst: 't3comp2.bmp', levelId: 37, label: 'Tokyo (Activision O2 Freeride Skate Off)' },
+  // 3B. Pack the 3 authentic original THPS3 512x240 8bpp Competition Invitation BMPs + Downhill Splash Screen:
+  //     (s2bgd7 -> t3comp0.bmp Rio, s2bgd8 -> t3comp1.bmp Skater Island, s2bgd9 -> t3comp2.bmp Tokyo,
+  //      Lev2Dwn2 -> t3dnhl.bmp Downhill "Partido em Declive - Rio de Janeiro, Brazil")
+  //     so CompLoadBmp39 & GoalListBonus39 display genuine THPS3 artwork instead of a black screen or blank checklist!
+  const THPS3_SCREEN_BMPS = [
+    { src: 's2bgd7.bmp',   dst: 't3comp0.bmp', levelId: 32, kind: 'bmp_comp',   label: 'Rio De Janeiro (Quiksilver Rio Ruckus)' },
+    { src: 's2bgd8.bmp',   dst: 't3comp1.bmp', levelId: 35, kind: 'bmp_comp',   label: 'Skater Island (King of the Coast Jam)' },
+    { src: 's2bgd9.bmp',   dst: 't3comp2.bmp', levelId: 37, kind: 'bmp_comp',   label: 'Tokyo (Activision O2 Freeride Skate Off)' },
+    { src: 'Lev2Dwn2.bmp', dst: 't3dnhl.bmp',  levelId: 38, kind: 'bmp_splash', label: 'Downhill (Partido em Declive - Rio de Janeiro)' },
   ];
-  for (const cb of THPS3_COMP_BMPS) {
+  for (const cb of THPS3_SCREEN_BMPS) {
     const pSrc = findFileCI(THPS3_WAD_DIR, cb.src);
-    if (!pSrc) throw new Error(`BMP de competicao THPS3 ausente: ${cb.src}`);
+    if (!pSrc) throw new Error(`BMP de tela THPS3 ausente: ${cb.src}`);
     const raw = fs.readFileSync(pSrc);
     const norm = normalize8bppBmp(raw, 512, 240);
     // Preserve exact canonical 512x240 8bpp 123,958 B (or 123,960 B raw if already canonical offBits=1078)
     const outBuf = (raw.length === 123960 && raw.readUInt32LE(10) === 1078 && raw.readInt32LE(22) === 240) ? raw : norm;
     fs.writeFileSync(path.join(STAGE_DIR, cb.dst), outBuf);
-    addFile(cb.dst, outBuf, { kind: 'bmp_comp', levelId: cb.levelId });
+    addFile(cb.dst, outBuf, { kind: cb.kind, levelId: cb.levelId });
   }
-  console.log(`  [COMP]  3/3 BMPs oficiais de competicao THPS3 (t3comp0..2.bmp 512x240 8bpp: Rio, Skater Island, Tokyo) empacotados!`);
+  console.log(`  [COMP]  4/4 BMPs oficiais THPS3 512x240 8bpp empacotados (t3comp0..2.bmp + t3dnhl.bmp Downhill)!`);
 
   // 4. Assemble standalone sector-aligned THPS3.WAD (2048 B aligned per entry, exact Neversoft convention!)
   let curSec = 0;

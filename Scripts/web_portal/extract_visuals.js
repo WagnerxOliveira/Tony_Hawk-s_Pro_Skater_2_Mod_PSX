@@ -133,7 +133,7 @@ function classifyBmpCategory(name) {
   const n = name.toLowerCase();
   if (/^s2face/.test(n)) return 'faces';
   if (/^s2d|^s2g/.test(n)) return 'decks';
-  if (/^s2bgd|^load|^t1comp|^t3comp/.test(n)) return 'screens';
+  if (/^s2bgd|^load|^t1comp|^t3comp|^t3dnhl/.test(n)) return 'screens';
   if (/^s2levl|^s2rend|^t1levl|^t1rend|^t3levl|^t3rend|^levna/.test(n)) return 'levels_ui';
   if (/^s2logo/.test(n)) return 'logos';
   if (/^cr/.test(n)) return 'cas_clothes';

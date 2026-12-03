@@ -1128,14 +1128,14 @@ try {
               }
             }
             const auxBlock = voicesBuf.subarray(THPS3_ADDR.Thps3AuxStringsBase - 0x800E2800, THPS3_ADDR.Thps3AuxStringsEnd - 0x800E2800).toString('latin1');
-            for (const reqStr of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp', 'NEW DECK!!!', 'STAT POINT!!!', 'ALL STATS & DECK!']) {
+            for (const reqStr of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp', 't3dnhl.bmp', 'NEW DECK!!!', 'STAT POINT!!!', 'ALL STATS & DECK!']) {
               if (!auxBlock.includes(reqStr + '\0')) {
                 fail('VOICES', `String auxiliar THPS3 ausente em 0x800E7E80: "${reqStr}"`);
                 jErr++;
               }
             }
             if (jErr === 0) {
-              pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 8 guardas coletaveis/HUD/comp) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
+              pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 11 guardas coletaveis/HUD/comp/replay/Downhill) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
             }
           }
         } else {
@@ -1936,22 +1936,22 @@ try {
         const lvCount = Array.isArray(thps3Man.levels) ? thps3Man.levels.length : 0;
         const gapCount = Array.isArray(thps3Man.gaps) ? thps3Man.gaps.length : 0;
         let t3CompErr = 0;
-        for (const cBmp of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp']) {
+        for (const cBmp of ['t3comp0.bmp', 't3comp1.bmp', 't3comp2.bmp', 't3dnhl.bmp']) {
           const en = thps3Man.entries.find(e => e.name === cBmp);
           if (!en || en.size !== 123960) {
-            fail('THPS3', `Tela de competicao THPS3 ${cBmp} ausente ou tamanho invalido (${en ? en.size : 'missing'} != 123960)!`);
+            fail('THPS3', `Tela oficial THPS3 ${cBmp} ausente ou tamanho invalido (${en ? en.size : 'missing'} != 123960)!`);
             t3CompErr++; continue;
           }
           const cb = thps3Disk.subarray(en.relOffset, en.relOffset + en.size);
           if (cb.subarray(0, 2).toString('ascii') !== 'BM' || cb.readInt32LE(18) !== 512 || cb.readInt32LE(22) !== 240 || cb.readUInt16LE(28) !== 8 || cb.readUInt32LE(10) !== 1078) {
-            fail('THPS3', `${cBmp} cabecalho BMP fora do padrao s2bgd7/8/9.bmp (512x240 8bpp offBits=1078)!`);
+            fail('THPS3', `${cBmp} cabecalho BMP fora do padrao THPS3 (512x240 8bpp offBits=1078)!`);
             t3CompErr++;
           }
         }
-        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 99 || t3CompErr > 0) {
+        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 100 || t3CompErr > 0) {
           fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}`);
         } else {
-          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 99 arquivos (+ 3 telas competicao t3comp0..2.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
+          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 100 arquivos (+ 4 telas 512x240 t3comp0..2.bmp & t3dnhl.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
         }
       }
     }

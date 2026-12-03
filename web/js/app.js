@@ -118,7 +118,7 @@
             <line x1="108" y1="0" x2="108" y2="240"/><line x1="216" y1="0" x2="216" y2="240"/><line x1="324" y1="0" x2="324" y2="240"/><line x1="432" y1="0" x2="432" y2="240"/>
           </g>
           <rect x="18" y="18" width="504" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="url(#gAmb)" stroke-width="1.2"/>
-          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · 398.912 SETORES · 10/10 AUDIT PASS</text>
+          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · ${esc(fmtInt(STATE.summary?.kpis?.isoSectors || 398973))} SETORES · 10/10 AUDIT PASS</text>
           <rect x="18" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(6,182,212,0.45)"/>
           <text x="32" y="92" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">PLAYSTATION 1 REAL EM WASM</text>
           <text x="32" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">PCSX-ReARMed + OpenBIOS MIT</text>

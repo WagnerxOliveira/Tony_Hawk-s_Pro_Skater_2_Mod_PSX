@@ -50,7 +50,7 @@
     {
       "node": 666,
       "subtype": 10,
-      "label": "Dinheiro $50 / Bônus",
+      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 8283,
       "y": 1201,
       "z": -833,
@@ -60,7 +60,7 @@
     {
       "node": 667,
       "subtype": 15,
-      "label": "Item de Objetivo Especial (Tipo 15)",
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -1945,
       "y": 661,
       "z": -10675,
@@ -70,7 +70,7 @@
     {
       "node": 668,
       "subtype": 6,
-      "label": "Nota $50 (Manga Wumpa p/ Crash B.)",
+      "label": "Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -8252,
       "y": 1239,
       "z": -7200,
@@ -80,7 +80,7 @@
     {
       "node": 669,
       "subtype": 4,
-      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 3611,
       "y": 620,
       "z": -7695,
@@ -90,7 +90,7 @@
     {
       "node": 670,
       "subtype": 5,
-      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra K (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 4958,
       "y": 667,
       "z": -465,

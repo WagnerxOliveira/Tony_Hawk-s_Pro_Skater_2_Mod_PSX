@@ -126,7 +126,7 @@
     {
       "node": 712,
       "subtype": 4,
-      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 3872,
       "y": -367,
       "z": 1100,
@@ -136,7 +136,7 @@
     {
       "node": 713,
       "subtype": 5,
-      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra K (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 1800,
       "y": -377,
       "z": 4800,
@@ -146,7 +146,7 @@
     {
       "node": 714,
       "subtype": 6,
-      "label": "Nota $50 (Manga Wumpa p/ Crash B.)",
+      "label": "Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -2638,
       "y": -110,
       "z": 3028,
@@ -156,7 +156,7 @@
     {
       "node": 715,
       "subtype": 10,
-      "label": "Dinheiro $50 / Bônus",
+      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -4900,
       "y": 54,
       "z": 3605,
@@ -166,7 +166,7 @@
     {
       "node": 716,
       "subtype": 15,
-      "label": "Item de Objetivo Especial (Tipo 15)",
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -6038,
       "y": -377,
       "z": 8366,
@@ -176,7 +176,7 @@
     {
       "node": 717,
       "subtype": 16,
-      "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
+      "label": "Fita Secreta (THPS3 Secret Tape / Garrafa 51 / Cristal Secreto / Gema)",
       "x": -1822,
       "y": -1417,
       "z": -1389,
@@ -186,7 +186,7 @@
     {
       "node": 718,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": 3200,
       "y": -362,
       "z": 600,
@@ -196,7 +196,7 @@
     {
       "node": 719,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": 2200,
       "y": -362,
       "z": 2600,
@@ -206,7 +206,7 @@
     {
       "node": 720,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": -1200,
       "y": -95,
       "z": 1800,
@@ -216,7 +216,7 @@
     {
       "node": 721,
       "subtype": 25,
-      "label": "Nota $50 (THPS2)",
+      "label": "Nota $50 (THPS2 / Manga Wumpa Crash B.)",
       "x": -4200,
       "y": -362,
       "z": 1200,

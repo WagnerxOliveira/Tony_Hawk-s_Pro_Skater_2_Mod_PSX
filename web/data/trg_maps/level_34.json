@@ -62,7 +62,7 @@
     {
       "node": 340,
       "subtype": 10,
-      "label": "Dinheiro $50 / Bônus",
+      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": -6578,
       "y": 940,
       "z": -22604,
@@ -72,7 +72,7 @@
     {
       "node": 341,
       "subtype": 4,
-      "label": "Letra T (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra S (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 5385,
       "y": 93,
       "z": -4733,
@@ -82,7 +82,7 @@
     {
       "node": 342,
       "subtype": 6,
-      "label": "Nota $50 (Manga Wumpa p/ Crash B.)",
+      "label": "Letra A (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 3970,
       "y": 96,
       "z": -11200,
@@ -92,7 +92,7 @@
     {
       "node": 343,
       "subtype": 5,
-      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
+      "label": "Letra K (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 5668,
       "y": -1414,
       "z": 7432,
@@ -102,7 +102,7 @@
     {
       "node": 344,
       "subtype": 15,
-      "label": "Item de Objetivo Especial (Tipo 15)",
+      "label": "Letra E (S-K-A-T-E / T-A-X-A-S / C-R-A-S-H)",
       "x": 4694,
       "y": -371,
       "z": -16537,
@@ -162,7 +162,7 @@
     {
       "node": 1020,
       "subtype": 16,
-      "label": "Fita Secreta (Garrafa 51 / Cristal Secreto / Gema Verde / Relíquia)",
+      "label": "Fita Secreta (THPS3 Secret Tape / Garrafa 51 / Cristal Secreto / Gema)",
       "x": -8389,
       "y": 156,
       "z": -21951,
