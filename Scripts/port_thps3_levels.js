@@ -210,6 +210,102 @@ function inspectPsx(buf, label) {
   return { size: buf.length, ver, magic, numObjs, chunks };
 }
 
+function encAutoOpStr3(op, s) {
+  const sb = Buffer.from(s + '\0', 'ascii');
+  const pad = sb.length & 1;
+  const out = Buffer.alloc(2 + sb.length + pad, 0);
+  out.writeUInt16LE(op, 0);
+  sb.copy(out, 2);
+  return out;
+}
+function encAutoOpU163(op, val) {
+  const out = Buffer.alloc(4);
+  out.writeUInt16LE(op, 0);
+  out.writeUInt16LE(val & 0xFFFF, 2);
+  return out;
+}
+
+// Surgical THPS3 .TRG v2.0 fixes (strictly preserving offset%4 parity on every node!):
+//   - Rio De Janeiro (aario): preload C_Taxi in 1P AutoExec (Type 4) so street cars #835 & #844 (sub=213) appear visibly!
+//   - Canada (aacana): append missing 2P AutoExec (Type 15) before Type 255 so 2P Split-Screen loads AACana_L + AACana_O!
+function upgradeThps3Trg(srcBuf, prefix) {
+  if (prefix !== 'aario' && prefix !== 'aacana') return srcBuf;
+  const vMaj = srcBuf.readUInt16LE(4), vMin = srcBuf.readUInt16LE(6);
+  const oldCount = srcBuf.readUInt32LE(8);
+  const oldOffs = [];
+  for (let i = 0; i < oldCount; i++) oldOffs.push(srcBuf.readUInt32LE(12 + i * 4));
+  if (srcBuf.readUInt16LE(oldOffs[oldCount - 1]) !== 255) {
+    throw new Error(`${prefix}_t.trg: expected Type 255 at last node`);
+  }
+  const addT15 = prefix === 'aacana' ? Buffer.concat([
+    Buffer.from([0x0F, 0x00]),
+    encAutoOpStr3(0x00B2, 'Re_Start_2P'),
+    encAutoOpU163(0x0093, 1),
+    encAutoOpStr3(0x007E, 'AACana_L'),
+    encAutoOpStr3(0x007E, 'AACana_O'),
+    encAutoOpStr3(0x008E, 'AACana_O'),
+    encAutoOpU163(0x009D, 2),
+    encAutoOpU163(0x0097, 0x028A),
+    Buffer.from([0xFF, 0xFF]),
+  ]) : null;
+  const newCount = oldCount + (addT15 ? 1 : 0);
+  const hdrSz = 12 + newCount * 4;
+  let curOff = hdrSz;
+  const newOffs = new Array(newCount);
+  const chunks = [];
+  const limit = addT15 ? oldCount - 1 : oldCount;
+
+  for (let i = 0; i < limit; i++) {
+    const o = oldOffs[i];
+    const nx = (i + 1 < oldCount) ? oldOffs[i + 1] : srcBuf.length;
+    const pad = ((o & 3) - (curOff & 3) + 4) & 3;
+    if (pad) { chunks.push(Buffer.alloc(pad, 0)); curOff += pad; }
+    newOffs[i] = curOff;
+    let nb = Buffer.from(srcBuf.subarray(o, nx));
+    if (prefix === 'aario' && nb.readUInt16LE(0) === 4) {
+      let p = 2, termOff = -1;
+      while (p + 2 <= nb.length) {
+        const op = nb.readUInt16LE(p);
+        if (op === 0xFFFF) { termOff = p; break; }
+        p += 2;
+        if (op === 0x00C8 || op === 0x00CA) p += 4;
+        else if ([0x7E, 0x80, 0x8C, 0x8E, 0xB2].includes(op)) { while (p < nb.length && nb[p] !== 0) p++; p++; if (p & 1) p++; }
+        else if ([0x93, 0x97, 0x9D].includes(op)) p += 2;
+      }
+      if (termOff < 0) throw new Error('aario_t.trg Type 4 missing 0xFFFF!');
+      nb = Buffer.concat([nb.subarray(0, termOff), encAutoOpStr3(0x007E, 'C_Taxi'), nb.subarray(termOff)]);
+    }
+    chunks.push(nb);
+    curOff += nb.length;
+  }
+  if (addT15) {
+    if (curOff & 1) { chunks.push(Buffer.alloc(1, 0)); curOff += 1; }
+    newOffs[oldCount - 1] = curOff;
+    chunks.push(addT15);
+    curOff += addT15.length;
+    const termOrig = oldOffs[oldCount - 1];
+    const padT = ((termOrig & 3) - (curOff & 3) + 4) & 3;
+    if (padT) { chunks.push(Buffer.alloc(padT, 0)); curOff += padT; }
+    newOffs[newCount - 1] = curOff;
+    const termBuf = Buffer.from(srcBuf.subarray(termOrig, srcBuf.length));
+    chunks.push(termBuf);
+    curOff += termBuf.length;
+  }
+  const hdr = Buffer.alloc(hdrSz);
+  hdr.write('_TRG', 0, 'ascii');
+  hdr.writeUInt16LE(vMaj, 4);
+  hdr.writeUInt16LE(vMin, 6);
+  hdr.writeUInt32LE(newCount, 8);
+  for (let i = 0; i < newCount; i++) hdr.writeUInt32LE(newOffs[i], 12 + i * 4);
+  const out = Buffer.concat([hdr, ...chunks]);
+  for (let i = 0; i < limit; i++) {
+    if ((out.readUInt32LE(12 + i * 4) & 3) !== (oldOffs[i] & 3)) {
+      throw new Error(`Parity mismatch in ${prefix}_t.trg node #${i}!`);
+    }
+  }
+  return out;
+}
+
 function inspectTrg(buf, label) {
   if (buf.length < 16 || buf.slice(0, 4).toString('ascii') !== '_TRG') {
     throw new Error(`TRG invalido: ${label}`);
@@ -456,10 +552,12 @@ function portThps3Levels() {
     for (const rf of reqFiles) {
       const fp = findFileCI(THPS3_WAD_DIR, rf.name);
       if (!fp) throw new Error(`Arquivo THPS3 ausente para ${lv.prefix}: ${rf.name}`);
-      const buf = fs.readFileSync(fp);
+      let buf = fs.readFileSync(fp);
       if (rf.kind === 'vab') {
         if (buf.slice(0, 4).toString('ascii') !== 'pBAV') throw new Error(`VAB invalido: ${rf.name}`);
       } else if (rf.kind === 'trg') {
+        buf = upgradeThps3Trg(buf, lv.prefix);
+        fs.writeFileSync(path.join(STAGE_DIR, rf.name.toLowerCase()), buf);
         trgStats = inspectTrg(buf, rf.name);
         grandCollectibles += trgStats.totalCollectibles;
       } else if (rf.kind.startsWith('psx_')) {

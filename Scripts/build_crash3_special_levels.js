@@ -73,9 +73,9 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'mod_flaming_passion_level',
     musicTrack: 15, // Sn0mM (Flaming Passion Arabia)
     rendBmp: 't1rend10.bmp', levlBmp: 't1levl10.bmp',
-    primBufDelta: -48000, primBufDelta2P: -28000, // 48.1 KB/f 1P (sfx=1, Heap1>=18K + MIPS PrimGuard) & 67.7 KB/f 2P!
+    primBufDelta: -34000, primBufDelta2P: -34000, // 51.8 KB/f World 1P + ~51 KB Heap[1] free!
     keepL2: false, keepO2: true,
-    env: { fogBgr: 0x0034160E, clearRgb: 0x000E1634, drawDist: { far: 6000, fogRange: 1024 } },
+    env: { fogBgr: 0x0034160E, clearRgb: 0x000E1634, drawDist: { far: 8500, fogRange: 2048 } },
     skipFloorLIndices: [3, 13, 39, 51, 76, 125, 126, 127, 135, 136, 137, 138, 139],
     tpagPrefixes: ['Ar1mT', 'Ar2mT', 'Ar3mT', 'Ar4mT'],
     g6Trick: 'Kickflip',
@@ -103,7 +103,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 8, // Sn0bM (Medieval Toad Village)
     rendBmp: 't1rend11.bmp', levlBmp: 't1levl11.bmp',
-    primBufDelta: 6000, primBufDelta2P: -24000,
+    primBufDelta: -10000, primBufDelta2P: -28000,
     keepL2: true, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 4500,
@@ -146,7 +146,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 9, // Sn0cM (Prehistoric Bone Yard)
     rendBmp: 't1rend12.bmp', levlBmp: 't1levl12.bmp',
-    primBufDelta: -36000, primBufDelta2P: -32000,
+    primBufDelta: -28000, primBufDelta2P: -32000,
     keepL2: true, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 4600,
@@ -189,7 +189,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 7, // Sn0aM (Great Wall Orient Express)
     rendBmp: 't1rend13.bmp', levlBmp: 't1levl13.bmp',
-    primBufDelta: -36000, primBufDelta2P: -34000,
+    primBufDelta: -28000, primBufDelta2P: -32000,
     keepL2: true, keepO2: true,
     g6Trick: 'Kickflip',
     gapBase: 4700,
@@ -232,7 +232,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 17, // Sn0rM (Future Frenzy)
     rendBmp: 't1rend14.bmp', levlBmp: 't1levl14.bmp',
-    primBufDelta: -38000, primBufDelta2P: -32000,
+    primBufDelta: -28000, primBufDelta2P: -34000,
     keepL2: true, keepO2: true,
     g6Trick: '50-50',
     gapBase: 4800,
@@ -275,7 +275,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 11, // Sn0eM (Atlantis Underwater)
     rendBmp: 't1rend15.bmp', levlBmp: 't1levl15.bmp',
-    primBufDelta: -8000, primBufDelta2P: -32000,
+    primBufDelta: -16000, primBufDelta2P: -28000,
     keepL2: true, keepO2: true,
     g6Trick: '50-50',
     gapBase: 4900,
@@ -319,7 +319,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 14, // Sn0lM (Area 51 / Highway)
     rendBmp: 't1rend16.bmp', levlBmp: 't1levl16.bmp',
-    primBufDelta: -10000, primBufDelta2P: -20000,
+    primBufDelta: -16000, primBufDelta2P: -24000,
     keepL2: false, keepO2: false,
     g6Trick: 'Kickflip',
     gapBase: 5000,
@@ -362,7 +362,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 5, // Sn06M (Tiny Tiger Colosseum Boss!)
     rendBmp: 't1rend17.bmp', levlBmp: 't1levl17.bmp',
-    primBufDelta: -30000, primBufDelta2P: -30000,
+    primBufDelta: -26000, primBufDelta2P: -32000,
     keepL2: true, keepO2: false,
     g6Trick: '50-50',
     gapBase: 5100,
@@ -405,7 +405,7 @@ const SPECIAL_WORLDS_CATALOG = [
     builtBy: 'build_crash3_special_levels',
     musicTrack: 6, // Sn07M (Dr. Neo Cortex Final Boss!)
     rendBmp: 't1rend18.bmp', levlBmp: 't1levl18.bmp',
-    primBufDelta: -42000, primBufDelta2P: -32000,
+    primBufDelta: -34000, primBufDelta2P: -34000,
     keepL2: true, keepO2: true,
     g6Trick: 'Kickflip',
     gapBase: 5200,

@@ -474,20 +474,21 @@ function assembleSlusTailCompact() {
   a.jr(R.t2);
   a.nop();
 
-  // Hook_CdMix(CdlATV* a0): reduces background XA music to 25% (-12 dB) while g_InPlaySel != 0 (0x800E27DC)!
+  // Hook_CdMix(CdlATV* a0): reduces background XA music to 25% (-12 dB) ONLY while a custom voice is speaking
+  // (g_InPlaySel >> 1 != 0: bit 1 = LulaoGameplayVoice, bit 2 = PlaySelMenuVoice; bit 0 = InPlaySel stays 100% vol!)
   a.padTo(ADDR.Hook_CdMix);
   a.lui(R.t0, 0x800E);
   a.lw(R.t0, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.lbu(R.t2, 0, R.a0);                        // fills lw load-delay slot! val0 = Left CD-XA vol
-  a.beq(R.t0, R.zero, 'cdmix_go');             // if NOT inside playsel.bin -> 100% full volume!
+  a.srl(R.t0, R.t0, 1);                        // ignore bit 0 (InPlaySel) -> non-zero ONLY when voice speaking!
+  a.beq(R.t0, R.zero, 'cdmix_go');             // no active voice -> 100% full XA music volume!
   a.lbu(R.t3, 2, R.a0);                        // delay slot! val2 = Right CD-XA vol
-  a.srl(R.t2, R.t2, 2);                        // 25% (-12 dB) — soft background music!
+  a.srl(R.t2, R.t2, 2);                        // 25% (-12 dB) — soft background music during voice!
   a.srl(R.t3, R.t3, 2);                        // 25% (-12 dB)
-  a.sb(R.t2, 0, R.a0);
   a.sb(R.t3, 2, R.a0);
   a.label('cdmix_go');
   a.j(SYM.CdMix);
-  a.nop();
+  a.sb(R.t2, 0, R.a0);                         // delay slot: stores ducked val0 (or unchanged val0 when t0==0)!
 
   a.padTo(ADDR.g_VoicesBaseLba);
   a.word(0); // g_VoicesBaseLba
@@ -995,9 +996,12 @@ function assembleModCode() {
   a.sw(R.s5, 160, R.sp);
   // slot = ~origArg  (-1 -> 0, -2 -> 1, -3 -> 2)
   a.nor(R.s0, R.zero, R.a0);
+  a.move(R.s5, R.a0);
+  a.jal(THPS1_ADDR.Entry_CrashMusLeaveSpecial);
+  a.move(R.a0, R.zero);          // cleanly stop Quad-XA before ANY full-screen FMV (attract/options/credits)!
   a.sltiu(R.t0, R.s0, 3);
   a.beq(R.t0, R.zero, 'br_fallback_orig');
-  a.move(R.s5, R.a0);
+  a.nop();
 
   a.lwSym(R.v0, 'g_BootPicked');
   a.nop();
@@ -1179,14 +1183,20 @@ function assembleModCode() {
   a.addiu(R.sp, R.sp, 192);
 
   // --------------------------------------------------------------------------
-  // 2. SkaterVoice_Stop() — Cleanly silences SPU Hardware Voice 23
+  // 2. SkaterVoice_Stop() — Cleanly silences SPU Hardware Voice 23 & restores 100% XA music volume
   // --------------------------------------------------------------------------
   a.label('SkaterVoice_Stop');
   a.addiu(R.sp, R.sp, -24);
   a.sw(R.ra, 16, R.sp);
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.move(R.a0, R.zero);
+  a.andi(R.t1, R.t1, 0xFFFB);    // clear bit 2 (PlaySelMenuVoice ducking)
+  a.sw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.jal(SYM.SpuSetKey);
   a.lui(R.a1, 0x0080);           // 1 << 23 = 0x00800000
+  a.jal(SYM.XA_UpdateVolume);
+  a.nop();
   a.lw(R.ra, 16, R.sp);
   a.nop();
   a.jr(R.ra);
@@ -1336,10 +1346,17 @@ function assembleModCode() {
   a.label('hrp_duck');
   a.lui(R.t0, 0x800E);
   a.lw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
-  a.nop();
-  a.ori(R.t1, R.t1, 1);
-  a.jal(SYM.XA_UpdateVolume);
+  a.lhu(R.t2, ADDR.HeapStartPtr & 0xffff, R.t0); // 0x1800 (30-lv) vs >0x1800 (39-lv)!
+  a.andi(R.t1, R.t1, 0xFFFB);            // bit 2 clear on entry -> 100% XA volume until Voice 23 speaks!
+  a.ori(R.t1, R.t1, 1);                  // bit 0 = InPlaySel (24 KB burst margin)
+  a.addiu(R.t3, R.zero, 0x1800);
+  a.beq(R.t2, R.t3, 'hrp_upd_v');        // skip ONLY on 30-lv build; run on ALL 39-lv builds!
   a.sw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
+  a.jal(0x800F3848);                     // THPS3_ADDR.Entry_MusicEnterMenuRandom -> random {THPS1+THPS2+THPS3} song!
+  a.nop();
+  a.label('hrp_upd_v');
+  a.jal(SYM.XA_UpdateVolume);
+  a.nop();
 
   a.move(R.a0, R.s0);
   a.move(R.a1, R.s1);
@@ -1351,12 +1368,10 @@ function assembleModCode() {
   a.lui(R.t0, 0x800E);
   a.lw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.nop();
-  a.andi(R.t1, R.t1, 0xFFFE);
+  a.andi(R.t1, R.t1, 0xFFFA);            // clear bit 0 (InPlaySel) & bit 2 (PlaySelMenuVoice)
   a.jal('AsyncVoice_Abort');
   a.sw(R.t1, ADDR.g_InPlaySel & 0xffff, R.t0);
   a.jal('SkaterVoice_Stop');
-  a.nop();
-  a.jal(SYM.XA_UpdateVolume);
   a.nop();
   a.jal(ADDR.Entry_LulaoSync);
   a.nop();
@@ -1381,29 +1396,18 @@ function assembleModCode() {
 
   a.label('hrp_done');
   a.move(R.v0, R.s0);
+  a.lw(R.ra, 32, R.sp);
   a.lw(R.s3, 16, R.sp);
   a.lw(R.s2, 20, R.sp);
   a.lw(R.s1, 24, R.sp);
   a.lw(R.s0, 28, R.sp);
-  a.lw(R.ra, 32, R.sp);
-  a.nop();
   a.jr(R.ra);
   a.addiu(R.sp, R.sp, 40);
 
-  // --------------------------------------------------------------------------
-  // Resident Mod Data & State Variables (inside 0x800E2800..0x800E2F7F)
-  // --------------------------------------------------------------------------
-  a.align(4);
-  a.label('g_BootPicked');   a.word(0);
-  a.label('g_BootSlots');    a.bytes(Buffer.from([2, 17, 18, 0]));
-  a.label('Str_PlayerPre');  a.bytes(Buffer.from('player.pre\0\0', 'ascii'));
-
-  // All 20 custom full-screen videos on disc: INTRO.STR (2) + all 19 X\*.STR (16..34)
-  a.label('g_MoviePool');
-  a.bytes(Buffer.from([
-    2, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-    25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-  ]));
+  // Guard: BootLoadThps3Ext lives @ 0x800E2EA0..0x800E2F2C right before g_VaStateAddr @ 0x800E2F40!
+  if (a.pc() > 0x800E2EA0) {
+    throw new Error(`MODCODE body (0x${a.pc().toString(16)}) overlaps BootLoadThps3Ext @ 0x800E2EA0!`);
+  }
 
   // Fixed 40 B AsyncVoice State @ 0x800E2F40..0x800E2F67 (shared with AsyncVoice_Tick @ 0x800ED400!)
   a.padTo(ADDR.g_VaStateAddr);
@@ -1414,6 +1418,15 @@ function assembleModCode() {
   a.padTo(0x800E2F80);
   a.j(THPS1_ADDR.Entry_SpecialSecretGemSpawn);
   a.nop();
+
+  // Resident Mod Data & State Variables (20 B inside verified 0x800E2F88..0x800E2FB3 gap!)
+  a.align(4);
+  a.label('g_BootPicked');   a.word(0);
+  a.label('g_BootSlots');    a.bytes(Buffer.from([2, 17, 18, 0]));
+  a.label('Str_PlayerPre');  a.bytes(Buffer.from('player.pre\0\0', 'ascii'));
+  if (a.pc() > 0x800E2FB4) {
+    throw new Error(`MODCODE mid-data (0x${a.pc().toString(16)}) overlaps 0x800E2FB4!`);
+  }
 
   // Fixed Entry @ 0x800E2FB4 (32 B): Secret Emerald Green Gem Collect SFX Hook (SLUS 0x800367E4)!
   // Delay slot @ 0x800367E8 already ran `addiu a0, zero, 6` (Career_GiveGoal(6) -> bit 0x0100).
@@ -1428,6 +1441,14 @@ function assembleModCode() {
   a.label('sgc_orig');
   a.j(0x80024524);                 // tail-call original Career_GiveGoal(6)!
   a.nop();
+
+  // All 20 custom full-screen videos on disc: INTRO.STR (2) + all 19 X\*.STR (16..34) (20 B @ 0x800E2FD4..0x800E2FE7)
+  a.align(4);
+  a.label('g_MoviePool');
+  a.bytes(Buffer.from([
+    2, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+  ]));
 
   const usedBytes = a.pc() - ADDR.ModCodeBase;
   if (usedBytes > 2048) throw new Error(`MODCODE excede 2048 B (${usedBytes} B)!`);
@@ -1674,7 +1695,7 @@ function assembleAsyncVoiceTick() {
   a.srl(R.t2, R.t2, 3);
   a.sh(R.t2, 0x1D7E, R.t0);
   a.addiu(R.a0, R.zero, 1);
-  a.jal(SYM.SpuSetKey);
+  a.jal(0x800F3870);                     // THPS3_ADDR.Entry_Voice23KeyOnDuck: SpuSetKey(1, 1<<23) + duck XA (-12 dB)!
   a.lui(R.a1, 0x0080);
 
   a.label('avt_ret0');

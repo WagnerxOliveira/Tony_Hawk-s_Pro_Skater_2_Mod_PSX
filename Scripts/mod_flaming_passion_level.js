@@ -2187,8 +2187,8 @@ function buildFlamingPassionTrg(origSl2Trg) {
     let patchedEnv = 0;
     for (let p = 0; p + 8 <= n0.length; p += 2) {
       if (n0.readUInt16LE(p) === 0x0068 && n0.readUInt16LE(p + 2) === 0x000A && n0.readUInt16LE(p + 4) === 0x1770) {
-        n0.writeUInt16LE(6000, p + 4); // far = 6,000 (exact retail School II -> keeps Start < 68% & Pause < 78% PrimBuf!)
-        n0.writeUInt16LE(2000, p + 6); // fogRange = 2,000 -> farClip = 8,000 smooth night horizon fade!
+        n0.writeUInt16LE(8500, p + 4); // far = 8,500 (covers full Arabian Palace Promenade cleanly with 51.8 KB World PrimBuf!)
+        n0.writeUInt16LE(2048, p + 6); // fogRange = 2,048 -> farClip = 10,548 smooth night horizon fade!
         patchedEnv++;
       } else if (n0.readUInt16LE(p) === 0x00C8 && n0.readUInt16LE(p + 2) === 0x00DC) {
         // g_FogColor = 0x00BBGGRR = 0x0034160E (R=14, G=22, B=52 Deep Starry Night Sky!)

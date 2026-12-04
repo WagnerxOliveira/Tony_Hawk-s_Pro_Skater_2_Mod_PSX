@@ -219,6 +219,49 @@ const THPS1_SFX_REMAP = {
  * Convert THPS1 _TRG v2.0 buffer -> THPS2 _TRG v2.0 buffer with full self-verification
  * AND optional injection of 5 G5 custom 3D goal collectibles (Type 5, subtype 33 = 0x0021).
  */
+function encAutoOpStr(op, s) {
+  const sb = Buffer.from(s + '\0', 'ascii');
+  const pad = sb.length & 1;
+  const out = Buffer.alloc(2 + sb.length + pad, 0);
+  out.writeUInt16LE(op, 0);
+  sb.copy(out, 2);
+  return out;
+}
+function encAutoOpU16(op, val) {
+  const out = Buffer.alloc(4);
+  out.writeUInt16LE(op, 0);
+  out.writeUInt16LE(val & 0xFFFF, 2);
+  return out;
+}
+// Note: In SLUS_010.66 @ 0x8004DCF8, when no Type 15 (AutoExec2P) node exists, 2P mode automatically
+// falls back to executing Type 4 (which already sets 0x00B2 "Re_Start_2P" + SkWare_L + SkWare_O in skware_t.trg,
+// keeping skware_t.trg at 10,226 B = 5 sectors and CD.WAD[1127..1185] at exact 4,577/4,577 sectors!).
+// School (skschl_t.trg), however, MUST have Type 15 so 2P loads SkSchlL2.psx (220 KB) instead of SkSchl_L.psx (337 KB),
+// saving 117 KB of Heap[1] RAM in 2-Player Split-Screen!
+const THPS1_MISSING_T15 = {
+  'skschl_t.trg': Buffer.concat([
+    Buffer.from([0x0F, 0x00]),
+    encAutoOpStr(0x00B2, 'Re_Start_School_Two_Player'),
+    encAutoOpU16(0x0093, 0),
+    encAutoOpStr(0x007E, 'SkSchlL2'),
+    encAutoOpStr(0x007E, 'SkSchl_o'),
+    encAutoOpStr(0x008E, 'SkSchl_o'),
+    encAutoOpU16(0x0097, 0x0294),
+    Buffer.from([0xFF, 0xFF]),
+  ]),
+  'skvans_t.trg': Buffer.concat([
+    Buffer.from([0x0F, 0x00]),
+    encAutoOpStr(0x00B2, 'Re_Start_2P'),
+    encAutoOpU16(0x0093, 1),
+    encAutoOpStr(0x007E, 'SkVans_L'),
+    encAutoOpStr(0x007E, 'SkVans_O'),
+    encAutoOpStr(0x008E, 'SkVans_O'),
+    encAutoOpU16(0x009D, 2),
+    encAutoOpU16(0x0097, 0x028A),
+    Buffer.from([0xFF, 0xFF]),
+  ]),
+};
+
 function convertThps1Trg(srcBuf, fname) {
   if (srcBuf.subarray(0, 4).toString('ascii') !== '_TRG') {
     throw new Error(`${fname}: invalid _TRG header`);
@@ -229,15 +272,19 @@ function convertThps1Trg(srcBuf, fname) {
   const oldOffs = [];
   for (let i = 0; i < oldNumNodes; i++) oldOffs.push(srcBuf.readUInt32LE(12 + i * 4));
 
-  const g5Spec = THPS1_G5_SPAWNS[fname.toLowerCase()] || null;
+  const fLow = fname.toLowerCase();
+  const g5Spec = THPS1_G5_SPAWNS[fLow] || null;
+  const extraT15 = THPS1_MISSING_T15[fLow] || null;
   const addCount = g5Spec ? g5Spec.coords.length : 0;
-  // Original last node is ALWAYS type=255 terminator -> insert our 5 new subtype-33 nodes right BEFORE it!
-  if (addCount > 0 && srcBuf.readUInt16LE(oldOffs[oldNumNodes - 1]) !== 255) {
+  const totalAdded = addCount + (extraT15 ? 1 : 0);
+  // Original last node is ALWAYS type=255 terminator -> insert appended nodes right BEFORE it!
+  if (totalAdded > 0 && srcBuf.readUInt16LE(oldOffs[oldNumNodes - 1]) !== 255) {
     throw new Error(`${fname}: expected final terminator node (type=255) at idx ${oldNumNodes - 1}`);
   }
-  const newNumNodes = oldNumNodes + addCount;
+  const newNumNodes = oldNumNodes + totalAdded;
   const newG5NodeIds = [];
   for (let k = 0; k < addCount; k++) newG5NodeIds.push((oldNumNodes - 1) + k);
+  const newT15NodeId = extraT15 ? (oldNumNodes - 1 + addCount) : -1;
 
   const headerSize = 12 + newNumNodes * 4;
   let curOff = headerSize;
@@ -254,7 +301,7 @@ function convertThps1Trg(srcBuf, fname) {
   let sfxRemapped = 0;
   const sfxSpec = THPS1_SFX_REMAP[fname.toLowerCase()] || null;
 
-  const limitBeforeTerm = addCount > 0 ? oldNumNodes - 1 : oldNumNodes;
+  const limitBeforeTerm = totalAdded > 0 ? oldNumNodes - 1 : oldNumNodes;
 
   for (let i = 0; i < limitBeforeTerm; i++) {
     const o = oldOffs[i];
@@ -383,7 +430,7 @@ function convertThps1Trg(srcBuf, fname) {
       }
 
       // In Streets SF (sksf_t.trg), rename "C_Cable" -> "C_Cabl1" (exact same 7 chars) for full THPS1 cable car textures
-      if (fname.toLowerCase() === 'sksf_t.trg') {
+      if (fLow === 'sksf_t.trg') {
         let p = 0;
         const needle = Buffer.from('C_Cable', 'ascii');
         while ((p = nodeCopy.indexOf(needle, p)) !== -1) {
@@ -391,6 +438,20 @@ function convertThps1Trg(srcBuf, fname) {
           cableRenamed++;
           p += 7;
         }
+      } else if (fLow === 'skburn_t.trg' && type === 4) {
+        // Preload C_Taxi in Burnside 1P AutoExec so bridge car #219 (sub=213) renders visibly!
+        let p = 2, termOff = -1;
+        while (p + 2 <= nodeCopy.length) {
+          const op = nodeCopy.readUInt16LE(p);
+          if (op === 0xFFFF) { termOff = p; break; }
+          p += 2;
+          if (op === 0x00C8 || op === 0x00CA) p += 4;
+          else if ([0x7E, 0x80, 0x8C, 0x8E, 0xB2].includes(op)) { while (p < nodeCopy.length && nodeCopy[p] !== 0) p++; p++; if (p & 1) p++; }
+          else if ([0x93, 0x97, 0x9D].includes(op)) p += 2;
+        }
+        if (termOff < 0) throw new Error('skburn_t.trg Type 4 missing 0xFFFF!');
+        const insTaxi = encAutoOpStr(0x007E, 'C_Taxi');
+        nodeCopy = Buffer.concat([nodeCopy.subarray(0, termOff), insTaxi, nodeCopy.subarray(termOff)]);
       }
 
       chunks.push(nodeCopy);
@@ -398,10 +459,10 @@ function convertThps1Trg(srcBuf, fname) {
     }
   }
 
-  // Append our 5 new G5 custom 3D collectible PowerUp nodes (Type 5, subtype 33 = 0x0021) BEFORE type=255 terminator!
+  // Append our 5 new G5 custom 3D collectible PowerUp nodes (Type 5, subtype 33 = 0x0021) + optional Type 15 BEFORE type=255 terminator!
   // Exact byte-for-byte format of THPS2 Hangar #319..#323 (at offset % 4 == 2, 24 bytes each):
   //   u16 5, u16 33 (0x0021), u16 0 (nLinks), i32 x, i32 y, i32 z, u16 0, u16 1, u16 0xFFFF
-  if (addCount > 0) {
+  if (totalAdded > 0) {
     for (let k = 0; k < addCount; k++) {
       const pad = (2 - (curOff & 3) + 4) & 3;
       if (pad) { chunks.push(Buffer.alloc(pad, 0)); curOff += pad; }
@@ -420,6 +481,12 @@ function convertThps1Trg(srcBuf, fname) {
       chunks.push(pNode);
       curOff += pNode.length;
       g5Injected++;
+    }
+    if (extraT15) {
+      if (curOff & 1) { chunks.push(Buffer.alloc(1, 0)); curOff += 1; }
+      newOffs[newT15NodeId] = curOff;
+      chunks.push(extraT15);
+      curOff += extraT15.length;
     }
     // Emit original final terminator node (type=255) at newNumNodes - 1!
     const termOrigOff = oldOffs[oldNumNodes - 1];

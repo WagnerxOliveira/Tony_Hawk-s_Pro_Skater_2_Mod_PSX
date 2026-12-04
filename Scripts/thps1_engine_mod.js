@@ -275,7 +275,7 @@ const UNLOCK_REQS = {
 const THPS1_DEFS = [
   {
     id: 11, name: 'Warehouse', loc: 'Woodland Hills', vab: 'hangar', isComp: 0, trg: 'SkWare_T',
-    rend: 't1rend00.bmp', levl: 't1levl00.bmp', globeLon: 2668, globeLat: -6, lightFrom: 0, primBufDelta: 12000,
+    rend: 't1rend00.bmp', levl: 't1levl00.bmp', globeLon: 2668, globeLat: -6, lightFrom: 0, primBufDelta: -10000, primBufDelta2P: -24000,
     gapMin: 1000, gapMax: 1099,
     scores: [5000, 15000, 35000], par: [20000, 7000, 3000],
     goals: [
@@ -293,7 +293,7 @@ const THPS1_DEFS = [
   },
   {
     id: 12, name: 'School', loc: 'Miami', vab: 'school2', isComp: 0, trg: 'SkSchl_T',
-    rend: 't1rend01.bmp', levl: 't1levl01.bmp', globeLon: 3160, globeLat: -16, lightFrom: 1, primBufDelta: -42000,
+    rend: 't1rend01.bmp', levl: 't1levl01.bmp', globeLon: 3160, globeLat: -16, lightFrom: 1, primBufDelta: -50000, primBufDelta2P: -38000,
     gapMin: 2000, gapMax: 2099,
     scores: [7500, 25000, 55000], par: [20000, 7000, 3000],
     goals: [
@@ -311,7 +311,7 @@ const THPS1_DEFS = [
   },
   {
     id: 13, name: 'Mall', loc: 'New York', vab: 'ny', isComp: 0, trg: 'SkMall_T',
-    rend: 't1rend02.bmp', levl: 't1levl02.bmp', globeLon: 3238, globeLat: -24, lightFrom: 3, primBufDelta: -28000,
+    rend: 't1rend02.bmp', levl: 't1levl02.bmp', globeLon: 3238, globeLat: -24, lightFrom: 3, primBufDelta: -36000, primBufDelta2P: -36000,
     gapMin: 2300, gapMax: 2399,
     scores: [10000, 30000, 65000], par: [20000, 7000, 3000],
     goals: [
@@ -329,14 +329,14 @@ const THPS1_DEFS = [
   },
   {
     id: 14, name: 'Skate Park', loc: 'Chicago', vab: 'ss', isComp: 1, trg: 'skvans_t',
-    rend: 't1rend03.bmp', levl: 't1levl03.bmp', globeLon: 3040, globeLat: -25, lightFrom: 5, primBufDelta: -8000,
+    rend: 't1rend03.bmp', levl: 't1levl03.bmp', globeLon: 3040, globeLat: -25, lightFrom: 5, primBufDelta: -14000, primBufDelta2P: -26000,
     gapMin: 4000, gapMax: 4099,
     scores: [35000, 22000, 12000], par: [3000, 2250, 1500],
     goals: [],
   },
   {
     id: 15, name: 'Downtown', loc: 'Minneapolis', vab: 'ny', isComp: 0, trg: 'SkDown_T',
-    rend: 't1rend04.bmp', levl: 't1levl04.bmp', globeLon: 2960, globeLat: -27, lightFrom: 3, primBufDelta: -42000,
+    rend: 't1rend04.bmp', levl: 't1levl04.bmp', globeLon: 2960, globeLat: -27, lightFrom: 3, primBufDelta: -44000, primBufDelta2P: -36000,
     gapMin: 1100, gapMax: 1299,
     scores: [15000, 40000, 85000], par: [20000, 7000, 3000],
     goals: [
@@ -354,7 +354,7 @@ const THPS1_DEFS = [
   },
   {
     id: 16, name: 'Downhill Jam', loc: 'Phoenix', vab: 'venice', isComp: 0, trg: 'SkJam_T',
-    rend: 't1rend05.bmp', levl: 't1levl05.bmp', globeLon: 2740, globeLat: -10, lightFrom: 4, primBufDelta: -30000,
+    rend: 't1rend05.bmp', levl: 't1levl05.bmp', globeLon: 2740, globeLat: -10, lightFrom: 4, primBufDelta: -44000, primBufDelta2P: -36000,
     gapMin: 2600, gapMax: 2699,
     scores: [20000, 45000, 95000], par: [20000, 7000, 3000],
     goals: [
@@ -372,14 +372,14 @@ const THPS1_DEFS = [
   },
   {
     id: 17, name: 'Burnside', loc: 'Portland', vab: 'mar', isComp: 1, trg: 'SkBurn_T',
-    rend: 't1rend06.bmp', levl: 't1levl06.bmp', globeLon: 2560, globeLat: -28, lightFrom: 2, primBufDelta: -8000,
+    rend: 't1rend06.bmp', levl: 't1levl06.bmp', globeLon: 2560, globeLat: -28, lightFrom: 2, primBufDelta: -16000, primBufDelta2P: -26000,
     gapMin: 4100, gapMax: 4199,
     scores: [55000, 40000, 25000], par: [4000, 3000, 2000],
     goals: [],
   },
   {
     id: 18, name: 'Streets', loc: 'San Francisco', vab: 'philly', isComp: 0, trg: 'SkSF_T',
-    rend: 't1rend07.bmp', levl: 't1levl07.bmp', globeLon: 2580, globeLat: -14, lightFrom: 6, primBufDelta: -50000,
+    rend: 't1rend07.bmp', levl: 't1levl07.bmp', globeLon: 2580, globeLat: -14, lightFrom: 6, primBufDelta: -50000, primBufDelta2P: -38000,
     gapMin: 3000, gapMax: 3399,
     scores: [25000, 55000, 110000], par: [20000, 7000, 3000],
     goals: [
@@ -397,7 +397,7 @@ const THPS1_DEFS = [
   },
   {
     id: 19, name: 'Roswell', loc: 'New Mexico', vab: 'bullring', isComp: 1, trg: 'SkRos_T',
-    rend: 't1rend08.bmp', levl: 't1levl08.bmp', globeLon: 2800, globeLat: -8, lightFrom: 7, primBufDelta: -20000,
+    rend: 't1rend08.bmp', levl: 't1levl08.bmp', globeLon: 2800, globeLat: -8, lightFrom: 7, primBufDelta: -16000, primBufDelta2P: -26000,
     gapMin: 4200, gapMax: 4299,
     scores: [75000, 55000, 35000], par: [5000, 3500, 2000],
     goals: [],
@@ -692,18 +692,29 @@ function buildThps1ResidentBlock() {
   // --- B. Build g_ExtLevelTable[30] @ 0x800EE000 (inside ext30 buffer!) ---
   const origLtOff = ramToFile(0x800B8444);
   origSlus.copy(ext30, 0, origLtOff, origLtOff + 11 * 0x174);
+  // Single-source post-VRAM-shrink calibrated PrimBuf deltas for THPS2 levels 0..10:
+  // Eliminates triple-stacked PrimBuf starvation (raising School II/NYC/Philly from 24.4 KB -> 50.4..54.3 KB!)
+  // while keeping >= +47..194 KB contiguous Heap[1] free even under NewHeapStart=0x800F6800 + Crash B. Slot 20!
+  const THPS2_TUNE = [
+    [-16000, -24000], //  0 The Hangar   (lvlRam=261KB, WorldPrim=71.9KB, +194KB Heap1 free)
+    [-38000, -36000], //  1 School II    (lvlRam=451KB, WorldPrim=50.4KB, +47KB Heap1 free)
+    [-20000, -28000], //  2 Marseille    (lvlRam=325KB, WorldPrim=68.0KB, +138KB Heap1 free)
+    [-38000, -38000], //  3 NY City      (lvlRam=449KB, WorldPrim=50.4KB, +49KB Heap1 free)
+    [-34000, -34000], //  4 Venice Beach (lvlRam=431KB, WorldPrim=54.3KB, +59KB Heap1 free)
+    [-12000, -24000], //  5 SkateStreet  (lvlRam=325KB, WorldPrim=75.8KB, +122KB Heap1 free)
+    [-34000, -34000], //  6 Philadelphia (lvlRam=432KB, WorldPrim=54.3KB, +58KB Heap1 free)
+    [-28000, -32000], //  7 The Bullring (lvlRam=406KB, WorldPrim=60.2KB, +73KB Heap1 free)
+    [-12000, -20000], //  8 Chopper Drop (lvlRam= 83KB, WorldPrim=75.8KB, +200KB Heap1 free)
+    [-34000, -34000], //  9 Skate Heaven (lvlRam=429KB, WorldPrim=54.3KB, +61KB Heap1 free)
+    [-36000, -36000], // 10 Custom Park  (WorldPrim=52.3KB)
+  ];
   for (let i = 0; i < 11; i++) {
     const req = UNLOCK_REQS[i];
     const baseOff = i * 0x174;
     ext30.writeUInt32LE(req.cash >>> 0, baseOff + 0x44);
     ext30.writeUInt32LE(req.medals >>> 0, baseOff + 0x48);
-    // Compensate NewHeapStart +22.5 KB (0x800EC000 -> 0x800F1800) AND Crash B. (+23 KB skater) across ALL 11 THPS2 levels
-    // by trimming primBufDelta1P (+0x50) by -28,000 (clamped >= -52,000 -> >=44.2 KB/frame!) and 2P (+0x54) by -24,000
-    // (clamped >= -48,000 -> >=48.1 KB/frame!), restoring +56 KB Heap[1] so School II, NY City, Philadelphia & Bullring never OOM!
-    const origP1 = ext30.readInt32LE(baseOff + 0x50);
-    const origP2 = ext30.readInt32LE(baseOff + 0x54);
-    ext30.writeInt32LE(Math.max(-52000, origP1 - 28000), baseOff + 0x50);
-    ext30.writeInt32LE(Math.max(-48000, origP2 - 24000), baseOff + 0x54);
+    ext30.writeInt32LE(THPS2_TUNE[i][0], baseOff + 0x50);
+    ext30.writeInt32LE(THPS2_TUNE[i][1], baseOff + 0x54);
   }
 
   for (const def of THPS1_DEFS) {
@@ -733,7 +744,7 @@ function buildThps1ResidentBlock() {
     ext30.writeUInt32LE(req.cash >>> 0,            dstOff + 0x44);
     ext30.writeUInt32LE(req.medals >>> 0,          dstOff + 0x48);
     ext30.writeUInt32LE(def.isComp ? 1 : 0,        dstOff + 0x4C);
-    const p1Delta = (def.id < 20) ? Math.max(-64000, (def.primBufDelta || 0) - 22000) : (def.primBufDelta || 0);
+    const p1Delta = def.primBufDelta || 0;
     const p2Delta = (def.primBufDelta2P !== undefined) ? def.primBufDelta2P : -32000;
     ext30.writeInt32LE(p1Delta,                    dstOff + 0x50);
     ext30.writeInt32LE(p2Delta,                    dstOff + 0x54);
@@ -1217,6 +1228,15 @@ function assembleSpecialHooksCode() {
   a.sw(R.t1, 4, R.t0);             // g_SavedMapSprites = pending
   a.jal(THPS1_ADDR.Entry_EnsureLevelBmps);
   a.nop();
+  // Start non-repeating random {THPS1 + THPS2 + THPS3} track on LevelSel entry (Cat 0 THPS2 default) when 39-level engine active!
+  a.lui(R.t0, 0x800E);
+  a.lhu(R.t0, 0x2674, R.t0);       // 0x1800 on 30-lv vs >0x1800 (0x7000) on 39-lv!
+  a.addiu(R.t1, R.zero, 0x1800);
+  a.beq(R.t0, R.t1, 'lsid_pad');
+  a.nop();
+  a.jal(0x800F3848);               // THPS3_ADDR.Entry_MusicEnterMenuRandom
+  a.nop();
+  a.label('lsid_pad');
   a.move(R.a0, R.s0);
   a.lw(R.s0, 16, R.sp);
   a.lw(R.ra, 20, R.sp);
@@ -1262,27 +1282,29 @@ function assembleSpecialHooksCode() {
   a.jr(R.ra);
   a.nop();
 
-  // 10. 3-Tier g_PrimEnd Headroom Guard (0x800E84E8..0x800E8507, 0 B Heap shift!):
-  //     Mathematically guarantees Static World geometry can NEVER starve Skater/Walkers/Sky Dome
-  //     or HUD/CPauseMenu even in worst-case 360-degree camera spikes on 1P or 2P Split-Screen!
-  //     Preserves ra, sp, gp, a0..a3, v0..v1, s0..s7 verbatim (uses only caller-saved t0..t5).
+  // 10. Adaptive 3-Tier g_PrimEnd Headroom Guard (0x800E84E8..0x800E8507, 0 B Heap shift!):
+  //     - Special Worlds 20..29 (1P: 4 Crash 3 Walkers + SkyDome + Crash B.): reserve 12,288 B (12.0 KB)
+  //     - All THPS2 (0..10), THPS1 (11..19), THPS3 (30..38) & 2P Split-Screen: reserve 7,680 B (7.5 KB),
+  //       unlocking +6.5 KB extra World PrimBuf at ZERO Heap cost while keeping Skater/Cars & HUD/Pause 100% protected!
   a.label('PrimGuardWorldImpl');
   a.lui(R.t0, 0x800D);
   a.lw(R.t1, 25204, R.t0);          // g_NumPlayers (0x800D6274)
-  a.la(R.t5, 0x800267A8);           // original target (2 instrs -> fills lw delay!)
+  a.lw(R.t3, 25200, R.t0);          // g_CurrentLevel (0x800D6270)
+  a.la(R.t5, 0x800267A8);           // original target (2 instrs -> fills lw delays!)
   a.addiu(R.t2, R.zero, 1);
-  a.beq(R.t1, R.t2, 'pgw_1p');
-  a.addiu(R.t4, R.zero, 10240);     // delay slot: 2P reserves 10 KB (4.5 KB P1+P2 Skaters/Actors + 5.5 KB HUD/CPauseMenu)
-  a.j('PrimGuardCommon');
+  a.bne(R.t1, R.t2, 'PrimGuardCommon');
+  a.addiu(R.t4, R.zero, 7680);      // delay slot: default 7.5 KB (3.0 KB Skaters/Cars + 4.5 KB HUD/CPauseMenu)
+  a.addiu(R.t3, R.t3, -20);
+  a.sltiu(R.t2, R.t3, 10);          // Special Worlds 20..29?
+  a.beq(R.t2, R.zero, 'PrimGuardCommon');
   a.nop();
-  a.label('pgw_1p');
   a.j('PrimGuardCommon');
-  a.addiu(R.t4, R.zero, 14336);     // 1P reserves 14 KB (8.5 KB Crash+Walkers+Sky + 5.5 KB HUD/CPauseMenu)
+  a.addiu(R.t4, R.zero, 12288);     // 1P Special Worlds: 12.0 KB (7.5 KB Crash+4 Walkers+SkyDome + 4.5 KB HUD/Pause)
 
   a.label('PrimGuardActorsImpl');
-  a.la(R.t5, 0x800100BC);           // RenderSkater(g_Skaters[0]) @ 0x8003A0E8 (Crash B. + Shadow + Board + Sky + Walkers follow!)
+  a.la(R.t5, 0x800100BC);           // RenderSkater(g_Skaters[0]) @ 0x8003A0E8
   a.j('PrimGuardCommon');
-  a.addiu(R.t4, R.zero, 5632);      // Unlock +8.5 KB (+8 KB on <48KB) for Crash B.+Walkers+Sky; keep 5.5 KB for HUD+Pause!
+  a.addiu(R.t4, R.zero, 4608);      // Unlock Actors/Cars/Sky; keep 4.5 KB strictly reserved for HUD + CPauseMenu!
 
   a.label('PrimGuardHud1Impl');
   a.la(R.t5, 0x80064E80);           // Gameplay HUD draw
@@ -1303,14 +1325,6 @@ function assembleSpecialHooksCode() {
   a.ori(R.t3, R.t3, 0xFFFF);        // t3 = 0x7FFFFFFF (fills lw delay for t1!)
   a.addu(R.t1, R.t1, R.t2);         // primBuf + g_PrimBufSize
   a.addiu(R.t1, R.t1, -256);        // realEnd (matches 0x8003938C)
-  a.ori(R.t0, R.zero, 49152);       // zero-extended 48 KB threshold (NEVER sltiu >= 32768!)
-  a.sltu(R.t0, R.t2, R.t0);         // g_PrimBufSize < 48 KB?
-  a.beq(R.t0, R.zero, 'pgc_apply');
-  a.sltiu(R.t0, R.t4, 13825);       // delay slot: reserve <= 13824?
-  a.bne(R.t0, R.zero, 'pgc_apply');
-  a.nop();
-  a.addiu(R.t4, R.zero, 13824);     // clamp World reserve to 13.5 KB on <48KB buffers (8.0 KB Actors + 5.5 KB Pause!)
-  a.label('pgc_apply');
   a.subu(R.t1, R.t1, R.t4);         // realEnd - reserve
   a.and(R.t1, R.t1, R.t3);          // & 0x7FFFFFFF
   a.sw(R.t1, 15492, R.gp);          // g_PrimEnd (0x800D6470) = guardedEnd!
@@ -1556,6 +1570,8 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.sw(R.t2, 0, R.s1);
   a.sw(R.t5, 4, R.s1);
   a.jal(THPS1_ADDR.Entry_BurstFree); // auto-evict any active CD.WAD burst cache before THPS1.WAD read!
+  a.nop();
+  a.jal(THPS1_ADDR.Entry_CrashMusOnCdBusy); // cleanly suspend Quad-XA (state 2 -> 3) before THPS1.WAD CdRead!
   a.nop();
   a.j(0x800541F4);
   a.nop();
@@ -2692,6 +2708,9 @@ function assembleTurboBurstCode() {
   a.nop();
 
   a.label('bco_try_pre');
+  // Suspend active Quad-XA (state 2 -> 3) on EVERY g_BurstBuf miss BEFORE either bco_cd_go OR bco_miss0 -> 0x800541F4!
+  a.jal(THPS1_ADDR.Entry_CrashMusOnCdBusy);
+  a.nop();
   a.lw(R.t0, 18928, R.gp);         // g_CdState: only prefetch when idle!
   a.la(R.t1, THPS1_ADDR.TurboClusterTable); // 0x800E3700 (fills load delay!)
   a.bne(R.t0, R.zero, 'bco_miss0');
@@ -3109,6 +3128,8 @@ function assembleFastMenuCode(asyncVoiceBuf = null) {
   a.move(R.s0, R.a0);
   a.move(R.s1, R.a1);
   a.move(R.s2, R.a2);
+  a.jal(THPS1_ADDR.Entry_CrashMusOnCdBusy); // Suspend active Quad-XA (state 2 -> 3) across MenuPreload & AsyncVoice!
+  a.nop();
   a.lw(R.t0, 14704, R.gp);
   a.lw(R.t1, 14712, R.gp);
   a.addiu(R.t2, R.zero, 1);
@@ -5036,12 +5057,14 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   patchLs(0x1408, 0x94450000, 0x1000001C, 'LevelSelPct b +0x147C (+28 words)');
   patchLs(0x140C, 0x00000000, 0x00403021, 'LevelSelPct move a2, v0 (pct)');
 
-  // 8. Bottom Level Select preview FMV (.STR) RESTORED! (+0x2F7C stays original `beq a0, zero, +0x2FC0` = 0x10800010!)
-  //    With g_MovieTable[4..15].ringSec reduced 48->20 (40 KB = 4 full frames), Movie_AllocBuffers uses 122.5 KB
-  //    (< 150.8 KB contiguous free Heap[1]) -> real looping bottom preview videos play smoothly on ALL THPS2 levels
-  //    with ZERO OOM, while THPS1 levels (videoSlot == 0) display their instant static t1rend BMP cleanly!
-  patchLs(0x2F7C, 0x10800010, 0x10800010, 'CLevelRend bottom preview FMV ENABLED (ringSec=20)');
-  // 9. Unload 27 KB ls_x.pre (s2font3 + s2win4 + s2medal1..3) right after CLevelSelect::ctor finishes (BEFORE Frame 1 & preview FMV!)
+  // 8. Disable silent bottom preview .STR (+0x2F7C: b +0x2FC0 = 0x10000010) so single-laser CD-ROM never steals
+  //    bandwidth from Quad-XA music (THPS1/THPS2/THPS3/Crash 3) in Level Select; static rend BMPs display instantly!
+  patchLs(0x2F7C, 0x10800010, 0x10000010, 'CLevelRend disable silent preview FMV for uninterrupted CD-XA music');
+  // 8B. Hook CLevelSel::Draw (+0x0CAC: jal 0x8008807C, $s2 = CLevelSel* this, skipped automatically when CAP popup open!)
+  //     -> renders centered dynamic top game title ("Tony Hawk's Pro Skater", "Tony Hawk's Pro Skater 2",
+  //        "Tony Hawk's Pro Skater 3", "Especial: Crash Warped") via s2font1.fnt (this + 900)!
+  patchLs(0x0CAC, 0x0C02201F, jalW(0x800F3850), 'CLevelSel::Draw dynamic top game header @ +0x0CAC');
+  // 9. Unload 27 KB ls_x.pre (s2font3 + s2win4 + s2medal1..3) right after CLevelSelect::ctor finishes (BEFORE Frame 1!)
   patchLs(0x0154, 0x0C01ACE6, jalW(THPS1_ADDR.Entry_LevelSelInitDone), 'LevelSel post-init unload 27KB ls_x.pre @ +0x0154');
 
   // Write patched levelsel.bin to BOTH WAD[33] AND levelsel.pre (WAD[47] + 0x18)!

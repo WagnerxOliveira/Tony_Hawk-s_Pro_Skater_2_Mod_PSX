@@ -822,12 +822,12 @@ try {
   // =========================================================================
   // STAGE 6: ISO-9660 LBA ORDER, SIZES, XA ATTRIBUTES, UNMODIFIED FILES, VOICES.DAT, THPS1.WAD & CRASHMUS.XA
   // =========================================================================
-  console.log(`\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA' : ''}`);
+  console.log(`\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA' : ''}`);
   const pvdR = readSectorsUser(fdRed, 16, 1), pvdM = readSectorsUser(fdMod, 16, 1);
   const filesR = parseIsoDir(fdRed, pvdR.readUInt32LE(158), pvdR.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
   const filesM = parseIsoDir(fdMod, pvdM.readUInt32LE(158), pvdM.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
-  const expIsoFiles = hasThps3 ? 53 : 51;
-  if (filesR.length !== 48 || filesM.length !== expIsoFiles) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado ${expIsoFiles} = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA' : ''})`);
+  const expIsoFiles = hasThps3 ? 54 : 51;
+  if (filesR.length !== 48 || filesM.length !== expIsoFiles) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado ${expIsoFiles} = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA' : ''})`);
   const modMap = new Map(filesM.map(f => [f.path, f]));
   const expectedModFiles = new Set([
     'SLUS_010.66', 'CD.HED', 'CD.WAD', 'COMPILED.XA', 'INTRO.STR',
@@ -1117,6 +1117,7 @@ try {
               [0x800E3810, THPS3_ADDR.Entry_CollectCashGuard,       'Entry_CollectCashGuard'],
               [0x800E3878, THPS3_ADDR.Entry_SyncStringsGameplay39,  'Entry_SyncStringsGameplay39'],
               [0x800EA068, THPS3_ADDR.Entry_CompLoadBmp39,          'Entry_CompLoadBmp39'],
+              [0x800ED810, THPS3_ADDR.Entry_MusicLeaveQuad,         'Entry_MusicLeaveQuad'],
             ];
             let jErr = 0;
             for (const [ramSite, tgt, lbl] of jCheck) {
@@ -1134,8 +1135,16 @@ try {
                 jErr++;
               }
             }
+            const extCodeOff = (voicesSectors - THPS3_ADDR.ExtSectors) * 2048 + (THPS3_ADDR.CodeBase - THPS3_ADDR.ExtBase);
+            const extCodeStr = voicesBuf.subarray(extCodeOff, extCodeOff + (THPS3_ADDR.CodeEnd - THPS3_ADDR.CodeBase)).toString('latin1');
+            for (const hdrStr of ['\\THPS1MUS.XA;1', "Tony Hawk's Pro Skater", "Tony Hawk's Pro Skater 2", "Tony Hawk's Pro Skater 3", 'Especial: Crash Warped']) {
+              if (!extCodeStr.includes(hdrStr + '\0')) {
+                fail('VOICES', `String Quad-XA / Header LevelSel ausente em THPS3_CODE: "${hdrStr}"`);
+                jErr++;
+              }
+            }
             if (jErr === 0) {
-              pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + 10 setores THPS3 Ext (0x800F1800..0x800F67FF, 39 fases, 4 camadas LevelSel, 237 Gaps THPS3, 12 faixas THPS3MUS, 11 guardas coletaveis/HUD/comp/replay/Downhill) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
+              pass(`VOICES.DAT @ LBA ${voicesFile.lba} (${voicesSectors} set.): 30 setores base + ${THPS3_ADDR.ExtSectors} setores THPS3 Ext (0x800F1800..0x${(THPS3_ADDR.NewHeapStart - 1).toString(16)}, 39 fases, 4 headers LevelSel, Quad-XA Jukebox 37 faixas, 237 Gaps THPS3) + ${totalClips}/53 clips SPU-ADPCM 100% identicos bit-a-bit!`);
             }
           }
         } else {
@@ -1475,11 +1484,11 @@ try {
           const lastOff = raw.readUInt32LE(12 + (numN - 1) * 4);
           const lastType = raw.readUInt16LE(lastOff);
           const n0 = raw.subarray(raw.readUInt32LE(12), raw.readUInt32LE(16));
-          const hasDraw6k = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x70, 0x17, 0x00, 0x04])) >= 0;
+          const hasDraw8500 = n0.indexOf(Buffer.from([0x68, 0x00, 0x0a, 0x00, 0x34, 0x21, 0x00, 0x08])) >= 0;
           const hasNight = n0.indexOf(Buffer.from([0xc8, 0x00, 0x34, 0x00, 0x0e, 0x16])) >= 0 && n0.indexOf(Buffer.from([0xca, 0x00, 0x0e, 0x00, 0x34, 0x16])) >= 0;
           const hasOldStr = raw.indexOf(Buffer.from('SkSl2', 'ascii')) >= 0;
-          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 971 || lastType !== 255 || !hasDraw6k || !hasNight || hasOldStr) {
-            fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw6k=${hasDraw6k}, night=${hasNight}, hasSkSl2=${hasOldStr})`); fpErr++;
+          if (raw.subarray(0, 4).toString('ascii') !== '_TRG' || numN < 971 || lastType !== 255 || !hasDraw8500 || !hasNight || hasOldStr) {
+            fail('FLAMING21', `skflm_t.trg invalido (nodes=${numN}, lastType=${lastType}, draw8500=${hasDraw8500}, night=${hasNight}, hasSkSl2=${hasOldStr})`); fpErr++;
           }
         }
       }
@@ -1910,14 +1919,17 @@ try {
     }
   }
 
-  // Validate 52nd file THPS3.WAD & 53rd file THPS3MUS.XA (39-level THPS3 integration!)
+  // Validate 52nd file THPS3.WAD, 53rd file THPS3MUS.XA & 54th file THPS1MUS.XA (39-level Quad-XA integration!)
   const thps3File = modMap.get('THPS3.WAD');
   const thps3MusFile = modMap.get('THPS3MUS.XA');
+  const thps1MusFile = modMap.get('THPS1MUS.XA');
   const thps3ManPath = path.join(rootDir, 'build', 'thps3_manifest.json');
   const thps3MusManPath = path.join(rootDir, 'build', 'thps3_music_manifest.json');
+  const thps1MusManPath = path.join(rootDir, 'build', 'thps1_music_manifest.json');
   const thps3Man = fs.existsSync(thps3ManPath) ? JSON.parse(fs.readFileSync(thps3ManPath, 'utf8')) : null;
   const thps3MusMan = fs.existsSync(thps3MusManPath) ? JSON.parse(fs.readFileSync(thps3MusManPath, 'utf8')) : null;
-  let thps3Sectors = 0, thps3MusSectors = 0;
+  const thps1MusMan = fs.existsSync(thps1MusManPath) ? JSON.parse(fs.readFileSync(thps1MusManPath, 'utf8')) : null;
+  let thps3Sectors = 0, thps3MusSectors = 0, thps1MusSectors = 0;
   if (hasThps3) {
     if (!thps3File || !thps3Man) {
       fail('THPS3', 'THPS3.WAD ausente na ISO ou build/thps3_manifest.json ausente!');
@@ -1948,10 +1960,21 @@ try {
             t3CompErr++;
           }
         }
-        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 100 || t3CompErr > 0) {
-          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}`);
+        const rioTrgEnt = thps3Man.entries.find(e => e.name.toLowerCase() === 'aario_t.trg');
+        const canTrgEnt = thps3Man.entries.find(e => e.name.toLowerCase() === 'aacana_t.trg');
+        const rioHasTaxi = rioTrgEnt && thps3Disk.subarray(rioTrgEnt.relOffset, rioTrgEnt.relOffset + rioTrgEnt.size).indexOf(Buffer.from('C_Taxi\0', 'ascii')) >= 0;
+        const canTrgBuf = canTrgEnt ? thps3Disk.subarray(canTrgEnt.relOffset, canTrgEnt.relOffset + canTrgEnt.size) : null;
+        let canHas2P = false;
+        if (canTrgBuf) {
+          const nCan = canTrgBuf.readUInt32LE(8);
+          for (let ni = 0; ni < nCan; ni++) {
+            if (canTrgBuf.readUInt16LE(canTrgBuf.readUInt32LE(12 + ni * 4)) === 15) { canHas2P = true; break; }
+          }
+        }
+        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 100 || t3CompErr > 0 || !rioHasTaxi || !canHas2P) {
+          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}, rioHasTaxi=${rioHasTaxi}, canHas2P=${canHas2P}`);
         } else {
-          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38) + 100 arquivos (+ 4 telas 512x240 t3comp0..2.bmp & t3dnhl.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
+          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38, Rio C_Taxi + Canada 2P) + 100 arquivos (+ 4 telas 512x240 t3comp0..2.bmp & t3dnhl.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
         }
       }
     }
@@ -1966,6 +1989,19 @@ try {
         fail('THPS3MUS', `THPS3MUS.XA metadados divergentes: set=${thps3MusSectors} (exp ${thps3MusMan.totalDiscSectors}), tracks=${thps3MusMan.tracks.length}, xaAttr=${thps3MusFile.xaAttr}`);
       } else {
         pass(`THPS3MUS.XA @ LBA ${thps3MusFile.lba} (${thps3MusSectors.toLocaleString('pt-BR')} set., ${(thps3MusSectors * 2352 / 1048576).toFixed(2)} MB): 12/12 musicas licenciadas THPS3 (16 canais XA Stereo 18.9 kHz, xaAttr=0x${thps3MusFile.xaAttr.toString(16)})`);
+      }
+    }
+    if (!thps1MusFile || !thps1MusMan) {
+      fail('THPS1MUS', 'THPS1MUS.XA ausente na ISO ou build/thps1_music_manifest.json ausente!');
+    } else {
+      thps1MusSectors = Math.ceil(thps1MusFile.size / 2048);
+      if (thps3MusFile && thps1MusFile.lba !== thps3MusFile.lba + thps3MusSectors) {
+        fail('THPS1MUS', `THPS1MUS.XA LBA (${thps1MusFile.lba}) nao e contiguo apos THPS3MUS.XA (${thps3MusFile.lba + thps3MusSectors})!`);
+      }
+      if (thps1MusSectors !== thps1MusMan.totalDiscSectors || thps1MusMan.tracks.length !== 10 || thps1MusFile.xaAttr === null) {
+        fail('THPS1MUS', `THPS1MUS.XA metadados divergentes: set=${thps1MusSectors} (exp ${thps1MusMan.totalDiscSectors}), tracks=${thps1MusMan.tracks.length}, xaAttr=${thps1MusFile.xaAttr}`);
+      } else {
+        pass(`THPS1MUS.XA @ LBA ${thps1MusFile.lba} (${thps1MusSectors.toLocaleString('pt-BR')} set., ${(thps1MusSectors * 2352 / 1048576).toFixed(2)} MB): 10/10 musicas licenciadas THPS1 (16 canais XA Stereo 18.9 kHz, xaAttr=0x${thps1MusFile.xaAttr.toString(16)})`);
       }
     }
   }
@@ -2114,12 +2150,41 @@ try {
     }
   }
 
+  // Also scan ALL sectors of THPS1MUS.XA (16 channels x maxAudioSectors, File=1, Coding=0x05, 0 corrupted ADPCM sound groups!)
+  if (hasThps3 && thps1MusFile && thps1MusMan && thps1MusSectors > 0) {
+    let t1BadAdpcm = 0, t1BadSub = 0;
+    const t1ChCnt = new Array(16).fill(0);
+    for (let s = 0; s < thps1MusSectors; s += CHUNK) {
+      const cnt = Math.min(CHUNK, thps1MusSectors - s);
+      fs.readSync(fdMod, xaBuf, 0, cnt * 2352, (thps1MusFile.lba + s) * 2352);
+      for (let k = 0; k < cnt; k++) {
+        const sec = xaBuf.subarray(k * 2352, (k + 1) * 2352);
+        const fn = sec[16], ch = sec[17], sm = sec[18], cd = sec[19];
+        if (fn !== 1 || ch >= 16 || (sm & 0x7F) !== 0x64 || cd !== 0x05) t1BadSub++;
+        if (ch < 16) t1ChCnt[ch]++;
+        for (let sg = 0; sg < 18; sg++) {
+          const g = 24 + sg * 128;
+          if (sec[g]!==sec[g+4]||sec[g+1]!==sec[g+5]||sec[g+2]!==sec[g+6]||sec[g+3]!==sec[g+7]||
+              sec[g+8]!==sec[g+12]||sec[g+9]!==sec[g+13]||sec[g+10]!==sec[g+14]||sec[g+11]!==sec[g+15]) {
+            t1BadAdpcm++;
+            break;
+          }
+        }
+      }
+    }
+    if (t1BadAdpcm > 0 || t1BadSub > 0 || t1ChCnt.some(c => c !== thps1MusMan.maxAudioSectors)) {
+      fail('THPS1MUS', `THPS1MUS.XA invalido: badAdpcm=${t1BadAdpcm}, badSub=${t1BadSub}, canais=${JSON.stringify(t1ChCnt)}`);
+    } else {
+      pass(`THPS1MUS.XA 100% valido (${thps1MusSectors.toLocaleString('pt-BR')} setores, 16 canais x ${thps1MusMan.maxAudioSectors}, File=1 Coding=0x05 Stereo 18.9 kHz, 0 cabecalhos ADPCM corrompidos)`);
+    }
+  }
+
   // =========================================================================
   // STAGE 10: FULL DISC SECTOR SYNC / MSF / MODE / SUBHEADER / EDC SCAN
   // =========================================================================
   const modSize = fs.statSync(modBin).size;
   const redSize = fs.statSync(redumpBin).size;
-  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors + thps3Sectors + thps3MusSectors) * 2352;
+  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors + thps3Sectors + thps3MusSectors + thps1MusSectors) * 2352;
   const totalSec = modSize / 2352;
   console.log(`\n[STAGE 10] Varredura Completa de Todos os ${totalSec.toLocaleString('pt-BR')} Setores (${(modSize/1048576).toFixed(1)} MB) de THPS2_MOD.bin`);
   if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + Extras (${expModSize})`);
