@@ -140,6 +140,7 @@ const scriptsToSync = [
   'verify_web_data.js',
   'verify_web_audio.js',
   'verify_web_media.js',
+  'verify_browser_playability.js',
   'configure_thps2_drive_worker.js',
   'ghidra_apply_symbols.py',
   'thps2_build.xml',
@@ -243,6 +244,7 @@ if (statusRes.stdout.trim().length > 0) {
 
 if (pushedToMain && !skipCloudRom) {
   run('node', [path.join(rootDir, 'tools', 'sync_browser_rom.js'), '--verify-live-only']);
+  run('node', [path.join(rootDir, 'tools', 'verify_browser_playability.js')]);
 }
 
 // 6. Build Release Packages:

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T22:22:23.517Z",
+  "generatedAt": "2026-12-05T22:27:24.791Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
@@ -271,11 +271,11 @@
     },
     {
       "name": "serve_web.js",
-      "bytes": 14597
+      "bytes": 14622
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 32488
+      "bytes": 32602
     },
     {
       "name": "sync_browser_rom.js",
@@ -296,6 +296,10 @@
     {
       "name": "thps3_engine_addon.js",
       "bytes": 186874
+    },
+    {
+      "name": "verify_browser_playability.js",
+      "bytes": 27446
     },
     {
       "name": "verify_campaigns_duckstation.js",

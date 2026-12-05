@@ -1,7 +1,7 @@
 {
   "totalDocs": 29,
-  "totalBytes": 1093713,
-  "totalLines": 7791,
+  "totalBytes": 1095719,
+  "totalLines": 7800,
   "categories": [
     "Principal",
     "Enciclopédia MAPA 01–14",
@@ -809,8 +809,8 @@
       "forensicNote": null,
       "mirrorPaths": [],
       "mdUrl": "data/docs/changelog.md",
-      "lines": 439,
-      "bytes": 123739,
+      "lines": 448,
+      "bytes": 125745,
       "toc": [
         {
           "level": 1,
@@ -820,234 +820,240 @@
         },
         {
           "level": 2,
-          "text": "[v2.0] — Isolamento Completo de Campanhas (THPS1 • THPS2 • THPS3), Seletor L1/R1 em PlaySel, 4 Vídeos Finais Independentes (.STR), Créditos por Jogo & Retorno Limpo à Roda Gigante, Quad-XA Jukebox (37 Músicas), 39 Fases (THPS1 + THPS2 + THPS3 + Crash Warped), Crash B. v3 & Turbo Menu v2",
-          "id": "v2-0-isolamento-completo-de-campanhas-thps1-thps2-thps3-seletor-l1-r1-em-playsel-4-videos-finais-independentes-str-creditos-por-jogo-retorno-limpo-a-roda-gigante-quad-xa-jukebox-37-musicas-39-fases-thps1-thps2-thps3-crash-warped-crash-b-v3-turbo-menu-v2",
+          "text": "[v2.0] — Paridade Automática no Navegador (CHD v5 + Google Drive + Cloudflare Worker + Vercel + OPFS SHA-1), Isolamento Completo de Campanhas (THPS1 • THPS2 • THPS3), Seletor L1/R1 em PlaySel, 4 Vídeos Finais Independentes (.STR), Créditos por Jogo, Quad-XA Jukebox (37 Músicas), 39 Fases & Crash B. v3",
+          "id": "v2-0-paridade-automatica-no-navegador-chd-v5-google-drive-cloudflare-worker-vercel-opfs-sha-1-isolamento-completo-de-campanhas-thps1-thps2-thps3-seletor-l1-r1-em-playsel-4-videos-finais-independentes-str-creditos-por-jogo-quad-xa-jukebox-37-musicas-39-fases-crash-b-v3",
           "line": 7
+        },
+        {
+          "level": 3,
+          "text": "🌐⚡🔒 Pipeline Automático de Paridade 100% no Navegador — Local & Online (Scripts/syncbrowserrom.js, syncandrelease.js, buildwebportal.js, serveweb.js, cloudflaredriveworker/worker.js, api/cloud-rom.js, web/js/psxstoragevault.js & psxemulatorbridge.js)",
+          "id": "pipeline-automatico-de-paridade-100-no-navegador-local-online-scripts-syncbrowserrom-js-syncandrelease-js-buildwebportal-js-serveweb-js-cloudflaredriveworker-worker-js-api-cloud-rom-js-web-js-psxstoragevault-js-psxemulatorbridge-js",
+          "line": 9
         },
         {
           "level": 3,
           "text": "🏆🎬🕹️ Isolamento Integral de Campanhas (THPS1 vs THPS2 vs THPS3) nos 21 Skatistas, Seletor L1/R1 em PlaySel, Vídeos Finais Independentes & Fluxo Vídeo → Créditos → Roda Gigante (Scripts/thps3engineaddon.js, thps1enginemod.js, buildcampaignvideos.js, portthps3levels.js, patchrandomvideosandvoices.js, verifycampaignsduckstation.js & auditgame.js)",
           "id": "isolamento-integral-de-campanhas-thps1-vs-thps2-vs-thps3-nos-21-skatistas-seletor-l1-r1-em-playsel-videos-finais-independentes-fluxo-video-creditos-roda-gigante-scripts-thps3engineaddon-js-thps1enginemod-js-buildcampaignvideos-js-portthps3levels-js-patchrandomvideosandvoices-js-verifycampaignsduckstation-js-auditgame-js",
-          "line": 9
+          "line": 18
         },
         {
           "level": 3,
           "text": "🎵🏷️🛠️ Quad-XA Menu Jukebox (37 Faixas {THPS1 + THPS2 + THPS3}), Trilha Oficial do THPS1 no LevelSel (THPS1MUS.XA), 4 Títulos Dinâmicos no Topo & Correção Rigorosa de Geometria/Objetos nas 39 Fases (Scripts/buildthps1musicxa.js, thps3engineaddon.js, thps1enginemod.js, portthps1levels.js, portthps3levels.js, modflamingpassionlevel.js, buildcrash3speciallevels.js, patchrandomvideosandvoices.js & auditgame.js)",
           "id": "quad-xa-menu-jukebox-37-faixas-thps1-thps2-thps3-trilha-oficial-do-thps1-no-levelsel-thps1mus-xa-4-titulos-dinamicos-no-topo-correcao-rigorosa-de-geometria-objetos-nas-39-fases-scripts-buildthps1musicxa-js-thps3engineaddon-js-thps1enginemod-js-portthps1levels-js-portthps3levels-js-modflamingpassionlevel-js-buildcrash3speciallevels-js-patchrandomvideosandvoices-js-auditgame-js",
-          "line": 22
+          "line": 31
         },
         {
           "level": 3,
           "text": "🛡️🔒 Hardening de Segurança do Portal Web & Console WASM (web/js/htmlsanitizer.js, mdviewer.js, app.js, audioplayer.js, psxemulatorbridge.js, vercel.json, api/cloud-rom.js & Scripts/serveweb.js)",
           "id": "hardening-de-seguranca-do-portal-web-console-wasm-web-js-htmlsanitizer-js-mdviewer-js-app-js-audioplayer-js-psxemulatorbridge-js-vercel-json-api-cloud-rom-js-scripts-serveweb-js",
-          "line": 42
+          "line": 51
         },
         {
           "level": 3,
           "text": "🎵🗂️ Menu LevelSel em 3 Camadas (THPS2 Padrão • ▲ THPS1 • ▼ FASES ESPECIAIS) & Motor Hardware CD-XA de 28 Músicas do Crash Bandicoot 3 (Scripts/buildcrash3musicxa.js, thps1enginemod.js, psxmedia.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 28)",
           "id": "menu-levelsel-em-3-camadas-thps2-padrao-thps1-fases-especiais-motor-hardware-cd-xa-de-28-musicas-do-crash-bandicoot-3-scripts-buildcrash3musicxa-js-thps1enginemod-js-psxmedia-js-buildskatervoices-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-28",
-          "line": 52
+          "line": 61
         },
         {
           "level": 3,
           "text": "🦊✨ Crash B. v3 — Remodelagem 100% Fiel a crashpersonagem.webm (Cr10V[0] 1:1:1 + POLYG3/POLYGT3 RGBs Nativo + Cr10T Lossless + Motor GTE de Cinemática Direta CRASHFK @ 0x800EB500) (Scripts/modskatercrash.js, psxskaterlib.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 27)",
           "id": "crash-b-v3-remodelagem-100-fiel-a-crashpersonagem-webm-cr10v0-1-1-1-polyg3-polygt3-rgbs-nativo-cr10t-lossless-motor-gte-de-cinematica-direta-crashfk-0x800eb500-scripts-modskatercrash-js-psxskaterlib-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-27",
-          "line": 66
+          "line": 75
         },
         {
           "level": 3,
           "text": "⚡🚀 Turbo Menu Engine v2 — Vozes 100% Assíncronas 60 Hz (0 Travamento!), Fix $O(N^3)$ VRAMRebuildFreeList, Preload Assíncrono CarSel/PlaySel, Zero-Copy levelsel.pre & lsx.pre em RAM (Scripts/thps1enginemod.js, patchrandomvideosandvoices.js, buildskatervoices.js, modcrashengine.js, auditgame.js & HISTORIA Cap. 26)",
           "id": "turbo-menu-engine-v2-vozes-100-assincronas-60-hz-0-travamento-fix-on-3-vramrebuildfreelist-preload-assincrono-carsel-playsel-zero-copy-levelsel-pre-lsx-pre-em-ram-scripts-thps1enginemod-js-patchrandomvideosandvoices-js-buildskatervoices-js-modcrashengine-js-auditgame-js-historia-cap-26",
-          "line": 77
+          "line": 86
         },
         {
           "level": 3,
           "text": "🌙✨ Flaming Passion v2 — Correção Cirúrgica dos 4 Bugs Ao Vivo (PrimBuf 99,6% → 75,5%, Céu Noturno Estrelado Puro Sem Silhueta Árabe, Relíquia 3D Rel1G + Coletáveis Visíveis e Menu de Pause 100% Nítido!) (Scripts/modflamingpassionlevel.js, modcrashcollectibles.js, thps1enginemod.js, patchrandomvideosandvoices.js & auditgame.js)",
           "id": "flaming-passion-v2-correcao-cirurgica-dos-4-bugs-ao-vivo-primbuf-99-6-75-5-ceu-noturno-estrelado-puro-sem-silhueta-arabe-reliquia-3d-rel1g-coletaveis-visiveis-e-menu-de-pause-100-nitido-scripts-modflamingpassionlevel-js-modcrashcollectibles-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js",
-          "line": 90
+          "line": 99
         },
         {
           "level": 3,
           "text": "🔥🕌 Segunda Fase Especial — Flaming Passion (Arabia - Crash 3, ID 21) na School II + Portais nos Jardins da Secret Tape + Alternância entre 2 Fases Especiais no LevelSel (Scripts/extractflamingpassion.js, modflamingpassionlevel.js, thps1enginemod.js, modcrashengine.js, portthps1levels.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 25)",
           "id": "segunda-fase-especial-flaming-passion-arabia-crash-3-id-21-na-school-ii-portais-nos-jardins-da-secret-tape-alternancia-entre-2-fases-especiais-no-levelsel-scripts-extractflamingpassion-js-modflamingpassionlevel-js-thps1enginemod-js-modcrashengine-js-portthps1levels-js-buildskatervoices-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-25",
-          "line": 101
+          "line": 110
         },
         {
           "level": 3,
           "text": "🏛️🎙️ Tomb Time v4 (15 Correções Forenses 1P+2P, Curvas Côncavas Reais & Arco 360° Passável) + 12 Vozes do Crash B. no PlaySel & Streamer Anti-OOM 16 KB (Scripts/modegyptlevel.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 24)",
           "id": "tomb-time-v4-15-correcoes-forenses-1p-2p-curvas-concavas-reais-arco-360-passavel-12-vozes-do-crash-b-no-playsel-streamer-anti-oom-16-kb-scripts-modegyptlevel-js-buildskatervoices-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-24",
-          "line": 113
+          "line": 122
         },
         {
           "level": 3,
           "text": "🏛️💎 Tomb Time v3: Paleta Viva 60-30-10 Crash 3, Parede Falsa Criativa → Tumba Secreta Gigante (16.000 × 16.000), Gema Verde Secreta no Corrimão Aéreo & Acesso Dedicado ↓ FASES ESPECIAIS / ↑ FASES NORMAIS (Scripts/modegyptlevel.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 23)",
           "id": "tomb-time-v3-paleta-viva-60-30-10-crash-3-parede-falsa-criativa-tumba-secreta-gigante-16-000-16-000-gema-verde-secreta-no-corrimao-aereo-acesso-dedicado-fases-especiais-fases-normais-scripts-modegyptlevel-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-23",
-          "line": 125
+          "line": 134
         },
         {
           "level": 3,
           "text": "🏛️⚡ Tomb Time Reconstruída no Formato Geométrico Exato do Hangar (Paleta Egito Dessaturada & Colisão 100% Estanque!) + Zero Tela Preta Momentânea & Carregador On-Demand do LevelSel (Scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 22)",
           "id": "tomb-time-reconstruida-no-formato-geometrico-exato-do-hangar-paleta-egito-dessaturada-colisao-100-estanque-zero-tela-preta-momentanea-carregador-on-demand-do-levelsel-scripts-modegyptlevel-js-portthps1levels-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-22",
-          "line": 139
+          "line": 148
         },
         {
           "level": 3,
           "text": "🛡️⚡ Blindagem Total de Colisão em Tomb Time (0 Objetos Atravessáveis!) & Motor Universal de Transições Ultra-Rápidas da Roda Gigante ao Gameplay para Todos os 21 Skatistas (Scripts/modegyptlevel.js, portthps1levels.js, modcrashengine.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 21)",
           "id": "blindagem-total-de-colisao-em-tomb-time-0-objetos-atravessaveis-motor-universal-de-transicoes-ultra-rapidas-da-roda-gigante-ao-gameplay-para-todos-os-21-skatistas-scripts-modegyptlevel-js-portthps1levels-js-modcrashengine-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-21",
-          "line": 152
+          "line": 161
         },
         {
           "level": 3,
           "text": "🏺🏜️ Fase Totalmente Nova & Inédita: Tomb Time (Egito - Crash 3, ID 20, Slot 19 Logo Antes do Create-A-Park!) (Scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 20)",
           "id": "fase-totalmente-nova-inedita-tomb-time-egito-crash-3-id-20-slot-19-logo-antes-do-create-a-park-scripts-modegyptlevel-js-portthps1levels-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-20",
-          "line": 165
+          "line": 174
         },
         {
           "level": 3,
           "text": "🔊🎚️ Calibração Forense de Frequência & Pitch SPU Real do Crash Bandicoot 3 (SCUS942.44/GOOL) em Todos os 12 SFX do Crash B. (Scripts/buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 19.6)",
           "id": "calibracao-forense-de-frequencia-pitch-spu-real-do-crash-bandicoot-3-scus942-44-gool-em-todos-os-12-sfx-do-crash-b-scripts-buildskatervoices-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-19-6",
-          "line": 180
+          "line": 189
         },
         {
           "level": 3,
           "text": "📦✨ Correção CAD, Assentamento no Chão & Renderização PS1 HD de Todos os Coletáveis 3D do Crash B. nas 19 Fases (Scripts/modcrashcollectibles.js v2, auditgame.js & HISTORIA Cap. 19.5)",
           "id": "correcao-cad-assentamento-no-chao-renderizacao-ps1-hd-de-todos-os-coletaveis-3d-do-crash-b-nas-19-fases-scripts-modcrashcollectibles-js-v2-auditgame-js-historia-cap-19-5",
-          "line": 191
+          "line": 200
         },
         {
           "level": 3,
           "text": "🦊🔧 Correção Forense de Renderização 3D PS1 do Crash B. no PlaySel & Gameplay (Scripts/modskatercrash.js, auditgame.js & HISTORIA Cap. 19)",
           "id": "correcao-forense-de-renderizacao-3d-ps1-do-crash-b-no-playsel-gameplay-scripts-modskatercrash-js-auditgame-js-historia-cap-19",
-          "line": 204
+          "line": 213
         },
         {
           "level": 3,
           "text": "🦊✨ Remodelagem 3D Fiel do Crash B. (crashl/m/n.png), Coletáveis $50 Manga Wumpa / $100 Cristal / $250 Diamante & Banco de 12 SFX Autênticos do Crash 3 Zero-Stall (Scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 19)",
           "id": "remodelagem-3d-fiel-do-crash-b-crashl-m-n-png-coletaveis-50-manga-wumpa-100-cristal-250-diamante-banco-de-12-sfx-autenticos-do-crash-3-zero-stall-scripts-modskatercrash-js-modcrashcollectibles-js-modcrashengine-js-buildskatervoices-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-19",
-          "line": 211
+          "line": 220
         },
         {
           "level": 3,
           "text": "🦊 Novo Personagem Jogável Crash Bandicoot (Crash B., Brand-New Slot 20), 8 Shapes Crash 3, Moveset Bob Burnquist + Rodney Mullen & Coletáveis 3D Exclusivos em Todas as 19 Fases (Scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 18)",
           "id": "novo-personagem-jogavel-crash-bandicoot-crash-b-brand-new-slot-20-8-shapes-crash-3-moveset-bob-burnquist-rodney-mullen-coletaveis-3d-exclusivos-em-todas-as-19-fases-scripts-modskatercrash-js-modcrashcollectibles-js-modcrashengine-js-portthps1levels-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-18",
-          "line": 223
+          "line": 232
         },
         {
           "level": 3,
           "text": "🚀 Aceleração Cirúrgica de Hardware PS1 nas Transições PlaySel → LevelSel (-1,55 s) e LevelSel → Gameplay (-3,3 s a -4,5 s, 0 CdReads Pós-X!) (Scripts/portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & HISTORIA Cap. 17)",
           "id": "aceleracao-cirurgica-de-hardware-ps1-nas-transicoes-playsel-levelsel-1-55-s-e-levelsel-gameplay-3-3-s-a-4-5-s-0-cdreads-pos-x-scripts-portthps1levels-js-thps1enginemod-js-patchrandomvideosandvoices-js-auditgame-js-historia-cap-17",
-          "line": 238
+          "line": 247
         },
         {
           "level": 3,
           "text": "⚡ Turbo nos Menus/Carregamento, Telas de Competição THPS1 (Chicago, Burnside & Roswell), Malas #3/#4 Mall NY & Som Caixa+Skatista Zero-Stall em School Miami/THPS1 (Scripts/portthps1levels.js, thps1enginemod.js, buildskatervoices.js, patchrandomvideosandvoices.js & HISTORIA Cap. 16)",
           "id": "turbo-nos-menus-carregamento-telas-de-competicao-thps1-chicago-burnside-roswell-malas-3-4-mall-ny-som-caixa-skatista-zero-stall-em-school-miami-thps1-scripts-portthps1levels-js-thps1enginemod-js-buildskatervoices-js-patchrandomvideosandvoices-js-historia-cap-16",
-          "line": 253
+          "line": 262
         },
         {
           "level": 3,
           "text": "🗿 60 Novos Objetivos Satíricos nas 6 Fases Regulares do THPS1 (10 × 6 Listas Completas), 6 Objetos 3D Geométricos Esculpidos & 24 Gaps Ao Vivo (Scripts/modthps1customobjects.js, portthps1levels.js, thps1enginemod.js & HISTORIA Cap. 15)",
           "id": "60-novos-objetivos-satiricos-nas-6-fases-regulares-do-thps1-10-6-listas-completas-6-objetos-3d-geometricos-esculpidos-24-gaps-ao-vivo-scripts-modthps1customobjects-js-portthps1levels-js-thps1enginemod-js-historia-cap-15",
-          "line": 268
+          "line": 277
         },
         {
           "level": 3,
           "text": "⚡ Level Select Instantâneo (5 Bursts Contíguos CdRead), Restauração dos Vídeos Preview Inferiores & Renderização 3D Zero-Artefatos (Scripts/thps1enginemod.js, SLUS-01066.ini & HISTORIA Cap. 14)",
           "id": "level-select-instantaneo-5-bursts-contiguos-cdread-restauracao-dos-videos-preview-inferiores-renderizacao-3d-zero-artefatos-scripts-thps1enginemod-js-slus-01066-ini-historia-cap-14",
-          "line": 286
+          "line": 295
         },
         {
           "level": 3,
           "text": "🏛️ Extração Completa do THPS1 (SLUS-00860) & Integração Intercalada das 9 Fases no Modo Carreira do THPS2 (Scripts/extractthps1.js, portthps1levels.js, thps1enginemod.js & MAPA14)",
           "id": "extracao-completa-do-thps1-slus-00860-integracao-intercalada-das-9-fases-no-modo-carreira-do-thps2-scripts-extractthps1-js-portthps1levels-js-thps1enginemod-js-mapa14",
-          "line": 297
+          "line": 306
         },
         {
           "level": 3,
           "text": "🔇 Eliminação Definitiva do \"Chiado\" no Fundo das Falas em Gameplay (vLOUT/vROUT Hardware SPU Mute + Cadeia DSP afftdn/Kaiser-Sinc)",
           "id": "eliminacao-definitiva-do-chiado-no-fundo-das-falas-em-gameplay-vlout-vrout-hardware-spu-mute-cadeia-dsp-afftdn-kaiser-sinc",
-          "line": 315
+          "line": 324
         },
         {
           "level": 3,
           "text": "🥃 Barril 51 + Lulão, Notas Dinâmicas do Lulão, Garrafa 3D de 51 + Aura Dourada Aditiva, Vento Estocado 3D & Carrinho de Golfe Bolsonaro + Áudio Zero-Stall (Scripts/modlulaocollectiblesv2.js & patchrandomvideosandvoices.js)",
           "id": "barril-51-lulao-notas-dinamicas-do-lulao-garrafa-3d-de-51-aura-dourada-aditiva-vento-estocado-3d-carrinho-de-golfe-bolsonaro-audio-zero-stall-scripts-modlulaocollectiblesv2-js-patchrandomvideosandvoices-js",
-          "line": 324
+          "line": 333
         },
         {
           "level": 3,
           "text": "🗿 Coletáveis 3D Recortados: Haddad no Hangar, Dilma no Barril em School II & História Completa do Projeto (Scripts/modcollectibleshaddaddilma.js)",
           "id": "coletaveis-3d-recortados-haddad-no-hangar-dilma-no-barril-em-school-ii-historia-completa-do-projeto-scripts-modcollectibleshaddaddilma-js",
-          "line": 340
+          "line": 349
         },
         {
           "level": 3,
           "text": "🍺 Correção Definitiva dos Objetivos Trick+Gap, T-A-X-A-S 3D Dinâmico, Barris Pinga 51 & Garrafa 3D de Pitú (Scripts/modlulaoworldassets.js & patchrandomvideosandvoices.js)",
           "id": "correcao-definitiva-dos-objetivos-trick-gap-t-a-x-a-s-3d-dinamico-barris-pinga-51-garrafa-3d-de-pitu-scripts-modlulaoworldassets-js-patchrandomvideosandvoices-js",
-          "line": 352
+          "line": 361
         },
         {
           "level": 3,
           "text": "🎯 Modo Carreira Exclusivo do Lulao, \"Roubei mais X\" & Streamer SPU 2 KB em Gameplay (Scripts/patchrandomvideosandvoices.js)",
           "id": "modo-carreira-exclusivo-do-lulao-roubei-mais-x-streamer-spu-2-kb-em-gameplay-scripts-patchrandomvideosandvoices-js",
-          "line": 368
+          "line": 377
         },
         {
           "level": 3,
           "text": "✨ Skatistas Personalizados (28 Modelos .PSX + 7 Retratos s2face.bmp)",
           "id": "skatistas-personalizados-28-modelos-psx-7-retratos-s2face-bmp",
-          "line": 383
+          "line": 392
         },
         {
           "level": 3,
           "text": "✍️ Biografias PT-BR com Acentuação Nativa (Scripts/modskaterbios.js & s2bio.fnt)",
           "id": "biografias-pt-br-com-acentuacao-nativa-scripts-modskaterbios-js-s2bio-fnt",
-          "line": 398
+          "line": 407
         },
         {
           "level": 3,
           "text": "🔧 Correções Cirúrgicas & Restaurações",
           "id": "correcoes-cirurgicas-restauracoes",
-          "line": 404
+          "line": 413
         },
         {
           "level": 3,
           "text": "🔊 Motor Residente MIPS R3000A (VOICES.DAT & 0x800E2680..0x800E37FF) & Gritos de Queda (.VAB)",
           "id": "motor-residente-mips-r3000a-voices-dat-0x800e2680-0x800e37ff-gritos-de-queda-vab",
-          "line": 409
+          "line": 418
         },
         {
           "level": 3,
           "text": "🛡️ Auditoria Forense 10/10 & Documentação Completa",
           "id": "auditoria-forense-10-10-documentacao-completa",
-          "line": 417
+          "line": 426
         },
         {
           "level": 2,
           "text": "[v1.2] — Pipeline Cirúrgico de Vídeos .STR & Áudio Streaming COMPILED.XA",
           "id": "v1-2-pipeline-cirurgico-de-videos-str-audio-streaming-compiled-xa",
-          "line": 423
+          "line": 432
         },
         {
           "level": 2,
           "text": "[v1.1] — Auditoria & Correção Forense de Bugs Binários (Scripts/fixgameerrors.js)",
           "id": "v1-1-auditoria-correcao-forense-de-bugs-binarios-scripts-fixgameerrors-js",
-          "line": 430
+          "line": 439
         },
         {
           "level": 2,
           "text": "[v1.0] — Engenharia Reversa Completa & Toolkit CD.HED/CD.WAD/.PRE",
           "id": "v1-0-engenharia-reversa-completa-toolkit-cd-hed-cd-wad-pre",
-          "line": 436
+          "line": 445
         }
       ],
-      "totalHeadings": 38,
+      "totalHeadings": 39,
       "mermaidCount": 0,
       "codeBlockCount": 0,
       "tableRows": 0,
       "isLarge": true,
-      "excerpt": "📋 Changelog — Tony Hawk's Pro Skater 2 Mod PS1 / SLUS-01066 Todas as evoluções técnicas, correções binárias, customizações 3D e marcos de engenharia reversa documentados cronologicamente. --- v2.0 — Isolamento Completo de Campanhas THPS1 • THPS2 • THPS3 , Seletor L1 / R1 em PlaySel , 4 Vídeos Finais Independentes .STR",
-      "searchBlob": "📋 changelog — tony hawk's pro skater 2 mod (ps1 / slus-01066) [v2.0] — isolamento completo de campanhas (thps1 • thps2 • thps3), seletor l1/r1 em playsel, 4 vídeos finais independentes (.str), créditos por jogo & retorno limpo à roda gigante, quad-xa jukebox (37 músicas), 39 fases (thps1 + thps2 + thps3 + crash warped), crash b. v3 & turbo menu v2 🏆🎬🕹️ isolamento integral de campanhas (thps1 vs thps2 vs thps3) nos 21 skatistas, seletor l1/r1 em playsel, vídeos finais independentes & fluxo vídeo → créditos → roda gigante (scripts/thps3engineaddon.js, thps1enginemod.js, buildcampaignvideos.js, portthps3levels.js, patchrandomvideosandvoices.js, verifycampaignsduckstation.js & auditgame.js) 🎵🏷️🛠️ quad-xa menu jukebox (37 faixas {thps1 + thps2 + thps3}), trilha oficial do thps1 no levelsel (thps1mus.xa), 4 títulos dinâmicos no topo & correção rigorosa de geometria/objetos nas 39 fases (scripts/buildthps1musicxa.js, thps3engineaddon.js, thps1enginemod.js, portthps1levels.js, portthps3levels.js, modflamingpassionlevel.js, buildcrash3speciallevels.js, patchrandomvideosandvoices.js & auditgame.js) 🛡️🔒 hardening de segurança do portal web & console wasm (web/js/htmlsanitizer.js, mdviewer.js, app.js, audioplayer.js, psxemulatorbridge.js, vercel.json, api/cloud-rom.js & scripts/serveweb.js) 🎵🗂️ menu levelsel em 3 camadas (thps2 padrão • ▲ thps1 • ▼ fases especiais) & motor hardware cd-xa de 28 músicas do crash bandicoot 3 (scripts/buildcrash3musicxa.js, thps1enginemod.js, psxmedia.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 28) 🦊✨ crash b. v3 — remodelagem 100% fiel a crashpersonagem.webm (cr10v[0] 1:1:1 + polyg3/polygt3 rgbs nativo + cr10t lossless + motor gte de cinemática direta crashfk @ 0x800eb500) (scripts/modskatercrash.js, psxskaterlib.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 27) ⚡🚀 turbo menu engine v2 — vozes 100% assíncronas 60 hz (0 travamento!), fix $o(n^3)$ vramrebuildfreelist, preload assíncrono carsel/playsel, zero-copy levelsel.pre & lsx.pre em ram (scripts/thps1enginemod.js, patchrandomvideosandvoices.js, buildskatervoices.js, modcrashengine.js, auditgame.js & historia cap. 26) 🌙✨ flaming passion v2 — correção cirúrgica dos 4 bugs ao vivo (primbuf 99,6% → 75,5%, céu noturno estrelado puro sem silhueta árabe, relíquia 3d rel1g + coletáveis visíveis e menu de pause 100% nítido!) (scripts/modflamingpassionlevel.js, modcrashcollectibles.js, thps1enginemod.js, patchrandomvideosandvoices.js & auditgame.js) 🔥🕌 segunda fase especial — flaming passion (arabia - crash 3, id 21) na school ii + portais nos jardins da secret tape + alternância entre 2 fases especiais no levelsel (scripts/extractflamingpassion.js, modflamingpassionlevel.js, thps1enginemod.js, modcrashengine.js, portthps1levels.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 25) 🏛️🎙️ tomb time v4 (15 correções forenses 1p+2p, curvas côncavas reais & arco 360° passável) + 12 vozes do crash b. no playsel & streamer anti-oom 16 kb (scripts/modegyptlevel.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 24) 🏛️💎 tomb time v3: paleta viva 60-30-10 crash 3, parede falsa criativa → tumba secreta gigante (16.000 × 16.000), gema verde secreta no corrimão aéreo & acesso dedicado ↓ fases especiais / ↑ fases normais (scripts/modegyptlevel.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 23) 🏛️⚡ tomb time reconstruída no formato geométrico exato do hangar (paleta egito dessaturada & colisão 100% estanque!) + zero tela preta momentânea & carregador on-demand do levelsel (scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 22) 🛡️⚡ blindagem total de colisão em tomb time (0 objetos atravessáveis!) & motor universal de transições ultra-rápidas da roda gigante ao gameplay para todos os 21 skatistas (scripts/modegyptlevel.js, portthps1levels.js, modcrashengine.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 21) 🏺🏜️ fase totalmente nova & inédita: tomb time (egito - crash 3, id 20, slot 19 logo antes do create-a-park!) (scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 20) 🔊🎚️ calibração forense de frequência & pitch spu real do crash bandicoot 3 (scus942.44/gool) em todos os 12 sfx do crash b. (scripts/buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 19.6) 📦✨ correção cad, assentamento no chão & renderização ps1 hd de todos os coletáveis 3d do crash b. nas 19 fases (scripts/modcrashcollectibles.js v2, auditgame.js & historia cap. 19.5) 🦊🔧 correção forense de renderização 3d ps1 do crash b. no playsel & gameplay (scripts/modskatercrash.js, auditgame.js & historia cap. 19) 🦊✨ remodelagem 3d fiel do crash b. (crashl/m/n.png), coletáveis $50 manga wumpa / $100 cristal / $250 diamante & banco de 12 sfx autênticos do crash 3 zero-stall (scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 19) 🦊 novo personagem jogável crash bandicoot (crash b., brand-new slot 20), 8 shapes crash 3, moveset bob burnquist + rodney mullen & coletáveis 3d exclusivos em todas as 19 fases (scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 18) 🚀 aceleração cirúrgica de hardware ps1 nas transições playsel → levelsel (-1,55 s) e levelsel → gameplay (-3,3 s a -4,5 s, 0 cdreads pós-x!) (scripts/portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 17) ⚡ turbo nos menus/carregamento, telas de competição thps1 (chicago, burnside & roswell), malas #3/#4 mall ny & som caixa+skatista zero-stall em school miami/thps1 (scripts/portthps1levels.js, thps1enginemod.js, buildskatervoices.js, patchrandomvideosandvoices.js & historia cap. 16) 🗿 60 novos objetivos satíricos nas 6 fases regulares do thps1 (10 × 6 listas completas), 6 objetos 3d geométricos esculpidos & 24 gaps ao vivo (scripts/modthps1customobjects.js, portthps1levels.js, thps1enginemod.js & historia cap. 15) ⚡ level select instantâneo (5 bursts contíguos cdread), restauração dos vídeos preview inferiores & renderização 3d zero-artefatos (scripts/thps1enginemod.js, slus-01066.ini & historia cap. 14) 🏛️ extração completa do thps1 (slus-00860) & integração intercalada das 9 fases no modo carreira do thps2 (scripts/extractthps1.js, portthps1levels.js, thps1enginemod.js & mapa14) 🔇 eliminação definitiva do \"chiado\" no fundo das falas em gameplay (vlout/vrout hardware spu mute + cadeia dsp afftdn/kaiser-sinc) 🥃 barril 51 + lulão, notas dinâmicas do lulão, garrafa 3d de 51 + aura dourada aditiva, vento estocado 3d & carrinho de golfe bolsonaro + áudio zero-stall (scripts/modlulaocollectiblesv2.js & patchrandomvideosandvoices.js) 🗿 coletáveis 3d recortados: haddad no hangar, dilma no barril em school ii & história completa do projeto (scripts/modcollectibleshaddaddilma.js) 🍺 correção definitiva dos objetivos trick+gap, t-a-x-a-s 3d dinâmico, barris pinga 51 & garrafa 3d de pitú (scripts/modlulaoworldassets.js & patchrandomvideosandvoices.js) 🎯 modo carreira exclusivo do lulao, \"roubei mais x\" & streamer spu 2 kb em gameplay (scripts/patchrandomvideosandvoices.js) ✨ skatistas personalizados (28 modelos .psx + 7 retratos s2face.bmp) ✍️ biografias pt-br com acentuação nativa (scripts/modskaterbios.js & s2bio.fnt) 🔧 correções cirúrgicas & restaurações 🔊 motor residente mips r3000a (voices.dat & 0x800e2680..0x800e37ff) & gritos de queda (.vab) 🛡️ auditoria forense 10/10 & documentação completa [v1.2] — pipeline cirúrgico de vídeos .str & áudio streaming compiled.xa [v1.1] — auditoria & correção forense de bugs binários (scripts/fixgameerrors.js) [v1.0] — engenharia reversa completa & toolkit cd.hed/cd.wad/.pre 📋 changelog — tony hawk's pro skater 2 mod ps1 / slus-01066 todas as evoluções técnicas, correções binárias, customizações 3d e marcos de engenharia reversa documentados cronologicamente. --- v2.0 — isolamento completo de campanhas thps1 • thps2 • thps3 , seletor l1 / r1 em playsel , 4 vídeos finais independentes .str , créditos por jogo & retorno limpo à roda gigante, quad-xa jukebox 37 músicas , 39 fases thps1 + thps2 + thps3 + crash warped , crash b. v3 & turbo menu v2 🏆🎬🕹️ isolamento integral de campanhas thps1 vs thps2 vs thps3 nos 21 skatistas, seletor l1 / r1 em playsel , vídeos finais independentes & fluxo vídeo → créditos → roda gigante scripts/thps3 engine addon.js , thps1 engine mod.js , build campaign videos.js , port thps3 levels.js , patch random videos and voices.js , verify campaigns duckstation.js & audit game.js - isolamento 100% de medalhas, dinheiro, desbloqueios e porcentagens slots 0..20 incl. crash bandicoot : - adicionada matriz residente g gamecash 3 24 @ 0x800f27dc thps1 , thps2 , thps3 , contadores dedicados de medalhas/ouros por campanha thps3 compcountmedalsctx / thps3 compcountgoldsctx e thps3 careerlevelisopenin39 0x800ea010 roteado também por hook careerlevelisopenmode 0x800ea018 : zerar qualquer um dos 3 jogos mantém os outros 2 estritamente em 0% e trancados downhill 38 abre na 3ª medalha de thps3; chopper drop 8 em 3 ouros de thps2; skate heaven 9 em 100% de thps2 , com reset atômico individual entry resetsingleskateraux @ 0x80026f34 e global entry careerresetext @ 0x80023988 . - seletor cíclico l1 / r1 de medalhas em playsel.bin 1p , 2p e todos os 21 skatistas : - g playselmedaltab @ 0x800f27b4 reseta automaticamente para 0 thps1 a cada entrada em playsel , cicla r1 thps1 → thps2 → thps3 → thps1 e l1 thps1 → thps3 → thps2 → thps1 sem bounce via bordas de quadro e renderiza em tempo real as 3 medalhas, o rótulo \"thpsx n/3\" e o caixa acumulado daquele jogo. - 4 vídeos finais independentes extmovietable 35..38 @ 0x800f6b70 dentro do teto ps1 bcd msf 443.916 < 449.500 setores : - codificados t1pros.str 35 , 668f , t1bails.str 36 , 594f , t3pros.str 37 , 714f e t3bails.str 38 , 594f em mdec v2 320×240 + xa 18.900 hz mono file=1, ch=1 , com desbloqueio granular em g campaignvidunlocks 24 @ 0x800f279c e thps3 optionsismovieunlocked 0x800f3878 diferenciando 3 ouros pros + bails vs 3 medalhas mistas apenas bails , upgrade de prata → 3º ouro liberando pros , preservação integral do ending secreto 80's tony slot 0, outfit 2 → x\\ms.str -35 + bit 0x40 em utype = 5 e 0x800d55ec isolado para thps2. - fluxo pós-3ª medalha completo pódio → vídeo → créditos específicos → roda gigante → continuar jogando : - thps3 podiumschedule3goldsmovie 0x8007d9e8 / thps3 podiumschedule3medalsmovie 0x8007dfa8 + thps3 postrunaftermovie 0x800f3900, loopexitcode = 8 descarregam g levelpsx antes de movie allocbuffers , tocam o vídeo exato da campanha, abrem state 18 credits.bin com t1cred.txt + thps1mus.xa thps1 , credits.txt + compiled.xa thps2 ou t3cred.txt + thps3mus.xa thps3 e retornam limpos para a roda gigante state 0 prontos para jogar qualquer fase sem vazamentos de heap/vram/xa enquanto options → movies → game/music credits retorna normalmente para state 17 options . - sincronização integral do portal web com a arena de 45 setores scripts/web portal/common.js , extract core data.js , extract videos.js , extract audio.js & verify web data.js : - createramreader atualizado dinamicamente para newheapstart = 0x800f9000 30 + 15 setores contíguos de voices.dat , preservando 100% dos metadados/objetivos/ gapptrram das 39 fases em web/data/levels.json , catalogando todas as 39 entradas de extmovietable 37 mp4 incl. t1pros/t1bails/t3pros/t3bails em video catalog.json e as 10 músicas de thps1mus.xa em audio catalog.json . - validação completa: auditoria forense 10/10 pass 443.916/443.916 setores = 995,7 mb , 58 arquivos iso, thps3.wad = 104 entradas, 24/24 .str , 0 erros, 0 avisos , suíte duckstation gdb ao vivo 90/90 pass phase 0 + test a..e em boot frio contínuo, incluindo fim natural até eof sem pular, upgrade prata→3º ouro, 80's tony x\\ms.str , clique real em cinematics e game/music credits e suítes web 17/17 pass + 1.013 wavs + 37 mp4 + 2.058 png/jpg 0 erros ! 🎵🏷️🛠️ quad-xa menu jukebox 37 faixas {thps1 + thps2 + thps3} , trilha oficial do thps1 no levelsel thps1mus.xa , 4 títulos dinâmicos no topo & correção rigorosa de geometria/objetos nas 39 fases scripts/build thps1 music xa.js , thps3 engine addon.js "
+      "excerpt": "📋 Changelog — Tony Hawk's Pro Skater 2 Mod PS1 / SLUS-01066 Todas as evoluções técnicas, correções binárias, customizações 3D e marcos de engenharia reversa documentados cronologicamente. --- v2.0 — Paridade Automática no Navegador CHD v5 + Google Drive + Cloudflare Worker + Vercel + OPFS SHA-1 , Isolamento Completo d",
+      "searchBlob": "📋 changelog — tony hawk's pro skater 2 mod (ps1 / slus-01066) [v2.0] — paridade automática no navegador (chd v5 + google drive + cloudflare worker + vercel + opfs sha-1), isolamento completo de campanhas (thps1 • thps2 • thps3), seletor l1/r1 em playsel, 4 vídeos finais independentes (.str), créditos por jogo, quad-xa jukebox (37 músicas), 39 fases & crash b. v3 🌐⚡🔒 pipeline automático de paridade 100% no navegador — local & online (scripts/syncbrowserrom.js, syncandrelease.js, buildwebportal.js, serveweb.js, cloudflaredriveworker/worker.js, api/cloud-rom.js, web/js/psxstoragevault.js & psxemulatorbridge.js) 🏆🎬🕹️ isolamento integral de campanhas (thps1 vs thps2 vs thps3) nos 21 skatistas, seletor l1/r1 em playsel, vídeos finais independentes & fluxo vídeo → créditos → roda gigante (scripts/thps3engineaddon.js, thps1enginemod.js, buildcampaignvideos.js, portthps3levels.js, patchrandomvideosandvoices.js, verifycampaignsduckstation.js & auditgame.js) 🎵🏷️🛠️ quad-xa menu jukebox (37 faixas {thps1 + thps2 + thps3}), trilha oficial do thps1 no levelsel (thps1mus.xa), 4 títulos dinâmicos no topo & correção rigorosa de geometria/objetos nas 39 fases (scripts/buildthps1musicxa.js, thps3engineaddon.js, thps1enginemod.js, portthps1levels.js, portthps3levels.js, modflamingpassionlevel.js, buildcrash3speciallevels.js, patchrandomvideosandvoices.js & auditgame.js) 🛡️🔒 hardening de segurança do portal web & console wasm (web/js/htmlsanitizer.js, mdviewer.js, app.js, audioplayer.js, psxemulatorbridge.js, vercel.json, api/cloud-rom.js & scripts/serveweb.js) 🎵🗂️ menu levelsel em 3 camadas (thps2 padrão • ▲ thps1 • ▼ fases especiais) & motor hardware cd-xa de 28 músicas do crash bandicoot 3 (scripts/buildcrash3musicxa.js, thps1enginemod.js, psxmedia.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 28) 🦊✨ crash b. v3 — remodelagem 100% fiel a crashpersonagem.webm (cr10v[0] 1:1:1 + polyg3/polygt3 rgbs nativo + cr10t lossless + motor gte de cinemática direta crashfk @ 0x800eb500) (scripts/modskatercrash.js, psxskaterlib.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 27) ⚡🚀 turbo menu engine v2 — vozes 100% assíncronas 60 hz (0 travamento!), fix $o(n^3)$ vramrebuildfreelist, preload assíncrono carsel/playsel, zero-copy levelsel.pre & lsx.pre em ram (scripts/thps1enginemod.js, patchrandomvideosandvoices.js, buildskatervoices.js, modcrashengine.js, auditgame.js & historia cap. 26) 🌙✨ flaming passion v2 — correção cirúrgica dos 4 bugs ao vivo (primbuf 99,6% → 75,5%, céu noturno estrelado puro sem silhueta árabe, relíquia 3d rel1g + coletáveis visíveis e menu de pause 100% nítido!) (scripts/modflamingpassionlevel.js, modcrashcollectibles.js, thps1enginemod.js, patchrandomvideosandvoices.js & auditgame.js) 🔥🕌 segunda fase especial — flaming passion (arabia - crash 3, id 21) na school ii + portais nos jardins da secret tape + alternância entre 2 fases especiais no levelsel (scripts/extractflamingpassion.js, modflamingpassionlevel.js, thps1enginemod.js, modcrashengine.js, portthps1levels.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 25) 🏛️🎙️ tomb time v4 (15 correções forenses 1p+2p, curvas côncavas reais & arco 360° passável) + 12 vozes do crash b. no playsel & streamer anti-oom 16 kb (scripts/modegyptlevel.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 24) 🏛️💎 tomb time v3: paleta viva 60-30-10 crash 3, parede falsa criativa → tumba secreta gigante (16.000 × 16.000), gema verde secreta no corrimão aéreo & acesso dedicado ↓ fases especiais / ↑ fases normais (scripts/modegyptlevel.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 23) 🏛️⚡ tomb time reconstruída no formato geométrico exato do hangar (paleta egito dessaturada & colisão 100% estanque!) + zero tela preta momentânea & carregador on-demand do levelsel (scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 22) 🛡️⚡ blindagem total de colisão em tomb time (0 objetos atravessáveis!) & motor universal de transições ultra-rápidas da roda gigante ao gameplay para todos os 21 skatistas (scripts/modegyptlevel.js, portthps1levels.js, modcrashengine.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 21) 🏺🏜️ fase totalmente nova & inédita: tomb time (egito - crash 3, id 20, slot 19 logo antes do create-a-park!) (scripts/modegyptlevel.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 20) 🔊🎚️ calibração forense de frequência & pitch spu real do crash bandicoot 3 (scus942.44/gool) em todos os 12 sfx do crash b. (scripts/buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 19.6) 📦✨ correção cad, assentamento no chão & renderização ps1 hd de todos os coletáveis 3d do crash b. nas 19 fases (scripts/modcrashcollectibles.js v2, auditgame.js & historia cap. 19.5) 🦊🔧 correção forense de renderização 3d ps1 do crash b. no playsel & gameplay (scripts/modskatercrash.js, auditgame.js & historia cap. 19) 🦊✨ remodelagem 3d fiel do crash b. (crashl/m/n.png), coletáveis $50 manga wumpa / $100 cristal / $250 diamante & banco de 12 sfx autênticos do crash 3 zero-stall (scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, buildskatervoices.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 19) 🦊 novo personagem jogável crash bandicoot (crash b., brand-new slot 20), 8 shapes crash 3, moveset bob burnquist + rodney mullen & coletáveis 3d exclusivos em todas as 19 fases (scripts/modskatercrash.js, modcrashcollectibles.js, modcrashengine.js, portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 18) 🚀 aceleração cirúrgica de hardware ps1 nas transições playsel → levelsel (-1,55 s) e levelsel → gameplay (-3,3 s a -4,5 s, 0 cdreads pós-x!) (scripts/portthps1levels.js, thps1enginemod.js, patchrandomvideosandvoices.js, auditgame.js & historia cap. 17) ⚡ turbo nos menus/carregamento, telas de competição thps1 (chicago, burnside & roswell), malas #3/#4 mall ny & som caixa+skatista zero-stall em school miami/thps1 (scripts/portthps1levels.js, thps1enginemod.js, buildskatervoices.js, patchrandomvideosandvoices.js & historia cap. 16) 🗿 60 novos objetivos satíricos nas 6 fases regulares do thps1 (10 × 6 listas completas), 6 objetos 3d geométricos esculpidos & 24 gaps ao vivo (scripts/modthps1customobjects.js, portthps1levels.js, thps1enginemod.js & historia cap. 15) ⚡ level select instantâneo (5 bursts contíguos cdread), restauração dos vídeos preview inferiores & renderização 3d zero-artefatos (scripts/thps1enginemod.js, slus-01066.ini & historia cap. 14) 🏛️ extração completa do thps1 (slus-00860) & integração intercalada das 9 fases no modo carreira do thps2 (scripts/extractthps1.js, portthps1levels.js, thps1enginemod.js & mapa14) 🔇 eliminação definitiva do \"chiado\" no fundo das falas em gameplay (vlout/vrout hardware spu mute + cadeia dsp afftdn/kaiser-sinc) 🥃 barril 51 + lulão, notas dinâmicas do lulão, garrafa 3d de 51 + aura dourada aditiva, vento estocado 3d & carrinho de golfe bolsonaro + áudio zero-stall (scripts/modlulaocollectiblesv2.js & patchrandomvideosandvoices.js) 🗿 coletáveis 3d recortados: haddad no hangar, dilma no barril em school ii & história completa do projeto (scripts/modcollectibleshaddaddilma.js) 🍺 correção definitiva dos objetivos trick+gap, t-a-x-a-s 3d dinâmico, barris pinga 51 & garrafa 3d de pitú (scripts/modlulaoworldassets.js & patchrandomvideosandvoices.js) 🎯 modo carreira exclusivo do lulao, \"roubei mais x\" & streamer spu 2 kb em gameplay (scripts/patchrandomvideosandvoices.js) ✨ skatistas personalizados (28 modelos .psx + 7 retratos s2face.bmp) ✍️ biografias pt-br com acentuação nativa (scripts/modskaterbios.js & s2bio.fnt) 🔧 correções cirúrgicas & restaurações 🔊 motor residente mips r3000a (voices.dat & 0x800e2680..0x800e37ff) & gritos de queda (.vab) 🛡️ auditoria forense 10/10 & documentação completa [v1.2] — pipeline cirúrgico de vídeos .str & áudio streaming compiled.xa [v1.1] — auditoria & correção forense de bugs binários (scripts/fixgameerrors.js) [v1.0] — engenharia reversa completa & toolkit cd.hed/cd.wad/.pre 📋 changelog — tony hawk's pro skater 2 mod ps1 / slus-01066 todas as evoluções técnicas, correções binárias, customizações 3d e marcos de engenharia reversa documentados cronologicamente. --- v2.0 — paridade automática no navegador chd v5 + google drive + cloudflare worker + vercel + opfs sha-1 , isolamento completo de campanhas thps1 • thps2 • thps3 , seletor l1 / r1 em playsel , 4 vídeos finais independentes .str , créditos por jogo, quad-xa jukebox 37 músicas , 39 fases & crash b. v3 🌐⚡🔒 pipeline automático de paridade 100% no navegador — local & online scripts/sync browser rom.js , sync and release.js , build web portal.js , serve web.js , cloudflare drive worker/worker.js , api/cloud-rom.js , web/js/psx storage vault.js & psx emulator bridge.js - sincronização fim-a-fim automática em cada build tools/sync browser rom.js integrado a tools/sync and release.js : - verifica criptograficamente sha-256 se build/thps2 mod.chd corresponde exatamente ao build/thps2 mod.bin atual 443.916 setores e recompila via chdman createcd sempre que qualquer byte da iso mudar. - extrai os hashes criptográficos nativos do cabeçalho de 124 bytes do chd v5 chdsha1 @ +0x54 e chddatasha1 @ +0x40 e grava web/data/rom manifest.json + repo/api/rom manifest.json zero segredos no git . - atualiza thps2 mod.chd in-place no google drive gdrive mutate update , preservando file id , permissões e o secret gdrive file id do cloudflare worker , valida range: bytes=0-123 mcomprhd + sha-1 ao vivo antes do git push e confirma o deploy em produção vercel /api/cloud-rom → cloudflare worker → google drive . - auto-invalidação criptográfica do cofre opfs & escrita atômica no navegador: - psx emulator bridge.js + psx storage vault.js validam rom manifest.json / /api/cloud-rom e sondam range: bytes=0-123 124 b comparando o sha-1 de 20 bytes do chd v5 contra o disco salvo no opfs, atualizando automaticamente o cofre sem risco de apagar a cópia offline em caso de falha de rede staging atômico + verificação de bytes completos . - hardening de cache em todas as camadas: cf: { cachettl: 0, cacheeverything: false } no cloudflare worker, cache-control: no-store em /data/rom manifest.json e serve web.js com fallback automático para .cue+.bin se .bin for mais novo que .chd e versionamento ?v=<hash automático nos assets js/css de web/index.html . 🏆🎬🕹️ isolamento integral de campanhas thps1 vs thps2 vs thps3 nos 21 skatistas, seletor l1 / r1 em playsel , vídeos finais independentes & fluxo vídeo → créditos → roda gigante scripts/thps3 engine addon.js , thps1 engine mod.js , build campaign videos.js , port thps3 levels.js , patch random videos and voices.js , verify campaigns duckstation.js & audit game.js - isolamento 100% de medalhas, dinheiro, desbloqueios e porcentagens slots 0..20 incl. crash bandicoot : - adicionada matriz residente g gamecash 3 24 @ 0x800f27dc thps1 , thps2 , thps3 , contadores dedicados de medalhas/ouros por campanha thps3 compcountmedalsctx / thps3 compcountgoldsctx e thps3 careerlevelisopenin39 0x800ea010 roteado também por hook careerlevelisopenmode 0x800ea018 : zerar qualquer um dos 3 jogos mantém os outros 2 estritamente em 0% e trancados downhill 38 abre na 3ª medalha de thps3; chopper drop 8 em 3 ouros de thps2; skate heaven 9 em 100% de thps2 , com reset atômico individual entry resetsingleskateraux @ 0x80026f34 e global entry careerresetext @ 0x80023988 . - seletor cíclico l1 / r1 de medalhas em playsel.bin 1p , 2p e todos os 21 skatistas : - g playselmedaltab @ 0x800f27b4 reseta automaticamente para 0 thps1 a cada entrada em playsel , cicla r1 thps1 → thps2 → thps3 → thps1 e l1 thps1 → thps3 → thps2 → thps1 sem bounce via bordas de quadro e renderiza em tempo real as 3 medalhas, o rótulo \"thpsx n/3\" e o caixa acumulado daquele jogo. - 4 vídeos finais independentes extmovietable 35..38 @ 0x800f6b70 dentro do teto ps1 bcd msf 443.916 < 449.500 setores : - codificados t1pros.str 35 , 668f , t1bails.str 36 , 594f , t3pros.str 37 , 714f e t3bails.str 38 , 594f em mdec v2 320×240 + xa 18.900 hz mono file=1, ch=1 , com desbloqueio granular em g campaignvidunlocks 24 @ 0x800f279c e thps3 optionsismovieunlocked 0x800f3878 diferenciando 3 ouros pros + bails vs 3 medalhas mistas apenas bails , upgrade de prata → 3º ouro liberando pros , preservação integral do ending secreto 80's tony slot 0, outfit 2 → x\\ms.str -35 + bit 0x40 em utype = 5 e 0x800d55ec isolado para thps2. - fluxo pós-3ª medalha completo pódio → vídeo → créditos específicos →"
     },
     {
       "slug": "agents",

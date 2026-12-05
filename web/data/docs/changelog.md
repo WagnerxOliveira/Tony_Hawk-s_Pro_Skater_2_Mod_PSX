@@ -4,7 +4,16 @@ Todas as evoluções técnicas, correções binárias, customizações 3D e marc
 
 ---
 
-## [v2.0] — Isolamento Completo de Campanhas (`THPS1` • `THPS2` • `THPS3`), Seletor `L1`/`R1` em `PlaySel`, 4 Vídeos Finais Independentes (`.STR`), Créditos por Jogo & Retorno Limpo à Roda Gigante, Quad-XA Jukebox (37 Músicas), 39 Fases (`THPS1` + `THPS2` + `THPS3` + `Crash Warped`), *Crash B. v3* & *Turbo Menu v2*
+## [v2.0] — Paridade Automática no Navegador (CHD v5 + Google Drive + Cloudflare Worker + Vercel + OPFS SHA-1), Isolamento Completo de Campanhas (`THPS1` • `THPS2` • `THPS3`), Seletor `L1`/`R1` em `PlaySel`, 4 Vídeos Finais Independentes (`.STR`), Créditos por Jogo, Quad-XA Jukebox (37 Músicas), 39 Fases & *Crash B. v3*
+
+### 🌐⚡🔒 Pipeline Automático de Paridade 100% no Navegador — Local & Online (`Scripts/sync_browser_rom.js`, `sync_and_release.js`, `build_web_portal.js`, `serve_web.js`, `cloudflare_drive_worker/worker.js`, `api/cloud-rom.js`, `web/js/psx_storage_vault.js` & `psx_emulator_bridge.js`)
+- **Sincronização Fim-a-Fim Automática em Cada Build (`tools/sync_browser_rom.js` integrado a `tools/sync_and_release.js`):**
+  - Verifica criptograficamente (SHA-256) se `build/THPS2_MOD.chd` corresponde exatamente ao `build/THPS2_MOD.bin` atual (`443.916` setores) e recompila via `chdman createcd` sempre que qualquer byte da ISO mudar.
+  - Extrai os hashes criptográficos nativos do cabeçalho de 124 bytes do CHD v5 (`chdSha1 @ +0x54` e `chdDataSha1 @ +0x40`) e grava `web/data/rom_manifest.json` + `repo/api/rom_manifest.json` (zero segredos no Git).
+  - Atualiza `THPS2_MOD.chd` *in-place* no Google Drive (`gdrive mutate update`, preservando `FILE_ID`, permissões e o secret `GDRIVE_FILE_ID` do Cloudflare Worker), valida `Range: bytes=0-123` (`MComprHD` + SHA-1) ao vivo antes do `git push` e confirma o deploy em produção (`Vercel /api/cloud-rom` → `Cloudflare Worker` → `Google Drive`).
+- **Auto-Invalidação Criptográfica do Cofre OPFS & Escrita Atômica no Navegador:**
+  - `psx_emulator_bridge.js` + `psx_storage_vault.js` validam `rom_manifest.json` / `/api/cloud-rom` e sondam `Range: bytes=0-123` (`124 B`) comparando o `SHA-1` de 20 bytes do CHD v5 contra o disco salvo no OPFS, atualizando automaticamente o cofre sem risco de apagar a cópia offline em caso de falha de rede (staging atômico + verificação de bytes completos).
+  - Hardening de cache em todas as camadas: `cf: { cacheTtl: 0, cacheEverything: false }` no Cloudflare Worker, `Cache-Control: no-store` em `/data/rom_manifest.json` e `serve_web.js` (com fallback automático para `.cue+.bin` se `.bin` for mais novo que `.chd`) e versionamento `?v=<hash>` automático nos assets JS/CSS de `web/index.html`.
 
 ### 🏆🎬🕹️ Isolamento Integral de Campanhas (`THPS1` vs `THPS2` vs `THPS3`) nos 21 Skatistas, Seletor `L1`/`R1` em `PlaySel`, Vídeos Finais Independentes & Fluxo `Vídeo → Créditos → Roda Gigante` (`Scripts/thps3_engine_addon.js`, `thps1_engine_mod.js`, `build_campaign_videos.js`, `port_thps3_levels.js`, `patch_random_videos_and_voices.js`, `verify_campaigns_duckstation.js` & `audit_game.js`)
 - **Isolamento 100% de Medalhas, Dinheiro, Desbloqueios e Porcentagens (`Slots 0..20` incl. *Crash Bandicoot*):**

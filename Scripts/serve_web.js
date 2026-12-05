@@ -264,7 +264,7 @@ function streamFileWithRange(req, res, filePath, contentType) {
 }
 
 function startServer(opts = {}) {
-  const port = opts.port || 8765;
+  const port = opts.port !== undefined ? opts.port : 8765;
   const host = opts.lan ? '0.0.0.0' : '127.0.0.1';
 
   const server = http.createServer((req, res) => {
