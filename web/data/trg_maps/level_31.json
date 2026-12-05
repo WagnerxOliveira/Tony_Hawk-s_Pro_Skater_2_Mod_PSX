@@ -1,10 +1,10 @@
 {
   "levelId": 31,
-  "levelName": "Los Angeles",
+  "levelName": "Level 31",
   "trgName": "aala_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x0021A800",
-  "isoLba": 356007,
+  "isoLba": 356012,
   "version": "2.0",
   "sizeBytes": 31760,
   "numNodes": 1248,

@@ -4,7 +4,7 @@
   "trgName": "sktod_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x002BA000",
-  "isoLba": 320636,
+  "isoLba": 320641,
   "version": "2.0",
   "sizeBytes": 23886,
   "numNodes": 729,

@@ -6,7 +6,7 @@
   "offsetHex": "0x0255B000",
   "isoLba": 19581,
   "version": "2.0",
-  "sizeBytes": 9112,
+  "sizeBytes": 9124,
   "numNodes": 333,
   "counts": {
     "1": 2,
@@ -24,7 +24,8 @@
   "autoexecMeshes": [
     "Skate",
     "SkBurn_L",
-    "SkBurn_O"
+    "SkBurn_O",
+    "C_Taxi"
   ],
   "bounds": {
     "minX": -3320,
@@ -41,8 +42,8 @@
       "x": -1204,
       "y": -642,
       "z": 3732,
-      "trgOff": "0x0EAC",
-      "wadOff": "0x0255BEAC",
+      "trgOff": "0x0EB8",
+      "wadOff": "0x0255BEB8",
       "links": [
         14
       ]
@@ -53,8 +54,8 @@
       "x": -2749,
       "y": -633,
       "z": 45,
-      "trgOff": "0x1450",
-      "wadOff": "0x0255C450",
+      "trgOff": "0x145C",
+      "wadOff": "0x0255C45C",
       "links": [
         14,
         14
@@ -66,8 +67,8 @@
       "x": -853,
       "y": -370,
       "z": 1416,
-      "trgOff": "0x14B4",
-      "wadOff": "0x0255C4B4",
+      "trgOff": "0x14C0",
+      "wadOff": "0x0255C4C0",
       "links": [
         14,
         14
@@ -82,8 +83,8 @@
       "x": 65284,
       "y": 14415,
       "z": -430,
-      "trgOff": "0x1A90",
-      "wadOff": "0x0255CA90"
+      "trgOff": "0x1A9C",
+      "wadOff": "0x0255CA9C"
     }
   ],
   "railsCount": 164,

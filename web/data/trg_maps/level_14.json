@@ -6,8 +6,8 @@
   "offsetHex": "0x029D9000",
   "isoLba": 21881,
   "version": "2.0",
-  "sizeBytes": 6900,
-  "numNodes": 248,
+  "sizeBytes": 6972,
+  "numNodes": 249,
   "counts": {
     "1": 1,
     "2": 10,
@@ -19,6 +19,7 @@
     "11": 11,
     "12": 41,
     "13": 9,
+    "15": 1,
     "255": 1
   },
   "autoexecMeshes": [
@@ -41,8 +42,8 @@
       "x": -397,
       "y": -47,
       "z": -3867,
-      "trgOff": "0x0644",
-      "wadOff": "0x029D9644",
+      "trgOff": "0x0648",
+      "wadOff": "0x029D9648",
       "links": [
         0,
         221,
@@ -56,8 +57,8 @@
       "x": -3380,
       "y": -601,
       "z": 1973,
-      "trgOff": "0x10C8",
-      "wadOff": "0x029DA0C8",
+      "trgOff": "0x10CC",
+      "wadOff": "0x029DA0CC",
       "links": [
         0,
         207
@@ -69,8 +70,8 @@
       "x": 1368,
       "y": -47,
       "z": 68,
-      "trgOff": "0x111C",
-      "wadOff": "0x029DA11C",
+      "trgOff": "0x1120",
+      "wadOff": "0x029DA120",
       "links": [
         0,
         80,

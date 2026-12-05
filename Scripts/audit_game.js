@@ -153,6 +153,16 @@ try {
     wadThps1Ref.writeUInt32LE(0x24120002,                                     psRefOff + 0x4C28);
     wadThps1Ref.writeUInt32LE(0x27B10020,                                     psRefOff + 0x4C30);
     wadThps1Ref.writeUInt32LE(0x28820002,                                     psRefOff + 0x4D9C);
+    // Cyclic L1/R1 Medal Tab Selector (THPS1 <-> THPS2 <-> THPS3) + Per-Tab Medals & Earned Cash in playsel.bin
+    wadThps1Ref.writeUInt32LE(jalWord(THPS3_ADDR.Entry_PlaySelHandleL1R1),       psRefOff + 0x0F8C);
+    wadThps1Ref.writeUInt32LE(0x00000000,                                        psRefOff + 0x0F90);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS3_ADDR.Entry_PlaySelDrawMedalsAndTab), psRefOff + 0x634C);
+    wadThps1Ref.writeUInt32LE(0x00000000,                                        psRefOff + 0x6350);
+    wadThps1Ref.writeUInt32LE(0x10000026,                                        psRefOff + 0x6354);
+    wadThps1Ref.writeUInt32LE(0x00000000,                                        psRefOff + 0x6358);
+    wadThps1Ref.writeUInt32LE(jalWord(THPS3_ADDR.Entry_PlaySelGetTabCash),       psRefOff + 0x6494);
+    wadThps1Ref.writeUInt32LE(0x00408821,                                        psRefOff + 0x6498);
+    wadThps1Ref.writeUInt32LE(0x8E040024,                                        psRefOff + 0x649C);
     const savedLog = console.log;
     console.log = () => {};
     try {
@@ -464,10 +474,37 @@ try {
     }
     const eqGot = getWadEntry(fdMod, 455, hedDisk, 39);
     const eqPreGot = getWadEntry(fdMod, 455, hedDisk, 48);
-    if (!eqPreGot.subarray(0x18, 0x18 + eqGot.length).equals(eqGot)) {
+    if (eqPreGot.subarray(0x18, 0x18 + eqGot.length).equals(eqGot) === false) {
       fail('WAD', 'equipsel.pre +0x18 dessincronizado de equipsel.bin!'); ovErr++;
     }
-    if (ovErr === 0) pass('12/12 overlays & tricks.bin/PREs (playsel, equipsel+pre, levelsel+pre, tricks.bin+panel.pre+tricksel.pre, options, multisel, tricksel, creedit) 100% bit-a-bit validos!');
+    // Verify ZERO .rel collisions across ALL 8 frontend overlays using exact SLUS Overlay_Relocate (0x800234AC) parser!
+    const overlayRelPairs = [
+      [61, 62, 'playsel'], [33, 34, 'levelsel'], [37, 38, 'options'], [23, 24, 'credits'],
+      [39, 40, 'equipsel'], [57, 58, 'tricksel'], [35, 36, 'multisel'], [67, 68, 'creedit'],
+    ];
+    let totalRelChecked = 0;
+    for (const [bIdx, rIdx, ovName] of overlayRelPairs) {
+      const bOrig = getWadEntry(fdRed, 455, hedRed, bIdx);
+      const bMod  = getWadEntry(fdMod, 455, hedDisk, bIdx);
+      const rel   = getWadEntry(fdMod, 455, hedDisk, rIdx);
+      const relSet = new Set();
+      let rp = 0, seenTerm = false;
+      while (rp + 4 <= rel.length) {
+        const a3 = rel.readUInt32LE(rp);
+        if (a3 === 0xFFFFFFFF) { seenTerm = true; break; }
+        relSet.add((a3 & 0xFFFFFFFC) >>> 0);
+        rp += ((a3 & 3) === 1) ? 8 : 4;
+      }
+      if (!seenTerm) { fail('REL', `${ovName}.rel (idx=${rIdx}) sem terminador 0xFFFFFFFF!`); ovErr++; }
+      totalRelChecked += relSet.size;
+      for (let off = 0; off < bMod.length; off += 4) {
+        if (bOrig.readUInt32LE(off) !== bMod.readUInt32LE(off) && relSet.has(off)) {
+          fail('REL', `Colisao .rel detectada em ${ovName}.bin +0x${off.toString(16)}!`);
+          ovErr++;
+        }
+      }
+    }
+    if (ovErr === 0) pass(`12/12 overlays & tricks.bin/PREs + 0/${totalRelChecked} colisoes .rel (playsel, levelsel, options, credits, equipsel, tricksel, multisel, creedit) 100% validos!`);
   }
   // Verify s2bio.fnt (idx 458) & player.pre (idx 60) ONLY modified s2bio.fnt (+0x14..+0x1187) identically!
   {
@@ -822,12 +859,12 @@ try {
   // =========================================================================
   // STAGE 6: ISO-9660 LBA ORDER, SIZES, XA ATTRIBUTES, UNMODIFIED FILES, VOICES.DAT, THPS1.WAD & CRASHMUS.XA
   // =========================================================================
-  console.log(`\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA' : ''}`);
+  console.log(`\n[STAGE 6] ISO-9660 — 48/48 Arquivos Originais Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA + 4 Videos Campanha .STR' : ''}`);
   const pvdR = readSectorsUser(fdRed, 16, 1), pvdM = readSectorsUser(fdMod, 16, 1);
   const filesR = parseIsoDir(fdRed, pvdR.readUInt32LE(158), pvdR.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
   const filesM = parseIsoDir(fdMod, pvdM.readUInt32LE(158), pvdM.readUInt32LE(166), '').sort((a, b) => a.lba - b.lba);
-  const expIsoFiles = hasThps3 ? 54 : 51;
-  if (filesR.length !== 48 || filesM.length !== expIsoFiles) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado ${expIsoFiles} = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA' : ''})`);
+  const expIsoFiles = hasThps3 ? 58 : 51;
+  if (filesR.length !== 48 || filesM.length !== expIsoFiles) fail('ISO', `Contagem de arquivos: ${filesM.length} (esperado ${expIsoFiles} = 48 Redump + VOICES.DAT + THPS1.WAD + CRASHMUS.XA${hasThps3 ? ' + THPS3.WAD + THPS3MUS.XA + THPS1MUS.XA + T1PROS/T1BAILS/T3PROS/T3BAILS.STR' : ''})`);
   const modMap = new Map(filesM.map(f => [f.path, f]));
   const expectedModFiles = new Set([
     'SLUS_010.66', 'CD.HED', 'CD.WAD', 'COMPILED.XA', 'INTRO.STR',
@@ -1110,7 +1147,7 @@ try {
 
         if (hasThps3 && expVoices39) {
           if (!voicesBuf.equals(expVoices39)) {
-            fail('VOICES', 'VOICES.DAT (39-Fases THPS3: Boot 0..29 + 10 setores THPS3 Ext no EOF) difere do binario deterministico esperado!');
+            fail('VOICES', `VOICES.DAT (39-Fases THPS3: Boot 0..29 + ${THPS3_ADDR.ExtSectors} setores THPS3 Ext no EOF) difere do binario deterministico esperado!`);
           } else {
             // Explicitly assert THPS3 isolation & competition screen jump-table redirects in VOICES.DAT!
             const jCheck = [
@@ -1971,10 +2008,62 @@ try {
             if (canTrgBuf.readUInt16LE(canTrgBuf.readUInt32LE(12 + ni * 4)) === 15) { canHas2P = true; break; }
           }
         }
-        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 100 || t3CompErr > 0 || !rioHasTaxi || !canHas2P) {
-          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length}, levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}, rioHasTaxi=${rioHasTaxi}, canHas2P=${canHas2P}`);
+        // Verify ALL 4 Campaign Credits/Music TXT files in THPS3.WAD + ZERO orphan @B BMP directives across THPS1, THPS2 & THPS3!
+        let credErr = 0, credBmpChecked = 0;
+        const cdHedHashes = new Set();
+        for (let hi = 0; hi * 12 + 12 <= hedDisk.length; hi++) {
+          const hh = hedDisk.readUInt32LE(hi * 12);
+          if (hh === 0xFFFFFFFF) break;
+          cdHedHashes.add(hh);
+        }
+        const t1HedHashes = new Set(thps1Man.entries.map(e => psxLib.nsHash(e.name)));
+        const t3HedHashes = new Set(thps3Man.entries.map(e => psxLib.nsHash(e.name)));
+        const hasAnyWadFile = (nm) => {
+          const h = psxLib.nsHash(nm);
+          return cdHedHashes.has(h) || t1HedHashes.has(h) || t3HedHashes.has(h);
+        };
+        // Check native THPS2 credits.txt in CD.WAD
+        let thps2CredIdx = -1;
+        const hCredTxt = psxLib.nsHash('credits.txt');
+        for (let hi = 0; hi * 12 + 12 <= hedDisk.length; hi++) {
+          if (hedDisk.readUInt32LE(hi * 12) === hCredTxt) { thps2CredIdx = hi; break; }
+        }
+        if (thps2CredIdx < 0) {
+          fail('CREDITS', 'credits.txt nativo THPS2 ausente em CD.HED!'); credErr++;
         } else {
-          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38, Rio C_Taxi + Canada 2P) + 100 arquivos (+ 4 telas 512x240 t3comp0..2.bmp & t3dnhl.bmp) + thps3_it.psx original (33.616 B, 13 coletaveis autenticos) + 87 coletaveis + 237 Gaps THPS3 100% validos!`);
+          const c2Txt = getWadEntry(fdMod, 455, hedDisk, thps2CredIdx).toString('latin1');
+          for (const ln of c2Txt.split(/\r?\n/)) {
+            const m = ln.trim().match(/^@B\s+([^\s#]+)/i);
+            if (m) {
+              credBmpChecked++;
+              if (!hasAnyWadFile(m[1])) { fail('CREDITS', `Diretiva orfa @B ${m[1]} em THPS2 credits.txt!`); credErr++; }
+            }
+          }
+        }
+        for (const cFile of ['t1cred.txt', 't1music.txt', 't3cred.txt', 't3music.txt']) {
+          const ce = thps3Man.entries.find(e => e.name === cFile);
+          if (!ce || ce.size < 32) { fail('CREDITS', `Arquivo de creditos ${cFile} ausente/vazio em THPS3.WAD!`); credErr++; continue; }
+          const cTxt = thps3Disk.subarray(ce.relOffset, ce.relOffset + ce.size).toString('latin1');
+          const cLines = cTxt.split(/\r?\n/);
+          if (!cTxt.includes('#') || cLines.length > 950 || /^@M\b/im.test(cTxt)) {
+            fail('CREDITS', `${cFile} fora dos limites de credits.bin (hasHash=${cTxt.includes('#')}, lines=${cLines.length}, hasAtM=${/^@M\b/im.test(cTxt)})!`);
+            credErr++;
+          }
+          for (const ln of cLines) {
+            const tr = ln.trim();
+            const m = tr.match(/^@B\s+([^\s#]+)/i);
+            if (m) {
+              credBmpChecked++;
+              if (!hasAnyWadFile(m[1])) { fail('CREDITS', `Diretiva orfa @B ${m[1]} em ${cFile} (causaria crash 0x80054198)!`); credErr++; }
+            } else if (tr && !tr.startsWith('@') && tr !== '#' && tr.length > 46) {
+              fail('CREDITS', `Linha > 46 chars em ${cFile} (${tr.length} chars): "${tr}"`); credErr++;
+            }
+          }
+        }
+        if (!itOk || lvCount !== 9 || gapCount !== 237 || thps3Man.entries.length !== 104 || t3CompErr > 0 || credErr > 0 || !rioHasTaxi || !canHas2P) {
+          fail('THPS3', `THPS3.WAD divergente: entries=${thps3Man.entries.length} (exp 104), levels=${lvCount}, gaps=${gapCount}, thps3_it=${itOk}, compErr=${t3CompErr}, credErr=${credErr}, rioHasTaxi=${rioHasTaxi}, canHas2P=${canHas2P}`);
+        } else {
+          pass(`THPS3.WAD @ LBA ${thps3File.lba} (${thps3Sectors} set., ${(thps3Disk.length / 1048576).toFixed(2)} MB): 9/9 fases THPS3 (IDs 30..38, Rio C_Taxi + Canada 2P) + 104 arquivos (+ 4 telas 512x240 + 4 TXTs creditos THPS1/THPS3, 0/${credBmpChecked} @B orfaos) + thps3_it.psx + 237 Gaps THPS3 100% validos!`);
         }
       }
     }
@@ -2020,11 +2109,9 @@ try {
   else pass('THPS2_MOD.cue valido (MODE2/2352)');
 
   // =========================================================================
-  // STAGE 8: ALL 20 REPLACED .STR VIDEOS (FRAMES, CODING, SUBHEADER, ZERO MID-EOF)
+  // STAGE 8: ALL 20 REPLACED THPS2 .STR VIDEOS + 4 NEW THPS1/THPS3 CAMPAIGN .STR VIDEOS
   // =========================================================================
-  console.log('\n[STAGE 8] Auditoria Completa dos 20 Videos .STR (MDEC v2, XA, Frames, Subheaders)');
-  // Read g_MovieTable @ SLUS RAM 0x800C1CB4 -> file off 0x0B24B4 (23 entries * 28 bytes? Wait: check g_MovieTable frame counts!)
-  // Actually let's check our known STR list & verify no mid-stream 0x80 EOF, File=1, Channel=1, valid MDEC v2 320x240!
+  console.log('\n[STAGE 8] Auditoria Completa dos 24 Videos .STR (20 THPS2 + 4 Campanhas THPS1/THPS3: MDEC v2, XA, Frames, Subheaders)');
   const strSpecs = [
     ['X/OD.STR', 167885, 8632, 0x01], ['X/BAILS02.STR', 176517, 6912, 0x04], ['X/BURNQUIS.STR', 183429, 6048, 0x04],
     ['X/CABALLER.STR', 189477, 6144, 0x04], ['X/CAMPBELL.STR', 195621, 6496, 0x04], ['X/GLIFBERG.STR', 202117, 6336, 0x04],
@@ -2034,8 +2121,29 @@ try {
     ['X/ROWLEY.STR', 272957, 6176, 0x04], ['X/SM.STR', 279133, 12400, 0x01], ['X/STEAMER.STR', 291533, 5184, 0x04],
     ['X/THOMAS.STR', 296717, 6272, 0x04], ['INTRO.STR', 302989, 14904, 0x01]
   ];
+  let campaignVidSectors = 0;
+  if (hasThps3) {
+    const cvManPath = path.join(rootDir, 'build', 'campaign_videos_manifest.json');
+    const cvMan = fs.existsSync(cvManPath) ? JSON.parse(fs.readFileSync(cvManPath, 'utf8')) : null;
+    if (!cvMan || !Array.isArray(cvMan.videos) || cvMan.videos.length !== 4) {
+      fail('STR', 'Manifesto build/campaign_videos_manifest.json ausente ou invalido!');
+    } else {
+      let expNextLba = thps1MusFile ? (thps1MusFile.lba + thps1MusSectors) : 0;
+      for (const cv of cvMan.videos) {
+        const mf = modMap.get(cv.name);
+        if (!mf) { fail('STR', `Video de campanha ausente na ISO: ${cv.name}`); continue; }
+        const nSec = Math.ceil(mf.size / 2048);
+        if (nSec !== cv.sectors || mf.xaAttr === null || (expNextLba && mf.lba !== expNextLba)) {
+          fail('STR', `Metadados ISO de ${cv.name} invalidos: lba=${mf.lba} (exp ${expNextLba}), sec=${nSec} (exp ${cv.sectors}), xaAttr=${mf.xaAttr}`);
+        }
+        expNextLba = mf.lba + nSec;
+        campaignVidSectors += nSec;
+        strSpecs.push([cv.name, mf.lba, nSec, 0x04, cv.slusFrames]);
+      }
+    }
+  }
   let strFail = 0;
-  for (const [name, lba, nSec, expCoding] of strSpecs) {
+  for (const [name, lba, nSec, expCoding, minSlusFrames] of strSpecs) {
     const sBuf = Buffer.alloc(nSec * 2352);
     fs.readSync(fdMod, sBuf, 0, sBuf.length, lba * 2352);
     let midEof = 0, badCoding = 0, badFnCh = 0, w = 0, h = 0, ver = 0, maxF = 0;
@@ -2054,12 +2162,12 @@ try {
         }
       }
     }
-    if (midEof || badCoding || badFnCh || w !== 320 || h !== 240 || ver !== 2 || maxF < 50) {
-      fail('STR', `${name}: midEof=${midEof} badCoding=${badCoding} badFnCh=${badFnCh} ${w}x${h} v${ver} frames=${maxF}`);
+    if (midEof || badCoding || badFnCh || w !== 320 || h !== 240 || ver !== 2 || maxF < (minSlusFrames || 50)) {
+      fail('STR', `${name}: midEof=${midEof} badCoding=${badCoding} badFnCh=${badFnCh} ${w}x${h} v${ver} frames=${maxF} (req >=${minSlusFrames || 50})`);
       strFail++;
     }
   }
-  if (strFail === 0) pass('20/20 videos .STR validos (320x240 MDEC v2, File=1 Ch=1, taxa XA exata, 0 EOF prematuro)');
+  if (strFail === 0) pass(`${strSpecs.length}/${strSpecs.length} videos .STR validos (320x240 MDEC v2, File=1 Ch=1, taxa XA exata, encodedFrames >= num_frames, 0 EOF prematuro)`);
 
   // =========================================================================
   // STAGE 9: COMPILED.XA FULL 105,952-SECTOR ADPCM & CHANNEL AUDIT
@@ -2184,10 +2292,11 @@ try {
   // =========================================================================
   const modSize = fs.statSync(modBin).size;
   const redSize = fs.statSync(redumpBin).size;
-  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors + thps3Sectors + thps3MusSectors + thps1MusSectors) * 2352;
+  const expModSize = redSize + (voicesSectors + thps1Sectors + crashMusSectors + thps3Sectors + thps3MusSectors + thps1MusSectors + campaignVidSectors) * 2352;
   const totalSec = modSize / 2352;
   console.log(`\n[STAGE 10] Varredura Completa de Todos os ${totalSec.toLocaleString('pt-BR')} Setores (${(modSize/1048576).toFixed(1)} MB) de THPS2_MOD.bin`);
   if (modSize !== expModSize) fail('DISC', `Tamanho do BIN (${modSize}) != esperado Redump + Extras (${expModSize})`);
+  if (totalSec >= 449500) fail('DISC', `Total de setores (${totalSec}) excede o teto seguro PS1 BCD MSF (< 449.500 setores / < 99:53:25)!`);
   const syncPat = Buffer.from([0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00]);
   const scanBuf = Buffer.alloc(CHUNK * 2352);
   let badSync = 0, badMsf = 0, badMode = 0, badSub = 0, badEdc1 = 0, badEdc2 = 0;

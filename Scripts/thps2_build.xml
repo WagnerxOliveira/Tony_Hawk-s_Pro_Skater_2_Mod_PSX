@@ -70,6 +70,10 @@
       <file name="THPS3.WAD" type="data" source="D:\thps2_extract_antigravity\THPS3.WAD"/>
       <file name="THPS3MUS.XA" type="xa" source="D:\thps2_extract_antigravity\build\staging_raw\THPS3MUS.XA"/>
       <file name="THPS1MUS.XA" type="xa" source="D:\thps2_extract_antigravity\build\staging_raw\THPS1MUS.XA"/>
+      <file name="T1PROS.STR" type="str" source="D:\thps2_extract_antigravity\build\staging_raw\T1PROS.STR"/>
+      <file name="T1BAILS.STR" type="str" source="D:\thps2_extract_antigravity\build\staging_raw\T1BAILS.STR"/>
+      <file name="T3PROS.STR" type="str" source="D:\thps2_extract_antigravity\build\staging_raw\T3PROS.STR"/>
+      <file name="T3BAILS.STR" type="str" source="D:\thps2_extract_antigravity\build\staging_raw\T3BAILS.STR"/>
       <dummy sectors="150"/>
     </directory_tree>
   </track>

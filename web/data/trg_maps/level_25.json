@@ -4,7 +4,7 @@
   "trgName": "skfut_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x00651000",
-  "isoLba": 322474,
+  "isoLba": 322479,
   "version": "2.0",
   "sizeBytes": 29724,
   "numNodes": 1041,

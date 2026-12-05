@@ -4,7 +4,7 @@
   "trgName": "skbon_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x003D2800",
-  "isoLba": 321197,
+  "isoLba": 321202,
   "version": "2.0",
   "sizeBytes": 30648,
   "numNodes": 1023,

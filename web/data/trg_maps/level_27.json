@@ -4,7 +4,7 @@
   "trgName": "skh51_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x008AC000",
-  "isoLba": 323680,
+  "isoLba": 323685,
   "version": "2.0",
   "sizeBytes": 7538,
   "numNodes": 223,

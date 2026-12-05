@@ -1,12 +1,12 @@
 {
   "levelId": 32,
-  "levelName": "Rio De Janeiro",
+  "levelName": "Level 32",
   "trgName": "aario_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x003C1000",
-  "isoLba": 356852,
+  "isoLba": 356857,
   "version": "2.0",
-  "sizeBytes": 33014,
+  "sizeBytes": 33026,
   "numNodes": 1347,
   "counts": {
     "1": 14,
@@ -23,7 +23,8 @@
     "1000": 16
   },
   "autoexecMeshes": [
-    "Skate"
+    "Skate",
+    "C_Taxi"
   ],
   "bounds": {
     "minX": -1088,
@@ -146,8 +147,8 @@
       "x": 11540,
       "y": 366,
       "z": -2079,
-      "trgOff": "0x6120",
-      "wadOff": "0x003C7120"
+      "trgOff": "0x612C",
+      "wadOff": "0x003C712C"
     },
     {
       "node": 901,
@@ -155,8 +156,8 @@
       "x": 11800,
       "y": 267,
       "z": -2394,
-      "trgOff": "0x6158",
-      "wadOff": "0x003C7158"
+      "trgOff": "0x6164",
+      "wadOff": "0x003C7164"
     },
     {
       "node": 903,
@@ -164,8 +165,8 @@
       "x": 10814,
       "y": 267,
       "z": 5977,
-      "trgOff": "0x6190",
-      "wadOff": "0x003C7190"
+      "trgOff": "0x619C",
+      "wadOff": "0x003C719C"
     },
     {
       "node": 905,
@@ -173,8 +174,8 @@
       "x": 2746,
       "y": 418,
       "z": 5244,
-      "trgOff": "0x61C8",
-      "wadOff": "0x003C71C8"
+      "trgOff": "0x61D4",
+      "wadOff": "0x003C71D4"
     },
     {
       "node": 907,
@@ -182,8 +183,8 @@
       "x": 2504,
       "y": 418,
       "z": 5857,
-      "trgOff": "0x6200",
-      "wadOff": "0x003C7200"
+      "trgOff": "0x620C",
+      "wadOff": "0x003C720C"
     },
     {
       "node": 908,
@@ -191,8 +192,8 @@
       "x": 2473,
       "y": 311,
       "z": -2320,
-      "trgOff": "0x6224",
-      "wadOff": "0x003C7224"
+      "trgOff": "0x6230",
+      "wadOff": "0x003C7230"
     },
     {
       "node": 937,
@@ -200,8 +201,8 @@
       "x": 1444,
       "y": -12,
       "z": 377,
-      "trgOff": "0x653C",
-      "wadOff": "0x003C753C"
+      "trgOff": "0x6548",
+      "wadOff": "0x003C7548"
     },
     {
       "node": 939,
@@ -209,8 +210,8 @@
       "x": 1444,
       "y": -12,
       "z": 387,
-      "trgOff": "0x6580",
-      "wadOff": "0x003C7580"
+      "trgOff": "0x658C",
+      "wadOff": "0x003C758C"
     },
     {
       "node": 1055,
@@ -218,8 +219,8 @@
       "x": 969,
       "y": 0,
       "z": -601,
-      "trgOff": "0x6ACC",
-      "wadOff": "0x003C7ACC"
+      "trgOff": "0x6AD8",
+      "wadOff": "0x003C7AD8"
     }
   ],
   "railsCount": 892,

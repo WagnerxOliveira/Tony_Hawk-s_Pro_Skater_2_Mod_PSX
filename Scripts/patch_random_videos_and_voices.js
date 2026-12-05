@@ -1135,8 +1135,9 @@ function assembleModCode() {
   a.addu(R.t0, R.t0, R.s0);
   a.lbu(R.t4, 0, R.t0);          // t4 = picked movieIdx
 
-  // Compute origEntry = g_MovieTable + slot * 36 -> t3 = origFrames (208 / 266 / 1486)
-  a.la(R.t2, SYM.g_MovieTable);
+  // Compute origEntry = *(0x800D8014) + slot * 36 -> t3 = origFrames (208 / 266 / 1486)
+  a.lui(R.t2, 0x800E);
+  a.lw(R.t2, -32748, R.t2);      // *(0x800D8014) = active g_MovieTablePtr (sll below fills load delay!)
   a.sll(R.t0, R.s0, 3);
   a.addu(R.t0, R.t0, R.s0);
   a.sll(R.t0, R.t0, 2);
@@ -4101,6 +4102,16 @@ function applyAll() {
   patchWord(wad, playselOff + 0x4C28, 0x24120007,                        0x24120002,                                    'playsel.bin CSkaterCache evict start idx 7->2 +0x4C28', [0x24120003]);
   patchWord(wad, playselOff + 0x4C30, 0x27B10034,                        0x27B10020,                                    'playsel.bin CSkaterCache evict stack ptr 52->32 +0x4C30', [0x27B10024]);
   patchWord(wad, playselOff + 0x4D9C, 0x28820006,                        0x28820002,                                    'playsel.bin CSkaterCache prefetch window 6->2 +0x4D9C', [0x28820003]);
+  // Cyclic L1/R1 Medal Tab Selector (THPS1 <-> THPS2 <-> THPS3) + Per-Tab Medals & Earned Cash in playsel.bin!
+  patchWord(wad, playselOff + 0x0F8C, 0x90430031,                        jalWord(0x800F3880),                           'playsel.bin L1/R1 Medal Tab Selector +0x0F8C');
+  patchWord(wad, playselOff + 0x0F90, 0x00000000,                        0x00000000,                                    'playsel.bin L1/R1 delay nop +0x0F90');
+  patchWord(wad, playselOff + 0x634C, 0x8E820000,                        jalWord(0x800F3888),                           'playsel.bin DrawMedalsAndTab jal +0x634C');
+  patchWord(wad, playselOff + 0x6350, 0x00000000,                        0x00000000,                                    'playsel.bin DrawMedalsAndTab delay nop +0x6350');
+  patchWord(wad, playselOff + 0x6354, 0x10400022,                        0x10000026,                                    'playsel.bin DrawMedalsAndTab b +0x63F0 +0x6354');
+  patchWord(wad, playselOff + 0x6358, 0x00138040,                        0x00000000,                                    'playsel.bin DrawMedalsAndTab branch nop +0x6358');
+  patchWord(wad, playselOff + 0x6494, 0x00408821,                        jalWord(0x800F3890),                           'playsel.bin GetTabCash jal +0x6494');
+  patchWord(wad, playselOff + 0x6498, 0x8E040024,                        0x00408821,                                    'playsel.bin GetTabCash delay move s1,v0 +0x6498');
+  patchWord(wad, playselOff + 0x649C, 0x8E250004,                        0x8E040024,                                    'playsel.bin GetTabCash lw a0,36(s0) +0x649C');
 
   // 5. Apply Complete THPS1-in-THPS2 Interleaved 19-Level + Special Levels Engine Patches (SLUS_010.66 + levelsel.bin + levelsel.pre + options.bin + frontend overlays)
   applyThps1EnginePatches(slus, wad, hed, specialPromptStrs);

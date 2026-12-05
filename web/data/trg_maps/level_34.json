@@ -1,10 +1,10 @@
 {
   "levelId": 34,
-  "levelName": "Airport",
+  "levelName": "Level 34",
   "trgName": "aaair_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x00692800",
-  "isoLba": 358295,
+  "isoLba": 358300,
   "version": "2.0",
   "sizeBytes": 33506,
   "numNodes": 1322,

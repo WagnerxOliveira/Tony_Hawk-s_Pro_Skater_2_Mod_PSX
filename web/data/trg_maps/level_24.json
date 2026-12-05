@@ -4,7 +4,7 @@
   "trgName": "skori_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x0051B000",
-  "isoLba": 321854,
+  "isoLba": 321859,
   "version": "2.0",
   "sizeBytes": 32924,
   "numNodes": 1171,

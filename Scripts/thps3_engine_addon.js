@@ -59,6 +59,7 @@ const ROOT = path.resolve(__dirname, '..');
 const THPS3_MANIFEST_PATH = path.join(ROOT, 'build', 'thps3_manifest.json');
 const THPS3_MUS_MANIFEST_PATH = path.join(ROOT, 'build', 'thps3_music_manifest.json');
 const THPS1_MUS_MANIFEST_PATH = path.join(ROOT, 'build', 'thps1_music_manifest.json');
+const CAMPAIGN_VIDEOS_MANIFEST_PATH = path.join(ROOT, 'build', 'campaign_videos_manifest.json');
 
 const SLUS_BASE = 0x80010000;
 const SLUS_HDR = 0x800;
@@ -80,24 +81,36 @@ const THPS3_ADDR = {
   Thps3AuxStringsBase:     0x800E7E80, // 164 B spare -> 0x800E7F24 (t3comp0..2 + NEW DECK / STAT POINT / ALL STATS!)
   Thps3AuxStringsEnd:      0x800E7F24,
 
-  // Extended 11-sector resident region appended cleanly at EOF of VOICES.DAT (0x800F1800..0x800F6FFF = 22,528 B)
+  // Extended 15-sector resident region appended cleanly at EOF of VOICES.DAT (0x800F1800..0x800F8FFF = 30,720 B)
   ExtBase:                 0x800F1800,
-  ExtSectors:              11,
-  ExtBytes:                11 * 2048,  // 22,528 B
-  NewHeapStart:            0x800F7000,
+  ExtSectors:              15,
+  ExtBytes:                15 * 2048,  // 30,720 B
+  NewHeapStart:            0x800F9000,
 
   ExtLevelTable:           0x800EE000, // 39 * 0x174 = 14,508 B -> 0x800F18AC (0..29 in Sec 23..29, 30..38 spans 0x800F0B98..0x800F18AB!)
   ExtLightTable39:         0x800F18B0, // 39 * 52    =  2,028 B -> 0x800F209C
   ExtSkyTable39:           0x800F209C, // 28 * 64    =  1,792 B -> 0x800F279C (levels 11..38!)
-  Thps3Hed:                0x800F279C, // 100 * 12+4 =  1,204 B -> 0x800F2C50 (96 base + 3 t3comp0..2 + t3dnhl!)
+
+  // Isolated Campaign / Medal Tab / Credits / Per-Game Cash State (inside freed 1,204 B gap 0x800F279C..0x800F2C50!)
+  CampaignStateBase:       0x800F279C,
+  g_CampaignVidUnlocks:    0x800F279C, // 24 B -> 0x800F27B4: bit0=T1PROS, bit1=T1BAILS, bit2=T3PROS, bit3=T3BAILS, bit4=CrashThps2
+  g_PlaySelMedalTab:       0x800F27B4, //  4 B -> 0x800F27B8: 0=THPS1, 1=THPS2, 2=THPS3
+  g_ActiveCreditsGame:     0x800F27B8, //  4 B -> 0x800F27BC: 0=THPS2, 1=THPS1, 3=THPS3
+  g_TabLabelBuf:           0x800F27BC, // 16 B -> 0x800F27CC: "THPS1 0/3\0"
+  g_CampaignTelemetry:     0x800F27CC, // 16 B -> 0x800F27DC: +0 l1Cnt, +4 r1Cnt, +8 lastMovie, +12 creditsCnt
+  g_GameCash:              0x800F27DC, // 3 * 24 * 4 = 288 B -> 0x800F28FC ([0]=THPS1, [1]=THPS2, [2]=THPS3 per skater 0..20!)
+  CampaignStateEnd:        0x800F28FC,
+
   Thps3GapList:            0x800F2C50, // 238 * 12   =  2,856 B -> 0x800F3778 (already 8-byte aligned!)
 
-  CodeBase:                0x800F3778, // 6,928 B code -> 0x800F5288
-  CodeEnd:                 0x800F5288,
+  CodeBase:                0x800F3778, // 12,040 B code -> 0x800F6680
+  CodeEnd:                 0x800F6680,
 
-  StringsBase:             0x800F5288, // 7,544 B -> 0x800F7000 (0x800F5288..0x800F5C1F = Spill4 2,456 B; 0x800F5C20..0x800F6FFF = 5,088 B THPS3 strings!)
-  Spill4RelocBase:         0x800F5288,
-  Thps3StringsStart:       0x800F5C20,
+  Thps3Hed:                0x800F6680, // 105 * 12+4 =  1,264 B -> 0x800F6B70 (104 THPS3.WAD files incl. t1/t3 cred/music!)
+  ExtMovieTable:           0x800F6B70, // 40 * 36    =  1,440 B -> 0x800F7110 (0..34 THPS2 + 35..38 T1/T3 PROS/BAILS + 39 term!)
+  StringsBase:             0x800F7110, // 7,920 B -> 0x800F9000 (0x800F7110..0x800F7AA7 = Spill4 2,456 B; 0x800F7AA8..0x800F8FFF = 5,464 B THPS3 strings!)
+  Spill4RelocBase:         0x800F7110,
+  Thps3StringsStart:       0x800F7AA8,
 
   // Fixed Entry Jump Table @ 0x800F3778 (8 B per entry)
   Entry_BootInit:                0x800F3778,
@@ -132,6 +145,33 @@ const THPS3_ADDR = {
   Entry_MusicEnterThps1:         0x800F3860, // Starts non-repeating random THPS1 track (0..9) from \THPS1MUS.XA;1!
   Entry_MusicLeaveQuad:          0x800F3868, // Installed @ 0x800ED810: stops Quad-XA ($a0=0) or switches to 37-track menu random ($a0!=0)!
   Entry_Voice23KeyOnDuck:        0x800F3870, // Called from AsyncVoice_Tick: SpuSetKey(1, 1<<23) + sets g_InPlaySel|=4 + XA_UpdateVolume!
+
+  // New Isolated Campaign, Video, PlaySel L1/R1, LevelSel & Credits Jump Table Entries @ 0x800F3878..0x800F393F
+  Entry_OptionsIsMovieUnlocked:     0x800F3878, // Hooks options.bin +0x64F0
+  Entry_PlaySelHandleL1R1:          0x800F3880, // Hooks playsel.bin +0x0F8C
+  Entry_PlaySelDrawMedalsAndTab:    0x800F3888, // Hooks playsel.bin +0x634C
+  Entry_PlaySelGetTabCash:          0x800F3890, // Hooks playsel.bin +0x6494
+  Entry_LevelSelDrawMedals:         0x800F3898, // Hooks levelsel.bin +0x4614
+  Entry_LevelSelGetEarnedCash:      0x800F38A0, // Hooks levelsel.bin +0x475C
+  Entry_HookRunPlaySelTabInit:      0x800F38A8, // Hooks SLUS 0x80082B80 (resets PlaySel tab = 0 THPS1!)
+  Entry_AddCashGoal:                0x800F38B0, // Hooks SLUS 0x80024488
+  Entry_AddCashPickup:              0x800F38B8, // Hooks SLUS 0x80024FA8
+  Entry_AddCashComp:                0x800F38C0, // Hooks SLUS 0x8007FC6C
+  Entry_CompCountMedalsCtx:         0x800F38C8, // Hooks SLUS 0x8007C9C0
+  Entry_CompCountGoldsCtx:          0x800F38D0, // Hooks SLUS 0x8007CA40
+  Entry_PodiumOn3GoldsOpen:         0x800F38D8, // Hooks SLUS 0x8007DB10
+  Entry_PodiumSchedule3GoldsMovie:  0x800F38E0, // Hooks SLUS 0x8007D9E8
+  Entry_PodiumSchedule3MedalsMovie: 0x800F38E8, // Hooks SLUS 0x8007DFA8
+  Entry_PodiumPopulateMedals:       0x800F38F0, // Hooks SLUS 0x8007DD50
+  Entry_PostRunPreMovie:            0x800F38F8, // Hooks SLUS 0x8003CC44
+  Entry_PostRunAfterMovie:          0x800F3900, // Hooks SLUS 0x8003CC84
+  Entry_PostRunUnlocksGuard:        0x800F3908, // Hooks SLUS 0x80034900
+  Entry_PlayMovieGuard:             0x800F3910, // Hooks SLUS 0x8007A838
+  Entry_HookCreditsLoadPre:         0x800F3918, // Hooks SLUS 0x80083400
+  Entry_HookCreditsRun:             0x800F3920, // Hooks SLUS 0x80083414
+  Entry_SelectSkaterDeckGuard:      0x800F3928, // Hooks SLUS 0x8008A5B8
+  Entry_ResetSingleSkaterAux:       0x800F3930, // Hooks SLUS 0x80026F34
+  Entry_CareerLevelIsOpenIn39:      0x800F3938, // Installed @ 0x800EA010
 
   // Existing fixed addresses in 30-level engine (verified in SLUS_010.66 & VOICES.DAT!)
   Old_SpecialCareer:          0x800E6000,
@@ -241,6 +281,8 @@ class MipsAsm {
   sll(rd, rt, sh)  { this.r(0x00, 0, rt, rd, sh); }
   srl(rd, rt, sh)  { this.r(0x02, 0, rt, rd, sh); }
   sllv(rd, rt, rs) { this.r(0x04, rs, rt, rd, 0); }
+  srlv(rd, rt, rs) { this.r(0x06, rs, rt, rd, 0); }
+  srav(rd, rt, rs) { this.r(0x07, rs, rt, rd, 0); }
   jr(rs)           { this.r(0x08, rs, 0, 0); }
   jalr(rd, rs)     { this.r(0x09, rs, 0, rd); }
   mfhi(rd)         { this.r(0x10, 0, 0, rd); }
@@ -261,6 +303,7 @@ class MipsAsm {
   blez(rs, t)      { this.br(0x06, rs, 0, t); }
   bgtz(rs, t)      { this.br(0x07, rs, 0, t); }
   bltz(rs, t)      { this.br(0x01, rs, 0, t); }
+  bgez(rs, t)      { this.br(0x01, rs, 1, t); }
   addiu(rt, rs, imm) { this.i(0x09, rs, rt, imm); }
   slti(rt, rs, imm)  { this.i(0x0A, rs, rt, imm); }
   sltiu(rt, rs, imm) { this.i(0x0B, rs, rt, imm); }
@@ -392,25 +435,35 @@ function assembleThps3Code(cfg) {
   } = cfg;
 
   const SYM = {
+    CDWAD_LoadToNew:         0x800231A4,
     Overlay_Run:             0x80023418,
+    Career_GiveGoal:         0x80024524,
+    Career_CollectCash:      0x80024F1C,
+    Career_GetSkaterProg:    0x8002600C,
+    THPS2_CountGolds:        0x80026250,
+    THPS2_CountMedals:       0x800262A8,
     XA_SetMode:              0x800387A8,
     XA_UpdateVolume:         0x80038804,
     XA_Pause:                0x80038D60,
+    Display_PostMovieSync:   0x800501E8,
     SFX_Play:                0x800526B4,
     SFX_SetVoiceVol:         0x80052EA0,
     SFX_StopVoiceMask:       0x8005311C,
+    nsHashFn:                0x80053F00,
     CDWAD_WaitIdle:          0x800544C4,
     Mem_Alloc:               0x8005515C,
     Mem_Free:                0x800551A8,
     CFont_DrawString:        0x8005B17C,
     CSprite_SetLockedTint:   0x8005E39C,
     Mesh_FindByHash:         0x800667BC,
-    PSX_ParseAndUploadTex:   0x80067F2C, // verified below if needed; we jump to origTargets!
+    PSX_ParseAndUploadTex:   0x80067F2C,
+    Movie_Open:              0x8007AD64,
     Movie_Stop:              0x8007AFE4,
     FrontEnd_StartMenuMusic: 0x800839C0,
     LevelSel_DrawSub:        0x8008807C,
     CButtonPrompt_UpdateLay: 0x80088124,
     CButtonPrompt_SetText:   0x800887E4,
+    GetSelectedSkaterIdx:    0x8008A3A8,
     CdControl:               0x800A08C4,
     CdControlF:              0x800A0A00,
     CdControlB:              0x800A0B34,
@@ -421,49 +474,74 @@ function assembleThps3Code(cfg) {
     SpuSetKey:               0x800A4CA4,
     CdRead:                  0x800A5B30,
     CdReadSync:              0x800A5CCC,
-    nsHashFn:                0x80053F00,
-    MenuPreloadAbortCd:      0x800ECA68,
-    Career_GiveGoal:         0x80024524,
-    Career_CollectCash:      0x80024F1C,
     g_XATrackLengths:        0x800BA4F4,
+    g_MovieTableOrig:        0x800C1CB4,
+    g_Career:                0x800C2958,
+    Entry_GetLevelFlags:     0x800EA060,
+    MenuPreloadAbortCd:      0x800ECA68,
   };
 
   const a = new MipsAsm(THPS3_ADDR.CodeBase);
 
-  // Fixed Entry Jump Table @ 0x800F3778..0x800F386F
+  // Fixed Entry Jump Table @ 0x800F3778..0x800F393F
   const entries = [
-    [THPS3_ADDR.Entry_BootInit,                'Thps3_BootInit'],
-    [THPS3_ADDR.Entry_CdWadFallback39,         'Thps3_CdWadFallback39'],
-    [THPS3_ADDR.Entry_CdWadItemsGuard,         'Thps3_CdWadItemsGuard'],
-    [THPS3_ADDR.Entry_LevelSelUpDown4,         'Thps3_LevelSelUpDown4'],
-    [THPS3_ADDR.Entry_LevelSelMoveCursor4,     'Thps3_LevelSelMoveCursor4'],
-    [THPS3_ADDR.Entry_MusicEnterThps3,         'Thps3_MusicEnterThps3'],
-    [THPS3_ADDR.Entry_MusicEnterSpecial,       'Thps3_MusicEnterSpecial'],
-    [THPS3_ADDR.Entry_MusicTickDual,           'Thps3_MusicTickDual'],
-    [THPS3_ADDR.Entry_EnsureLevelBmps39,       'Thps3_EnsureLevelBmps39'],
-    [THPS3_ADDR.Entry_SpecialCareerPtr39,      'Thps3_SpecialCareerPtr39'],
-    [THPS3_ADDR.Entry_CareerResetAux39,        'Thps3_CareerResetAux39'],
-    [THPS3_ADDR.Entry_SetGapList39,            'Thps3_SetGapList39'],
-    [THPS3_ADDR.Entry_UpdatePrompt4,           'Thps3_UpdatePrompt4'],
-    [THPS3_ADDR.Entry_LevelSelFastRend39,      'Thps3_LevelSelFastRend39'],
-    [THPS3_ADDR.Entry_LevelSelFastMap39,       'Thps3_LevelSelFastMap39'],
-    [THPS3_ADDR.Entry_SpawnLetterGuard,        'Thps3_SpawnLetterGuard'],
-    [THPS3_ADDR.Entry_PsxUploadGuard,          'Thps3_PsxUploadGuard'],
-    [THPS3_ADDR.Entry_CrashGoalPickupGuard,    'Thps3_CrashGoalPickupGuard'],
-    [THPS3_ADDR.Entry_SecretGemCollectGuard,   'Thps3_SecretGemCollectGuard'],
-    [THPS3_ADDR.Entry_CompLoadBmp39,           'Thps3_CompLoadBmp39'],
-    [THPS3_ADDR.Entry_CollectCashGuard,        'Thps3_CollectCashGuard'],
-    [THPS3_ADDR.Entry_SyncStringsGameplay39,   'Thps3_SyncStringsGameplay39'],
-    [THPS3_ADDR.Entry_CompVisitedGuard,        'Thps3_CompVisitedGuard'],
-    [THPS3_ADDR.Entry_ReplaySnap39,            'Thps3_ReplaySnap39'],
-    [THPS3_ADDR.Entry_GoalListBonus39,         'Thps3_GoalListBonus39'],
-    [THPS3_ADDR.Entry_FrontEndJukeboxStart,    'Thps3_FrontEndJukeboxStart'],
-    [THPS3_ADDR.Entry_MusicEnterMenuRandom,    'Thps3_MusicEnterMenuRandom'],
-    [THPS3_ADDR.Entry_LevelSelDrawHeader,      'Thps3_LevelSelDrawHeader'],
-    [THPS3_ADDR.Entry_HookRunMainMenu,         'Thps3_HookRunMainMenu'],
-    [THPS3_ADDR.Entry_MusicEnterThps1,         'Thps3_MusicEnterThps1'],
-    [THPS3_ADDR.Entry_MusicLeaveQuad,          'Thps3_MusicLeaveQuad'],
-    [THPS3_ADDR.Entry_Voice23KeyOnDuck,        'Thps3_Voice23KeyOnDuck'],
+    [THPS3_ADDR.Entry_BootInit,                   'Thps3_BootInit'],
+    [THPS3_ADDR.Entry_CdWadFallback39,            'Thps3_CdWadFallback39'],
+    [THPS3_ADDR.Entry_CdWadItemsGuard,            'Thps3_CdWadItemsGuard'],
+    [THPS3_ADDR.Entry_LevelSelUpDown4,            'Thps3_LevelSelUpDown4'],
+    [THPS3_ADDR.Entry_LevelSelMoveCursor4,        'Thps3_LevelSelMoveCursor4'],
+    [THPS3_ADDR.Entry_MusicEnterThps3,            'Thps3_MusicEnterThps3'],
+    [THPS3_ADDR.Entry_MusicEnterSpecial,          'Thps3_MusicEnterSpecial'],
+    [THPS3_ADDR.Entry_MusicTickDual,              'Thps3_MusicTickDual'],
+    [THPS3_ADDR.Entry_EnsureLevelBmps39,          'Thps3_EnsureLevelBmps39'],
+    [THPS3_ADDR.Entry_SpecialCareerPtr39,         'Thps3_SpecialCareerPtr39'],
+    [THPS3_ADDR.Entry_CareerResetAux39,           'Thps3_CareerResetAux39'],
+    [THPS3_ADDR.Entry_SetGapList39,               'Thps3_SetGapList39'],
+    [THPS3_ADDR.Entry_UpdatePrompt4,              'Thps3_UpdatePrompt4'],
+    [THPS3_ADDR.Entry_LevelSelFastRend39,         'Thps3_LevelSelFastRend39'],
+    [THPS3_ADDR.Entry_LevelSelFastMap39,          'Thps3_LevelSelFastMap39'],
+    [THPS3_ADDR.Entry_SpawnLetterGuard,           'Thps3_SpawnLetterGuard'],
+    [THPS3_ADDR.Entry_PsxUploadGuard,             'Thps3_PsxUploadGuard'],
+    [THPS3_ADDR.Entry_CrashGoalPickupGuard,       'Thps3_CrashGoalPickupGuard'],
+    [THPS3_ADDR.Entry_SecretGemCollectGuard,      'Thps3_SecretGemCollectGuard'],
+    [THPS3_ADDR.Entry_CompLoadBmp39,              'Thps3_CompLoadBmp39'],
+    [THPS3_ADDR.Entry_CollectCashGuard,           'Thps3_CollectCashGuard'],
+    [THPS3_ADDR.Entry_SyncStringsGameplay39,      'Thps3_SyncStringsGameplay39'],
+    [THPS3_ADDR.Entry_CompVisitedGuard,           'Thps3_CompVisitedGuard'],
+    [THPS3_ADDR.Entry_ReplaySnap39,               'Thps3_ReplaySnap39'],
+    [THPS3_ADDR.Entry_GoalListBonus39,            'Thps3_GoalListBonus39'],
+    [THPS3_ADDR.Entry_FrontEndJukeboxStart,       'Thps3_FrontEndJukeboxStart'],
+    [THPS3_ADDR.Entry_MusicEnterMenuRandom,       'Thps3_MusicEnterMenuRandom'],
+    [THPS3_ADDR.Entry_LevelSelDrawHeader,         'Thps3_LevelSelDrawHeader'],
+    [THPS3_ADDR.Entry_HookRunMainMenu,            'Thps3_HookRunMainMenu'],
+    [THPS3_ADDR.Entry_MusicEnterThps1,            'Thps3_MusicEnterThps1'],
+    [THPS3_ADDR.Entry_MusicLeaveQuad,             'Thps3_MusicLeaveQuad'],
+    [THPS3_ADDR.Entry_Voice23KeyOnDuck,           'Thps3_Voice23KeyOnDuck'],
+    [THPS3_ADDR.Entry_OptionsIsMovieUnlocked,     'Thps3_OptionsIsMovieUnlocked'],
+    [THPS3_ADDR.Entry_PlaySelHandleL1R1,          'Thps3_PlaySelHandleL1R1'],
+    [THPS3_ADDR.Entry_PlaySelDrawMedalsAndTab,    'Thps3_PlaySelDrawMedalsAndTab'],
+    [THPS3_ADDR.Entry_PlaySelGetTabCash,          'Thps3_PlaySelGetTabCash'],
+    [THPS3_ADDR.Entry_LevelSelDrawMedals,         'Thps3_LevelSelDrawMedals'],
+    [THPS3_ADDR.Entry_LevelSelGetEarnedCash,      'Thps3_LevelSelGetEarnedCash'],
+    [THPS3_ADDR.Entry_HookRunPlaySelTabInit,      'Thps3_HookRunPlaySelTabInit'],
+    [THPS3_ADDR.Entry_AddCashGoal,                'Thps3_AddCashGoal'],
+    [THPS3_ADDR.Entry_AddCashPickup,              'Thps3_AddCashPickup'],
+    [THPS3_ADDR.Entry_AddCashComp,                'Thps3_AddCashComp'],
+    [THPS3_ADDR.Entry_CompCountMedalsCtx,         'Thps3_CompCountMedalsCtx'],
+    [THPS3_ADDR.Entry_CompCountGoldsCtx,          'Thps3_CompCountGoldsCtx'],
+    [THPS3_ADDR.Entry_PodiumOn3GoldsOpen,         'Thps3_PodiumOn3GoldsOpen'],
+    [THPS3_ADDR.Entry_PodiumSchedule3GoldsMovie,  'Thps3_PodiumSchedule3GoldsMovie'],
+    [THPS3_ADDR.Entry_PodiumSchedule3MedalsMovie, 'Thps3_PodiumSchedule3MedalsMovie'],
+    [THPS3_ADDR.Entry_PodiumPopulateMedals,       'Thps3_PodiumPopulateMedals'],
+    [THPS3_ADDR.Entry_PostRunPreMovie,            'Thps3_PostRunPreMovie'],
+    [THPS3_ADDR.Entry_PostRunAfterMovie,          'Thps3_PostRunAfterMovie'],
+    [THPS3_ADDR.Entry_PostRunUnlocksGuard,        'Thps3_PostRunUnlocksGuard'],
+    [THPS3_ADDR.Entry_PlayMovieGuard,             'Thps3_PlayMovieGuard'],
+    [THPS3_ADDR.Entry_HookCreditsLoadPre,         'Thps3_HookCreditsLoadPre'],
+    [THPS3_ADDR.Entry_HookCreditsRun,             'Thps3_HookCreditsRun'],
+    [THPS3_ADDR.Entry_SelectSkaterDeckGuard,      'Thps3_SelectSkaterDeckGuard'],
+    [THPS3_ADDR.Entry_ResetSingleSkaterAux,       'Thps3_ResetSingleSkaterAux'],
+    [THPS3_ADDR.Entry_CareerLevelIsOpenIn39,      'Thps3_CareerLevelIsOpenIn39'],
   ];
   for (const [addr, lbl] of entries) {
     a.padTo(addr);
@@ -472,12 +550,16 @@ function assembleThps3Code(cfg) {
   }
 
   // --------------------------------------------------------------------------
-  // 1. Thps3_BootInit() — Resolves & caches \THPS3.WAD;1, \THPS3MUS.XA;1 & \THPS1MUS.XA;1 LBAs ONCE at boot!
+  // 1. Thps3_BootInit() — Resolves WAD/XA LBAs, populates ExtMovieTable[0..39]
+  //    (copying LBA-resolved [0..34] from 0x800C1CB4 + resolving [35..38]),
+  //    publishes g_MovieTablePtr @ 0x800D8014, and initializes PlaySel tab label!
   // --------------------------------------------------------------------------
   a.label('Thps3_BootInit');
   a.addiu(R.sp, R.sp, -48);
   a.sw(R.ra, 44, R.sp);
   a.sw(R.s0, 40, R.sp);
+  a.sw(R.s1, 36, R.sp);
+  a.sw(R.s2, 32, R.sp);
   a.la(R.s0, THPS3_ADDR.Thps3MusExtState);
 
   a.la(R.a1, strAddrs.thps3WadPath);
@@ -503,13 +585,51 @@ function assembleThps3Code(cfg) {
   a.la(R.a1, 'Str_Thps1MusPath');
   a.jal(SYM.CdSearchFile);
   a.addiu(R.a0, R.sp, 16);
-  a.beq(R.v0, R.zero, 't3bi_done');
+  a.beq(R.v0, R.zero, 't3bi_movies');
   a.addiu(R.a0, R.sp, 16);
   a.jal(SYM.CdPosToInt);
   a.nop();
   a.sw(R.v0, 20, R.s0);            // thps1MusBaseLba (+20)
 
-  a.label('t3bi_done');
+  // Copy 35 * 36 = 1,260 B (LBA-resolved THPS2 entries [0..34]) from 0x800C1CB4 -> ExtMovieTable[0..34]!
+  a.label('t3bi_movies');
+  a.la(R.t0, SYM.g_MovieTableOrig);
+  a.la(R.s1, THPS3_ADDR.ExtMovieTable);
+  a.addiu(R.t1, R.s1, 35 * 36);
+  a.move(R.t2, R.s1);
+  a.label('t3bi_cp_mv');
+  a.lw(R.t3, 0, R.t0);
+  a.addiu(R.t0, R.t0, 4);
+  a.sw(R.t3, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);
+  a.bne(R.t2, R.t1, 't3bi_cp_mv');
+  a.nop();
+
+  // Resolve startLba (+28 = 0x1C) for ExtMovieTable[35..38] (T1PROS, T1BAILS, T3PROS, T3BAILS)!
+  a.addiu(R.s1, R.s1, 35 * 36);    // s1 = &ExtMovieTable[35]
+  a.addiu(R.s2, R.zero, 4);
+  a.label('t3bi_mv_lp');
+  a.lw(R.a1, 0, R.s1);             // filePathPtr ("\T1PROS.STR;1", etc.)
+  a.addiu(R.a0, R.sp, 16);
+  a.jal(SYM.CdSearchFile);
+  a.nop();
+  a.beq(R.v0, R.zero, 't3bi_mv_nx');
+  a.addiu(R.a0, R.sp, 16);
+  a.jal(SYM.CdPosToInt);
+  a.nop();
+  a.sw(R.v0, 28, R.s1);            // entry->startLba (+0x1C)!
+  a.label('t3bi_mv_nx');
+  a.addiu(R.s2, R.s2, -1);
+  a.bne(R.s2, R.zero, 't3bi_mv_lp');
+  a.addiu(R.s1, R.s1, 36);
+
+  // Publish g_MovieTablePtr @ 0x800D8014 -> ExtMovieTable (options.bin CMoviesMenu & BootRand_PlaySlot)!
+  a.la(R.t1, THPS3_ADDR.ExtMovieTable);
+  a.lui(R.t0, 0x800E);
+  a.sw(R.t1, -32748, R.t0);
+
+  a.lw(R.s2, 32, R.sp);
+  a.lw(R.s1, 36, R.sp);
   a.lw(R.s0, 40, R.sp);
   a.lw(R.ra, 44, R.sp);
   a.nop();
@@ -518,7 +638,7 @@ function assembleThps3Code(cfg) {
 
   // --------------------------------------------------------------------------
   // 2. Thps3_CdWadFallback39 (replaces Entry_CdWadFallback @ 0x800EA000)
-  //    First scans g_Thps3Hed (96 THPS3.WAD files) in <3 us!
+  //    First scans g_Thps3Hed (104 THPS3.WAD files incl. t1/t3 cred/music) in <3 us!
   //    If hit: computes effectiveOffset = ((thps3BaseLba - cdWadLba) << 11) + relOffset,
   //    evicts burst cache, and jumps directly to 0x800541F4!
   //    Otherwise: tail-jumps straight to original Hook_CdWadFallback (THPS1 + Crash + CD.WAD)!
@@ -566,23 +686,33 @@ function assembleThps3Code(cfg) {
 
   // --------------------------------------------------------------------------
   // 3. Thps3_CdWadItemsGuard (replaces Entry_CdWadCrashIntercept @ 0x800B8A08)
-  //    On THPS3 levels (g_CurrentLevel >= 30):
-  //      - ALWAYS redirects items.psx -> thps3_it.psx (pristine original THPS3 items.psx!)
-  //        for ALL 21 skaters (even Crash B., Lulao, Bolsonaro, Silvio!)
-  //      - NEVER applies Crash B. level *_o.psx swaps on THPS3 levels!
-  //    On levels 0..29: zero-overhead jump to original Hook_CdWadCrashIntercept!
+  //    - When g_ActiveCreditsGame != 0 (1 = THPS1, 3 = THPS3):
+  //        Redirects "credits.txt" -> t1cred.txt / t3cred.txt and "music.txt" -> t1music.txt / t3music.txt!
+  //    - On THPS3 levels (g_CurrentLevel >= 30):
+  //        Redirects "items.psx" -> thps3_it.psx for ALL 21 skaters!
+  //    - Otherwise (g_ActiveCreditsGame == 0 && g_CurrentLevel < 30):
+  //        Zero-overhead jump to original Hook_CdWadCrashIntercept!
   // --------------------------------------------------------------------------
   const HASH_ITEMS_PSX   = nsHash('items.psx');
   const HASH_THPS3_ITEMS = nsHash('thps3_it.psx');
+  const HASH_CREDITS_TXT = nsHash('credits.txt');
+  const HASH_MUSIC_TXT   = nsHash('music.txt');
+  const HASH_T1CRED_TXT  = nsHash('t1cred.txt');
+  const HASH_T1MUSIC_TXT = nsHash('t1music.txt');
+  const HASH_T3CRED_TXT  = nsHash('t3cred.txt');
+  const HASH_T3MUSIC_TXT = nsHash('t3music.txt');
 
   a.label('Thps3_CdWadItemsGuard');
+  a.la(R.t3, THPS3_ADDR.g_ActiveCreditsGame);
+  a.lw(R.t3, 0, R.t3);
   a.lui(R.t0, 0x800D);
   a.lw(R.t1, 25200, R.t0);         // g_CurrentLevel (0x800D6270)
-  a.nop();
-  a.sltiu(R.t2, R.t1, 30);
+  a.bne(R.t3, R.zero, 't3ig_enter');
+  a.sltiu(R.t2, R.t1, 30);         // fills lw t1 delay? Wait: lw t1 -> bne uses t3 -> sltiu uses t1 (1 instruction gap = SAFE!)
   a.bne(R.t2, R.zero, 't3ig_orig');
   a.nop();
 
+  a.label('t3ig_enter');
   a.addiu(R.sp, R.sp, -16);
   a.sw(R.ra, 12, R.sp);
   a.sw(R.a0, 8, R.sp);
@@ -591,6 +721,45 @@ function assembleThps3Code(cfg) {
   a.lw(R.a0, 8, R.sp);
   a.nop();
   a.jal(SYM.nsHashFn);             // v0 = nsHash(filename)
+  a.nop();
+
+  a.la(R.t3, THPS3_ADDR.g_ActiveCreditsGame);
+  a.lw(R.t3, 0, R.t3);
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t1, 25200, R.t0);
+  a.beq(R.t3, R.zero, 't3ig_chk_items');
+  a.addiu(R.t4, R.zero, 1);
+
+  a.li(R.t2, HASH_CREDITS_TXT);
+  a.bne(R.v0, R.t2, 't3ig_chk_mus');
+  a.nop();
+  a.beq(R.t3, R.t4, 't3ig_t1c');
+  a.nop();
+  a.li(R.v0, HASH_T3CRED_TXT);
+  a.j('t3ig_ret');
+  a.nop();
+  a.label('t3ig_t1c');
+  a.li(R.v0, HASH_T1CRED_TXT);
+  a.j('t3ig_ret');
+  a.nop();
+
+  a.label('t3ig_chk_mus');
+  a.li(R.t2, HASH_MUSIC_TXT);
+  a.bne(R.v0, R.t2, 't3ig_chk_items');
+  a.nop();
+  a.beq(R.t3, R.t4, 't3ig_t1m');
+  a.nop();
+  a.li(R.v0, HASH_T3MUSIC_TXT);
+  a.j('t3ig_ret');
+  a.nop();
+  a.label('t3ig_t1m');
+  a.li(R.v0, HASH_T1MUSIC_TXT);
+  a.j('t3ig_ret');
+  a.nop();
+
+  a.label('t3ig_chk_items');
+  a.sltiu(R.t2, R.t1, 30);
+  a.bne(R.t2, R.zero, 't3ig_ret');
   a.nop();
   a.li(R.t0, HASH_ITEMS_PSX);
   a.bne(R.v0, R.t0, 't3ig_ret');
@@ -2041,7 +2210,10 @@ function assembleThps3Code(cfg) {
   a.nop();
 
   // --------------------------------------------------------------------------
-  // 10. Thps3_CareerResetAux39 — zeroes Thps3Career[9][21] (2,268 B), then runs orig CareerResetAux!
+  // 10. Thps3_CareerResetAux39 — atomically zeroes Thps3Career[9][21] (2,268 B),
+  //     CampaignState (g_CampaignVidUnlocks, g_PlaySelMedalTab, g_ActiveCreditsGame,
+  //     g_GameCash), g_BailsThps2Flag (0x800D55EC), Crash Slot 20 Career+ExtCareer,
+  //     then chains to orig CareerResetAux (ExtCareer + SpecialCareer)!
   // --------------------------------------------------------------------------
   a.label('Thps3_CareerResetAux39');
   a.la(R.t8, THPS3_ADDR.Thps3Career);
@@ -2051,6 +2223,35 @@ function assembleThps3Code(cfg) {
   a.addiu(R.t8, R.t8, 4);
   a.bne(R.t8, R.t9, 'cra39_lp');
   a.nop();
+
+  a.la(R.t8, THPS3_ADDR.CampaignStateBase);
+  a.la(R.t9, THPS3_ADDR.CampaignStateEnd);
+  a.label('cra39_cs');
+  a.sw(R.zero, 0, R.t8);
+  a.addiu(R.t8, R.t8, 4);
+  a.bne(R.t8, R.t9, 'cra39_cs');
+  a.nop();
+
+  // Clear g_BailsThps2Flag @ 0x800D55EC
+  a.lui(R.t8, 0x800D);
+  a.sw(R.zero, 0x55EC, R.t8);
+
+  // Clear Crash B. Slot 20 g_CrashCareerData (228 B @ 0x800B85C4) + g_CrashExtCareer (100 B @ 0x800B86D8)
+  a.la(R.t8, 0x800B85C4);
+  a.addiu(R.t9, R.t8, 228);
+  a.label('cra39_cr1');
+  a.sw(R.zero, 0, R.t8);
+  a.addiu(R.t8, R.t8, 4);
+  a.bne(R.t8, R.t9, 'cra39_cr1');
+  a.nop();
+  a.la(R.t8, 0x800B86D8);
+  a.addiu(R.t9, R.t8, 100);
+  a.label('cra39_cr2');
+  a.sw(R.zero, 0, R.t8);
+  a.addiu(R.t8, R.t8, 4);
+  a.bne(R.t8, R.t9, 'cra39_cr2');
+  a.nop();
+
   a.j(origTargets.careerResetAux);
   a.nop();
 
@@ -2441,6 +2642,1457 @@ function assembleThps3Code(cfg) {
   a.j(0x80022F5C);
   a.nop();
 
+  // ==========================================================================
+  // 21..45. Isolated Campaigns (THPS1 / THPS2 / THPS3), Per-Game Earned Cash,
+  //         Independent Videos, PlaySel L1/R1 Medal Tabs, LevelSel Medals/Cash,
+  //         Post-3rd-Medal Ending -> Game-Specific Credits -> Ferris Wheel!
+  // ==========================================================================
+
+  // Embedded Competition Level Lookup Table (3 games x 4 bytes) + UI Strings
+  a.align(4);
+  a.label('CompLevelsByGame');
+  a.bytes(Buffer.from([14, 17, 19, 0])); // game 0 = THPS1 (Chicago, Burnside, Roswell)
+  a.bytes(Buffer.from([2,  5,  7,  0])); // game 1 = THPS2 (Marseille, SkateStreet, Bullring)
+  a.bytes(Buffer.from([32, 35, 37, 0])); // game 2 = THPS3 (Rio, Skater Island, Tokyo)
+  a.label('Str_L1Hint');
+  a.bytes(Buffer.from('L1\0', 'latin1'));
+  a.label('Str_R1Hint');
+  a.bytes(Buffer.from('R1\0', 'latin1'));
+  a.align(4);
+
+  // ---- Leaf Helper: Helper_SkaterIdxFromProg($a0 = skaterProg) -> $v0 = 0..20 ----
+  //      Clobbers ONLY $v0, $t8, $t9!
+  a.label('Helper_SkaterIdxFromProg');
+  a.la(R.t8, 0x800B85C4);          // Crash B. Slot 20
+  a.beq(R.a0, R.t8, 'sip_ret');
+  a.addiu(R.v0, R.zero, 20);
+  a.la(R.t8, 0x800BA78C);
+  a.subu(R.v0, R.a0, R.t8);
+  a.addiu(R.t9, R.zero, 228);
+  a.divu(R.v0, R.t9);
+  a.mflo(R.v0);
+  a.sltiu(R.t8, R.v0, 20);
+  a.bne(R.t8, R.zero, 'sip_ret');
+  a.nop();
+  a.move(R.v0, R.zero);
+  a.label('sip_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Leaf Helper: Helper_GameIdxFromLevel($a0 = levelId) -> $v0 = 0(T1)|1(T2)|2(T3)|-1 ----
+  //      Clobbers ONLY $v0, $t8!
+  a.label('Helper_GameIdxFromLevel');
+  a.sltiu(R.t8, R.a0, 10);         // 0..9 -> THPS2 (1)
+  a.bne(R.t8, R.zero, 'gifl_ret');
+  a.addiu(R.v0, R.zero, 1);
+  a.addiu(R.t8, R.a0, -11);
+  a.sltiu(R.t8, R.t8, 9);          // 11..19 -> THPS1 (0)
+  a.bne(R.t8, R.zero, 'gifl_ret');
+  a.move(R.v0, R.zero);
+  a.addiu(R.t8, R.a0, -30);
+  a.sltiu(R.t8, R.t8, 9);          // 30..38 -> THPS3 (2)
+  a.bne(R.t8, R.zero, 'gifl_ret');
+  a.addiu(R.v0, R.zero, 2);
+  a.addiu(R.v0, R.zero, -1);       // 10 or 20..29 -> independent (-1)
+  a.label('gifl_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Helper_AddEarnedCashImpl($a0 = skaterProg, $a1 = amount) ----
+  //      Updates 4(skaterProg) ONLY on THPS2 (0..9), and records exact earned cash
+  //      in g_GameCash[game][skaterIdx] for THPS1 (0), THPS2 (1), and THPS3 (2)!
+  a.label('Helper_AddEarnedCashImpl');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.sw(R.s1, 12, R.sp);
+  a.move(R.s0, R.a0);              // skaterProg
+  a.move(R.s1, R.a1);              // amount
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 25200, R.t0);         // g_CurrentLevel
+  a.nop();
+  a.jal('Helper_GameIdxFromLevel');
+  a.nop();
+  a.bltz(R.v0, 'aeci_done');       // Custom Park (10) or Crash Specials (20..29) -> skip!
+  a.move(R.t4, R.v0);              // t4 = gameIdx (0, 1, 2)
+
+  // Only update 4(skaterProg) when gameIdx == 1 (THPS2 0..9)!
+  a.addiu(R.t5, R.zero, 1);
+  a.bne(R.t4, R.t5, 'aeci_gc');
+  a.nop();
+  a.lw(R.t0, 4, R.s0);
+  a.nop();
+  a.addu(R.t0, R.t0, R.s1);
+  a.sw(R.t0, 4, R.s0);
+
+  a.label('aeci_gc');
+  a.jal('Helper_SkaterIdxFromProg');
+  a.move(R.a0, R.s0);              // v0 = skaterIdx (0..20); t4 preserved by leaf!
+  // offset = (gameIdx * 24 + skaterIdx) * 4
+  a.sll(R.t0, R.t4, 4);            // * 16
+  a.sll(R.t1, R.t4, 3);            // * 8
+  a.addu(R.t0, R.t0, R.t1);        // gameIdx * 24
+  a.addu(R.t0, R.t0, R.v0);        // + skaterIdx
+  a.sll(R.t0, R.t0, 2);            // * 4
+  a.la(R.t1, THPS3_ADDR.g_GameCash);
+  a.addu(R.t1, R.t1, R.t0);
+  a.lw(R.t2, 0, R.t1);
+  a.nop();
+  a.addu(R.t2, R.t2, R.s1);
+  a.sw(R.t2, 0, R.t1);
+
+  a.label('aeci_done');
+  a.lw(R.s1, 12, R.sp);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  // [0x80024488: j Entry_AddCashGoal; nop] — s2=skaterProg, a0=amount, v1=8(s2) -> j 0x80024494
+  a.label('Thps3_AddCashGoal');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.a0, 16, R.sp);
+  a.sw(R.v1, 12, R.sp);
+  a.move(R.a1, R.a0);
+  a.jal('Helper_AddEarnedCashImpl');
+  a.move(R.a0, R.s2);
+  a.lw(R.v1, 12, R.sp);
+  a.lw(R.a0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(0x80024494);
+  a.addiu(R.sp, R.sp, 24);
+
+  // [0x80024FA4: nop; 0x80024FA8: jal Entry_AddCashPickup; sw v1, 8(s0)] — s0=skaterProg, s1=amount -> j 0x8002454C
+  a.label('Thps3_AddCashPickup');
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.move(R.a0, R.s0);
+  a.jal('Helper_AddEarnedCashImpl');
+  a.move(R.a1, R.s1);
+  a.lw(R.ra, 12, R.sp);
+  a.j(0x8002454C);
+  a.addiu(R.sp, R.sp, 16);
+
+  // [0x8007FC6C: j Entry_AddCashComp; nop] — v0=skaterProg, s4=prize, a0=8(v0)+s4 -> j 0x8007FC74
+  a.label('Thps3_AddCashComp');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.v0, 16, R.sp);
+  a.sw(R.a0, 12, R.sp);
+  a.move(R.a0, R.v0);
+  a.jal('Helper_AddEarnedCashImpl');
+  a.move(R.a1, R.s4);
+  a.lw(R.a0, 12, R.sp);
+  a.lw(R.v0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.addiu(R.v1, R.zero, 1);
+  a.j(0x8007FC74);
+  a.addiu(R.sp, R.sp, 24);
+
+  // ---- Helper_CountGameMedals($a0 = skaterProg, $a1 = gameIdx 0..2, $a2 = mask) -> $v0 = 0..3 ----
+  a.label('Helper_CountGameMedals');
+  a.sltiu(R.t0, R.a1, 3);
+  a.bne(R.t0, R.zero, 'cgm_go');
+  a.nop();
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+  a.label('cgm_go');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.ra, 28, R.sp);
+  a.sw(R.s0, 24, R.sp);
+  a.sw(R.s1, 20, R.sp);
+  a.sw(R.s2, 16, R.sp);
+  a.sw(R.s3, 12, R.sp);
+  a.sw(R.s4, 8, R.sp);
+  a.move(R.s0, R.a0);              // skaterProg
+  a.move(R.s2, R.a2);              // mask (0x1C00 any medal | 0x0400 gold)
+  a.move(R.s3, R.zero);            // count = 0
+  a.addiu(R.s4, R.zero, 3);        // 3 comps
+  a.sll(R.t0, R.a1, 2);
+  a.la(R.s1, 'CompLevelsByGame');
+  a.addu(R.s1, R.s1, R.t0);
+  a.label('cgm_lp');
+  a.lbu(R.a1, 0, R.s1);
+  a.move(R.a0, R.s0);
+  a.jal(SYM.Entry_GetLevelFlags);
+  a.addiu(R.s1, R.s1, 1);
+  a.and(R.t0, R.v0, R.s2);
+  a.beq(R.t0, R.zero, 'cgm_nx');
+  a.addiu(R.s4, R.s4, -1);
+  a.addiu(R.s3, R.s3, 1);
+  a.label('cgm_nx');
+  a.bne(R.s4, R.zero, 'cgm_lp');
+  a.nop();
+  a.move(R.v0, R.s3);
+  a.lw(R.s4, 8, R.sp);
+  a.lw(R.s3, 12, R.sp);
+  a.lw(R.s2, 16, R.sp);
+  a.lw(R.s1, 20, R.sp);
+  a.lw(R.s0, 24, R.sp);
+  a.lw(R.ra, 28, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 32);
+
+  // ---- Helper_GetGameEarnedCash($a0 = skaterProg, $a1 = gameIdx 0..2) -> $v0 = cash ----
+  //      Returns max(g_GameCash[gameIdx][sk] (and 4(skaterProg) on THPS2), deterministicFloorFromGoalsAndMedals)!
+  a.label('Helper_GetGameEarnedCash');
+  a.sltiu(R.t0, R.a1, 3);
+  a.bne(R.t0, R.zero, 'ggec_go');
+  a.nop();
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+  a.label('ggec_go');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.sw(R.s3, 20, R.sp);
+  a.sw(R.s4, 16, R.sp);
+  a.sw(R.s5, 12, R.sp);
+  a.move(R.s0, R.a0);              // skaterProg
+  a.move(R.s1, R.a1);              // gameIdx (0=THPS1, 1=THPS2, 2=THPS3)
+
+  a.jal('Helper_SkaterIdxFromProg');
+  a.nop();
+  a.sll(R.t0, R.s1, 4);
+  a.sll(R.t1, R.s1, 3);
+  a.addu(R.t0, R.t0, R.t1);
+  a.addu(R.t0, R.t0, R.v0);
+  a.sll(R.t0, R.t0, 2);
+  a.la(R.t1, THPS3_ADDR.g_GameCash);
+  a.addu(R.t1, R.t1, R.t0);
+  a.lw(R.s2, 0, R.t1);             // s2 = recordedCash
+  a.addiu(R.t2, R.zero, 1);
+  a.bne(R.s1, R.t2, 'ggec_rng');
+  a.nop();
+  // On THPS2 (gameIdx == 1), 4(skaterProg) is also pure THPS2 earned cash (persisted on Memory Card!)
+  a.lw(R.t3, 4, R.s0);
+  a.nop();
+  a.sltu(R.t4, R.s2, R.t3);
+  a.beq(R.t4, R.zero, 'ggec_rng');
+  a.nop();
+  a.move(R.s2, R.t3);
+
+  // Level range [s3..s4] for deterministic floor: 0->[11..19], 1->[0..7], 2->[30..37]
+  a.label('ggec_rng');
+  a.bne(R.s1, R.zero, 'ggec_r1');
+  a.addiu(R.t2, R.zero, 1);
+  a.addiu(R.s3, R.zero, 11);
+  a.j('ggec_sum_init');
+  a.addiu(R.s4, R.zero, 19);
+  a.label('ggec_r1');
+  a.bne(R.s1, R.t2, 'ggec_r2');
+  a.move(R.s3, R.zero);
+  a.j('ggec_sum_init');
+  a.addiu(R.s4, R.zero, 7);
+  a.label('ggec_r2');
+  a.addiu(R.s3, R.zero, 30);
+  a.addiu(R.s4, R.zero, 37);
+
+  a.label('ggec_sum_init');
+  a.move(R.s5, R.zero);            // s5 = computedFloor
+  a.label('ggec_lv_lp');
+  a.move(R.a0, R.s0);
+  a.jal(SYM.Entry_GetLevelFlags);
+  a.move(R.a1, R.s3);              // v0 = flags
+  // entry = &ExtLevelTable[s3] (s3 * 372 = s3 * (3*31*4))
+  a.sll(R.t0, R.s3, 1);
+  a.addu(R.t0, R.t0, R.s3);        // * 3
+  a.sll(R.t1, R.t0, 5);
+  a.subu(R.t0, R.t1, R.t0);        // * 93
+  a.sll(R.t0, R.t0, 2);            // * 372
+  a.la(R.t1, THPS3_ADDR.ExtLevelTable);
+  a.addu(R.t1, R.t1, R.t0);        // t1 = &ExtLevelTable[s3]
+  a.lw(R.t2, 0x0C, R.t1);          // isComp
+  a.nop();
+  a.beq(R.t2, R.zero, 'ggec_reg');
+  a.nop();
+  // Competition level: award highest medal prize (+0x24 Gold, +0x28 Silver, +0x2C Bronze)
+  a.andi(R.t3, R.v0, 0x0400);
+  a.beq(R.t3, R.zero, 'ggec_sil');
+  a.andi(R.t3, R.v0, 0x0800);
+  a.lw(R.t4, 0x24, R.t1);
+  a.nop();
+  a.j('ggec_nx_lv');
+  a.addu(R.s5, R.s5, R.t4);
+  a.label('ggec_sil');
+  a.beq(R.t3, R.zero, 'ggec_brz');
+  a.andi(R.t3, R.v0, 0x1000);
+  a.lw(R.t4, 0x28, R.t1);
+  a.nop();
+  a.j('ggec_nx_lv');
+  a.addu(R.s5, R.s5, R.t4);
+  a.label('ggec_brz');
+  a.beq(R.t3, R.zero, 'ggec_nx_lv');
+  a.nop();
+  a.lw(R.t4, 0x2C, R.t1);
+  a.nop();
+  a.j('ggec_nx_lv');
+  a.addu(R.s5, R.s5, R.t4);
+
+  // Regular level: sum rewards (+0x8C + g*24) for completed goal bits 0..9
+  a.label('ggec_reg');
+  a.addiu(R.t2, R.t1, 0x8C);       // &goals[0].reward
+  a.move(R.t3, R.zero);            // g = 0..9
+  a.addiu(R.t6, R.zero, 10);
+  a.label('ggec_g_lp');
+  a.srav(R.t4, R.v0, R.t3);
+  a.andi(R.t4, R.t4, 1);
+  a.beq(R.t4, R.zero, 'ggec_g_nx');
+  a.addiu(R.t3, R.t3, 1);
+  a.lw(R.t5, 0, R.t2);
+  a.nop();
+  a.addu(R.s5, R.s5, R.t5);
+  a.label('ggec_g_nx');
+  a.bne(R.t3, R.t6, 'ggec_g_lp');
+  a.addiu(R.t2, R.t2, 24);
+
+  a.label('ggec_nx_lv');
+  a.slt(R.t0, R.s3, R.s4);
+  a.bne(R.t0, R.zero, 'ggec_lv_lp');
+  a.addiu(R.s3, R.s3, 1);
+
+  // Return max(s2, s5)
+  a.sltu(R.t0, R.s2, R.s5);
+  a.beq(R.t0, R.zero, 'ggec_ret');
+  a.move(R.v0, R.s2);
+  a.move(R.v0, R.s5);
+  a.label('ggec_ret');
+  a.lw(R.s5, 12, R.sp);
+  a.lw(R.s4, 16, R.sp);
+  a.lw(R.s3, 20, R.sp);
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  // ---- Thps3_CareerLevelIsOpenIn39($a0 = levelId, $a1 = skaterProg) -> $v0 = 0 | 1 ----
+  //      Installed @ 0x800EA010: 100% isolated progression for THPS1 (11..19), THPS2 (0..9), THPS3 (30..38)!
+  a.label('Thps3_CareerLevelIsOpenIn39');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.sw(R.s3, 20, R.sp);
+  a.sw(R.s4, 16, R.sp);
+  a.move(R.s1, R.a0);              // target levelId
+  a.move(R.s0, R.a1);              // skaterProg
+
+  // g_AllLevelsCheat @ 0x800D6344
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t0, 25412, R.t0);
+  a.nop();
+  a.bne(R.t0, R.zero, 'clio39_open');
+  a.nop();
+
+  a.bltz(R.s1, 'clio39_open');
+  a.slti(R.t0, R.s1, 39);
+  a.beq(R.t0, R.zero, 'clio39_closed');
+  a.addiu(R.t0, R.zero, 10);
+  a.beq(R.s1, R.t0, 'clio39_open'); // Custom Park (10) always open
+  a.addiu(R.t0, R.s1, -20);
+  a.sltiu(R.t0, R.t0, 10);
+  a.bne(R.t0, R.zero, 'clio39_open'); // Crash Warped Specials (20..29) always open!
+  a.nop();
+
+  // THPS2 Bonus 8: Chopper Drop -> *(0x800BC048)&0x08 OR 3 THPS2 Golds!
+  a.addiu(R.t0, R.zero, 8);
+  a.bne(R.s1, R.t0, 'clio39_chk9');
+  a.lui(R.t1, 0x800C);
+  a.lw(R.t1, -16312, R.t1);        // 0x800BC048
+  a.nop();
+  a.andi(R.t1, R.t1, 0x08);
+  a.bne(R.t1, R.zero, 'clio39_open');
+  a.move(R.a0, R.s0);
+  a.addiu(R.a1, R.zero, 1);        // gameIdx = 1 (THPS2)
+  a.jal('Helper_CountGameMedals');
+  a.addiu(R.a2, R.zero, 0x0400);   // Golds only
+  a.slti(R.t0, R.v0, 3);
+  a.beq(R.t0, R.zero, 'clio39_open');
+  a.nop();
+  a.j('clio39_closed');
+  a.nop();
+
+  // THPS2 Bonus 9: Skate Heaven -> *(0x800BC048)&0x10 OR 100% THPS2 (3 Golds + all 50 goals + comp all-cash)!
+  a.label('clio39_chk9');
+  a.addiu(R.t0, R.zero, 9);
+  a.bne(R.s1, R.t0, 'clio39_tier');
+  a.lui(R.t1, 0x800C);
+  a.lw(R.t1, -16312, R.t1);        // 0x800BC048
+  a.nop();
+  a.andi(R.t1, R.t1, 0x10);
+  a.bne(R.t1, R.zero, 'clio39_open');
+  a.move(R.a0, R.s0);
+  a.addiu(R.a1, R.zero, 1);
+  a.jal('Helper_CountGameMedals');
+  a.addiu(R.a2, R.zero, 0x0400);
+  a.slti(R.t0, R.v0, 3);
+  a.bne(R.t0, R.zero, 'clio39_closed');
+  a.move(R.t2, R.zero);            // lv = 0..7 in THPS2 SCareerSkater+12
+  a.label('clio39_hvn_lp');
+  a.sll(R.t3, R.t2, 1);
+  a.addu(R.t3, R.s0, R.t3);
+  a.lhu(R.t4, 12, R.t3);           // flags[lv]
+  a.addiu(R.t5, R.zero, 2);
+  a.beq(R.t2, R.t5, 'clio39_hvn_c');
+  a.addiu(R.t5, R.zero, 5);
+  a.beq(R.t2, R.t5, 'clio39_hvn_c');
+  a.addiu(R.t5, R.zero, 7);
+  a.beq(R.t2, R.t5, 'clio39_hvn_c');
+  a.andi(R.t6, R.t4, 0x03FF);      // regular level: all 10 goals (0x03FF)
+  a.addiu(R.t5, R.zero, 0x03FF);
+  a.bne(R.t6, R.t5, 'clio39_closed');
+  a.nop();
+  a.j('clio39_hvn_nx');
+  a.nop();
+  a.label('clio39_hvn_c');
+  a.andi(R.t6, R.t4, 0x8000);      // comp level: all cash (0x8000)
+  a.beq(R.t6, R.zero, 'clio39_closed');
+  a.nop();
+  a.label('clio39_hvn_nx');
+  a.addiu(R.t2, R.t2, 1);
+  a.slti(R.t5, R.t2, 8);
+  a.bne(R.t5, R.zero, 'clio39_hvn_lp');
+  a.nop();
+  a.j('clio39_open');
+  a.nop();
+
+  // Standard sequential per-game progression: THPS2 (0..7), THPS1 (11..19), THPS3 (30..38)
+  a.label('clio39_tier');
+  a.jal('Helper_GameIdxFromLevel');
+  a.move(R.a0, R.s1);
+  a.bltz(R.v0, 'clio39_open');
+  a.move(R.s2, R.v0);              // s2 = gameIdx (0, 1, 2)
+  // Compute startLv in s3: 0->11, 1->0, 2->30
+  a.bne(R.s2, R.zero, 'clio39_s1');
+  a.addiu(R.t0, R.zero, 1);
+  a.j('clio39_walk_init');
+  a.addiu(R.s3, R.zero, 11);
+  a.label('clio39_s1');
+  a.bne(R.s2, R.t0, 'clio39_s2');
+  a.move(R.s3, R.zero);
+  a.j('clio39_walk_init');
+  a.nop();
+  a.label('clio39_s2');
+  a.addiu(R.s3, R.zero, 30);
+
+  a.label('clio39_walk_init');
+  a.move(R.a0, R.s0);
+  a.jal('Helper_GetGameEarnedCash');
+  a.move(R.a1, R.s2);
+  a.move(R.s4, R.v0);              // s4 = gameEarnedCash
+  a.move(R.a0, R.s0);
+  a.move(R.a1, R.s2);
+  a.jal('Helper_CountGameMedals');
+  a.addiu(R.a2, R.zero, 0x1C00);   // v0 = gameMedals (0..3)
+
+  a.label('clio39_walk');
+  a.sll(R.t0, R.s3, 1);
+  a.addu(R.t0, R.t0, R.s3);
+  a.sll(R.t1, R.t0, 5);
+  a.subu(R.t0, R.t1, R.t0);
+  a.sll(R.t0, R.t0, 2);
+  a.la(R.t1, THPS3_ADDR.ExtLevelTable);
+  a.addu(R.t1, R.t1, R.t0);
+  a.lw(R.t2, 0x48, R.t1);          // medalsReq
+  a.lw(R.t3, 0x44, R.t1);          // cashReq
+  a.nop();
+  a.beq(R.t2, R.zero, 'clio39_chk_cash');
+  a.slt(R.t4, R.v0, R.t2);         // medals < medalsReq?
+  a.bne(R.t4, R.zero, 'clio39_closed');
+  a.nop();
+  a.j('clio39_walk_nx');
+  a.nop();
+  a.label('clio39_chk_cash');
+  a.sltu(R.t4, R.s4, R.t3);        // cash < cashReq?
+  a.bne(R.t4, R.zero, 'clio39_closed');
+  a.nop();
+  a.label('clio39_walk_nx');
+  a.slt(R.t4, R.s3, R.s1);
+  a.bne(R.t4, R.zero, 'clio39_walk');
+  a.addiu(R.s3, R.s3, 1);
+
+  a.label('clio39_open');
+  a.addiu(R.v0, R.zero, 1);
+  a.j('clio39_ret');
+  a.nop();
+  a.label('clio39_closed');
+  a.move(R.v0, R.zero);
+  a.label('clio39_ret');
+  a.lw(R.s4, 16, R.sp);
+  a.lw(R.s3, 20, R.sp);
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  // ---- Context-Sensitive Competition Medal / Gold Counters (SLUS 0x8007C9C0 & 0x8007CA40) ----
+  a.label('Thps3_CompCountMedalsCtx');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a0);
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 25200, R.t0);
+  a.nop();
+  a.jal('Helper_GameIdxFromLevel');
+  a.nop();
+  a.move(R.a1, R.v0);
+  a.move(R.a0, R.s0);
+  a.jal('Helper_CountGameMedals');
+  a.addiu(R.a2, R.zero, 0x1C00);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('Thps3_CompCountGoldsCtx');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.s0, 16, R.sp);
+  a.move(R.s0, R.a0);
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 25200, R.t0);
+  a.nop();
+  a.jal('Helper_GameIdxFromLevel');
+  a.nop();
+  a.move(R.a1, R.v0);
+  a.move(R.a0, R.s0);
+  a.jal('Helper_CountGameMedals');
+  a.addiu(R.a2, R.zero, 0x0400);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  // ---- Thps3_PodiumPopulateMedals [j @ 0x8007DD50, delay: addiu a0, sp, 24] ----
+  //      v0 = skaterProg, a0 = &stackMedals[0]; populates ONLY current game's 1..3 medals -> j 0x8007DDB4!
+  a.label('Thps3_PodiumPopulateMedals');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.ra, 28, R.sp);
+  a.sw(R.s0, 24, R.sp);
+  a.sw(R.s2, 20, R.sp);
+  a.sw(R.s3, 16, R.sp);
+  a.sw(R.s4, 12, R.sp);
+  a.move(R.s0, R.v0);              // skaterProg
+  a.move(R.s2, R.a0);              // outPtr (caller sp+24)
+  a.lui(R.t0, 0x800D);
+  a.lw(R.a0, 25200, R.t0);
+  a.nop();
+  a.jal('Helper_GameIdxFromLevel');
+  a.nop();
+  a.bgez(R.v0, 'ppm_ok');
+  a.nop();
+  a.addiu(R.v0, R.zero, 1);
+  a.label('ppm_ok');
+  a.sll(R.t0, R.v0, 2);
+  a.la(R.s3, 'CompLevelsByGame');
+  a.addu(R.s3, R.s3, R.t0);
+  a.addiu(R.s4, R.zero, 3);
+  a.label('ppm_lp');
+  a.lbu(R.a1, 0, R.s3);
+  a.move(R.a0, R.s0);
+  a.jal(SYM.Entry_GetLevelFlags);
+  a.addiu(R.s3, R.s3, 1);
+  a.andi(R.t0, R.v0, 0x0400);
+  a.beq(R.t0, R.zero, 'ppm_s');
+  a.addiu(R.t1, R.zero, 10);       // 10 = Gold
+  a.sw(R.t1, 0, R.s2);
+  a.j('ppm_nx');
+  a.addiu(R.s2, R.s2, 4);
+  a.label('ppm_s');
+  a.andi(R.t0, R.v0, 0x0800);
+  a.beq(R.t0, R.zero, 'ppm_b');
+  a.addiu(R.t1, R.zero, 11);       // 11 = Silver
+  a.sw(R.t1, 0, R.s2);
+  a.j('ppm_nx');
+  a.addiu(R.s2, R.s2, 4);
+  a.label('ppm_b');
+  a.andi(R.t0, R.v0, 0x1000);
+  a.beq(R.t0, R.zero, 'ppm_nx');
+  a.addiu(R.t1, R.zero, 12);       // 12 = Bronze
+  a.sw(R.t1, 0, R.s2);
+  a.addiu(R.s2, R.s2, 4);
+  a.label('ppm_nx');
+  a.addiu(R.s4, R.s4, -1);
+  a.bne(R.s4, R.zero, 'ppm_lp');
+  a.nop();
+  a.lw(R.s4, 12, R.sp);
+  a.lw(R.s3, 16, R.sp);
+  a.lw(R.s2, 20, R.sp);
+  a.lw(R.s0, 24, R.sp);
+  a.lw(R.ra, 28, R.sp);
+  a.j(0x8007DDB4);
+  a.addiu(R.sp, R.sp, 32);
+
+  // ---- Thps3_PodiumOn3GoldsOpen [jal @ 0x8007DB10, nop @ 0x8007DB14] ----
+  //      MUST preserve a0=32, a1=0, v0=7, v1=1!
+  //      Guards displaced *(0x800D55EC)=1 so ONLY THPS2 (<10) sets Bails THPS2; video unlocks & credits game are set in ps3_unified!
+  a.label('Thps3_PodiumOn3GoldsOpen');
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t1, 25200, R.t0);         // g_CurrentLevel
+  a.nop();
+  a.sltiu(R.t2, R.t1, 10);
+  a.beq(R.t2, R.zero, 'p3go_ret');
+  a.nop();
+  a.sw(R.v1, 0x55EC, R.t0);        // THPS2 only: *(0x800D55EC) = 1
+  a.label('p3go_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Unified 3rd-Medal & 3-Golds Podium Movie + Credits Dispatcher ----
+  //      - Thps3_PodiumSchedule3GoldsMovie  [j @ 0x8007D9E8, nop @ 0x8007D9EC]: exitState* in $s1, returns to 0x8007DB68
+  //      - Thps3_PodiumSchedule3MedalsMovie [j @ 0x8007DFA8, nop @ 0x8007DFAC]: exitState* in $s2, returns to 0x8007E07C
+  a.label('Thps3_PodiumSchedule3GoldsMovie');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.s5, 28, R.sp);
+  a.sw(R.s2, 12, R.sp);
+  a.move(R.s2, R.s1);
+  a.j('ps3_unified');
+  a.addiu(R.s5, R.zero, 1);        // s5 = 1 -> force 3-Golds & return to 0x8007DB68
+
+  a.label('Thps3_PodiumSchedule3MedalsMovie');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.s5, 28, R.sp);
+  a.sw(R.s2, 12, R.sp);
+  a.move(R.s5, R.zero);            // s5 = 0 -> evaluate Thps3_CompCountGoldsCtx & return to 0x8007E07C
+
+  a.label('ps3_unified');
+  a.sw(R.s0, 16, R.sp);
+  a.sw(R.s3, 20, R.sp);
+  a.sw(R.s4, 24, R.sp);
+  a.lui(R.t0, 0x800D);
+  a.lw(R.s0, 25200, R.t0);         // s0 = g_CurrentLevel
+  a.lw(R.s3, 25836, R.t0);         // *(0x800D64EC)
+  a.nop();
+  a.lw(R.s3, 5476, R.s3);          // s3 = skaterIdx (0..20)
+  a.nop();
+  a.sltiu(R.t3, R.s3, 21);
+  a.bne(R.t3, R.zero, 'ps3m_sk_ok');
+  a.nop();
+  a.move(R.s3, R.zero);
+  a.label('ps3m_sk_ok');
+  a.jal(SYM.Career_GetSkaterProg);
+  a.move(R.a0, R.s3);
+  a.move(R.s4, R.v0);              // s4 = skaterProg
+  a.bne(R.s5, R.zero, 'ps3m_chk_done');
+  a.addiu(R.v0, R.zero, 3);
+  a.jal('Thps3_CompCountGoldsCtx');
+  a.move(R.a0, R.s4);              // v0 = current game Gold count (0..3)
+
+  a.label('ps3m_chk_done');
+  a.lui(R.t0, 0x800D);
+  a.la(R.t5, THPS3_ADDR.g_CampaignVidUnlocks);
+  a.addu(R.t5, R.t5, R.s3);        // t5 = &g_CampaignVidUnlocks[skaterIdx]
+  a.lbu(R.t7, 0, R.t5);
+  a.la(R.t6, THPS3_ADDR.g_ActiveCreditsGame);
+  a.addiu(R.t3, R.zero, 3);
+  a.beq(R.v0, R.t3, 'ps3m_3golds');
+  a.nop();
+
+  // ---- < 3 Golds (e.g. 2G+1S): unlock ONLY Bails & schedule Bails movie! ----
+  a.sltiu(R.t3, R.s0, 10);
+  a.bne(R.t3, R.zero, 'ps3m_bails_t2');
+  a.sltiu(R.t3, R.s0, 30);
+  a.bne(R.t3, R.zero, 'ps3m_bails_t1');
+  a.nop();
+  // THPS3 Bails: bit 0x08 (T3BAILS only), ~38 = -39, g_ActiveCreditsGame = 3
+  a.ori(R.t7, R.t7, 0x08);
+  a.sb(R.t7, 0, R.t5);
+  a.addiu(R.t4, R.zero, 3);
+  a.sw(R.t4, 0, R.t6);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -39);
+
+  a.label('ps3m_bails_t1');
+  // THPS1 Bails: bit 0x02 (T1BAILS only), ~36 = -37, g_ActiveCreditsGame = 1
+  a.ori(R.t7, R.t7, 0x02);
+  a.sb(R.t7, 0, R.t5);
+  a.addiu(R.t4, R.zero, 1);
+  a.sw(R.t4, 0, R.t6);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -37);
+
+  a.label('ps3m_bails_t2');
+  // THPS2 Bails: g_BailsThps2Flag = 1, ~16 = -17 (BAILS02.STR), g_ActiveCreditsGame = 0
+  a.addiu(R.t4, R.zero, 1);
+  a.sw(R.t4, 0x55EC, R.t0);
+  a.sw(R.zero, 0, R.t6);
+  a.addiu(R.t3, R.zero, 20);
+  a.bne(R.s3, R.t3, 'ps3m_bails_t2_go');
+  a.ori(R.t7, R.t7, 0x10);
+  a.sb(R.t7, 0, R.t5);
+  a.label('ps3m_bails_t2_go');
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -17);
+
+  // ---- 3 Golds in Current Campaign: unlock Pros+Bails & schedule Pros / Skater movie! ----
+  a.label('ps3m_3golds');
+  a.sltiu(R.t3, R.s0, 10);
+  a.bne(R.t3, R.zero, 'ps3m_golds_t2');
+  a.sltiu(R.t3, R.s0, 30);
+  a.bne(R.t3, R.zero, 'ps3m_golds_t1');
+  a.nop();
+  // THPS3 3 Golds: bits 0x0C (T3PROS|T3BAILS), ~37 = -38 (T3PROS.STR), g_ActiveCreditsGame = 3
+  a.ori(R.t7, R.t7, 0x0C);
+  a.sb(R.t7, 0, R.t5);
+  a.addiu(R.t4, R.zero, 3);
+  a.sw(R.t4, 0, R.t6);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -38);
+
+  a.label('ps3m_golds_t1');
+  // THPS1 3 Golds: bits 0x03 (T1PROS|T1BAILS), ~35 = -36 (T1PROS.STR), g_ActiveCreditsGame = 1
+  a.ori(R.t7, R.t7, 0x03);
+  a.sb(R.t7, 0, R.t5);
+  a.addiu(R.t4, R.zero, 1);
+  a.sw(R.t4, 0, R.t6);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -36);
+
+  a.label('ps3m_golds_t2');
+  // THPS2 3 Golds: g_BailsThps2Flag = 1, g_ActiveCreditsGame = 0, unlock skater movie & lookup g_SkaterTable[s3].movieIdx!
+  a.addiu(R.t4, R.zero, 1);
+  a.sw(R.t4, 0x55EC, R.t0);
+  a.sw(R.zero, 0, R.t6);
+  a.sltiu(R.t3, R.s3, 20);
+  a.bne(R.t3, R.zero, 'ps3m_golds_t2_std');
+  a.ori(R.t7, R.t7, 0x10);
+  // Slot 20 (Crash Bandicoot): bit 0x10 & BAILS02.STR (-17)
+  a.sb(R.t7, 0, R.t5);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -17);
+
+  a.label('ps3m_golds_t2_std');
+  // Slots 0..19: unlock skater's THPS2 Pro movie (1(skaterProg) |= 0x01) & read g_SkaterTable[s3].movieIdx (+332)
+  a.lbu(R.t1, 1, R.s4);
+  a.sll(R.t2, R.s3, 2);
+  a.ori(R.t1, R.t1, 0x01);
+  a.sb(R.t1, 1, R.s4);
+  a.addu(R.t2, R.t2, R.s3);        // s3 * 5
+  a.sll(R.t3, R.t2, 4);
+  a.addu(R.t2, R.t2, R.t3);        // s3 * 85
+  a.sll(R.t2, R.t2, 2);            // s3 * 340
+  a.lui(R.t3, 0x800B);
+  a.addiu(R.t3, R.t3, 26676);      // 0x800B6834 = g_SkaterTable
+  a.addu(R.t3, R.t3, R.t2);
+  a.lw(R.v0, 332, R.t3);           // movieField (e.g. -20 = ~19 for Lulao Slot 2!)
+  a.nop();
+
+  a.label('ps3m_commit');
+  a.sw(R.v0, 25600, R.t0);         // *(0x800D6400) = pendingEndingMovie
+  a.addiu(R.v1, R.zero, 7);
+  a.sw(R.v1, 25604, R.t0);         // *(0x800D6404) = 7
+  a.sw(R.v1, 0x5770, R.t0);        // *(0x800D5770) = 7 (-> State 18 Credits!)
+  a.addiu(R.t4, R.zero, 1);
+  a.sw(R.t4, 23168, R.gp);         // g_PendingCredits = 1
+  a.sw(R.t4, 23088, R.gp);         // g_CreditsReturnToWheel = 1
+  a.addiu(R.v0, R.zero, 48);
+  a.sw(R.v0, 0, R.s2);             // *exitState = 48
+  a.move(R.t1, R.s5);
+  a.lw(R.s5, 28, R.sp);
+  a.lw(R.s4, 24, R.sp);
+  a.lw(R.s3, 20, R.sp);
+  a.lw(R.s0, 16, R.sp);
+  a.lw(R.s2, 12, R.sp);
+  a.bne(R.t1, R.zero, 'ps3m_ret_g');
+  a.addiu(R.sp, R.sp, 32);
+  a.j(0x8007E07C);
+  a.nop();
+  a.label('ps3m_ret_g');
+  a.j(0x8007DB68);
+  a.nop();
+
+  // ---- Thps3_PostRunPreMovie [j @ 0x8003CC44, nop @ 0x8003CC48] ----
+  //      Frees Lulao/Crash SPU cache if exiting to Credits & unloads g_LevelPsx on ALL levels (not just 2/5/7)!
+  a.label('Thps3_PostRunPreMovie');
+  a.lw(R.t0, 23168, R.gp);         // g_PendingCredits
+  a.nop();
+  a.beq(R.t0, R.zero, 'prpm_unld');
+  a.nop();
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  // Decode Hook_GameplayExit @ 0x800E3840 -> +16 (`jal LulaoCache_Free`) to free Heap[0] SPU cache early!
+  a.lui(R.t0, 0x800E);
+  a.lw(R.t1, 0x3840, R.t0);
+  a.nop();
+  a.sll(R.t1, R.t1, 6);
+  a.srl(R.t1, R.t1, 4);
+  a.lui(R.t2, 0x8000);
+  a.or(R.t1, R.t1, R.t2);          // &Hook_GameplayExit
+  a.lw(R.t3, 16, R.t1);            // jal LulaoCache_Free
+  a.nop();
+  a.srl(R.t4, R.t3, 26);
+  a.addiu(R.t5, R.zero, 3);        // opcode 3 == jal
+  a.bne(R.t4, R.t5, 'prpm_pop');
+  a.sll(R.t3, R.t3, 6);
+  a.srl(R.t3, R.t3, 4);
+  a.or(R.t9, R.t3, R.t2);
+  a.jalr(R.ra, R.t9);              // idempotent LulaoCache_Free()!
+  a.nop();
+  a.label('prpm_pop');
+  a.lw(R.ra, 12, R.sp);
+  a.addiu(R.sp, R.sp, 16);
+  a.label('prpm_unld');
+  a.j(0x8003CC64);                 // PSX_UnloadSlot(*(0x800D77B4), 1, 0) -> PlayFullScreenMovie!
+  a.nop();
+
+  // ---- Thps3_PostRunAfterMovie [j @ 0x8003CC84, nop @ 0x8003CC88] ----
+  //      When 23168($gp) != 0 (or g_CurrentLevel >= 11), skips mar/ss/bullring reload and exits Gameplay_MainLoop cleanly!
+  a.label('Thps3_PostRunAfterMovie');
+  a.lw(R.t0, 23168, R.gp);         // g_PendingCredits
+  a.lw(R.t1, 14980, R.gp);         // g_CurrentLevel
+  a.bne(R.t0, R.zero, 'pram_exit');
+  a.sltiu(R.t2, R.t1, 11);
+  a.beq(R.t2, R.zero, 'pram_exit');
+  a.nop();
+  a.lw(R.v1, 14976, R.gp);         // displaced 0x8003CC84
+  a.j(0x8003CC8C);
+  a.addiu(R.v0, R.zero, 1);        // displaced 0x8003CC88
+  a.label('pram_exit');
+  a.move(R.a0, R.zero);
+  a.move(R.a1, R.zero);
+  a.addiu(R.a2, R.zero, 1);
+  a.jal(SYM.Display_PostMovieSync);// 0x800501E8(0, 0, 1, 0)
+  a.move(R.a3, R.zero);
+  a.sw(R.zero, 15380, R.gp);       // g_PendingEndingMovie = 0
+  a.addiu(R.t0, R.zero, 7);
+  a.lui(R.t1, 0x800D);
+  a.sw(R.t0, 0x5600, R.t1);        // *(0x800D5600) = 7
+  a.addiu(R.t0, R.zero, 8);
+  a.sw(R.t0, 15156, R.gp);         // g_LoopExitCode = 8 (!= 7 and != 0 -> exits BOTH 0x8003CD84 and 0x8003D418 to Frontend!)
+  a.addiu(R.v0, R.zero, 48);
+  a.j(0x8003CD70);
+  a.nop();
+
+  // ---- Thps3_PostRunUnlocksGuard [j @ 0x80034900, delay: sw a0, 12256(gp)] ----
+  //      Prevents THPS2 unlock popups / Skate Heaven checks from running on THPS1, THPS3, or Crash Specials!
+  a.label('Thps3_PostRunUnlocksGuard');
+  a.lw(R.t0, 14980, R.gp);         // g_CurrentLevel
+  a.nop();
+  a.sltiu(R.t1, R.t0, 10);
+  a.bne(R.t1, R.zero, 'prug_t2');
+  a.nop();
+  a.jr(R.ra);
+  a.move(R.v0, R.zero);
+  a.label('prug_t2');
+  a.addiu(R.sp, R.sp, -56);        // displaced 0x80034900
+  a.j(0x80034908);
+  a.nop();
+
+  // ---- Thps3_PlayMovieGuard [j @ 0x8007A838, nop @ 0x8007A83C] ----
+  //      Cleanly stops Quad-XA & frees g_BurstBuf BEFORE Movie_Open($s4), records telemetry!
+  a.label('Thps3_PlayMovieGuard');
+  a.la(R.t0, THPS3_ADDR.g_CampaignTelemetry);
+  a.sw(R.s4, 8, R.t0);             // telemetry.lastMovie = s4
+  a.jal('Thps3_MusicLeaveQuad');
+  a.move(R.a0, R.zero);
+  a.jal(THPS3_ADDR.Old_Entry_BurstFree);
+  a.nop();
+  a.jal(SYM.Movie_Open);           // displaced 0x8007AD64(s4)
+  a.move(R.a0, R.s4);
+  a.j(0x8007A840);
+  a.nop();
+
+  // ---- Thps3_OptionsIsMovieUnlocked [jal @ options.bin +0x64F0, delay: andi v1, a1, 0xffff] ----
+  //      Stack on entry: sp shifted -24, 20(sp) = caller_ra, 16(sp) = caller_s0, $ra = optionsBase + 0x64F8!
+  a.label('Thps3_OptionsIsMovieUnlocked');
+  a.sltiu(R.t0, R.v1, 7);
+  a.beq(R.t0, R.zero, 'oimu_ext');
+  a.addiu(R.t1, R.zero, 6);
+  // For uType == 6 (THPS2 Bails), also check g_BailsThps2Flag (0x800D55EC) & Crash B. Slot 20!
+  a.bne(R.v1, R.t1, 'oimu_std');
+  a.lui(R.t0, 0x800D);
+  a.lw(R.t0, 0x55EC, R.t0);
+  a.la(R.t2, THPS3_ADDR.g_CampaignVidUnlocks);
+  a.bne(R.t0, R.zero, 'oimu_ret1_direct');
+  a.lbu(R.t2, 20, R.t2);
+  a.nop();
+  a.andi(R.t2, R.t2, 0x10);
+  a.bne(R.t2, R.zero, 'oimu_ret1_direct');
+  a.nop();
+  a.label('oimu_std');
+  // Return v0 = 1 to optionsBase + 0x64F8 (`beq v0, zero, +0x6678`), which falls right into vanilla uType 0..6 switch!
+  a.jr(R.ra);
+  a.addiu(R.v0, R.zero, 1);
+
+  // Extended campaign movies: 7=T1PROS, 8=T1BAILS, 9=T3PROS, 10=T3BAILS
+  a.label('oimu_ext');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s2, 24, R.sp);
+  a.sw(R.s3, 20, R.sp);
+  a.sw(R.s4, 16, R.sp);
+  // Map v1 (7..10) -> s1 = unlockBitMask (1,2,4,8), s2 = gameIdx (0 for 7/8, 2 for 9/10), s4 = medalMask (0x0400 Pros, 0x1C00 Bails)
+  a.addiu(R.t0, R.v1, -7);
+  a.sltiu(R.t1, R.t0, 4);
+  a.beq(R.t1, R.zero, 'oimu_ext_no');
+  a.addiu(R.s1, R.zero, 1);
+  a.sllv(R.s1, R.s1, R.t0);        // bitmask = 1 << (uType - 7)
+  a.andi(R.t2, R.t0, 1);
+  a.beq(R.t2, R.zero, 'oimu_ext_mask_set');
+  a.addiu(R.s4, R.zero, 0x0400);   // even (7=T1PROS, 9=T3PROS) -> 3 Golds mask (0x0400)
+  a.addiu(R.s4, R.zero, 0x1C00);   // odd  (8=T1BAILS, 10=T3BAILS) -> 3 Any-Medals mask (0x1C00)
+  a.label('oimu_ext_mask_set');
+  a.sltiu(R.t1, R.t0, 2);
+  a.bne(R.t1, R.zero, 'oimu_ext_lp_init');
+  a.move(R.s2, R.zero);            // gameIdx = 0 (THPS1)
+  a.addiu(R.s2, R.zero, 2);        // gameIdx = 2 (THPS3)
+
+  a.label('oimu_ext_lp_init');
+  a.move(R.s3, R.zero);            // sk = 0..20
+  a.label('oimu_ext_lp');
+  a.la(R.t0, THPS3_ADDR.g_CampaignVidUnlocks);
+  a.addu(R.t0, R.t0, R.s3);
+  a.lbu(R.t1, 0, R.t0);
+  a.nop();
+  a.and(R.t1, R.t1, R.s1);
+  a.bne(R.t1, R.zero, 'oimu_ext_yes');
+  a.move(R.a0, R.s3);
+  a.jal(SYM.Career_GetSkaterProg);
+  a.nop();
+  a.move(R.a0, R.v0);
+  a.move(R.a1, R.s2);
+  a.jal('Helper_CountGameMedals');
+  a.move(R.a2, R.s4);
+  a.slti(R.t0, R.v0, 3);
+  a.beq(R.t0, R.zero, 'oimu_ext_yes');
+  a.addiu(R.s3, R.s3, 1);
+  a.slti(R.t0, R.s3, 21);
+  a.bne(R.t0, R.zero, 'oimu_ext_lp');
+  a.nop();
+
+  a.label('oimu_ext_no');
+  a.move(R.v0, R.zero);
+  a.j('oimu_ext_epil');
+  a.nop();
+  a.label('oimu_ext_yes');
+  a.addiu(R.v0, R.zero, 1);
+  a.label('oimu_ext_epil');
+  a.lw(R.s4, 16, R.sp);
+  a.lw(R.s3, 20, R.sp);
+  a.lw(R.s2, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.addiu(R.sp, R.sp, 32);
+  // Return directly to CMoviesMenu caller (+0x609C) by popping options.bin's 24B frame!
+  a.lw(R.ra, 20, R.sp);
+  a.lw(R.s0, 16, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('oimu_ret1_direct');
+  a.lw(R.ra, 20, R.sp);
+  a.lw(R.s0, 16, R.sp);
+  a.addiu(R.v0, R.zero, 1);
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 24);
+
+  // ---- Thps3_HookRunPlaySelTabInit [jal @ 0x80082B80] ----
+  //      Initializes g_PlaySelMedalTab = 0 (THPS1) on every entry to playsel.bin (1P & 2P)!
+  a.label('Thps3_HookRunPlaySelTabInit');
+  a.la(R.t0, THPS3_ADDR.g_PlaySelMedalTab);
+  a.sw(R.zero, 0, R.t0);
+  a.j(origTargets.runPlaySel);
+  a.nop();
+
+  // ---- Thps3_PlaySelHandleL1R1 [jal @ playsel.bin +0x0F8C] ----
+  //      On entry: $v0 = padBase (0x800C08FC + activePlayerIdx * 364), MUST preserve $v0 & return PAD_CROSS in $v1!
+  a.label('Thps3_PlaySelHandleL1R1');
+  a.lbu(R.t0, 65, R.v0);           // PAD_L1 edge-pressed latch
+  a.lbu(R.t1, 97, R.v0);           // PAD_R1 edge-pressed latch
+  a.nop();
+  a.or(R.t2, R.t0, R.t1);
+  a.beq(R.t2, R.zero, 'pslr_done');
+  a.sb(R.zero, 65, R.v0);          // clear both latches immediately (zero bounce!)
+  a.sb(R.zero, 97, R.v0);
+
+  a.la(R.t3, THPS3_ADDR.g_PlaySelMedalTab);
+  a.lw(R.t4, 0, R.t3);
+  a.la(R.t5, THPS3_ADDR.g_CampaignTelemetry);
+  a.beq(R.t1, R.zero, 'pslr_l1');
+  a.addiu(R.t6, R.zero, 3);
+  // R1: (tab + 1) % 3 -> THPS1(0) -> THPS2(1) -> THPS3(2) -> THPS1(0)
+  a.lw(R.t7, 4, R.t5);
+  a.addiu(R.t4, R.t4, 1);
+  a.addiu(R.t7, R.t7, 1);
+  a.sw(R.t7, 4, R.t5);
+  a.slt(R.t8, R.t4, R.t6);
+  a.bne(R.t8, R.zero, 'pslr_st');
+  a.nop();
+  a.j('pslr_st');
+  a.move(R.t4, R.zero);
+
+  // L1: (tab + 2) % 3 -> THPS1(0) -> THPS3(2) -> THPS2(1) -> THPS1(0)
+  a.label('pslr_l1');
+  a.lw(R.t7, 0, R.t5);
+  a.addiu(R.t4, R.t4, 2);
+  a.addiu(R.t7, R.t7, 1);
+  a.sw(R.t7, 0, R.t5);
+  a.slt(R.t8, R.t4, R.t6);
+  a.bne(R.t8, R.zero, 'pslr_st');
+  a.nop();
+  a.addiu(R.t4, R.t4, -3);
+
+  a.label('pslr_st');
+  a.sw(R.t4, 0, R.t3);
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.v0, 16, R.sp);            // preserve padBase in v0!
+  a.addiu(R.a0, R.zero, 144);
+  a.addiu(R.a1, R.zero, 8192);
+  a.jal(SYM.SFX_Play);
+  a.move(R.a2, R.zero);
+  a.lw(R.v0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.addiu(R.sp, R.sp, 24);
+
+  a.label('pslr_done');
+  a.lbu(R.v1, 49, R.v0);           // displaced lbu v1, 49(v0) (PAD_CROSS)
+  a.nop();
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Shared Helper: Helper_DrawThreeMedals($s2 = CMedalBox*, $s6 = offX, $s5 = offY, $a0 = gameIdx 0..2) -> $v0 = count ----
+  a.label('Helper_DrawThreeMedals');
+  a.addiu(R.sp, R.sp, -40);
+  a.sw(R.ra, 36, R.sp);
+  a.sw(R.s0, 32, R.sp);
+  a.sw(R.s1, 28, R.sp);
+  a.sw(R.s3, 24, R.sp);
+  a.sw(R.s4, 20, R.sp);
+  a.sw(R.s7, 16, R.sp);
+  a.move(R.s4, R.a0);              // gameIdx (0=THPS1, 1=THPS2, 2=THPS3)
+  a.la(R.a0, SYM.g_Career);
+  a.jal(SYM.GetSelectedSkaterIdx);
+  a.nop();
+  a.jal(SYM.Career_GetSkaterProg);
+  a.move(R.a0, R.v0);
+  a.move(R.s0, R.v0);              // skaterProg
+
+  a.sll(R.t0, R.s4, 2);
+  a.la(R.s3, 'CompLevelsByGame');
+  a.addu(R.s3, R.s3, R.t0);
+  a.move(R.s1, R.zero);            // slotOffX = 0, 68, 136
+  a.move(R.s7, R.zero);            // earnedCount = 0
+  a.addiu(R.t9, R.zero, 3);
+  a.sw(R.t9, 12, R.sp);            // rem = 3
+
+  a.label('dtm_lp');
+  a.lbu(R.a1, 0, R.s3);
+  a.move(R.a0, R.s0);
+  a.jal(SYM.Entry_GetLevelFlags);
+  a.addiu(R.s3, R.s3, 1);
+  a.andi(R.t0, R.v0, 0x0400);
+  a.beq(R.t0, R.zero, 'dtm_sil');
+  a.andi(R.t0, R.v0, 0x0800);
+  a.lw(R.a3, 168, R.s2);           // Gold sprite
+  a.j('dtm_draw');
+  a.addiu(R.s7, R.s7, 1);
+  a.label('dtm_sil');
+  a.beq(R.t0, R.zero, 'dtm_brz');
+  a.andi(R.t0, R.v0, 0x1000);
+  a.lw(R.a3, 172, R.s2);           // Silver sprite
+  a.j('dtm_draw');
+  a.addiu(R.s7, R.s7, 1);
+  a.label('dtm_brz');
+  a.beq(R.t0, R.zero, 'dtm_nx');
+  a.nop();
+  a.lw(R.a3, 176, R.s2);           // Bronze sprite
+  a.addiu(R.s7, R.s7, 1);
+
+  a.label('dtm_draw');
+  a.beq(R.a3, R.zero, 'dtm_nx');
+  a.lw(R.a1, 28, R.s2);
+  a.lw(R.a2, 32, R.s2);
+  a.move(R.a0, R.a3);
+  a.addu(R.a1, R.a1, R.s6);
+  a.lw(R.t0, 0, R.a3);
+  a.addu(R.a1, R.a1, R.s1);
+  a.lw(R.t9, 16, R.t0);            // vtable[4] = CSprite::Draw
+  a.nop();
+  a.jalr(R.ra, R.t9);
+  a.addu(R.a2, R.a2, R.s5);
+
+  a.label('dtm_nx');
+  a.lw(R.t9, 12, R.sp);
+  a.addiu(R.s1, R.s1, 68);
+  a.addiu(R.t9, R.t9, -1);
+  a.bne(R.t9, R.zero, 'dtm_lp');
+  a.sw(R.t9, 12, R.sp);
+
+  a.move(R.v0, R.s7);
+  a.lw(R.s7, 16, R.sp);
+  a.lw(R.s4, 20, R.sp);
+  a.lw(R.s3, 24, R.sp);
+  a.lw(R.s1, 28, R.sp);
+  a.lw(R.s0, 32, R.sp);
+  a.lw(R.ra, 36, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 40);
+
+  // ---- Thps3_PlaySelDrawMedalsAndTab [jal @ playsel.bin +0x634C] ----
+  //      Draws the 3 real medals of g_PlaySelMedalTab + crisp unscaled s2font2.fnt labels:
+  //      - "THPS1" / "THPS2" / "THPS3" centered in MEDALS header bar (x_rel=99, y_rel=25)
+  //      - "0/3".."3/3" centered in recessed badge under "MEDALS" (x_rel=24, y_rel=49)
+  //      - "L1" & "R1" centered directly above "MEDALS" (x_rel=28, y_rel=8 & 16)
+  a.label('Thps3_PlaySelDrawMedalsAndTab');
+  a.addiu(R.sp, R.sp, -48);
+  a.sw(R.ra, 44, R.sp);
+  a.sw(R.s0, 40, R.sp);
+  a.sw(R.s1, 36, R.sp);
+  a.la(R.t0, THPS3_ADDR.g_PlaySelMedalTab);
+  a.lw(R.s1, 0, R.t0);             // tab (0=THPS1, 1=THPS2, 2=THPS3)
+  a.nop();
+  a.sltiu(R.t1, R.s1, 3);
+  a.bne(R.t1, R.zero, 'psdmt_ok');
+  a.nop();
+  a.move(R.s1, R.zero);
+  a.label('psdmt_ok');
+  a.jal('Helper_DrawThreeMedals');
+  a.move(R.a0, R.s1);              // returns v0 = earnedCount (0..3)
+
+  // Format g_TabLabelBuf = "THPS1 0/3\0" + stack strings sp+20="THPS1\0", sp+28="0/3\0"
+  a.la(R.t0, THPS3_ADDR.g_TabLabelBuf);
+  a.addiu(R.t1, R.zero, 0x54);     // 'T'
+  a.sb(R.t1, 0, R.t0);
+  a.sb(R.t1, 20, R.sp);
+  a.addiu(R.t1, R.zero, 0x48);     // 'H'
+  a.sb(R.t1, 1, R.t0);
+  a.sb(R.t1, 21, R.sp);
+  a.addiu(R.t1, R.zero, 0x50);     // 'P'
+  a.sb(R.t1, 2, R.t0);
+  a.sb(R.t1, 22, R.sp);
+  a.addiu(R.t1, R.zero, 0x53);     // 'S'
+  a.sb(R.t1, 3, R.t0);
+  a.sb(R.t1, 23, R.sp);
+  a.addiu(R.t1, R.s1, 0x31);       // '1' + tab
+  a.sb(R.t1, 4, R.t0);
+  a.sb(R.t1, 24, R.sp);
+  a.sb(R.zero, 25, R.sp);
+  a.addiu(R.t1, R.zero, 0x20);     // ' '
+  a.sb(R.t1, 5, R.t0);
+  a.addiu(R.t1, R.v0, 0x30);       // '0' + earnedCount
+  a.sb(R.t1, 6, R.t0);
+  a.sb(R.t1, 28, R.sp);
+  a.addiu(R.t1, R.zero, 0x2F);     // '/'
+  a.sb(R.t1, 7, R.t0);
+  a.sb(R.t1, 29, R.sp);
+  a.addiu(R.t1, R.zero, 0x33);     // '3'
+  a.sb(R.t1, 8, R.t0);
+  a.sb(R.t1, 30, R.sp);
+  a.sb(R.zero, 9, R.t0);
+  a.sb(R.zero, 31, R.sp);
+
+  // Resolve CPlaySel->font0 (s2font2.fnt) = *( *(s2 + 36) + 0xB4 ) - 0x2A0
+  a.lw(R.t2, 36, R.s2);
+  a.nop();
+  a.beq(R.t2, R.zero, 'psdmt_ret');
+  a.nop();
+  a.lw(R.s0, 0xB4, R.t2);          // &CPlaySel->font2 (s2font3)
+  a.nop();
+  a.beq(R.s0, R.zero, 'psdmt_ret');
+  a.addiu(R.s0, R.s0, -0x2A0);     // &CPlaySel->font0 (s2font2.fnt!)
+
+  a.lw(R.t3, 4, R.s0);             // save old font->hAlign
+  a.addiu(R.t4, R.zero, 1);        // 1 = center align
+  a.sw(R.t3, 32, R.sp);
+  a.sw(R.t4, 4, R.s0);
+
+  // 1. "THPS1" / "THPS2" / "THPS3" centered in MEDALS header bar black slot (x_rel=99, y_rel=25)
+  a.sw(R.zero, 16, R.sp);
+  a.lw(R.a1, 28, R.s2);
+  a.lw(R.a2, 32, R.s2);
+  a.move(R.a0, R.s0);
+  a.addu(R.a1, R.a1, R.s6);
+  a.addu(R.a2, R.a2, R.s5);
+  a.addiu(R.a1, R.a1, 99);
+  a.addiu(R.a3, R.sp, 20);
+  a.jal(SYM.CFont_DrawString);
+  a.addiu(R.a2, R.a2, 25);
+
+  // 2. "0/3".."3/3" centered in recessed black badge under "MEDALS" (x_rel=24, y_rel=49)
+  a.sw(R.zero, 16, R.sp);
+  a.lw(R.a1, 28, R.s2);
+  a.lw(R.a2, 32, R.s2);
+  a.move(R.a0, R.s0);
+  a.addu(R.a1, R.a1, R.s6);
+  a.addu(R.a2, R.a2, R.s5);
+  a.addiu(R.a1, R.a1, 24);
+  a.addiu(R.a3, R.sp, 28);
+  a.jal(SYM.CFont_DrawString);
+  a.addiu(R.a2, R.a2, 49);
+
+  // 3. "L1" & "R1" centered directly above "MEDALS" (x_rel=28, y_rel=8 & 16)
+  a.sw(R.zero, 16, R.sp);
+  a.lw(R.a1, 28, R.s2);
+  a.lw(R.a2, 32, R.s2);
+  a.move(R.a0, R.s0);
+  a.addu(R.a1, R.a1, R.s6);
+  a.addu(R.a2, R.a2, R.s5);
+  a.addiu(R.a1, R.a1, 28);
+  a.la(R.a3, 'Str_L1Hint');
+  a.jal(SYM.CFont_DrawString);
+  a.addiu(R.a2, R.a2, 8);
+
+  a.sw(R.zero, 16, R.sp);
+  a.lw(R.a1, 28, R.s2);
+  a.lw(R.a2, 32, R.s2);
+  a.move(R.a0, R.s0);
+  a.addu(R.a1, R.a1, R.s6);
+  a.addu(R.a2, R.a2, R.s5);
+  a.addiu(R.a1, R.a1, 28);
+  a.la(R.a3, 'Str_R1Hint');
+  a.jal(SYM.CFont_DrawString);
+  a.addiu(R.a2, R.a2, 16);
+
+  a.lw(R.t3, 32, R.sp);
+  a.nop();
+  a.sw(R.t3, 4, R.s0);
+
+  a.label('psdmt_ret');
+  a.lw(R.s1, 36, R.sp);
+  a.lw(R.s0, 40, R.sp);
+  a.lw(R.ra, 44, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 48);
+
+  // ---- Thps3_PlaySelGetTabCash [jal @ playsel.bin +0x6494, delay: move s1, v0] ----
+  //      On entry: $s1 = skaterProg; sets $a1 = tabEarnedCash, preserves $s0 & $s1!
+  a.label('Thps3_PlaySelGetTabCash');
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.la(R.t0, THPS3_ADDR.g_PlaySelMedalTab);
+  a.lw(R.a1, 0, R.t0);
+  a.move(R.a0, R.s1);
+  a.jal('Helper_GetGameEarnedCash');
+  a.nop();
+  a.move(R.a1, R.v0);
+  a.lw(R.ra, 12, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 16);
+
+  // ---- Helper_LevelSelActiveGame() -> $v0 = 0(THPS1) | 1(THPS2) | 2(THPS3) | -1(Crash Specials) ----
+  a.label('Helper_LevelSelActiveGame');
+  a.la(R.t0, THPS3_ADDR.Old_g_LevelSelCatState);
+  a.lw(R.t1, 0, R.t0);             // 0=THPS2, 1=THPS1, 2=Crash, 3=THPS3
+  a.nop();
+  a.beq(R.t1, R.zero, 'lsag_ret');
+  a.addiu(R.v0, R.zero, 1);        // Cat 0 -> game 1 (THPS2)
+  a.addiu(R.t2, R.zero, 1);
+  a.beq(R.t1, R.t2, 'lsag_ret');
+  a.move(R.v0, R.zero);            // Cat 1 -> game 0 (THPS1)
+  a.addiu(R.t2, R.zero, 3);
+  a.beq(R.t1, R.t2, 'lsag_ret');
+  a.addiu(R.v0, R.zero, 2);        // Cat 3 -> game 2 (THPS3)
+  a.addiu(R.v0, R.zero, -1);       // Cat 2 -> Crash Specials (-1)
+  a.label('lsag_ret');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Thps3_LevelSelDrawMedals [jal @ levelsel.bin +0x4614] ----
+  a.label('Thps3_LevelSelDrawMedals');
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.jal('Helper_LevelSelActiveGame');
+  a.nop();
+  a.bltz(R.v0, 'lsdm_ret');        // Crash Specials -> 0 medals!
+  a.move(R.a0, R.v0);
+  a.jal('Helper_DrawThreeMedals');
+  a.nop();
+  a.label('lsdm_ret');
+  a.lw(R.ra, 12, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 16);
+
+  // ---- Thps3_LevelSelGetEarnedCash [jal @ levelsel.bin +0x475C, delay: move s1, v0] ----
+  a.label('Thps3_LevelSelGetEarnedCash');
+  a.addiu(R.sp, R.sp, -16);
+  a.sw(R.ra, 12, R.sp);
+  a.jal('Helper_LevelSelActiveGame');
+  a.nop();
+  a.bltz(R.v0, 'lsgec_zero');
+  a.move(R.a1, R.v0);
+  a.jal('Helper_GetGameEarnedCash');
+  a.move(R.a0, R.s1);
+  a.j('lsgec_ret');
+  a.move(R.a1, R.v0);
+  a.label('lsgec_zero');
+  a.move(R.a1, R.zero);
+  a.label('lsgec_ret');
+  a.lw(R.ra, 12, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 16);
+
+  // ---- Thps3_HookCreditsLoadPre [jal @ 0x80083400, delay: addiu a1, zero, 1] ----
+  a.label('Thps3_HookCreditsLoadPre');
+  a.addiu(R.sp, R.sp, -24);
+  a.sw(R.ra, 20, R.sp);
+  a.sw(R.a0, 16, R.sp);
+  a.sw(R.a1, 12, R.sp);
+  a.jal('Thps3_MusicLeaveQuad');
+  a.move(R.a0, R.zero);
+  a.jal(THPS3_ADDR.Old_Entry_BurstFree);
+  a.nop();
+  a.lw(R.a1, 12, R.sp);
+  a.lw(R.a0, 16, R.sp);
+  a.lw(R.ra, 20, R.sp);
+  a.j(SYM.CDWAD_LoadToNew);
+  a.addiu(R.sp, R.sp, 24);
+
+  // ---- Thps3_HookCreditsRun [jal @ 0x80083414, delay: move a3, zero] ----
+  //      Starts THPS1 / THPS3 music when g_ActiveCreditsGame == 1 / 3 (leaves native @M COMPILED.XA for 0),
+  //      runs credits.bin, and cleans up Quad-XA + BurstBuf + g_ActiveCreditsGame + g_PendingCredits on exit!
+  a.label('Thps3_HookCreditsRun');
+  a.addiu(R.sp, R.sp, -32);
+  a.sw(R.ra, 28, R.sp);
+  a.sw(R.a0, 24, R.sp);
+  a.sw(R.a1, 20, R.sp);
+  a.sw(R.a2, 16, R.sp);
+  a.sw(R.a3, 12, R.sp);
+
+  a.la(R.t0, THPS3_ADDR.g_CampaignTelemetry);
+  a.lw(R.t1, 12, R.t0);
+  a.la(R.t2, THPS3_ADDR.g_ActiveCreditsGame);
+  a.addiu(R.t1, R.t1, 1);
+  a.sw(R.t1, 12, R.t0);
+  a.lw(R.t2, 0, R.t2);
+  a.addiu(R.t3, R.zero, 1);
+  a.beq(R.t2, R.zero, 'hcr_run');  // 0 = THPS2 -> native @M COMPILED.XA!
+  a.addiu(R.t4, R.zero, 3);
+  a.beq(R.t2, R.t3, 'hcr_m1');
+  a.nop();
+  a.bne(R.t2, R.t4, 'hcr_run');
+  a.nop();
+  a.jal('Thps3_MusicEnterThps3');
+  a.nop();
+  a.j('hcr_run');
+  a.nop();
+  a.label('hcr_m1');
+  a.jal('Thps3_MusicEnterThps1');
+  a.nop();
+
+  a.label('hcr_run');
+  a.lw(R.a3, 12, R.sp);
+  a.lw(R.a2, 16, R.sp);
+  a.lw(R.a1, 20, R.sp);
+  a.lw(R.a0, 24, R.sp);
+  a.jal(SYM.Overlay_Run);
+  a.nop();
+
+  a.jal('Thps3_MusicLeaveQuad');
+  a.move(R.a0, R.zero);
+  a.jal(THPS3_ADDR.Old_Entry_BurstFree);
+  a.nop();
+  a.la(R.t0, THPS3_ADDR.g_ActiveCreditsGame);
+  a.sw(R.zero, 0, R.t0);
+  a.sw(R.zero, 23168, R.gp);       // clear g_PendingCredits!
+
+  a.lw(R.ra, 28, R.sp);
+  a.nop();
+  a.jr(R.ra);
+  a.addiu(R.sp, R.sp, 32);
+
+  // ---- Thps3_SelectSkaterDeckGuard [jal @ 0x8008A5B8, delay: addu v1, s2, a1] ----
+  //      Prevents 20-slot defaultDeck[s1] OOB read at 104(g_Career + s1*4) when Crash B. (s1 == 20) is selected!
+  a.label('Thps3_SelectSkaterDeckGuard');
+  a.sltiu(R.t8, R.s1, 20);
+  a.beq(R.t8, R.zero, 'ssdg_cr');
+  a.move(R.a0, R.zero);
+  a.lw(R.a0, 104, R.v0);
+  a.nop();
+  a.label('ssdg_cr');
+  a.jr(R.ra);
+  a.nop();
+
+  // ---- Thps3_ResetSingleSkaterAux [jal @ 0x80026F34, delay: sw a1, 60(sp)] ----
+  //      When Career_ResetSkater($a0 = $s3 = skaterIdx) runs, clears that skater's ExtCareer,
+  //      SpecialCareer, Thps3Career, g_CampaignVidUnlocks & g_GameCash, then tail-calls Career_GetSkaterProg!
+  a.label('Thps3_ResetSingleSkaterAux');
+  a.sltiu(R.t0, R.s3, 21);
+  a.beq(R.t0, R.zero, 'rssa_tail');
+  a.move(R.t1, R.s3);
+  // Clear g_CampaignVidUnlocks[s3] & g_GameCash[0..2][s3]
+  a.la(R.t2, THPS3_ADDR.g_CampaignVidUnlocks);
+  a.addu(R.t2, R.t2, R.t1);
+  a.sb(R.zero, 0, R.t2);
+  a.sll(R.t3, R.t1, 2);
+  a.la(R.t2, THPS3_ADDR.g_GameCash);
+  a.addu(R.t2, R.t2, R.t3);
+  a.sw(R.zero, 0, R.t2);           // THPS1 cash
+  a.sw(R.zero, 96, R.t2);          // THPS2 cash (+24*4)
+  a.sw(R.zero, 192, R.t2);         // THPS3 cash (+48*4)
+
+  // Clear ExtCareer[s3] (100 B) or g_CrashExtCareer (0x800B86D8) for Slot 20
+  a.addiu(R.t4, R.zero, 20);
+  a.beq(R.t1, R.t4, 'rssa_cr_ext');
+  a.nop();
+  a.sll(R.t5, R.t1, 4);
+  a.sll(R.t6, R.t1, 3);
+  a.addu(R.t5, R.t5, R.t6);
+  a.addu(R.t5, R.t5, R.t1);
+  a.sll(R.t5, R.t5, 2);            // s3 * 100
+  a.la(R.t2, THPS3_ADDR.Old_ExtCareer);
+  a.j('rssa_clr_ext');
+  a.addu(R.t2, R.t2, R.t5);
+  a.label('rssa_cr_ext');
+  a.la(R.t2, 0x800B86D8);
+  a.label('rssa_clr_ext');
+  a.addiu(R.t3, R.t2, 100);
+  a.label('rssa_ext_lp');
+  a.sw(R.zero, 0, R.t2);
+  a.addiu(R.t2, R.t2, 4);
+  a.bne(R.t2, R.t3, 'rssa_ext_lp');
+  a.nop();
+
+  // Clear SpecialCareer[0..9][s3] (stride 252 B) & Thps3Career[0..8][s3] (stride 252 B)
+  a.sll(R.t5, R.t1, 3);
+  a.sll(R.t6, R.t1, 2);
+  a.addu(R.t5, R.t5, R.t6);        // s3 * 12
+  a.la(R.t2, THPS3_ADDR.Old_SpecialCareer);
+  a.addu(R.t2, R.t2, R.t5);
+  a.addiu(R.t3, R.zero, 10);
+  a.label('rssa_sp_lp');
+  a.sw(R.zero, 0, R.t2);
+  a.sw(R.zero, 4, R.t2);
+  a.sw(R.zero, 8, R.t2);
+  a.addiu(R.t3, R.t3, -1);
+  a.bne(R.t3, R.zero, 'rssa_sp_lp');
+  a.addiu(R.t2, R.t2, 252);
+
+  a.la(R.t2, THPS3_ADDR.Thps3Career);
+  a.addu(R.t2, R.t2, R.t5);
+  a.addiu(R.t3, R.zero, 9);
+  a.label('rssa_t3_lp');
+  a.sw(R.zero, 0, R.t2);
+  a.sw(R.zero, 4, R.t2);
+  a.sw(R.zero, 8, R.t2);
+  a.addiu(R.t3, R.t3, -1);
+  a.bne(R.t3, R.zero, 'rssa_t3_lp');
+  a.addiu(R.t2, R.t2, 252);
+
+  a.label('rssa_tail');
+  a.j(SYM.Career_GetSkaterProg);
+  a.move(R.a0, R.s3);
+
   const codeUsed = a.pc() - THPS3_ADDR.CodeBase;
   const codeMax = THPS3_ADDR.CodeEnd - THPS3_ADDR.CodeBase;
   if (codeUsed > codeMax) {
@@ -2459,6 +4111,7 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   const thps3Manifest = JSON.parse(fs.readFileSync(THPS3_MANIFEST_PATH, 'utf8'));
   const thps3MusManifest = JSON.parse(fs.readFileSync(THPS3_MUS_MANIFEST_PATH, 'utf8'));
   const thps1MusManifest = JSON.parse(fs.readFileSync(THPS1_MUS_MANIFEST_PATH, 'utf8'));
+  const campaignVidsManifest = JSON.parse(fs.readFileSync(CAMPAIGN_VIDEOS_MANIFEST_PATH, 'utf8'));
 
   if (!Array.isArray(thps3Manifest.levels) || thps3Manifest.levels.length !== 9) {
     throw new Error(`thps3_manifest.json invalido: esperadas 9 fases`);
@@ -2468,6 +4121,9 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   }
   if (!Array.isArray(thps1MusManifest.tracks) || thps1MusManifest.tracks.length !== 10) {
     throw new Error(`thps1_music_manifest.json invalido: esperadas 10 faixas`);
+  }
+  if (!Array.isArray(campaignVidsManifest.videos) || campaignVidsManifest.videos.length !== 4) {
+    throw new Error(`campaign_videos_manifest.json invalido: esperados 4 videos`);
   }
   if (voicesBuf.length % 2048 !== 0) {
     throw new Error(`VOICES.DAT nao e multiplo de 2048 B (${voicesBuf.length})`);
@@ -2484,7 +4140,7 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
 
   const slusOut = Buffer.from(slusBuf);
   const oldVoicesSectors = voicesBuf.length / 2048;
-  const extBuf = Buffer.alloc(THPS3_ADDR.ExtBytes, 0); // 11 sectors -> RAM 0x800F1800..0x800F6FFF
+  const extBuf = Buffer.alloc(THPS3_ADDR.ExtBytes, 0); // 14 sectors -> RAM 0x800F1800..0x800F87FF
   const voicesBoot = Buffer.from(voicesBuf.subarray(0, 30 * 2048)); // RAM 0x800E2800..0x800F17FF
 
   const vOff = ram => ram - VOICES_RAM_BASE;
@@ -2505,7 +4161,6 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
 
   // --- Capture original targets BEFORE patching trampolines ---
   const origPsxUploadCall = decodeJumpTarget(slusOut.readUInt32LE(r2f(0x8006833C)));
-  // Find original PSX_ParseAndUploadTex target by inspecting tail jump of Hook_PsxUpload (`j 0x80067...`)
   const origTargets = {
     cdWadFallback:       decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800EA000))),
     cdWadCrashIntercept: decodeJumpTarget(slusOut.readUInt32LE(r2f(0x800B8A08))),
@@ -2515,19 +4170,19 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     lulaoSyncStrings:    decodeJumpTarget(voicesBoot.readUInt32LE(vOff(0x800E3800))),
     spawnLetter:         decodeJumpTarget(slusOut.readUInt32LE(r2f(0x80035D68))),
     psxUpload:           origPsxUploadCall,
-    psxParseAndUpload:   0x80067F2C, // verified below from originals_backup/SLUS_010.66!
+    psxParseAndUpload:   0x80067F2C,
     crashGoalPickup:     decodeJumpTarget(slusOut.readUInt32LE(r2f(0x80036858))),
     secretGemCollect:    decodeJumpTarget(slusOut.readUInt32LE(r2f(0x800367E4))),
+    runPlaySel:          decodeJumpTarget(slusOut.readUInt32LE(r2f(0x80082B80))),
   };
-  // Verify exact original PSX_ParseAndUploadTex from originals_backup/SLUS_010.66 @ 0x8006833C!
   const origSlusPath = path.join(ROOT, 'originals_backup', 'SLUS_010.66');
   if (fs.existsSync(origSlusPath)) {
     const origSlus = fs.readFileSync(origSlusPath);
     origTargets.psxParseAndUpload = decodeJumpTarget(origSlus.readUInt32LE(r2f(0x8006833C)));
   }
 
-  console.log('\n=== Aplicando THPS3 39-Level Engine Add-On (MIPS R3000A) ===');
-  console.log(`  [INFO] Orig targets: CdWadFb=0x${origTargets.cdWadFallback.toString(16)} CrashInt=0x${origTargets.cdWadCrashIntercept.toString(16)} PsxUp=0x${origTargets.psxParseAndUpload.toString(16)}`);
+  console.log('\n=== Aplicando THPS3 39-Level Engine Add-On + Isolamento Absoluto de Campanhas (MIPS R3000A) ===');
+  console.log(`  [INFO] Orig targets: CdWadFb=0x${origTargets.cdWadFallback.toString(16)} CrashInt=0x${origTargets.cdWadCrashIntercept.toString(16)} RunPlaySel=0x${origTargets.runPlaySel.toString(16)}`);
 
   // --- Step 1: Relocate Thps1StringsSpill4 (trimmed non-zero bytes -> Spill4RelocBase) ---
   const SPILL4_OLD = 0x800F0B98;
@@ -2562,7 +4217,7 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   }
   console.log(`  [RELOC] Thps1StringsSpill4 (${spillUsedLen}/${spillCap} B -> 0x${THPS3_ADDR.Spill4RelocBase.toString(16)}): ${spillRelocs} ponteiros relocados!`);
 
-  // --- Step 2: String Interner inside g_Thps3Strings (0x800F5468..0x800F6FFF = 7,064 B) ---
+  // --- Step 2: String Interner inside g_Thps3Strings (0x800F7128..0x800F87FF = 5,848 B) ---
   const strMap = new Map();
   let strCursor = THPS3_ADDR.Thps3StringsStart;
   function internStr(s) {
@@ -2588,14 +4243,27 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     empty:        internStr(''),
   };
 
-  // --- Step 3: Preserve single-source post-VRAM-shrink calibrated primBufDelta on levels 0..29 (NO double subtraction!) ---
+  // --- Step 3: Populate ExtLevelTable[30..38] with Isolated THPS3 Progression & Authentic Comp Prizes! ---
   const tplNormal = Buffer.from(voicesBoot.subarray(vOff(THPS3_ADDR.ExtLevelTable + 0 * 0x174), vOff(THPS3_ADDR.ExtLevelTable + 1 * 0x174)));
   const tplComp   = Buffer.from(voicesBoot.subarray(vOff(THPS3_ADDR.ExtLevelTable + 2 * 0x174), vOff(THPS3_ADDR.ExtLevelTable + 3 * 0x174)));
+
+  const THPS3_TUNE = [
+    { p1: -24000, p2: -36000, f24: [16500, 5800, 2500], cashReq: 0,    medalsReq: 0 }, // 30 Foundry (UNLOCKED AT START!)
+    { p1: -32000, p2: -38000, f24: [13500, 4800, 2200], cashReq: 600,  medalsReq: 0 }, // 31 Los Angeles ($600 THPS3 cash)
+    { p1: -32000, p2: -36000, f24: [1500,  1000,  500], cashReq: 1800, medalsReq: 0 }, // 32 Rio [Comp 1: Gold $1500, Silver $1000, Bronze $500]
+    { p1: -30000, p2: -38000, f24: [16500, 5800, 2500], cashReq: 0,    medalsReq: 1 }, // 33 Suburbia (1 THPS3 Medal)
+    { p1: -36000, p2: -38000, f24: [14500, 5200, 2400], cashReq: 3800, medalsReq: 0 }, // 34 Airport ($3,800 THPS3 cash)
+    { p1: -28000, p2: -36000, f24: [2500,  1500, 1000], cashReq: 5400, medalsReq: 0 }, // 35 Skater Island [Comp 2: $2500/$1500/$1000]
+    { p1: -34000, p2: -38000, f24: [15000, 5400, 2400], cashReq: 0,    medalsReq: 2 }, // 36 Canada (2 THPS3 Medals)
+    { p1: -28000, p2: -36000, f24: [5000,  3000, 2000], cashReq: 7500, medalsReq: 0 }, // 37 Tokyo [Comp 3: $5000/$3000/$2000]
+    { p1: -24000, p2: -36000, f24: [16500, 5800, 2500], cashReq: 0,    medalsReq: 3 }, // 38 Downhill Bonus (3 THPS3 Medals!)
+  ];
 
   for (const lv of thps3Manifest.levels) {
     const d = lv.def;
     const entry = Buffer.from(lv.isComp ? tplComp : tplNormal);
     const globe = THPS3_GLOBE_COORDS[lv.idx];
+    const tune = THPS3_TUNE[lv.idx];
 
     entry.writeUInt32LE(internStr(d.name) >>> 0,       0x00);
     entry.writeUInt32LE(internStr(d.city) >>> 0,       0x04);
@@ -2606,30 +4274,16 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     entry.writeUInt32LE(d.scores[0] >>> 0,             0x18);
     entry.writeUInt32LE(d.scores[1] >>> 0,             0x1C);
     entry.writeUInt32LE(d.scores[2] >>> 0,             0x20);
-    // Empirically tuned 1P/2P primBuf per THPS3 level (+6.5 KB extra World PrimBuf unlocked by 7.5 KB PrimGuardWorld!):
-    const THPS3_TUNE = [
-      { p1: -24000, p2: -36000, clip: [16500, 5800, 2500] }, // 30 Foundry     (WorldPrim=64.1 KB, ~45 KB Heap1 free)
-      { p1: -32000, p2: -38000, clip: [13500, 4800, 2200] }, // 31 Los Angeles (WorldPrim=56.3 KB, ~38 KB Heap1 free)
-      { p1: -32000, p2: -36000, clip: [17000, 6000, 2600] }, // 32 Rio (Comp)  (WorldPrim=56.3 KB + C_Taxi, ~43 KB Heap1 free)
-      { p1: -30000, p2: -38000, clip: [16500, 5800, 2500] }, // 33 Suburbia    (WorldPrim=58.2 KB, ~47 KB Heap1 free)
-      { p1: -36000, p2: -38000, clip: [14500, 5200, 2400] }, // 34 Airport     (WorldPrim=52.3 KB, ~38 KB Heap1 free)
-      { p1: -28000, p2: -36000, clip: [18000, 6200, 2700] }, // 35 Skater Isl. (WorldPrim=60.2 KB, ~42 KB Heap1 free)
-      { p1: -34000, p2: -38000, clip: [15000, 5400, 2400] }, // 36 Canada      (WorldPrim=54.3 KB, ~33 KB Heap1 free)
-      { p1: -28000, p2: -36000, clip: [18000, 6200, 2700] }, // 37 Tokyo (Comp)(WorldPrim=60.2 KB, ~42 KB Heap1 free)
-      { p1: -24000, p2: -36000, clip: [16500, 5800, 2500] }, // 38 Downhill    (WorldPrim=64.1 KB, ~35 KB Heap1 free)
-    ];
-    const tune = THPS3_TUNE[lv.idx];
-
-    entry.writeUInt32LE(tune.clip[0] >>> 0,            0x24);
-    entry.writeUInt32LE(tune.clip[1] >>> 0,            0x28);
-    entry.writeUInt32LE(tune.clip[2] >>> 0,            0x2C);
+    entry.writeUInt32LE(tune.f24[0] >>> 0,             0x24);
+    entry.writeUInt32LE(tune.f24[1] >>> 0,             0x28);
+    entry.writeUInt32LE(tune.f24[2] >>> 0,             0x2C);
     entry.writeUInt32LE(internStr(lv.rendBmp) >>> 0,   0x30);
     entry.writeUInt32LE(0,                             0x34); // videoSlot = 0 (static instant t3rend BMP, NEVER 250!)
     entry.writeUInt32LE(globe.lon >>> 0,               0x38);
     entry.writeInt32LE(globe.lat,                      0x3C);
     entry.writeUInt32LE(internStr(lv.levlBmp) >>> 0,   0x40);
-    entry.writeUInt32LE(0,                             0x44); // cashReq = 0 (unlocked!)
-    entry.writeUInt32LE(0,                             0x48); // medalsReq = 0 (unlocked!)
+    entry.writeUInt32LE(tune.cashReq >>> 0,            0x44); // isolated THPS3 cashReq
+    entry.writeUInt32LE(tune.medalsReq >>> 0,          0x48); // isolated THPS3 medalsReq (0..3)
     entry.writeUInt32LE(d.isComp ? 1 : 0,              0x4C);
     entry.writeInt32LE(tune.p1,                        0x50);
     entry.writeInt32LE(tune.p2,                        0x54); // safe 2P primBufDelta
@@ -2757,9 +4411,9 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   voicesBoot.writeUInt32LE(((220 << 16) | 67)  >>> 0, pOff + 24); voicesBoot.writeUInt32LE(strAddrs.pCap   >>> 0, pOff + 28);
   voicesBoot.writeUInt32LE(((201 << 16) | 124) >>> 0, pOff + 32); voicesBoot.writeUInt32LE(strAddrs.pThps3 >>> 0, pOff + 36);
 
-  // --- Step 6: Populate g_Thps3Hed (100 THPS3.WAD entries + 0 terminator) ---
+  // --- Step 6: Populate g_Thps3Hed (104 THPS3.WAD entries + 0 terminator) & ExtMovieTable[0..39] ---
   let hOff = eOff(THPS3_ADDR.Thps3Hed);
-  const hedMaxEnd = eOff(THPS3_ADDR.Thps3GapList);
+  const hedMaxEnd = eOff(THPS3_ADDR.ExtMovieTable);
   if (hOff + thps3Manifest.entries.length * 12 + 4 > hedMaxEnd) {
     throw new Error(`g_Thps3Hed overflow: ${thps3Manifest.entries.length} entries > capacity ${(hedMaxEnd - hOff - 4) / 12}`);
   }
@@ -2770,6 +4424,35 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     hOff += 12;
   }
   extBuf.writeUInt32LE(0, hOff);
+
+  // Pre-seed ExtMovieTable[0..34] from SLUS 0x800C1CB4 (Thps3_BootInit overwrites [0..34] after Movies_Init resolves LBAs!)
+  // and build ExtMovieTable[35..38] (T1PROS=35, T1BAILS=36, T3PROS=37, T3BAILS=38) + [39] zero terminator!
+  slusOut.copy(extBuf, eOff(THPS3_ADDR.ExtMovieTable), r2f(0x800C1CB4), r2f(0x800C1CB4 + 35 * 36));
+  const NEW_MOVIE_SPECS = [
+    { idx: 35, name: 'T1PROS.STR',  path: '\\T1PROS.STR;1',  title: 'THPS 1: Pros',  uType: 7  },
+    { idx: 36, name: 'T1BAILS.STR', path: '\\T1BAILS.STR;1', title: 'THPS 1: Bails', uType: 8  },
+    { idx: 37, name: 'T3PROS.STR',  path: '\\T3PROS.STR;1',  title: 'THPS 3: Pros',  uType: 9  },
+    { idx: 38, name: 'T3BAILS.STR', path: '\\T3BAILS.STR;1', title: 'THPS 3: Bails', uType: 10 },
+  ];
+  for (const mv of NEW_MOVIE_SPECS) {
+    const vInfo = campaignVidsManifest.videos.find(v => v.name === mv.name);
+    if (!vInfo || vInfo.encodedFrames < vInfo.slusFrames) {
+      throw new Error(`Video ausente ou invalido em campaign_videos_manifest.json: ${mv.name}`);
+    }
+    const mOff = eOff(THPS3_ADDR.ExtMovieTable + mv.idx * 36);
+    extBuf.writeUInt32LE(internStr(mv.path) >>> 0,  mOff + 0x00); // filePathPtr
+    extBuf.writeUInt32LE(internStr(mv.title) >>> 0, mOff + 0x04); // titlePtr (Options -> Movies!)
+    extBuf.writeUInt16LE(mv.uType & 0xFFFF,         mOff + 0x08); // uType (7..10)
+    extBuf.writeUInt16LE(320,                       mOff + 0x0A); // width = 320
+    extBuf.writeUInt16LE(240,                       mOff + 0x0C); // height = 240
+    extBuf.writeUInt16LE(vInfo.slusFrames & 0xFFFF, mOff + 0x0E); // num_frames (<= encodedFrames!)
+    extBuf.writeUInt32LE(0x00025800,                mOff + 0x10); // vlcBufSize = 153,600 B
+    extBuf.writeUInt32LE(0x00000030,                mOff + 0x14); // field14 = 48
+    extBuf.writeUInt32LE(0x00000001,                mOff + 0x18); // file/chan = 1
+    extBuf.writeUInt32LE(0x00000001,                mOff + 0x1C); // startLba (resolved at boot by Thps3_BootInit!)
+    extBuf.writeUInt32LE(0x00000080,                mOff + 0x20); // ringSec = 128
+  }
+  extBuf.fill(0, eOff(THPS3_ADDR.ExtMovieTable + 39 * 36), eOff(THPS3_ADDR.ExtMovieTable + 40 * 36));
 
   // --- Step 7: Populate g_Thps3GapList (ALL 237 authentic THPS3 Gaps + sentinel -1) ---
   let gOff = eOff(THPS3_ADDR.Thps3GapList);
@@ -2794,25 +4477,25 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   const bootStubBuf = assembleBootLoadThps3Ext(oldVoicesSectors);
   bootStubBuf.copy(voicesBoot, vOff(THPS3_ADDR.BootLoadThps3Ext));
 
-  // --- Step 9: Patch SLUS_010.66 Trampolines, Relocated Light/Shadow/HeapStart & Frontend primBufSize ---
+  // --- Step 9: Patch SLUS_010.66 Trampolines, Relocated Light/Shadow/MovieTable/HeapStart & Frontend primBufSize ---
   slusOut.writeUInt32LE(THPS3_ADDR.NewHeapStart >>> 0, r2f(0x800E2674));
   {
     const { hi, lo } = splitHiLo(THPS3_ADDR.NewHeapStart);
     slusOut.writeUInt32LE(((0x3C040000 | hi) >>> 0), r2f(0x800A294C)); // PsyQ InitHeap lui
-    slusOut.writeUInt32LE(((0x24840000 | lo) >>> 0), r2f(0x800A2950)); // PsyQ InitHeap addiu -> 0x800F6800!
+    slusOut.writeUInt32LE(((0x24840000 | lo) >>> 0), r2f(0x800A2950)); // PsyQ InitHeap addiu -> 0x800F8800!
   }
   slusOut.writeUInt32LE(jalW(THPS3_ADDR.BootLoadThps3Ext), r2f(0x800E2710));
 
-  // Frontend primBufSize: 40,000 -> 28,000 (recovers +24,000 B contiguous Heap[1] in PlaySel/CarSel/LevelSel for sk2def.psx!)
-  for (const fePrimAddr of [0x800828C0, 0x800830A4, 0x80083424, 0x80083938]) {
+  // Frontend primBufSize: 40,000 / 60,000 (State 18 Credits @ 0x800833E8!) -> 28,000!
+  for (const fePrimAddr of [0x800828C0, 0x800830A4, 0x800833E8, 0x80083424, 0x80083938]) {
     const cur = slusOut.readUInt32LE(r2f(fePrimAddr));
-    if (cur !== 0x34049C40 && cur !== 0x34046D60) {
+    if (cur !== 0x34049C40 && cur !== 0x3404EA60 && cur !== 0x34046D60) {
       throw new Error(`Frontend primBufSize inesperado @ 0x${fePrimAddr.toString(16)}: 0x${cur.toString(16)}`);
     }
     slusOut.writeUInt32LE(0x34046D60, r2f(fePrimAddr)); // ori a0, zero, 28000
   }
 
-  // LightTable39 (0x800484AC / 0x800484B8) & ShadowTable39 (0x8004907C / 0x80049088 / 0x800490E0)
+  // LightTable39, ShadowTable39, & ExtMovieTable Runtime Relocations
   {
     const { hi, lo } = splitHiLo(THPS3_ADDR.ExtLightTable39);
     slusOut.writeUInt32LE(((0x3C040000 | hi) >>> 0), r2f(0x800484AC));
@@ -2824,35 +4507,76 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
     slusOut.writeUInt32LE(((0x25230000 | lo) >>> 0), r2f(0x80049088));
     slusOut.writeUInt32LE(((0x25240000 | lo) >>> 0), r2f(0x800490E0));
   }
+  {
+    const { hi: mHi, lo: mLo } = splitHiLo(THPS3_ADDR.ExtMovieTable);
+    slusOut.writeUInt32LE(((0x3C030000 | mHi) >>> 0), r2f(0x8007A8B0));
+    slusOut.writeUInt32LE(((0x24630000 | mLo) >>> 0), r2f(0x8007A8B4));
+    slusOut.writeUInt32LE(((0x3C060000 | mHi) >>> 0), r2f(0x8007AD80));
+    slusOut.writeUInt32LE(((0x3C060000 | mHi) >>> 0), r2f(0x8007AD9C));
+    slusOut.writeUInt32LE(((0x24C80000 | mLo) >>> 0), r2f(0x8007ADA0));
+    slusOut.writeUInt32LE(((0x24C30000 | mLo) >>> 0), r2f(0x8007ADF0));
+    slusOut.writeUInt32LE(((0x24C30000 | mLo) >>> 0), r2f(0x8007ADFC));
+    slusOut.writeUInt32LE(((0x3C040000 | mHi) >>> 0), r2f(0x8007AE90));
+    slusOut.writeUInt32LE(((0x24840000 | mLo) >>> 0), r2f(0x8007AE98));
+  }
 
   // Authentic THPS3 Collectibles & LevelSel 4-Tier Hooks in SLUS_010.66
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_CdWadItemsGuard),         r2f(0x800B8A08));
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_LevelSelUpDown4),         r2f(0x800B92C0));
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_UpdatePrompt4),           r2f(0x800B93A0));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_SpawnLetterGuard),      r2f(0x80035D68));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),        r2f(0x8006833C));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),        r2f(0x80068394));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),        r2f(0x80068944));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),        r2f(0x80068AA0));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_CrashGoalPickupGuard),  r2f(0x80036858));
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_SecretGemCollectGuard), r2f(0x800367E4));
-  // Safety, Replay Snapshot, and Downhill Bonus Splash Hooks in SLUS_010.66
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_CompVisitedGuard),        r2f(0x8007D84C));
-  slusOut.writeUInt32LE(0x00000000,                                   r2f(0x8007D850)); // nop
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_ReplaySnap39),            r2f(0x8003B894));
-  slusOut.writeUInt32LE(0x8F833A84,                                   r2f(0x8003B898)); // delay slot: lw v1, 14980(gp)
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_GoalListBonus39),         r2f(0x80022F50));
-  slusOut.writeUInt32LE(0x00000000,                                   r2f(0x80022F54)); // nop
-  // Frontend 37-Track Random Jukebox Hooks (replaces shell.vab SFX #157 & hooks Main Menu Wheel!)
-  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_FrontEndJukeboxStart),    r2f(0x800839C0));
-  slusOut.writeUInt32LE(0x00000000,                                   r2f(0x800839C4)); // nop
-  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_HookRunMainMenu),       r2f(0x800829B8));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_CdWadItemsGuard),              r2f(0x800B8A08));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_LevelSelUpDown4),              r2f(0x800B92C0));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_UpdatePrompt4),                r2f(0x800B93A0));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_SpawnLetterGuard),           r2f(0x80035D68));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),             r2f(0x8006833C));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),             r2f(0x80068394));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),             r2f(0x80068944));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PsxUploadGuard),             r2f(0x80068AA0));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_CrashGoalPickupGuard),       r2f(0x80036858));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_SecretGemCollectGuard),      r2f(0x800367E4));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_CompVisitedGuard),             r2f(0x8007D84C));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007D850));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_ReplaySnap39),                 r2f(0x8003B894));
+  slusOut.writeUInt32LE(0x8F833A84,                                        r2f(0x8003B898));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_GoalListBonus39),              r2f(0x80022F50));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x80022F54));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_FrontEndJukeboxStart),         r2f(0x800839C0));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x800839C4));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_HookRunMainMenu),            r2f(0x800829B8));
+
+  // Campaign Isolation, Earned Cash, Context Medals, Podium, PostRun Movie, Credits & Slot 20 Hooks
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_HookRunPlaySelTabInit),      r2f(0x80082B80));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_AddCashGoal),                  r2f(0x80024488));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8002448C));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x80024FA4));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_AddCashPickup),              r2f(0x80024FA8));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_AddCashComp),                  r2f(0x8007FC6C));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007FC70));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_CompCountMedalsCtx),         r2f(0x8007C9C0));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_CompCountGoldsCtx),          r2f(0x8007CA40));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_PodiumOn3GoldsOpen),         r2f(0x8007DB10));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007DB14));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PodiumSchedule3GoldsMovie),    r2f(0x8007D9E8));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007D9EC));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PodiumSchedule3MedalsMovie),   r2f(0x8007DFA8));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007DFAC));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PodiumPopulateMedals),         r2f(0x8007DD50));
+  slusOut.writeUInt32LE(0x27A40018,                                        r2f(0x8007DD54)); // addiu a0, sp, 24
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PostRunPreMovie),              r2f(0x8003CC44));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8003CC48));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PostRunAfterMovie),            r2f(0x8003CC84));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8003CC88));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PostRunUnlocksGuard),          r2f(0x80034900));
+  slusOut.writeUInt32LE(jW(THPS3_ADDR.Entry_PlayMovieGuard),               r2f(0x8007A838));
+  slusOut.writeUInt32LE(0x00000000,                                        r2f(0x8007A83C));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_HookCreditsLoadPre),         r2f(0x80083400));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_HookCreditsRun),             r2f(0x80083414));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_SelectSkaterDeckGuard),      r2f(0x8008A5B8));
+  slusOut.writeUInt32LE(jalW(THPS3_ADDR.Entry_ResetSingleSkaterAux),       r2f(0x80026F34));
 
   // --- Step 10: Patch Fixed Entry Jump Tables & 30->39 Constants in VOICES.DAT Sectors 0..22 ---
   const voiceEntries = [
     [0x800E3810, THPS3_ADDR.Entry_CollectCashGuard],
     [0x800E3878, THPS3_ADDR.Entry_SyncStringsGameplay39],
     [0x800EA000, THPS3_ADDR.Entry_CdWadFallback39],
+    [0x800EA010, THPS3_ADDR.Entry_CareerLevelIsOpenIn39],
     [0x800EA068, THPS3_ADDR.Entry_CompLoadBmp39],
     [0x800EA078, THPS3_ADDR.Entry_LevelSelMoveCursor4],
     [0x800EA0C8, THPS3_ADDR.Entry_CareerResetAux39],
@@ -2906,11 +4630,11 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
       }
     }
   }
-  if (n30 < 3 || nHs !== 5 || nSlot !== 1 || nDisp !== 1) {
+  if (n30 < 1 || nHs !== 5 || nSlot !== 1 || nDisp !== 1) {
     throw new Error(`THPS1_CODE scan mismatch: n30=${n30} nHs=${nHs} nSlot=${nSlot} nDisp=${nDisp}`);
   }
 
-  // Update g_VoicesTotalSectors (+11 sectors appended at EOF -> keeps THPS1.WAD contiguous right after VOICES.DAT!)
+  // Update g_VoicesTotalSectors (+14 sectors appended at EOF -> keeps THPS1.WAD contiguous right after VOICES.DAT!)
   const oldTotalSec = voicesBoot.readUInt32LE(vOff(THPS3_ADDR.Old_g_Thps1Inited));
   if (oldTotalSec !== oldVoicesSectors) {
     throw new Error(`g_VoicesTotalSectors mismatch: 0x800E96E4=${oldTotalSec} != file=${oldVoicesSectors}`);
@@ -2918,7 +4642,7 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   const newTotalSec = oldVoicesSectors + THPS3_ADDR.ExtSectors;
   voicesBoot.writeUInt32LE(newTotalSec >>> 0, vOff(THPS3_ADDR.Old_g_Thps1Inited));
 
-  // Assemble final VOICES.DAT: [patched boot 0..29] + [untouched voices 30..EOF] + [11-sector THPS3 ext!]
+  // Assemble final VOICES.DAT: [patched boot 0..29] + [untouched voices 30..EOF] + [14-sector THPS3 ext!]
   const voicesOut = Buffer.concat([
     voicesBoot,
     voicesBuf.subarray(30 * 2048),
@@ -2940,22 +4664,32 @@ function applyThps3EngineAddon(slusBuf, voicesBuf, opts = {}) {
   };
 }
 
-// Reverts the 20 THPS3-specific SLUS words back to exact 30-level values so re-running
+// Reverts ALL THPS3-specific SLUS words back to exact 30-level values so re-running
 // patch_random_videos_and_voices.js on an already-39-level SLUS_010.66 is 100% idempotent!
 function restoreSlusFromThps3IfPresent(slusBuf) {
   const curHs = slusBuf.readUInt32LE(r2f(0x800E2674));
-  if (curHs !== THPS3_ADDR.NewHeapStart && curHs !== 0x800F6800) return false;
+  if (curHs !== THPS3_ADDR.NewHeapStart && curHs !== 0x800F7000 && curHs !== 0x800F6800) return false;
   slusBuf.writeUInt32LE(0x800F1800, r2f(0x800E2674));
   slusBuf.writeUInt32LE(0x3C04800F, r2f(0x800A294C));
   slusBuf.writeUInt32LE(0x24841800, r2f(0x800A2950));
   for (const a of [0x800828C0, 0x800830A4, 0x80083424, 0x80083938]) {
     slusBuf.writeUInt32LE(0x34049C40, r2f(a));
   }
+  slusBuf.writeUInt32LE(0x3404EA60, r2f(0x800833E8));
   slusBuf.writeUInt32LE(0x3C04800E, r2f(0x800484AC));
   slusBuf.writeUInt32LE(0x2484715C, r2f(0x800484B8));
   slusBuf.writeUInt32LE(0x3C09800E, r2f(0x8004907C));
   slusBuf.writeUInt32LE(0x25237774, r2f(0x80049088));
   slusBuf.writeUInt32LE(0x25247774, r2f(0x800490E0));
+  slusBuf.writeUInt32LE(0x3C03800C, r2f(0x8007A8B0));
+  slusBuf.writeUInt32LE(0x24631CB4, r2f(0x8007A8B4));
+  slusBuf.writeUInt32LE(0x3C06800C, r2f(0x8007AD80));
+  slusBuf.writeUInt32LE(0x3C06800C, r2f(0x8007AD9C));
+  slusBuf.writeUInt32LE(0x24C81CB4, r2f(0x8007ADA0));
+  slusBuf.writeUInt32LE(0x24C31CB4, r2f(0x8007ADF0));
+  slusBuf.writeUInt32LE(0x24C31CB4, r2f(0x8007ADFC));
+  slusBuf.writeUInt32LE(0x3C04800C, r2f(0x8007AE90));
+  slusBuf.writeUInt32LE(0x24841CB4, r2f(0x8007AE98));
   slusBuf.writeUInt32LE(0x0C038E12, r2f(0x80035D68));
   for (const a of [0x8006833C, 0x80068394, 0x80068944, 0x80068AA0]) {
     slusBuf.writeUInt32LE(0x0C038E16, r2f(a));
@@ -2971,6 +4705,34 @@ function restoreSlusFromThps3IfPresent(slusBuf) {
   slusBuf.writeUInt32LE(0x8F825BA0, r2f(0x800839C0));
   slusBuf.writeUInt32LE(0x3C03800D, r2f(0x800839C4));
   slusBuf.writeUInt32LE(0x0C008D06, r2f(0x800829B8));
+  slusBuf.writeUInt32LE(0x0C0389D9, r2f(0x80082B80)); // 30-level Tramp_RunPlaySel (0x800E2764)
+  slusBuf.writeUInt32LE(0xAE420004, r2f(0x80024488));
+  slusBuf.writeUInt32LE(0x8CA40000, r2f(0x8002448C));
+  slusBuf.writeUInt32LE(0xAE020004, r2f(0x80024FA4));
+  slusBuf.writeUInt32LE(0x0C009153, r2f(0x80024FA8));
+  slusBuf.writeUInt32LE(0xAC430004, r2f(0x8007FC6C));
+  slusBuf.writeUInt32LE(0x24030001, r2f(0x8007FC70));
+  slusBuf.writeUInt32LE(0x00002821, r2f(0x8007C9C0));
+  slusBuf.writeUInt32LE(0x00002821, r2f(0x8007CA40));
+  slusBuf.writeUInt32LE(0x3C01800D, r2f(0x8007DB10));
+  slusBuf.writeUInt32LE(0xAC2355EC, r2f(0x8007DB14));
+  slusBuf.writeUInt32LE(0x3C02800C, r2f(0x8007D9E8));
+  slusBuf.writeUInt32LE(0x24502958, r2f(0x8007D9EC));
+  slusBuf.writeUInt32LE(0x2402FFEF, r2f(0x8007DFA8));
+  slusBuf.writeUInt32LE(0x24030024, r2f(0x8007DFAC));
+  slusBuf.writeUInt32LE(0x00003021, r2f(0x8007DD50));
+  slusBuf.writeUInt32LE(0x2409000A, r2f(0x8007DD54));
+  slusBuf.writeUInt32LE(0x8F833A84, r2f(0x8003CC44));
+  slusBuf.writeUInt32LE(0x24020002, r2f(0x8003CC48));
+  slusBuf.writeUInt32LE(0x8F833A80, r2f(0x8003CC84));
+  slusBuf.writeUInt32LE(0x24020001, r2f(0x8003CC88));
+  slusBuf.writeUInt32LE(0x27BDFFC8, r2f(0x80034900));
+  slusBuf.writeUInt32LE(0x0C01EB59, r2f(0x8007A838));
+  slusBuf.writeUInt32LE(0x00000000, r2f(0x8007A83C));
+  slusBuf.writeUInt32LE(0x0C008C69, r2f(0x80083400));
+  slusBuf.writeUInt32LE(0x0C008D06, r2f(0x80083414));
+  slusBuf.writeUInt32LE(0x8C440068, r2f(0x8008A5B8));
+  slusBuf.writeUInt32LE(0x0C009803, r2f(0x80026F34));
   return true;
 }
 
@@ -2979,6 +4741,7 @@ function getThps3SlusExpectedOverrides() {
   const { hi: hHi, lo: hLo } = splitHiLo(THPS3_ADDR.NewHeapStart);
   const { hi: lHi, lo: lLo } = splitHiLo(THPS3_ADDR.ExtLightTable39);
   const { hi: sHi, lo: sLo } = splitHiLo(THPS3_ADDR.ExtShadowTable39);
+  const { hi: mHi, lo: mLo } = splitHiLo(THPS3_ADDR.ExtMovieTable);
   return [
     [0x800E2674, THPS3_ADDR.NewHeapStart >>> 0],
     [0x800A294C, (0x3C040000 | hHi) >>> 0],
@@ -2988,8 +4751,18 @@ function getThps3SlusExpectedOverrides() {
     [0x8004907C, (0x3C090000 | sHi) >>> 0],
     [0x80049088, (0x25230000 | sLo) >>> 0],
     [0x800490E0, (0x25240000 | sLo) >>> 0],
+    [0x8007A8B0, (0x3C030000 | mHi) >>> 0],
+    [0x8007A8B4, (0x24630000 | mLo) >>> 0],
+    [0x8007AD80, (0x3C060000 | mHi) >>> 0],
+    [0x8007AD9C, (0x3C060000 | mHi) >>> 0],
+    [0x8007ADA0, (0x24C80000 | mLo) >>> 0],
+    [0x8007ADF0, (0x24C30000 | mLo) >>> 0],
+    [0x8007ADFC, (0x24C30000 | mLo) >>> 0],
+    [0x8007AE90, (0x3C040000 | mHi) >>> 0],
+    [0x8007AE98, (0x24840000 | mLo) >>> 0],
     [0x800828C0, 0x34046D60],
     [0x800830A4, 0x34046D60],
+    [0x800833E8, 0x34046D60],
     [0x80083424, 0x34046D60],
     [0x80083938, 0x34046D60],
     [0x80035D68, jalW(THPS3_ADDR.Entry_SpawnLetterGuard)],
@@ -3008,6 +4781,34 @@ function getThps3SlusExpectedOverrides() {
     [0x800839C0, jW(THPS3_ADDR.Entry_FrontEndJukeboxStart)],
     [0x800839C4, 0x00000000],
     [0x800829B8, jalW(THPS3_ADDR.Entry_HookRunMainMenu)],
+    [0x80082B80, jalW(THPS3_ADDR.Entry_HookRunPlaySelTabInit)],
+    [0x80024488, jW(THPS3_ADDR.Entry_AddCashGoal)],
+    [0x8002448C, 0x00000000],
+    [0x80024FA4, 0x00000000],
+    [0x80024FA8, jalW(THPS3_ADDR.Entry_AddCashPickup)],
+    [0x8007FC6C, jW(THPS3_ADDR.Entry_AddCashComp)],
+    [0x8007FC70, 0x00000000],
+    [0x8007C9C0, jalW(THPS3_ADDR.Entry_CompCountMedalsCtx)],
+    [0x8007CA40, jalW(THPS3_ADDR.Entry_CompCountGoldsCtx)],
+    [0x8007DB10, jalW(THPS3_ADDR.Entry_PodiumOn3GoldsOpen)],
+    [0x8007DB14, 0x00000000],
+    [0x8007D9E8, jW(THPS3_ADDR.Entry_PodiumSchedule3GoldsMovie)],
+    [0x8007D9EC, 0x00000000],
+    [0x8007DFA8, jW(THPS3_ADDR.Entry_PodiumSchedule3MedalsMovie)],
+    [0x8007DFAC, 0x00000000],
+    [0x8007DD50, jW(THPS3_ADDR.Entry_PodiumPopulateMedals)],
+    [0x8007DD54, 0x27A40018],
+    [0x8003CC44, jW(THPS3_ADDR.Entry_PostRunPreMovie)],
+    [0x8003CC48, 0x00000000],
+    [0x8003CC84, jW(THPS3_ADDR.Entry_PostRunAfterMovie)],
+    [0x8003CC88, 0x00000000],
+    [0x80034900, jW(THPS3_ADDR.Entry_PostRunUnlocksGuard)],
+    [0x8007A838, jW(THPS3_ADDR.Entry_PlayMovieGuard)],
+    [0x8007A83C, 0x00000000],
+    [0x80083400, jalW(THPS3_ADDR.Entry_HookCreditsLoadPre)],
+    [0x80083414, jalW(THPS3_ADDR.Entry_HookCreditsRun)],
+    [0x8008A5B8, jalW(THPS3_ADDR.Entry_SelectSkaterDeckGuard)],
+    [0x80026F34, jalW(THPS3_ADDR.Entry_ResetSingleSkaterAux)],
   ];
 }
 

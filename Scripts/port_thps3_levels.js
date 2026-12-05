@@ -616,6 +616,119 @@ function portThps3Levels() {
   }
   console.log(`  [COMP]  4/4 BMPs oficiais THPS3 512x240 8bpp empacotados (t3comp0..2.bmp + t3dnhl.bmp Downhill)!`);
 
+  // 3C. Pack sanitized, 100% crash-proof Official Credits & Music Credits for THPS1 and THPS3:
+  //     - Built directly from EXTRAIDOS_ARQUIVOS_THPS1/09_Textos_e_Outros/{credits.txt,music.txt}
+  //       and thps3/work/wad_files/{credits.txt,music.txt}.
+  //     - Every @B <bmp> directive is strictly validated against originals_backup/CD.HED so credits.bin
+  //       NEVER hits CDWAD_Open missing-file halt 0x80054198!
+  //     - Strips @M tags (since Quad-XA streams authentic THPS1MUS.XA / THPS3MUS.XA during credits),
+  //       clamps line length <= 46 chars (< 48-char buffer @ 4016(s3)), < 900 lines (< 1000 max), and terminates with '#'.
+  {
+    const origCdHed = fs.readFileSync(path.join(ROOT, 'originals_backup', 'CD.HED'));
+    const cdHedHashes = new Set();
+    for (let o = 0; o + 12 <= origCdHed.length; o += 12) {
+      const h = origCdHed.readUInt32LE(o);
+      if (h === 0 && o + 4 === origCdHed.length) break;
+      cdHedHashes.add(h);
+    }
+    const BMP_TEXT_FALLBACKS = {
+      'thcredit.bmp': "{TONY HAWK'S PRO SKATER 3}",
+      'shaba.bmp':    '{Shaba Games}',
+      'kabuki.bmp':   '{Kabuki}',
+      'o2ondark.bmp': '{Activision O2}',
+      'luke.bmp':     '{In Memory of Luke}',
+    };
+    function formatCreditsForThps2Engine(srcText, opts = {}) {
+      const rawLines = srcText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      const outLines = [];
+      for (let rawLine of rawLines) {
+        let ln = rawLine.trimEnd();
+        const trimmed = ln.trim();
+        if (trimmed === '#') break;
+        if (/^@[Mm]/.test(trimmed)) continue; // handled by Quad-XA THPS1MUS.XA / THPS3MUS.XA
+        if (/^@[Bb]\s+/.test(trimmed)) {
+          const bmpName = trimmed.replace(/^@[Bb]\s+/, '').trim();
+          const low = bmpName.toLowerCase();
+          if (opts.overrideTitleBmp && low === 'thcredit.bmp') {
+            outLines.push(BMP_TEXT_FALLBACKS[low]);
+            continue;
+          }
+          if (cdHedHashes.has(nsHash(bmpName))) {
+            outLines.push(`@B ${low}`);
+          } else if (BMP_TEXT_FALLBACKS[low]) {
+            outLines.push(BMP_TEXT_FALLBACKS[low]);
+          } else {
+            throw new Error(`@B BMP ausente em CD.HED e sem fallback: "${bmpName}"`);
+          }
+          continue;
+        }
+        if (opts.styleThps1Headings) {
+          if (trimmed === "TONY HAWK'S PRO SKATER" || trimmed === 'DEVELOPED BY' || trimmed === 'PUBLISHED BY') {
+            ln = `{${trimmed}}`;
+          } else if (trimmed.endsWith(':') && trimmed.length <= 42 && !trimmed.startsWith('{') && !trimmed.startsWith('|')) {
+            ln = `{${trimmed}}`;
+          }
+          if (trimmed === 'Neversoft Entertainment') {
+            outLines.push(ln);
+            outLines.push('');
+            outLines.push('@B nscredit.bmp');
+            continue;
+          }
+          if (trimmed === 'Activision, Inc.') {
+            outLines.push(ln);
+            outLines.push('');
+            outLines.push('@B accredit.bmp');
+            continue;
+          }
+        }
+        // Clean ASCII <= 46 chars so credits.bin line buffer (48 chars max) never truncates mid-tag
+        ln = ln.replace(/\t/g, '  ').replace(/[^\x20-\x7e]/g, '');
+        while (ln.length > 46) {
+          let cut = ln.lastIndexOf(' ', 46);
+          if (cut <= 0) cut = 46;
+          outLines.push(ln.slice(0, cut).trimEnd());
+          ln = ln.slice(cut).trimStart();
+        }
+        outLines.push(ln);
+      }
+      if (opts.appendEyeball && !outLines.some(l => l.toLowerCase() === '@b eycredit.bmp')) {
+        outLines.push('');
+        outLines.push('@B eycredit.bmp');
+      }
+      outLines.push('');
+      outLines.push('#');
+      outLines.push('');
+      if (outLines.length >= 950) {
+        throw new Error(`Credits excedem limite seguro de 950 linhas (${outLines.length})`);
+      }
+      // Final verification pass: every @B target MUST exist in CD.HED!
+      for (const l of outLines) {
+        if (/^@[Bb]\s+/.test(l.trim())) {
+          const b = l.trim().replace(/^@[Bb]\s+/, '').trim();
+          if (!cdHedHashes.has(nsHash(b))) throw new Error(`Verificacao @B falhou: ${b}`);
+        }
+      }
+      return Buffer.from(outLines.join('\r\n'), 'ascii');
+    }
+
+    const t1CredSrc = fs.readFileSync(path.join(ROOT, 'EXTRAIDOS_ARQUIVOS_THPS1', '09_Textos_e_Outros', 'credits.txt'), 'latin1');
+    const t1MusSrc  = fs.readFileSync(path.join(ROOT, 'EXTRAIDOS_ARQUIVOS_THPS1', '09_Textos_e_Outros', 'music.txt'), 'latin1');
+    const t3CredSrc = fs.readFileSync(findFileCI(THPS3_WAD_DIR, 'credits.txt'), 'latin1');
+    const t3MusSrc  = fs.readFileSync(findFileCI(THPS3_WAD_DIR, 'music.txt'), 'latin1');
+
+    const CREDITS_FILES = [
+      { dst: 't1cred.txt',  buf: formatCreditsForThps2Engine(t1CredSrc, { styleThps1Headings: true, appendEyeball: true }), game: 1 },
+      { dst: 't1music.txt', buf: formatCreditsForThps2Engine(t1MusSrc,  { styleThps1Headings: true }), game: 1 },
+      { dst: 't3cred.txt',  buf: formatCreditsForThps2Engine(t3CredSrc, { overrideTitleBmp: true }), game: 3 },
+      { dst: 't3music.txt', buf: formatCreditsForThps2Engine(t3MusSrc,  { overrideTitleBmp: true }), game: 3 },
+    ];
+    for (const cf of CREDITS_FILES) {
+      fs.writeFileSync(path.join(STAGE_DIR, cf.dst), cf.buf);
+      addFile(cf.dst, cf.buf, { kind: 'credits_txt', game: cf.game });
+    }
+    console.log(`  [CRED]  4/4 arquivos oficiais de creditos empacotados (t1cred.txt=${CREDITS_FILES[0].buf.length}B, t1music.txt=${CREDITS_FILES[1].buf.length}B, t3cred.txt=${CREDITS_FILES[2].buf.length}B, t3music.txt=${CREDITS_FILES[3].buf.length}B)!`);
+  }
+
   // 4. Assemble standalone sector-aligned THPS3.WAD (2048 B aligned per entry, exact Neversoft convention!)
   let curSec = 0;
   const hedList = [];

@@ -1,10 +1,10 @@
 {
   "levelId": 30,
-  "levelName": "Foundry",
+  "levelName": "Level 30",
   "trgName": "aafoun_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x0008E000",
-  "isoLba": 355214,
+  "isoLba": 355219,
   "version": "2.0",
   "sizeBytes": 33218,
   "numNodes": 1269,

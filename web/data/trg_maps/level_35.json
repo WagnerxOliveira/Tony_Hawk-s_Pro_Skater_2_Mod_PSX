@@ -1,10 +1,10 @@
 {
   "levelId": 35,
-  "levelName": "Skater Island",
+  "levelName": "Level 35",
   "trgName": "aaskil_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x007F5800",
-  "isoLba": 359005,
+  "isoLba": 359010,
   "version": "2.0",
   "sizeBytes": 23102,
   "numNodes": 916,

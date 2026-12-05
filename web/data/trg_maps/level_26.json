@@ -4,7 +4,7 @@
   "trgName": "skatl_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x00783000",
-  "isoLba": 323086,
+  "isoLba": 323091,
   "version": "2.0",
   "sizeBytes": 25818,
   "numNodes": 889,

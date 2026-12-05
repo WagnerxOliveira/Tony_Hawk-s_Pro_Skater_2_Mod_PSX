@@ -4,7 +4,7 @@
   "trgName": "skflm_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x001C2000",
-  "isoLba": 320140,
+  "isoLba": 320145,
   "version": "2.0",
   "sizeBytes": 29712,
   "numNodes": 997,

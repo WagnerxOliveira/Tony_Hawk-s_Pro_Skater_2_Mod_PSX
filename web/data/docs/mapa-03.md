@@ -85,12 +85,12 @@ struct TRGHeader {
 | 1111 | `skbul_t.trg` | `0x42202B5D` | `0x02139000` | 40838 B | 1500 | 18 | 10 | 46 | 673 | 354 | `Skate, SkBul_L, SkBul_O, SkBul_L2` |
 | 1120 | `skhvn_t.trg` | `0x62733C14` | `0x02288000` | 39110 B | 1289 | 20 | 0 | 19 | 758 | 191 | `Skate, SkHvn_L, SkHvn_O, SkHvn_L2` |
 | 1127 | `skware_t.trg` | `0x15D7D0F6` | `0x0239B800` | 10226 B | 318 | 9 | 17 | 53 | 60 | 64 | `Skate, SkWare_L, SkWare_O` |
-| 1136 | `(unknown_C3BA3679.trg)` | `0xC3BA3679` | `0x0241B000` | 25172 B | 970 | 10 | 22 | 17 | 342 | 234 | `SkSchl_o` |
-| 1138 | `(unknown_D90BFFD8.trg)` | `0xD90BFFD8` | `0x0255B000` | 9112 B | 333 | 9 | 0 | 2 | 164 | 17 | `Skate, SkBurn_L, SkBurn_O` |
+| 1136 | `(unknown_C3BA3679.trg)` | `0xC3BA3679` | `0x0241B000` | 25256 B | 971 | 10 | 22 | 17 | 342 | 234 | `SkSchl_o, SkSchlL2` |
+| 1138 | `(unknown_D90BFFD8.trg)` | `0xD90BFFD8` | `0x0255B000` | 9124 B | 333 | 9 | 0 | 2 | 164 | 17 | `Skate, SkBurn_L, SkBurn_O` |
 | 1149 | `(unknown_98266C2E.trg)` | `0x98266C2E` | `0x025EE800` | 26392 B | 770 | 12 | 26 | 65 | 235 | 162 | `SkMall_l, SkMall_o, SkMallo2, SkMallL2` |
 | 1150 | `(unknown_8AF0AF98.trg)` | `0x8AF0AF98` | `0x0273C800` | 17860 B | 611 | 14 | 26 | 48 | 100 | 146 | `skjam_l, skjam_o, skjaml2, skjamo2` |
 | 1157 | `(unknown_9BBAE136.trg)` | `0x9BBAE136` | `0x0288F000` | 29516 B | 1011 | 18 | 27 | 50 | 415 | 155 | `Skate, SkDown_L, SkDown_O, SkDownL2` |
-| 1165 | `(unknown_0A6195CD.trg)` | `0x0A6195CD` | `0x029D9000` | 6900 B | 248 | 8 | 0 | 1 | 123 | 41 | `Skate, SkVans_L, SkVans_O` |
+| 1165 | `(unknown_0A6195CD.trg)` | `0x0A6195CD` | `0x029D9000` | 6972 B | 249 | 8 | 0 | 1 | 123 | 41 | `Skate, SkVans_L, SkVans_O` |
 | 1170 | `(unknown_C7400461.trg)` | `0xC7400461` | `0x02A7C000` | 11960 B | 324 | 12 | 0 | 40 | 87 | 58 | `Skate, SkRos_L, SkRos_O, SkRosO2` |
 | 1177 | `(unknown_9AAF54E0.trg)` | `0x9AAF54E0` | `0x02B4D800` | 31496 B | 1005 | 19 | 16 | 67 | 449 | 163 | `Skate, SkSF_L, SkSF_O, SkSF_L2` |
 | 1187 | `sked_t.trg` | `0xCD83E332` | `0x02C90000` | 2944 B | 91 | 3 | 0 | 0 | 0 | 0 | `Skate` |
@@ -294,34 +294,34 @@ struct TRGHeader {
   - Node #17 (subtype `0x6`) | offset XYZ `+0x0736` (WAD `0x0239BF36`) → `X=502857728, Y=-27983872, Z=795148287`
   - Node #28 (subtype `0x5`) | offset XYZ `+0x07FC` (WAD `0x0239BFFC`) → `X=3395, Y=-425, Z=10902`
 
-### `(unknown_C3BA3679.trg)` (CD.HED idx=1136, `CD.WAD +0x0241B000`, 970 nós)
+### `(unknown_C3BA3679.trg)` (CD.HED idx=1136, `CD.WAD +0x0241B000`, 971 nós)
 - **Spawns / Restarts (Type 8 — 10 no total, primeiros 8):**
-  - Node #393 `"Node#393"` | offset XYZ `+0x31FA` (WAD `0x0241E1FA`) → `X=-402980864, Y=-182910977, Z=418906111`
-  - Node #394 `"Ho_Start_School_Two_Player"` | offset XYZ `+0x3298` (WAD `0x0241E298`) → `X=-11718, Y=-231, Z=-6274`
-  - Node #851 `"Node#851"` | offset XYZ `+0x55D6` (WAD `0x024205D6`) → `X=-118751232, Y=-1900545, Z=-677838849`
-  - Node #852 `"Node#852"` | offset XYZ `+0x5666` (WAD `0x02420666`) → `X=-662437888, Y=-13500417, Z=-811401217`
-  - Node #853 `"Node#853"` | offset XYZ `+0x571E` (WAD `0x0242071E`) → `X=358285312, Y=1900544, Z=-194641920`
-  - Node #854 `"Node#854"` | offset XYZ `+0x57AE` (WAD `0x024207AE`) → `X=549388288, Y=-1966080, Z=-398852097`
-  - Node #855 `"Node#855"` | offset XYZ `+0x5842` (WAD `0x02420842`) → `X=180355072, Y=-1966080, Z=-590479361`
-  - Node #856 `"Node#856"` | offset XYZ `+0x58D6` (WAD `0x024208D6`) → `X=544604160, Y=-2424832, Z=-152698881`
+  - Node #393 `"Node#393"` | offset XYZ `+0x31FE` (WAD `0x0241E1FE`) → `X=-402980864, Y=-182910977, Z=418906111`
+  - Node #394 `"Ho_Start_School_Two_Player"` | offset XYZ `+0x329C` (WAD `0x0241E29C`) → `X=-11718, Y=-231, Z=-6274`
+  - Node #851 `"Node#851"` | offset XYZ `+0x55DA` (WAD `0x024205DA`) → `X=-118751232, Y=-1900545, Z=-677838849`
+  - Node #852 `"Node#852"` | offset XYZ `+0x566A` (WAD `0x0242066A`) → `X=-662437888, Y=-13500417, Z=-811401217`
+  - Node #853 `"Node#853"` | offset XYZ `+0x5722` (WAD `0x02420722`) → `X=358285312, Y=1900544, Z=-194641920`
+  - Node #854 `"Node#854"` | offset XYZ `+0x57B2` (WAD `0x024207B2`) → `X=549388288, Y=-1966080, Z=-398852097`
+  - Node #855 `"Node#855"` | offset XYZ `+0x5846` (WAD `0x02420846`) → `X=180355072, Y=-1966080, Z=-590479361`
+  - Node #856 `"Node#856"` | offset XYZ `+0x58DA` (WAD `0x024208DA`) → `X=544604160, Y=-2424832, Z=-152698881`
 - **Coletáveis / Powerups (Type 5 — 22 no total, primeiros 6):**
-  - Node #23 (subtype `0x10`) | offset XYZ `+0x11F4` (WAD `0x0241C1F4`) → `X=-15081, Y=-2080, Z=-3020`
-  - Node #24 (subtype `0x5`) | offset XYZ `+0x120E` (WAD `0x0241C20E`) → `X=-927006720, Y=-73859073, Z=41680895`
-  - Node #41 (subtype `0x4`) | offset XYZ `+0x1378` (WAD `0x0241C378`) → `X=-12130, Y=-590, Z=-5877`
-  - Node #134 (subtype `0x6`) | offset XYZ `+0x1CA8` (WAD `0x0241CCA8`) → `X=-4948, Y=-222, Z=-10347`
-  - Node #135 (subtype `0x1a`) | offset XYZ `+0x1CC4` (WAD `0x0241CCC4`) → `X=-15195, Y=-2768, Z=15641`
-  - Node #417 (subtype `0x11a`) | offset XYZ `+0x354C` (WAD `0x0241E54C`) → `X=-5509, Y=-778, Z=-12167`
+  - Node #23 (subtype `0x10`) | offset XYZ `+0x11F8` (WAD `0x0241C1F8`) → `X=-15081, Y=-2080, Z=-3020`
+  - Node #24 (subtype `0x5`) | offset XYZ `+0x1212` (WAD `0x0241C212`) → `X=-927006720, Y=-73859073, Z=41680895`
+  - Node #41 (subtype `0x4`) | offset XYZ `+0x137C` (WAD `0x0241C37C`) → `X=-12130, Y=-590, Z=-5877`
+  - Node #134 (subtype `0x6`) | offset XYZ `+0x1CAC` (WAD `0x0241CCAC`) → `X=-4948, Y=-222, Z=-10347`
+  - Node #135 (subtype `0x1a`) | offset XYZ `+0x1CC8` (WAD `0x0241CCC8`) → `X=-15195, Y=-2768, Z=15641`
+  - Node #417 (subtype `0x11a`) | offset XYZ `+0x3550` (WAD `0x0241E550`) → `X=-5509, Y=-778, Z=-12167`
 
 ### `(unknown_D90BFFD8.trg)` (CD.HED idx=1138, `CD.WAD +0x0255B000`, 333 nós)
 - **Spawns / Restarts (Type 8 — 9 no total, primeiros 8):**
-  - Node #1 `"Node#1"` | offset XYZ `+0x0592` (WAD `0x0255B592`) → `X=216662016, Y=-42139648, Z=-208666625`
-  - Node #101 `"Re_Start_2P"` | offset XYZ `+0x0EAC` (WAD `0x0255BEAC`) → `X=-1204, Y=-642, Z=3732`
-  - Node #160 `"Node#160"` | offset XYZ `+0x1376` (WAD `0x0255C376`) → `X=216662016, Y=-42139648, Z=-208666625`
-  - Node #161 `"Ho_SkBurn_TripleRail"` | offset XYZ `+0x1450` (WAD `0x0255C450`) → `X=-2749, Y=-633, Z=45`
-  - Node #162 `"Ho_SkBurn_MainWall"` | offset XYZ `+0x14B4` (WAD `0x0255C4B4`) → `X=-853, Y=-370, Z=1416`
-  - Node #163 `"Node#163"` | offset XYZ `+0x1516` (WAD `0x0255C516`) → `X=-124518400, Y=-24182785, Z=29818879`
-  - Node #164 `"Node#164"` | offset XYZ `+0x157A` (WAD `0x0255C57A`) → `X=-149028864, Y=-70975489, Z=305790975`
-  - Node #165 `"Node#165"` | offset XYZ `+0x15DA` (WAD `0x0255C5DA`) → `X=-140181504, Y=-37552129, Z=-27983873`
+  - Node #1 `"Node#1"` | offset XYZ `+0x059E` (WAD `0x0255B59E`) → `X=216662016, Y=-42139648, Z=-208666625`
+  - Node #101 `"Re_Start_2P"` | offset XYZ `+0x0EB8` (WAD `0x0255BEB8`) → `X=-1204, Y=-642, Z=3732`
+  - Node #160 `"Node#160"` | offset XYZ `+0x1382` (WAD `0x0255C382`) → `X=216662016, Y=-42139648, Z=-208666625`
+  - Node #161 `"Ho_SkBurn_TripleRail"` | offset XYZ `+0x145C` (WAD `0x0255C45C`) → `X=-2749, Y=-633, Z=45`
+  - Node #162 `"Ho_SkBurn_MainWall"` | offset XYZ `+0x14C0` (WAD `0x0255C4C0`) → `X=-853, Y=-370, Z=1416`
+  - Node #163 `"Node#163"` | offset XYZ `+0x1522` (WAD `0x0255C522`) → `X=-124518400, Y=-24182785, Z=29818879`
+  - Node #164 `"Node#164"` | offset XYZ `+0x1586` (WAD `0x0255C586`) → `X=-149028864, Y=-70975489, Z=305790975`
+  - Node #165 `"Node#165"` | offset XYZ `+0x15E6` (WAD `0x0255C5E6`) → `X=-140181504, Y=-37552129, Z=-27983873`
 
 ### `(unknown_98266C2E.trg)` (CD.HED idx=1149, `CD.WAD +0x025EE800`, 770 nós)
 - **Spawns / Restarts (Type 8 — 12 no total, primeiros 8):**
@@ -377,16 +377,16 @@ struct TRGHeader {
   - Node #30 (subtype `0x10`) | offset XYZ `+0x165C` (WAD `0x0289065C`) → `X=3094, Y=-2264, Z=-867`
   - Node #31 (subtype `0x6`) | offset XYZ `+0x1676` (WAD `0x02890676`) → `X=476381184, Y=-114753536, Z=665387007`
 
-### `(unknown_0A6195CD.trg)` (CD.HED idx=1165, `CD.WAD +0x029D9000`, 248 nós)
+### `(unknown_0A6195CD.trg)` (CD.HED idx=1165, `CD.WAD +0x029D9000`, 249 nós)
 - **Spawns / Restarts (Type 8 — 8 no total, primeiros 8):**
-  - Node #13 `"Node#13"` | offset XYZ `+0x057A` (WAD `0x029D957A`) → `X=-22085632, Y=-3014657, Z=-251133953`
-  - Node #14 `"Re_Start_2P"` | offset XYZ `+0x0644` (WAD `0x029D9644`) → `X=-397, Y=-47, Z=-3867`
-  - Node #130 `"Node#130"` | offset XYZ `+0x0F86` (WAD `0x029D9F86`) → `X=-22085632, Y=-3014657, Z=-248905729`
-  - Node #131 `"Node#131"` | offset XYZ `+0x102A` (WAD `0x029DA02A`) → `X=-155779072, Y=-3014657, Z=-198115329`
-  - Node #132 `"Node#132"` | offset XYZ `+0x107A` (WAD `0x029DA07A`) → `X=-44367872, Y=-3014657, Z=210173951`
-  - Node #133 `"Ho_SkVans_FunBox"` | offset XYZ `+0x10C8` (WAD `0x029DA0C8`) → `X=-3380, Y=-601, Z=1973`
-  - Node #134 `"Ho_SkVans_Pool"` | offset XYZ `+0x111C` (WAD `0x029DA11C`) → `X=1368, Y=-47, Z=68`
-  - Node #246 `"Node#246"` | offset XYZ `+0x1AB2` (WAD `0x029DAAB2`) → `X=-18219008, Y=-3014657, Z=-253362177`
+  - Node #13 `"Node#13"` | offset XYZ `+0x057E` (WAD `0x029D957E`) → `X=-22085632, Y=-3014657, Z=-251133953`
+  - Node #14 `"Re_Start_2P"` | offset XYZ `+0x0648` (WAD `0x029D9648`) → `X=-397, Y=-47, Z=-3867`
+  - Node #130 `"Node#130"` | offset XYZ `+0x0F8A` (WAD `0x029D9F8A`) → `X=-22085632, Y=-3014657, Z=-248905729`
+  - Node #131 `"Node#131"` | offset XYZ `+0x102E` (WAD `0x029DA02E`) → `X=-155779072, Y=-3014657, Z=-198115329`
+  - Node #132 `"Node#132"` | offset XYZ `+0x107E` (WAD `0x029DA07E`) → `X=-44367872, Y=-3014657, Z=210173951`
+  - Node #133 `"Ho_SkVans_FunBox"` | offset XYZ `+0x10CC` (WAD `0x029DA0CC`) → `X=-3380, Y=-601, Z=1973`
+  - Node #134 `"Ho_SkVans_Pool"` | offset XYZ `+0x1120` (WAD `0x029DA120`) → `X=1368, Y=-47, Z=68`
+  - Node #246 `"Node#246"` | offset XYZ `+0x1AB6` (WAD `0x029DAAB6`) → `X=-18219008, Y=-3014657, Z=-253362177`
 
 ### `(unknown_C7400461.trg)` (CD.HED idx=1170, `CD.WAD +0x02A7C000`, 324 nós)
 - **Spawns / Restarts (Type 8 — 12 no total, primeiros 8):**

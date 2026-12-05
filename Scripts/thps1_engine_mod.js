@@ -224,38 +224,39 @@ const THPS1_ADDR = {
   CrashMusStrBase:            0x800EDF88, // 120 B -> 0x800EDFFF ("\CRASHMUS.XA;1" + 4 prompt strings)
 };
 
-// Normal Carousel Display/Progression Order (20 normal slots: THPS2 <-> THPS1 strictly interleaved 0..18 + Custom Park 10 at slot 19).
-// In LevelSel, levels are organized into 3 clean vertical tiers:
-//   - UP (Category 1):      ALL 9 THPS1 levels (11..19, starting with Warehouse unlocked at $0!)
-//   - DEFAULT (Category 0): ALL THPS2 levels (0..9 Career / 0..10 Free Skate incl. Custom Park) — ALWAYS shown first!
-//   - DOWN (Category 2):    FASES ESPECIAIS (20 Tomb Time Egypt & 21 Flaming Passion Arabia + 28 Crash 3 CD-XA tracks!)
-const DISPLAY_ORDER = [0, 11, 1, 12, 2, 13, 3, 14, 4, 15, 5, 16, 6, 17, 7, 18, 8, 19, 9, 10, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
+// Sequential per-game Display/Progression Order (0..9 THPS2, 10 Custom Park, 11..19 THPS1, 20..29 Crash 3 Specials).
+// Each campaign (THPS1, THPS2, THPS3) uses strictly isolated progression, medals (0..3), earned cash, and ending flows!
+const DISPLAY_ORDER = Array.from({ length: 30 }, (_, i) => i);
 const SLOT_OF_LEVEL = new Array(30).fill(0);
 for (let s = 0; s < DISPLAY_ORDER.length; s++) SLOT_OF_LEVEL[DISPLAY_ORDER[s]] = s;
 
-// Career unlock requirements (cashRequired @ +0x44, medalsRequired @ +0x48) keyed by internal levelId (0..21)
-// Both opening levels (THPS2 Hangar & THPS1 Warehouse) plus both Special Crash 3 levels start unlocked ($0)!
+// Per-game isolated Career unlock requirements (cashRequired @ +0x44, medalsRequired @ +0x48) keyed by internal levelId (0..29)
 const UNLOCK_REQS = {
-  0:  { cash: 0,     medals: 0 }, // THPS2 #1: The Hangar (UNLOCKED AT START!)
-  11: { cash: 0,     medals: 0 }, // THPS1 #1: Warehouse  (UNLOCKED AT START!)
-  1:  { cash: 2000,  medals: 0 }, // Slot  2: THPS2 School II
-  12: { cash: 3500,  medals: 0 }, // Slot  3: THPS1 School
-  2:  { cash: 5500,  medals: 0 }, // Slot  4: THPS2 Marseille (Comp)
-  13: { cash: 0,     medals: 1 }, // Slot  5: THPS1 Mall
-  3:  { cash: 9500,  medals: 0 }, // Slot  6: THPS2 NY City
-  14: { cash: 13500, medals: 0 }, // Slot  7: THPS1 Skate Park Chicago (Comp)
-  4:  { cash: 0,     medals: 2 }, // Slot  8: THPS2 Venice Beach
-  15: { cash: 21000, medals: 0 }, // Slot  9: THPS1 Downtown
-  5:  { cash: 25000, medals: 0 }, // Slot 10: THPS2 SkateStreet (Comp)
-  16: { cash: 0,     medals: 3 }, // Slot 11: THPS1 Downhill Jam
-  6:  { cash: 34000, medals: 0 }, // Slot 12: THPS2 Philadelphia
-  17: { cash: 42000, medals: 0 }, // Slot 13: THPS1 Burnside (Comp)
-  7:  { cash: 0,     medals: 4 }, // Slot 14: THPS2 The Bullring (Comp)
-  18: { cash: 0,     medals: 5 }, // Slot 15: THPS1 Streets SF
-  8:  { cash: 55000, medals: 0 }, // Slot 16: THPS2 Chopper Drop
-  19: { cash: 60000, medals: 0 }, // Slot 17: THPS1 Roswell (Comp)
-  9:  { cash: 0,     medals: 6 }, // Slot 18: THPS2 Skate Heaven
-  10: { cash: 0,     medals: 0 }, // Slot 19: Custom Park (Free Skate / Create-A-Park)
+  // THPS2 Campaign (IDs 0..9: 5 regular + 3 comps {2,5,7} + Bonus 8 Chopper Drop [3 Golds] & 9 Skate Heaven [100% THPS2])
+  0:  { cash: 0,        medals: 0 }, // THPS2 #1: The Hangar (UNLOCKED AT START!)
+  1:  { cash: 1000,     medals: 0 }, // THPS2 #2: School II
+  2:  { cash: 3000,     medals: 0 }, // THPS2 #3: Marseille (Comp 1)
+  3:  { cash: 0,        medals: 1 }, // THPS2 #4: NY City (1 THPS2 Medal)
+  4:  { cash: 15000,    medals: 0 }, // THPS2 #5: Venice Beach
+  5:  { cash: 25000,    medals: 0 }, // THPS2 #6: SkateStreet (Comp 2)
+  6:  { cash: 0,        medals: 2 }, // THPS2 #7: Philadelphia (2 THPS2 Medals)
+  7:  { cash: 50000,    medals: 0 }, // THPS2 #8: The Bullring (Comp 3)
+  8:  { cash: 50000000, medals: 0 }, // THPS2 Bonus 1: Chopper Drop (3 THPS2 Golds — checked in Hook_CareerLevelIsOpenIn39!)
+  9:  { cash: 50000000, medals: 0 }, // THPS2 Bonus 2: Skate Heaven (100% THPS2 — checked in Hook_CareerLevelIsOpenIn39!)
+  10: { cash: 0,        medals: 0 }, // Custom Park (Free Skate / Create-A-Park)
+
+  // THPS1 Campaign (IDs 11..19: 6 regular + 3 comps {14,17,19})
+  11: { cash: 0,        medals: 0 }, // THPS1 #1: Warehouse (UNLOCKED AT START!)
+  12: { cash: 1000,     medals: 0 }, // THPS1 #2: School
+  13: { cash: 3000,     medals: 0 }, // THPS1 #3: Mall
+  14: { cash: 6000,     medals: 0 }, // THPS1 #4: Skate Park Chicago (Comp 1)
+  15: { cash: 0,        medals: 1 }, // THPS1 #5: Downtown (1 THPS1 Medal)
+  16: { cash: 10500,    medals: 0 }, // THPS1 #6: Downhill Jam
+  17: { cash: 16000,    medals: 0 }, // THPS1 #7: Burnside (Comp 2)
+  18: { cash: 0,        medals: 2 }, // THPS1 #8: Streets SF (2 THPS1 Medals)
+  19: { cash: 24000,    medals: 0 }, // THPS1 #9: Roswell (Comp 3)
+
+  // Special Crash Warped Worlds (IDs 20..29 — independent, unlocked at start!)
   20: { cash: 0,     medals: 0 }, // Special #1:  Tomb Time (Egito)
   21: { cash: 0,     medals: 0 }, // Special #2:  Flaming Passion (Arabia)
   22: { cash: 0,     medals: 0 }, // Special #3:  Toad Village (Medieval)
@@ -1639,7 +1640,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
 
   a.label('ccm_next');
   a.addiu(R.s2, R.s2, 1);
-  a.slti(R.v0, R.s2, 30);
+  a.slti(R.v0, R.s2, 10);         // STRICTLY THPS2 levels 0..9 ({2, 5, 7} = 0..3)!
   a.bne(R.v0, R.zero, 'ccm_loop');
   a.nop();
 
@@ -1785,7 +1786,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.jal(SYM.Career_GetSkaterProg);
   a.move(R.a0, R.v0);
   a.move(R.a0, R.s1);
-  a.jal('Hook_CareerLevelIsOpenInner');
+  a.jal(THPS1_ADDR.Entry_CareerLevelIsOpenIn);
   a.move(R.a1, R.v0);
   a.j('cliom_ret');
   a.nop();
@@ -1797,7 +1798,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.jal(SYM.Career_GetSkaterProg);
   a.move(R.a0, R.s0);
   a.move(R.a0, R.s1);
-  a.jal('Hook_CareerLevelIsOpenInner');
+  a.jal(THPS1_ADDR.Entry_CareerLevelIsOpenIn);
   a.move(R.a1, R.v0);
   a.bne(R.v0, R.zero, 'cliom_yes');
   a.addiu(R.s0, R.s0, 1);
@@ -2289,7 +2290,7 @@ function assembleThps1Code(strThps1WadPath, strCVan, strCCab1, strT1Comp0, strT1
   a.label('ccg_next');
   a.addiu(R.s3, R.s3, 0x174);
   a.addiu(R.s1, R.s1, 1);
-  a.slti(R.t0, R.s1, 30);
+  a.slti(R.t0, R.s1, 10);          // STRICTLY THPS2 levels 0..9 ({2, 5, 7} -> 3(skaterProg) = 0..3 THPS2 Golds!)
   a.bne(R.t0, R.zero, 'ccg_loop');
   a.nop();
   a.move(R.v0, R.s2);
@@ -5064,6 +5065,14 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   //     -> renders centered dynamic top game title ("Tony Hawk's Pro Skater", "Tony Hawk's Pro Skater 2",
   //        "Tony Hawk's Pro Skater 3", "Especial: Crash Warped") via s2font1.fnt (this + 900)!
   patchLs(0x0CAC, 0x0C02201F, jalW(0x800F3850), 'CLevelSel::Draw dynamic top game header @ +0x0CAC');
+  // 8C. Hook CLevelSel Medal Box (+0x4614..+0x4620) & Earned Cash (+0x475C..+0x4764) per active campaign tier!
+  patchLs(0x4614, 0x8E820000, jalW(0x800F3898), 'CLevelSel MedalBox per-tier medals @ +0x4614');
+  patchLs(0x4618, 0x00000000, 0x00000000,       'CLevelSel MedalBox delay nop @ +0x4618');
+  patchLs(0x461C, 0x10400022, 0x10000026,       'CLevelSel MedalBox b +0x46B8 @ +0x461C');
+  patchLs(0x4620, 0x00138040, 0x00000000,       'CLevelSel MedalBox branch delay nop @ +0x4620');
+  patchLs(0x475C, 0x00408821, jalW(0x800F38A0), 'CLevelSel per-tier earned cash @ +0x475C');
+  patchLs(0x4760, 0x8E040024, 0x00408821,       'CLevelSel delay move s1, v0 @ +0x4760');
+  patchLs(0x4764, 0x8E250004, 0x8E040024,       'CLevelSel lw a0, 36(s0) @ +0x4764');
   // 9. Unload 27 KB ls_x.pre (s2font3 + s2win4 + s2medal1..3) right after CLevelSelect::ctor finishes (BEFORE Frame 1!)
   patchLs(0x0154, 0x0C01ACE6, jalW(THPS1_ADDR.Entry_LevelSelInitDone), 'LevelSel post-init unload 27KB ls_x.pre @ +0x0154');
 
@@ -5098,13 +5107,19 @@ function applyThps1EnginePatches(slusBuf, wadBuf, hedBuf, specialPromptStrs = nu
   console.log(`  [OK] levelsel.bin atualizado em WAD[33] (0x${lsOff.toString(16)}) e levelsel.pre (0x${lsPreOff.toString(16)}, +s2arrow8/9 -> ${lpNewSz}/${lpSlotSz} B, mesmos 138 setores!)`);
 
   // --- C. Patch options.bin (WAD[37]) & remaining 5 frontend overlays (zero refs left to 0x800B8444..9437!) ---
-  console.log('\n=== Aplicando Relocacao g_LevelTable em options.bin e Overlays de Frontend ===');
+  console.log('\n=== Aplicando Relocacao g_LevelTable + Hook IsMovieUnlocked em options.bin e Overlays de Frontend ===');
   const optOff = hedBuf.readUInt32LE(37 * 12 + 4);
   const optSz  = hedBuf.readUInt32LE(37 * 12 + 8);
   const optOrig = origWad.subarray(optOff, optOff + optSz);
   const optMod = Buffer.from(optOrig);
   const optRelocs = relocateLevelTableRefs(optMod, optOrig, 0, optOrig.length, 'options.bin');
   if (optRelocs !== 8) throw new Error(`Expected 8 g_LevelTable relocs in options.bin, got ${optRelocs}`);
+  // Position-independent IsMovieUnlocked hook (+0x64E8..+0x64F8) for THPS1/THPS3 movies (uType 7..10) & Crash B. Slot 20!
+  patchExact(optMod, 0x64E8, 0x30A3FFFF, 0xAFBF0014, 'options.bin +0x64E8 sw ra, 20(sp)');
+  patchExact(optMod, 0x64EC, 0x2C620007, 0xAFB00010, 'options.bin +0x64EC sw s0, 16(sp)');
+  patchExact(optMod, 0x64F0, 0xAFBF0014, jalW(0x800F3878), 'options.bin +0x64F0 jal Entry_OptionsIsMovieUnlocked');
+  patchExact(optMod, 0x64F4, 0x10400060, 0x30A3FFFF, 'options.bin +0x64F4 delay andi v1, a1, 0xffff');
+  patchExact(optMod, 0x64F8, 0xAFB00010, 0x1040005F, 'options.bin +0x64F8 beq v0, zero, +0x6678');
   optMod.copy(wadBuf, optOff);
   console.log(`  [OK] options.bin atualizado em WAD[37] (0x${optOff.toString(16)})`);
 

@@ -34,7 +34,8 @@ const mixedFiles = [
   'ATVILOGO.STR',
   'INTRO.STR',
   'LOGO.STR',
-  ...fs.readdirSync(path.join(rootDir, 'X')).filter(f => /\.str$/i.test(f)).sort().map(f => path.join('X', f))
+  ...fs.readdirSync(path.join(rootDir, 'X')).filter(f => /\.str$/i.test(f)).sort().map(f => path.join('X', f)),
+  ...['T1PROS.STR', 'T1BAILS.STR', 'T3PROS.STR', 'T3BAILS.STR'].filter(f => fs.existsSync(path.join(rootDir, f)))
 ];
 
 console.log(`=== 1. Preparando setores raw 2336B em ${stagingDir} ===`);

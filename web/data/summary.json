@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-03T00:11:46.588Z",
+  "generatedAt": "2026-12-05T06:53:23.007Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
   "kpis": {
-    "isoFiles": 53,
-    "isoSectors": 398973,
-    "isoBytes": 938384496,
-    "chdBytes": 575597976,
+    "isoFiles": 58,
+    "isoSectors": 443916,
+    "isoBytes": 1044090432,
+    "chdBytes": 635537058,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
     "skatersCustom": 7,
     "skatersBrandNew": 1,
     "levelsTotal": 39,
-    "residentSectors": 40,
-    "newHeapStart": "0x800F6800",
+    "residentSectors": 45,
+    "newHeapStart": "0x800F9000",
     "crash3Songs": 28,
     "thps3Songs": 12,
     "thps3Gaps": 237,
@@ -23,7 +23,7 @@
     "auditScore": "10/10 PASSED"
   },
   "patchManifest": {
-    "generatedAt": "2026-12-02T19:57:16.782Z",
+    "generatedAt": "2026-12-04T19:18:11.720Z",
     "targetGame": "Tony Hawk's Pro Skater 2 (USA) [SLUS-01066]",
     "originalBin": {
       "file": "Tony Hawk's Pro Skater 2.bin",
@@ -34,15 +34,15 @@
     },
     "patchedBin": {
       "file": "THPS2_MOD.bin",
-      "sizeBytes": 938241024,
-      "sectors": 398912,
-      "sha256": "4BEEB449FC9975A32283806665A5796FEC8AE34DCDAB1817043C72561F26F060"
+      "sizeBytes": 983018400,
+      "sectors": 417950,
+      "sha256": "B7B6262AC6476D49621174726ADC0600FCB9B6EF12379814308194021E5FC854"
     },
     "patch": {
       "file": "THPS2_MOD_NTSC-U.xdelta",
-      "sizeBytes": 506967890,
-      "sizeMB": 483.48,
-      "sha256": "1E50367902B819CB33BDE09E7069798E0E992711389FC73EB1CB5077D652C04E",
+      "sizeBytes": 530400173,
+      "sizeMB": 505.83,
+      "sha256": "3EE5182578D017F42EABDACD6C6090C9D172D10DD6DFD73BD006A4866305306E",
       "roundTripVerified": true
     }
   },
@@ -101,7 +101,11 @@
   "toolScripts": [
     {
       "name": "audit_game.js",
-      "bytes": 139687
+      "bytes": 150818
+    },
+    {
+      "name": "build_campaign_videos.js",
+      "bytes": 9658
     },
     {
       "name": "build_crash3_music_xa.js",
@@ -109,15 +113,19 @@
     },
     {
       "name": "build_crash3_special_levels.js",
-      "bytes": 78737
+      "bytes": 78716
     },
     {
       "name": "build_iso.js",
-      "bytes": 3608
+      "bytes": 3723
     },
     {
       "name": "build_skater_voices.js",
       "bytes": 46952
+    },
+    {
+      "name": "build_thps1_music_xa.js",
+      "bytes": 17273
     },
     {
       "name": "build_thps3_music_xa.js",
@@ -181,7 +189,7 @@
     },
     {
       "name": "mod_flaming_passion_level.js",
-      "bytes": 141515
+      "bytes": 141522
     },
     {
       "name": "mod_hangar_walls.js",
@@ -237,19 +245,19 @@
     },
     {
       "name": "patch_random_videos_and_voices.js",
-      "bytes": 165510
+      "bytes": 168891
     },
     {
       "name": "port_thps1_levels.js",
-      "bytes": 51964
+      "bytes": 54792
     },
     {
       "name": "port_thps3_levels.js",
-      "bytes": 24458
+      "bytes": 33999
     },
     {
       "name": "psx_media.js",
-      "bytes": 15620
+      "bytes": 16006
     },
     {
       "name": "psx_skater_lib.js",
@@ -265,15 +273,15 @@
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 29110
+      "bytes": 31304
     },
     {
       "name": "thps1_engine_mod.js",
-      "bytes": 241657
+      "bytes": 244907
     },
     {
       "name": "thps2_build.xml",
-      "bytes": 6105
+      "bytes": 6665
     },
     {
       "name": "thps2_wad.js",
@@ -281,7 +289,11 @@
     },
     {
       "name": "thps3_engine_addon.js",
-      "bytes": 100603
+      "bytes": 186272
+    },
+    {
+      "name": "verify_campaigns_duckstation.js",
+      "bytes": 71792
     },
     {
       "name": "verify_web_audio.js",
@@ -289,7 +301,7 @@
     },
     {
       "name": "verify_web_data.js",
-      "bytes": 6669
+      "bytes": 6671
     },
     {
       "name": "verify_web_media.js",

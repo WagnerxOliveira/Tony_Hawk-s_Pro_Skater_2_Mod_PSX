@@ -1,10 +1,10 @@
 {
   "levelId": 37,
-  "levelName": "Tokyo",
+  "levelName": "Level 37",
   "trgName": "aajap_t.trg",
   "container": "THPS3.WAD",
   "offsetHex": "0x00ABE800",
-  "isoLba": 360431,
+  "isoLba": 360436,
   "version": "2.0",
   "sizeBytes": 26456,
   "numNodes": 1064,

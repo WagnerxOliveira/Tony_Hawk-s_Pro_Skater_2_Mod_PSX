@@ -579,9 +579,9 @@
     }
   ],
   "iso": {
-    "totalFiles": 53,
-    "totalSectors": 398973,
-    "totalBytes": 938384496,
+    "totalFiles": 58,
+    "totalSectors": 443916,
+    "totalBytes": 1044090432,
     "files": [
       {
         "path": "SYSTEM.CNF",
@@ -970,14 +970,14 @@
       {
         "path": "VOICES.DAT",
         "lba": 317893,
-        "size": 2758656,
-        "sectors": 1347,
+        "size": 2768896,
+        "sectors": 1352,
         "isXaForm2": false,
         "xaAttr": "0x0D55"
       },
       {
         "path": "THPS1.WAD",
-        "lba": 319240,
+        "lba": 319245,
         "size": 12406784,
         "sectors": 6058,
         "isXaForm2": false,
@@ -985,7 +985,7 @@
       },
       {
         "path": "CRASHMUS.XA",
-        "lba": 325298,
+        "lba": 325303,
         "size": 60686336,
         "sectors": 29632,
         "isXaForm2": true,
@@ -993,17 +993,57 @@
       },
       {
         "path": "THPS3.WAD",
-        "lba": 354930,
-        "size": 14264320,
-        "sectors": 6965,
+        "lba": 354935,
+        "size": 14288896,
+        "sectors": 6977,
         "isXaForm2": false,
         "xaAttr": "0x0D55"
       },
       {
         "path": "THPS3MUS.XA",
-        "lba": 361895,
+        "lba": 361912,
         "size": 75628544,
         "sectors": 36928,
+        "isXaForm2": true,
+        "xaAttr": "0x3D55"
+      },
+      {
+        "path": "THPS1MUS.XA",
+        "lba": 398840,
+        "size": 38862848,
+        "sectors": 18976,
+        "isXaForm2": true,
+        "xaAttr": "0x3D55"
+      },
+      {
+        "path": "T1PROS.STR",
+        "lba": 417816,
+        "size": 13824000,
+        "sectors": 6750,
+        "isXaForm2": true,
+        "xaAttr": "0x3D55"
+      },
+      {
+        "path": "T1BAILS.STR",
+        "lba": 424566,
+        "size": 12288000,
+        "sectors": 6000,
+        "isXaForm2": true,
+        "xaAttr": "0x3D55"
+      },
+      {
+        "path": "T3PROS.STR",
+        "lba": 430566,
+        "size": 14745600,
+        "sectors": 7200,
+        "isXaForm2": true,
+        "xaAttr": "0x3D55"
+      },
+      {
+        "path": "T3BAILS.STR",
+        "lba": 437766,
+        "size": 12288000,
+        "sectors": 6000,
         "isXaForm2": true,
         "xaAttr": "0x3D55"
       }
@@ -13513,7 +13553,7 @@
       "type": "TRG",
       "offsetHex": "0x0241B000",
       "isoLba": 18941,
-      "size": 25172,
+      "size": 25256,
       "sectors": 13,
       "name": "(unknown_C3BA3679.trg)",
       "resolved": false
@@ -13535,7 +13575,7 @@
       "type": "TRG",
       "offsetHex": "0x0255B000",
       "isoLba": 19581,
-      "size": 9112,
+      "size": 9124,
       "sectors": 5,
       "name": "(unknown_D90BFFD8.trg)",
       "resolved": false
@@ -13832,7 +13872,7 @@
       "type": "TRG",
       "offsetHex": "0x029D9000",
       "isoLba": 21881,
-      "size": 6900,
+      "size": 6972,
       "sectors": 4,
       "name": "(unknown_0A6195CD.trg)",
       "resolved": false
@@ -19448,7 +19488,7 @@
     }
   ],
   "thps1Wad": {
-    "isoLba": 319240,
+    "isoLba": 319245,
     "totalFiles": 130,
     "totalBytes": 12406784,
     "totalSectors": 6058,
@@ -19458,7 +19498,7 @@
         "name": "skvans_t.psx",
         "hashHex": "0x6835f66b",
         "relOffsetHex": "0x00000000",
-        "isoLba": 319240,
+        "isoLba": 319245,
         "size": 16304,
         "sectors": 8
       },
@@ -19467,7 +19507,7 @@
         "name": "t1comp0.bmp",
         "hashHex": "0x2421f6b7",
         "relOffsetHex": "0x00004000",
-        "isoLba": 319248,
+        "isoLba": 319253,
         "size": 123960,
         "sectors": 61
       },
@@ -19476,7 +19516,7 @@
         "name": "t1comp1.bmp",
         "hashHex": "0x679dcf3a",
         "relOffsetHex": "0x00022800",
-        "isoLba": 319309,
+        "isoLba": 319314,
         "size": 123960,
         "sectors": 61
       },
@@ -19485,7 +19525,7 @@
         "name": "t1comp2.bmp",
         "hashHex": "0x1b7f5645",
         "relOffsetHex": "0x00041000",
-        "isoLba": 319370,
+        "isoLba": 319375,
         "size": 123960,
         "sectors": 61
       },
@@ -19494,7 +19534,7 @@
         "name": "c_cabl1.psx",
         "hashHex": "0x85651a4d",
         "relOffsetHex": "0x0005F800",
-        "isoLba": 319431,
+        "isoLba": 319436,
         "size": 21004,
         "sectors": 11
       },
@@ -19503,7 +19543,7 @@
         "name": "skegyp_t.trg",
         "hashHex": "0xe0c0961f",
         "relOffsetHex": "0x00065000",
-        "isoLba": 319442,
+        "isoLba": 319447,
         "size": 25832,
         "sectors": 13
       },
@@ -19512,7 +19552,7 @@
         "name": "skegyp_l.psx",
         "hashHex": "0x47ac578a",
         "relOffsetHex": "0x0006B800",
-        "isoLba": 319455,
+        "isoLba": 319460,
         "size": 316604,
         "sectors": 155
       },
@@ -19521,7 +19561,7 @@
         "name": "skegyp_o.psx",
         "hashHex": "0x3b4ecef5",
         "relOffsetHex": "0x000B9000",
-        "isoLba": 319610,
+        "isoLba": 319615,
         "size": 145552,
         "sectors": 72
       },
@@ -19530,7 +19570,7 @@
         "name": "skegyp.psx",
         "hashHex": "0x333d0c49",
         "relOffsetHex": "0x000DD000",
-        "isoLba": 319682,
+        "isoLba": 319687,
         "size": 312364,
         "sectors": 153
       },
@@ -19539,7 +19579,7 @@
         "name": "skegyp_2.psx",
         "hashHex": "0xb02f9c74",
         "relOffsetHex": "0x00129800",
-        "isoLba": 319835,
+        "isoLba": 319840,
         "size": 177916,
         "sectors": 87
       },
@@ -19548,7 +19588,7 @@
         "name": "skegyp_l2.psx",
         "hashHex": "0x417381ec",
         "relOffsetHex": "0x00155000",
-        "isoLba": 319922,
+        "isoLba": 319927,
         "size": 292956,
         "sectors": 144
       },
@@ -19557,7 +19597,7 @@
         "name": "skegyp_o2.psx",
         "hashHex": "0x7d44e30b",
         "relOffsetHex": "0x0019D000",
-        "isoLba": 320066,
+        "isoLba": 320071,
         "size": 123480,
         "sectors": 61
       },
@@ -19566,7 +19606,7 @@
         "name": "c_cr20a.psx",
         "hashHex": "0x0a5f801a",
         "relOffsetHex": "0x001BB800",
-        "isoLba": 320127,
+        "isoLba": 320132,
         "size": 5008,
         "sectors": 3
       },
@@ -19575,7 +19615,7 @@
         "name": "c_cr20b.psx",
         "hashHex": "0x76bd1965",
         "relOffsetHex": "0x001BD000",
-        "isoLba": 320130,
+        "isoLba": 320135,
         "size": 6664,
         "sectors": 4
       },
@@ -19584,7 +19624,7 @@
         "name": "c_cr20c.psx",
         "hashHex": "0x350120e8",
         "relOffsetHex": "0x001BF000",
-        "isoLba": 320134,
+        "isoLba": 320139,
         "size": 6060,
         "sectors": 3
       },
@@ -19593,7 +19633,7 @@
         "name": "c_cr20d.psx",
         "hashHex": "0x50ccafb2",
         "relOffsetHex": "0x001C0800",
-        "isoLba": 320137,
+        "isoLba": 320142,
         "size": 4340,
         "sectors": 3
       },
@@ -19602,7 +19642,7 @@
         "name": "skflm_t.trg",
         "hashHex": "0xced85f98",
         "relOffsetHex": "0x001C2000",
-        "isoLba": 320140,
+        "isoLba": 320145,
         "size": 29712,
         "sectors": 15
       },
@@ -19611,7 +19651,7 @@
         "name": "skflm_l.psx",
         "hashHex": "0x69b49e0d",
         "relOffsetHex": "0x001C9800",
-        "isoLba": 320155,
+        "isoLba": 320160,
         "size": 341176,
         "sectors": 167
       },
@@ -19620,7 +19660,7 @@
         "name": "skflm_o.psx",
         "hashHex": "0x15560772",
         "relOffsetHex": "0x0021D000",
-        "isoLba": 320322,
+        "isoLba": 320327,
         "size": 23452,
         "sectors": 12
       },
@@ -19629,7 +19669,7 @@
         "name": "skflm.psx",
         "hashHex": "0x2ab4ba81",
         "relOffsetHex": "0x00223000",
-        "isoLba": 320334,
+        "isoLba": 320339,
         "size": 386736,
         "sectors": 189
       },
@@ -19638,7 +19678,7 @@
         "name": "skflm_2.psx",
         "hashHex": "0x9e3755f3",
         "relOffsetHex": "0x00281800",
-        "isoLba": 320523,
+        "isoLba": 320528,
         "size": 180444,
         "sectors": 89
       },
@@ -19647,7 +19687,7 @@
         "name": "skflm_o2.psx",
         "hashHex": "0x8d44db55",
         "relOffsetHex": "0x002AE000",
-        "isoLba": 320612,
+        "isoLba": 320617,
         "size": 1420,
         "sectors": 1
       },
@@ -19656,7 +19696,7 @@
         "name": "c_cr21a.psx",
         "hashHex": "0xeb07481c",
         "relOffsetHex": "0x002AE800",
-        "isoLba": 320613,
+        "isoLba": 320618,
         "size": 5964,
         "sectors": 3
       },
@@ -19665,7 +19705,7 @@
         "name": "c_cr21b.psx",
         "hashHex": "0x97e5d163",
         "relOffsetHex": "0x002B0000",
-        "isoLba": 320616,
+        "isoLba": 320621,
         "size": 5704,
         "sectors": 3
       },
@@ -19674,7 +19714,7 @@
         "name": "c_cr21c.psx",
         "hashHex": "0xd459e8ee",
         "relOffsetHex": "0x002B1800",
-        "isoLba": 320619,
+        "isoLba": 320624,
         "size": 4828,
         "sectors": 3
       },
@@ -19683,7 +19723,7 @@
         "name": "c_cr21d.psx",
         "hashHex": "0xb19467b4",
         "relOffsetHex": "0x002B3000",
-        "isoLba": 320622,
+        "isoLba": 320627,
         "size": 5664,
         "sectors": 3
       },
@@ -19692,7 +19732,7 @@
         "name": "t1rend11.bmp",
         "hashHex": "0x04d88350",
         "relOffsetHex": "0x002B4800",
-        "isoLba": 320625,
+        "isoLba": 320630,
         "size": 9526,
         "sectors": 5
       },
@@ -19701,7 +19741,7 @@
         "name": "t1levl11.bmp",
         "hashHex": "0xc8ae54c7",
         "relOffsetHex": "0x002B7000",
-        "isoLba": 320630,
+        "isoLba": 320635,
         "size": 12102,
         "sectors": 6
       },
@@ -19710,7 +19750,7 @@
         "name": "sktod_t.trg",
         "hashHex": "0xfb362b9e",
         "relOffsetHex": "0x002BA000",
-        "isoLba": 320636,
+        "isoLba": 320641,
         "size": 23886,
         "sectors": 12
       },
@@ -19719,7 +19759,7 @@
         "name": "sktod_l.psx",
         "hashHex": "0x5c5aea0b",
         "relOffsetHex": "0x002C0000",
-        "isoLba": 320648,
+        "isoLba": 320653,
         "size": 314992,
         "sectors": 154
       },
@@ -19728,7 +19768,7 @@
         "name": "sktod_o.psx",
         "hashHex": "0x20b87374",
         "relOffsetHex": "0x0030D000",
-        "isoLba": 320802,
+        "isoLba": 320807,
         "size": 20492,
         "sectors": 11
       },
@@ -19737,7 +19777,7 @@
         "name": "c_cr22a.psx",
         "hashHex": "0xd7302afb",
         "relOffsetHex": "0x00312800",
-        "isoLba": 320813,
+        "isoLba": 320818,
         "size": 5968,
         "sectors": 3
       },
@@ -19746,7 +19786,7 @@
         "name": "c_cr22b.psx",
         "hashHex": "0xabd2b384",
         "relOffsetHex": "0x00314000",
-        "isoLba": 320816,
+        "isoLba": 320821,
         "size": 5292,
         "sectors": 3
       },
@@ -19755,7 +19795,7 @@
         "name": "c_cr22c.psx",
         "hashHex": "0xe86e8a09",
         "relOffsetHex": "0x00315800",
-        "isoLba": 320819,
+        "isoLba": 320824,
         "size": 4120,
         "sectors": 3
       },
@@ -19764,7 +19804,7 @@
         "name": "c_cr22d.psx",
         "hashHex": "0x8da30553",
         "relOffsetHex": "0x00317000",
-        "isoLba": 320822,
+        "isoLba": 320827,
         "size": 5708,
         "sectors": 3
       },
@@ -19773,7 +19813,7 @@
         "name": "sktod.psx",
         "hashHex": "0x3832e8bb",
         "relOffsetHex": "0x00318800",
-        "isoLba": 320825,
+        "isoLba": 320830,
         "size": 267164,
         "sectors": 131
       },
@@ -19782,7 +19822,7 @@
         "name": "sktod_2.psx",
         "hashHex": "0xabd921f5",
         "relOffsetHex": "0x0035A000",
-        "isoLba": 320956,
+        "isoLba": 320961,
         "size": 221576,
         "sectors": 109
       },
@@ -19791,7 +19831,7 @@
         "name": "sktod_l2.psx",
         "hashHex": "0x863713a1",
         "relOffsetHex": "0x00390800",
-        "isoLba": 321065,
+        "isoLba": 321070,
         "size": 247120,
         "sectors": 121
       },
@@ -19800,7 +19840,7 @@
         "name": "t1rend12.bmp",
         "hashHex": "0x783a1a2f",
         "relOffsetHex": "0x003CD000",
-        "isoLba": 321186,
+        "isoLba": 321191,
         "size": 9526,
         "sectors": 5
       },
@@ -19809,7 +19849,7 @@
         "name": "t1levl12.bmp",
         "hashHex": "0xb44ccdb8",
         "relOffsetHex": "0x003CF800",
-        "isoLba": 321191,
+        "isoLba": 321196,
         "size": 12102,
         "sectors": 6
       },
@@ -19818,7 +19858,7 @@
         "name": "skbon_t.trg",
         "hashHex": "0x3eabb2ed",
         "relOffsetHex": "0x003D2800",
-        "isoLba": 321197,
+        "isoLba": 321202,
         "size": 30648,
         "sectors": 15
       },
@@ -19827,7 +19867,7 @@
         "name": "skbon_l.psx",
         "hashHex": "0x99c77378",
         "relOffsetHex": "0x003DA000",
-        "isoLba": 321212,
+        "isoLba": 321217,
         "size": 345016,
         "sectors": 169
       },
@@ -19836,7 +19876,7 @@
         "name": "skbon_o.psx",
         "hashHex": "0xe525ea07",
         "relOffsetHex": "0x0042E800",
-        "isoLba": 321381,
+        "isoLba": 321386,
         "size": 23876,
         "sectors": 12
       },
@@ -19845,7 +19885,7 @@
         "name": "c_cr23a.psx",
         "hashHex": "0x3668e2fd",
         "relOffsetHex": "0x00434800",
-        "isoLba": 321393,
+        "isoLba": 321398,
         "size": 5160,
         "sectors": 3
       },
@@ -19854,7 +19894,7 @@
         "name": "c_cr23b.psx",
         "hashHex": "0x4a8a7b82",
         "relOffsetHex": "0x00436000",
-        "isoLba": 321396,
+        "isoLba": 321401,
         "size": 6704,
         "sectors": 4
       },
@@ -19863,7 +19903,7 @@
         "name": "c_cr23c.psx",
         "hashHex": "0x0936420f",
         "relOffsetHex": "0x00438000",
-        "isoLba": 321400,
+        "isoLba": 321405,
         "size": 5960,
         "sectors": 3
       },
@@ -19872,7 +19912,7 @@
         "name": "c_cr23d.psx",
         "hashHex": "0x6cfbcd55",
         "relOffsetHex": "0x00439800",
-        "isoLba": 321403,
+        "isoLba": 321408,
         "size": 6356,
         "sectors": 4
       },
@@ -19881,7 +19921,7 @@
         "name": "skbon.psx",
         "hashHex": "0xfe12b078",
         "relOffsetHex": "0x0043B800",
-        "isoLba": 321407,
+        "isoLba": 321412,
         "size": 360844,
         "sectors": 177
       },
@@ -19890,7 +19930,7 @@
         "name": "skbon_2.psx",
         "hashHex": "0x6e44b886",
         "relOffsetHex": "0x00494000",
-        "isoLba": 321584,
+        "isoLba": 321589,
         "size": 272776,
         "sectors": 134
       },
@@ -19899,7 +19939,7 @@
         "name": "skbon_l2.psx",
         "hashHex": "0xa9982bec",
         "relOffsetHex": "0x004D7000",
-        "isoLba": 321718,
+        "isoLba": 321723,
         "size": 255876,
         "sectors": 125
       },
@@ -19908,7 +19948,7 @@
         "name": "t1rend13.bmp",
         "hashHex": "0x3b8623a2",
         "relOffsetHex": "0x00515800",
-        "isoLba": 321843,
+        "isoLba": 321848,
         "size": 9526,
         "sectors": 5
       },
@@ -19917,7 +19957,7 @@
         "name": "t1levl13.bmp",
         "hashHex": "0xf7f0f435",
         "relOffsetHex": "0x00518000",
-        "isoLba": 321848,
+        "isoLba": 321853,
         "size": 12102,
         "sectors": 6
       },
@@ -19926,7 +19966,7 @@
         "name": "skori_t.trg",
         "hashHex": "0xc2a79edc",
         "relOffsetHex": "0x0051B000",
-        "isoLba": 321854,
+        "isoLba": 321859,
         "size": 32924,
         "sectors": 17
       },
@@ -19935,7 +19975,7 @@
         "name": "skori_l.psx",
         "hashHex": "0x65cb5f49",
         "relOffsetHex": "0x00523800",
-        "isoLba": 321871,
+        "isoLba": 321876,
         "size": 333164,
         "sectors": 163
       },
@@ -19944,7 +19984,7 @@
         "name": "skori_o.psx",
         "hashHex": "0x1929c636",
         "relOffsetHex": "0x00575000",
-        "isoLba": 322034,
+        "isoLba": 322039,
         "size": 52024,
         "sectors": 26
       },
@@ -19953,7 +19993,7 @@
         "name": "c_cr24a.psx",
         "hashHex": "0xf8fa5deb",
         "relOffsetHex": "0x00582000",
-        "isoLba": 322060,
+        "isoLba": 322065,
         "size": 4692,
         "sectors": 3
       },
@@ -19962,7 +20002,7 @@
         "name": "c_cr24b.psx",
         "hashHex": "0x8418c494",
         "relOffsetHex": "0x00583800",
-        "isoLba": 322063,
+        "isoLba": 322068,
         "size": 5896,
         "sectors": 3
       },
@@ -19971,7 +20011,7 @@
         "name": "c_cr24c.psx",
         "hashHex": "0xc7a4fd19",
         "relOffsetHex": "0x00585000",
-        "isoLba": 322066,
+        "isoLba": 322071,
         "size": 4064,
         "sectors": 2
       },
@@ -19980,7 +20020,7 @@
         "name": "c_cr24d.psx",
         "hashHex": "0xa2697243",
         "relOffsetHex": "0x00586000",
-        "isoLba": 322068,
+        "isoLba": 322073,
         "size": 6680,
         "sectors": 4
       },
@@ -19989,7 +20029,7 @@
         "name": "skori.psx",
         "hashHex": "0x3fcb0545",
         "relOffsetHex": "0x00588000",
-        "isoLba": 322072,
+        "isoLba": 322077,
         "size": 359932,
         "sectors": 176
       },
@@ -19998,7 +20038,7 @@
         "name": "skori_2.psx",
         "hashHex": "0x924894b7",
         "relOffsetHex": "0x005E0000",
-        "isoLba": 322248,
+        "isoLba": 322253,
         "size": 248716,
         "sectors": 122
       },
@@ -20007,7 +20047,7 @@
         "name": "skori_l2.psx",
         "hashHex": "0xa2d39fe2",
         "relOffsetHex": "0x0061D000",
-        "isoLba": 322370,
+        "isoLba": 322375,
         "size": 151820,
         "sectors": 75
       },
@@ -20016,7 +20056,7 @@
         "name": "skori_o2.psx",
         "hashHex": "0x9ee4fd05",
         "relOffsetHex": "0x00642800",
-        "isoLba": 322445,
+        "isoLba": 322450,
         "size": 34876,
         "sectors": 18
       },
@@ -20025,7 +20065,7 @@
         "name": "t1rend14.bmp",
         "hashHex": "0x5e4bacf8",
         "relOffsetHex": "0x0064B800",
-        "isoLba": 322463,
+        "isoLba": 322468,
         "size": 9526,
         "sectors": 5
       },
@@ -20034,7 +20074,7 @@
         "name": "t1levl14.bmp",
         "hashHex": "0x923d7b6f",
         "relOffsetHex": "0x0064E000",
-        "isoLba": 322468,
+        "isoLba": 322473,
         "size": 12102,
         "sectors": 6
       },
@@ -20043,7 +20083,7 @@
         "name": "skfut_t.trg",
         "hashHex": "0x5edf5d5e",
         "relOffsetHex": "0x00651000",
-        "isoLba": 322474,
+        "isoLba": 322479,
         "size": 29724,
         "sectors": 15
       },
@@ -20052,7 +20092,7 @@
         "name": "skfut_l.psx",
         "hashHex": "0xf9b39ccb",
         "relOffsetHex": "0x00658800",
-        "isoLba": 322489,
+        "isoLba": 322494,
         "size": 305348,
         "sectors": 150
       },
@@ -20061,7 +20101,7 @@
         "name": "skfut_o.psx",
         "hashHex": "0x855105b4",
         "relOffsetHex": "0x006A3800",
-        "isoLba": 322639,
+        "isoLba": 322644,
         "size": 31460,
         "sectors": 16
       },
@@ -20070,7 +20110,7 @@
         "name": "c_cr25a.psx",
         "hashHex": "0x19a295ed",
         "relOffsetHex": "0x006AB800",
-        "isoLba": 322655,
+        "isoLba": 322660,
         "size": 5884,
         "sectors": 3
       },
@@ -20079,7 +20119,7 @@
         "name": "c_cr25b.psx",
         "hashHex": "0x65400c92",
         "relOffsetHex": "0x006AD000",
-        "isoLba": 322658,
+        "isoLba": 322663,
         "size": 5808,
         "sectors": 3
       },
@@ -20088,7 +20128,7 @@
         "name": "c_cr25c.psx",
         "hashHex": "0x26fc351f",
         "relOffsetHex": "0x006AE800",
-        "isoLba": 322661,
+        "isoLba": 322666,
         "size": 5412,
         "sectors": 3
       },
@@ -20097,7 +20137,7 @@
         "name": "c_cr25d.psx",
         "hashHex": "0x4331ba45",
         "relOffsetHex": "0x006B0000",
-        "isoLba": 322664,
+        "isoLba": 322669,
         "size": 6636,
         "sectors": 4
       },
@@ -20106,7 +20146,7 @@
         "name": "skfut.psx",
         "hashHex": "0x1c8d9735",
         "relOffsetHex": "0x006B2000",
-        "isoLba": 322668,
+        "isoLba": 322673,
         "size": 372176,
         "sectors": 182
       },
@@ -20115,7 +20155,7 @@
         "name": "skfut_2.psx",
         "hashHex": "0x0e305735",
         "relOffsetHex": "0x0070D000",
-        "isoLba": 322850,
+        "isoLba": 322855,
         "size": 250996,
         "sectors": 123
       },
@@ -20124,7 +20164,7 @@
         "name": "skfut_l2.psx",
         "hashHex": "0x59885665",
         "relOffsetHex": "0x0074A800",
-        "isoLba": 322973,
+        "isoLba": 322978,
         "size": 204544,
         "sectors": 100
       },
@@ -20133,7 +20173,7 @@
         "name": "skfut_o2.psx",
         "hashHex": "0x65bf3482",
         "relOffsetHex": "0x0077C800",
-        "isoLba": 323073,
+        "isoLba": 323078,
         "size": 3976,
         "sectors": 2
       },
@@ -20142,7 +20182,7 @@
         "name": "t1rend15.bmp",
         "hashHex": "0x1df79575",
         "relOffsetHex": "0x0077D800",
-        "isoLba": 323075,
+        "isoLba": 323080,
         "size": 9526,
         "sectors": 5
       },
@@ -20151,7 +20191,7 @@
         "name": "t1levl15.bmp",
         "hashHex": "0xd18142e2",
         "relOffsetHex": "0x00780000",
-        "isoLba": 323080,
+        "isoLba": 323085,
         "size": 12102,
         "sectors": 6
       },
@@ -20160,7 +20200,7 @@
         "name": "skatl_t.trg",
         "hashHex": "0x589783ab",
         "relOffsetHex": "0x00783000",
-        "isoLba": 323086,
+        "isoLba": 323091,
         "size": 25818,
         "sectors": 13
       },
@@ -20169,7 +20209,7 @@
         "name": "skatl_l.psx",
         "hashHex": "0xfffb423e",
         "relOffsetHex": "0x00789800",
-        "isoLba": 323099,
+        "isoLba": 323104,
         "size": 350520,
         "sectors": 172
       },
@@ -20178,7 +20218,7 @@
         "name": "skatl_o.psx",
         "hashHex": "0x8319db41",
         "relOffsetHex": "0x007DF800",
-        "isoLba": 323271,
+        "isoLba": 323276,
         "size": 23608,
         "sectors": 12
       },
@@ -20187,7 +20227,7 @@
         "name": "c_cr26a.psx",
         "hashHex": "0x2595f70a",
         "relOffsetHex": "0x007E5800",
-        "isoLba": 323283,
+        "isoLba": 323288,
         "size": 6832,
         "sectors": 4
       },
@@ -20196,7 +20236,7 @@
         "name": "c_cr26b.psx",
         "hashHex": "0x59776e75",
         "relOffsetHex": "0x007E7800",
-        "isoLba": 323287,
+        "isoLba": 323292,
         "size": 5580,
         "sectors": 3
       },
@@ -20205,7 +20245,7 @@
         "name": "c_cr26c.psx",
         "hashHex": "0x1acb57f8",
         "relOffsetHex": "0x007E9000",
-        "isoLba": 323290,
+        "isoLba": 323295,
         "size": 5324,
         "sectors": 3
       },
@@ -20214,7 +20254,7 @@
         "name": "c_cr26d.psx",
         "hashHex": "0x7f06d8a2",
         "relOffsetHex": "0x007EA800",
-        "isoLba": 323293,
+        "isoLba": 323298,
         "size": 5596,
         "sectors": 3
       },
@@ -20223,7 +20263,7 @@
         "name": "skatl.psx",
         "hashHex": "0x1ea65eef",
         "relOffsetHex": "0x007EC000",
-        "isoLba": 323296,
+        "isoLba": 323301,
         "size": 276376,
         "sectors": 135
       },
@@ -20232,7 +20272,7 @@
         "name": "skatl_2.psx",
         "hashHex": "0x087889c0",
         "relOffsetHex": "0x0082F800",
-        "isoLba": 323431,
+        "isoLba": 323436,
         "size": 205180,
         "sectors": 101
       },
@@ -20241,7 +20281,7 @@
         "name": "skatl_l2.psx",
         "hashHex": "0x97e8c7ed",
         "relOffsetHex": "0x00862000",
-        "isoLba": 323532,
+        "isoLba": 323537,
         "size": 269496,
         "sectors": 132
       },
@@ -20250,7 +20290,7 @@
         "name": "skatl_o2.psx",
         "hashHex": "0xabdfa50a",
         "relOffsetHex": "0x008A4000",
-        "isoLba": 323664,
+        "isoLba": 323669,
         "size": 9124,
         "sectors": 5
       },
@@ -20259,7 +20299,7 @@
         "name": "t1rend16.bmp",
         "hashHex": "0x61150c0a",
         "relOffsetHex": "0x008A6800",
-        "isoLba": 323669,
+        "isoLba": 323674,
         "size": 9526,
         "sectors": 5
       },
@@ -20268,7 +20308,7 @@
         "name": "t1levl16.bmp",
         "hashHex": "0xad63db9d",
         "relOffsetHex": "0x008A9000",
-        "isoLba": 323674,
+        "isoLba": 323679,
         "size": 12102,
         "sectors": 6
       },
@@ -20277,7 +20317,7 @@
         "name": "skh51_t.trg",
         "hashHex": "0xdececd9c",
         "relOffsetHex": "0x008AC000",
-        "isoLba": 323680,
+        "isoLba": 323685,
         "size": 7538,
         "sectors": 4
       },
@@ -20286,7 +20326,7 @@
         "name": "skh51_l.psx",
         "hashHex": "0x79a20c09",
         "relOffsetHex": "0x008AE000",
-        "isoLba": 323684,
+        "isoLba": 323689,
         "size": 240836,
         "sectors": 118
       },
@@ -20295,7 +20335,7 @@
         "name": "skh51_o.psx",
         "hashHex": "0x05409576",
         "relOffsetHex": "0x008E9000",
-        "isoLba": 323802,
+        "isoLba": 323807,
         "size": 67044,
         "sectors": 33
       },
@@ -20304,7 +20344,7 @@
         "name": "c_cr27a.psx",
         "hashHex": "0xc4cd3f0c",
         "relOffsetHex": "0x008F9800",
-        "isoLba": 323835,
+        "isoLba": 323840,
         "size": 5076,
         "sectors": 3
       },
@@ -20313,7 +20353,7 @@
         "name": "c_cr27b.psx",
         "hashHex": "0xb82fa673",
         "relOffsetHex": "0x008FB000",
-        "isoLba": 323838,
+        "isoLba": 323843,
         "size": 4632,
         "sectors": 3
       },
@@ -20322,7 +20362,7 @@
         "name": "c_cr27c.psx",
         "hashHex": "0xfb939ffe",
         "relOffsetHex": "0x008FC800",
-        "isoLba": 323841,
+        "isoLba": 323846,
         "size": 4056,
         "sectors": 2
       },
@@ -20331,7 +20371,7 @@
         "name": "c_cr27d.psx",
         "hashHex": "0x9e5e10a4",
         "relOffsetHex": "0x008FD800",
-        "isoLba": 323843,
+        "isoLba": 323848,
         "size": 5176,
         "sectors": 3
       },
@@ -20340,7 +20380,7 @@
         "name": "skh51.psx",
         "hashHex": "0x14539db3",
         "relOffsetHex": "0x008FF000",
-        "isoLba": 323846,
+        "isoLba": 323851,
         "size": 189932,
         "sectors": 93
       },
@@ -20349,7 +20389,7 @@
         "name": "skh51_2.psx",
         "hashHex": "0x8e21c7f7",
         "relOffsetHex": "0x0092D800",
-        "isoLba": 323939,
+        "isoLba": 323944,
         "size": 153632,
         "sectors": 76
       },
@@ -20358,7 +20398,7 @@
         "name": "t1rend17.bmp",
         "hashHex": "0x22a93587",
         "relOffsetHex": "0x00953800",
-        "isoLba": 324015,
+        "isoLba": 324020,
         "size": 9526,
         "sectors": 5
       },
@@ -20367,7 +20407,7 @@
         "name": "t1levl17.bmp",
         "hashHex": "0xeedfe210",
         "relOffsetHex": "0x00956000",
-        "isoLba": 324020,
+        "isoLba": 324025,
         "size": 12102,
         "sectors": 6
       },
@@ -20376,7 +20416,7 @@
         "name": "skcol_t.trg",
         "hashHex": "0x298b6ccb",
         "relOffsetHex": "0x00959000",
-        "isoLba": 324026,
+        "isoLba": 324031,
         "size": 42318,
         "sectors": 21
       },
@@ -20385,7 +20425,7 @@
         "name": "skcol_l.psx",
         "hashHex": "0x8ee7ad5e",
         "relOffsetHex": "0x00963800",
-        "isoLba": 324047,
+        "isoLba": 324052,
         "size": 330576,
         "sectors": 162
       },
@@ -20394,7 +20434,7 @@
         "name": "skcol_o.psx",
         "hashHex": "0xf2053421",
         "relOffsetHex": "0x009B4800",
-        "isoLba": 324209,
+        "isoLba": 324214,
         "size": 28964,
         "sectors": 15
       },
@@ -20403,7 +20443,7 @@
         "name": "c_cr28a.psx",
         "hashHex": "0x172c7b8a",
         "relOffsetHex": "0x009BC000",
-        "isoLba": 324224,
+        "isoLba": 324229,
         "size": 5532,
         "sectors": 3
       },
@@ -20412,7 +20452,7 @@
         "name": "c_cr28b.psx",
         "hashHex": "0x6bcee2f5",
         "relOffsetHex": "0x009BD800",
-        "isoLba": 324227,
+        "isoLba": 324232,
         "size": 5628,
         "sectors": 3
       },
@@ -20421,7 +20461,7 @@
         "name": "c_cr28c.psx",
         "hashHex": "0x2872db78",
         "relOffsetHex": "0x009BF000",
-        "isoLba": 324230,
+        "isoLba": 324235,
         "size": 5832,
         "sectors": 3
       },
@@ -20430,7 +20470,7 @@
         "name": "c_cr28d.psx",
         "hashHex": "0x4dbf5422",
         "relOffsetHex": "0x009C0800",
-        "isoLba": 324233,
+        "isoLba": 324238,
         "size": 6360,
         "sectors": 4
       },
@@ -20439,7 +20479,7 @@
         "name": "skcol.psx",
         "hashHex": "0x40b4ba4d",
         "relOffsetHex": "0x009C2800",
-        "isoLba": 324237,
+        "isoLba": 324242,
         "size": 333120,
         "sectors": 163
       },
@@ -20448,7 +20488,7 @@
         "name": "skcol_2.psx",
         "hashHex": "0x796466a0",
         "relOffsetHex": "0x00A14000",
-        "isoLba": 324400,
+        "isoLba": 324405,
         "size": 182508,
         "sectors": 90
       },
@@ -20457,7 +20497,7 @@
         "name": "skcol_l2.psx",
         "hashHex": "0xe694ad5e",
         "relOffsetHex": "0x00A41000",
-        "isoLba": 324490,
+        "isoLba": 324495,
         "size": 289524,
         "sectors": 142
       },
@@ -20466,7 +20506,7 @@
         "name": "t1rend18.bmp",
         "hashHex": "0x63c81bbc",
         "relOffsetHex": "0x00A88000",
-        "isoLba": 324632,
+        "isoLba": 324637,
         "size": 9526,
         "sectors": 5
       },
@@ -20475,7 +20515,7 @@
         "name": "t1levl18.bmp",
         "hashHex": "0xafbecc2b",
         "relOffsetHex": "0x00A8A800",
-        "isoLba": 324637,
+        "isoLba": 324642,
         "size": 12102,
         "sectors": 6
       },
@@ -20484,7 +20524,7 @@
         "name": "skctx_t.trg",
         "hashHex": "0x43c0d29b",
         "relOffsetHex": "0x00A8D800",
-        "isoLba": 324643,
+        "isoLba": 324648,
         "size": 40754,
         "sectors": 20
       },
@@ -20493,7 +20533,7 @@
         "name": "skctx_l.psx",
         "hashHex": "0xe4ac130e",
         "relOffsetHex": "0x00A97800",
-        "isoLba": 324663,
+        "isoLba": 324668,
         "size": 339072,
         "sectors": 166
       },
@@ -20502,7 +20542,7 @@
         "name": "skctx_o.psx",
         "hashHex": "0x984e8a71",
         "relOffsetHex": "0x00AEA800",
-        "isoLba": 324829,
+        "isoLba": 324834,
         "size": 22612,
         "sectors": 12
       },
@@ -20511,7 +20551,7 @@
         "name": "c_cr29a.psx",
         "hashHex": "0xf674b38c",
         "relOffsetHex": "0x00AF0800",
-        "isoLba": 324841,
+        "isoLba": 324846,
         "size": 5468,
         "sectors": 3
       },
@@ -20520,7 +20560,7 @@
         "name": "c_cr29b.psx",
         "hashHex": "0x8a962af3",
         "relOffsetHex": "0x00AF2000",
-        "isoLba": 324844,
+        "isoLba": 324849,
         "size": 5796,
         "sectors": 3
       },
@@ -20529,7 +20569,7 @@
         "name": "c_cr29c.psx",
         "hashHex": "0xc92a137e",
         "relOffsetHex": "0x00AF3800",
-        "isoLba": 324847,
+        "isoLba": 324852,
         "size": 6576,
         "sectors": 4
       },
@@ -20538,7 +20578,7 @@
         "name": "c_cr29d.psx",
         "hashHex": "0xace79c24",
         "relOffsetHex": "0x00AF5800",
-        "isoLba": 324851,
+        "isoLba": 324856,
         "size": 6152,
         "sectors": 4
       },
@@ -20547,7 +20587,7 @@
         "name": "skctx.psx",
         "hashHex": "0xd5ddb3d1",
         "relOffsetHex": "0x00AF7800",
-        "isoLba": 324855,
+        "isoLba": 324860,
         "size": 373916,
         "sectors": 183
       },
@@ -20556,7 +20596,7 @@
         "name": "skctx_2.psx",
         "hashHex": "0x132fd8f0",
         "relOffsetHex": "0x00B53000",
-        "isoLba": 325038,
+        "isoLba": 325043,
         "size": 190084,
         "sectors": 93
       },
@@ -20565,7 +20605,7 @@
         "name": "skctx_l2.psx",
         "hashHex": "0x1b9fe272",
         "relOffsetHex": "0x00B81800",
-        "isoLba": 325131,
+        "isoLba": 325136,
         "size": 145924,
         "sectors": 72
       },
@@ -20574,7 +20614,7 @@
         "name": "skctx_o2.psx",
         "hashHex": "0x27a88095",
         "relOffsetHex": "0x00BA5800",
-        "isoLba": 325203,
+        "isoLba": 325208,
         "size": 2344,
         "sectors": 2
       },
@@ -20583,7 +20623,7 @@
         "name": "cr_down.psx",
         "hashHex": "0x00863604",
         "relOffsetHex": "0x00BA6800",
-        "isoLba": 325205,
+        "isoLba": 325210,
         "size": 18792,
         "sectors": 10
       },
@@ -20592,7 +20632,7 @@
         "name": "cr_jam.psx",
         "hashHex": "0x89cdb8f3",
         "relOffsetHex": "0x00BAB800",
-        "isoLba": 325215,
+        "isoLba": 325220,
         "size": 45916,
         "sectors": 23
       },
@@ -20601,7 +20641,7 @@
         "name": "cr_mall.psx",
         "hashHex": "0x24a822fd",
         "relOffsetHex": "0x00BB7000",
-        "isoLba": 325238,
+        "isoLba": 325243,
         "size": 36072,
         "sectors": 18
       },
@@ -20610,7 +20650,7 @@
         "name": "crash_L.psx",
         "hashHex": "0x5b4b3564",
         "relOffsetHex": "0x00BC0000",
-        "isoLba": 325256,
+        "isoLba": 325261,
         "size": 42468,
         "sectors": 21
       },
@@ -20619,24 +20659,24 @@
         "name": "crashb_L.psx",
         "hashHex": "0xa4e62ac1",
         "relOffsetHex": "0x00BCA800",
-        "isoLba": 325277,
+        "isoLba": 325282,
         "size": 42468,
         "sectors": 21
       }
     ]
   },
   "thps3Wad": {
-    "isoLba": 354930,
-    "totalFiles": 100,
-    "totalBytes": 14264320,
-    "totalSectors": 6965,
+    "isoLba": 354935,
+    "totalFiles": 104,
+    "totalBytes": 14288896,
+    "totalSectors": 6977,
     "entries": [
       {
         "idx": 0,
         "name": "t3rend00.bmp",
         "hashHex": "0x7f03e207",
         "relOffsetHex": "0x00000000",
-        "isoLba": 354930,
+        "isoLba": 354935,
         "size": 9526,
         "sectors": 5
       },
@@ -20645,7 +20685,7 @@
         "name": "t3levl00.bmp",
         "hashHex": "0xb3753590",
         "relOffsetHex": "0x00002800",
-        "isoLba": 354935,
+        "isoLba": 354940,
         "size": 12102,
         "sectors": 6
       },
@@ -20654,7 +20694,7 @@
         "name": "t3rend01.bmp",
         "hashHex": "0x3cbfdb8a",
         "relOffsetHex": "0x00005800",
-        "isoLba": 354941,
+        "isoLba": 354946,
         "size": 9526,
         "sectors": 5
       },
@@ -20663,7 +20703,7 @@
         "name": "t3levl01.bmp",
         "hashHex": "0xf0c90c1d",
         "relOffsetHex": "0x00008000",
-        "isoLba": 354946,
+        "isoLba": 354951,
         "size": 12102,
         "sectors": 6
       },
@@ -20672,7 +20712,7 @@
         "name": "t3rend02.bmp",
         "hashHex": "0x405d42f5",
         "relOffsetHex": "0x0000B000",
-        "isoLba": 354952,
+        "isoLba": 354957,
         "size": 9526,
         "sectors": 5
       },
@@ -20681,7 +20721,7 @@
         "name": "t3levl02.bmp",
         "hashHex": "0x8c2b9562",
         "relOffsetHex": "0x0000D800",
-        "isoLba": 354957,
+        "isoLba": 354962,
         "size": 12102,
         "sectors": 6
       },
@@ -20690,7 +20730,7 @@
         "name": "t3rend03.bmp",
         "hashHex": "0x03e17b78",
         "relOffsetHex": "0x00010800",
-        "isoLba": 354963,
+        "isoLba": 354968,
         "size": 9526,
         "sectors": 5
       },
@@ -20699,7 +20739,7 @@
         "name": "t3levl03.bmp",
         "hashHex": "0xcf97acef",
         "relOffsetHex": "0x00013000",
-        "isoLba": 354968,
+        "isoLba": 354973,
         "size": 12102,
         "sectors": 6
       },
@@ -20708,7 +20748,7 @@
         "name": "t3rend04.bmp",
         "hashHex": "0x662cf422",
         "relOffsetHex": "0x00016000",
-        "isoLba": 354974,
+        "isoLba": 354979,
         "size": 9526,
         "sectors": 5
       },
@@ -20717,7 +20757,7 @@
         "name": "t3levl04.bmp",
         "hashHex": "0xaa5a23b5",
         "relOffsetHex": "0x00018800",
-        "isoLba": 354979,
+        "isoLba": 354984,
         "size": 12102,
         "sectors": 6
       },
@@ -20726,7 +20766,7 @@
         "name": "t3rend05.bmp",
         "hashHex": "0x2590cdaf",
         "relOffsetHex": "0x0001B800",
-        "isoLba": 354985,
+        "isoLba": 354990,
         "size": 9526,
         "sectors": 5
       },
@@ -20735,7 +20775,7 @@
         "name": "t3levl05.bmp",
         "hashHex": "0xe9e61a38",
         "relOffsetHex": "0x0001E000",
-        "isoLba": 354990,
+        "isoLba": 354995,
         "size": 12102,
         "sectors": 6
       },
@@ -20744,7 +20784,7 @@
         "name": "t3rend06.bmp",
         "hashHex": "0x597254d0",
         "relOffsetHex": "0x00021000",
-        "isoLba": 354996,
+        "isoLba": 355001,
         "size": 9526,
         "sectors": 5
       },
@@ -20753,7 +20793,7 @@
         "name": "t3levl06.bmp",
         "hashHex": "0x95048347",
         "relOffsetHex": "0x00023800",
-        "isoLba": 355001,
+        "isoLba": 355006,
         "size": 12102,
         "sectors": 6
       },
@@ -20762,7 +20802,7 @@
         "name": "t3rend07.bmp",
         "hashHex": "0x1ace6d5d",
         "relOffsetHex": "0x00026800",
-        "isoLba": 355007,
+        "isoLba": 355012,
         "size": 9526,
         "sectors": 5
       },
@@ -20771,7 +20811,7 @@
         "name": "t3levl07.bmp",
         "hashHex": "0xd6b8baca",
         "relOffsetHex": "0x00029000",
-        "isoLba": 355012,
+        "isoLba": 355017,
         "size": 12102,
         "sectors": 6
       },
@@ -20780,7 +20820,7 @@
         "name": "t3rend08.bmp",
         "hashHex": "0x5baf4366",
         "relOffsetHex": "0x0002C000",
-        "isoLba": 355018,
+        "isoLba": 355023,
         "size": 9526,
         "sectors": 5
       },
@@ -20789,7 +20829,7 @@
         "name": "t3levl08.bmp",
         "hashHex": "0x97d994f1",
         "relOffsetHex": "0x0002E800",
-        "isoLba": 355023,
+        "isoLba": 355028,
         "size": 12102,
         "sectors": 6
       },
@@ -20798,7 +20838,7 @@
         "name": "thps3_it.psx",
         "hashHex": "0xb1f17b1a",
         "relOffsetHex": "0x00031800",
-        "isoLba": 355029,
+        "isoLba": 355034,
         "size": 33616,
         "sectors": 17
       },
@@ -20807,7 +20847,7 @@
         "name": "foun.vab",
         "hashHex": "0xb388f8ee",
         "relOffsetHex": "0x0003A000",
-        "isoLba": 355046,
+        "isoLba": 355051,
         "size": 341552,
         "sectors": 167
       },
@@ -20816,7 +20856,7 @@
         "name": "foun.sfx",
         "hashHex": "0x17e5cd1d",
         "relOffsetHex": "0x0008D800",
-        "isoLba": 355213,
+        "isoLba": 355218,
         "size": 788,
         "sectors": 1
       },
@@ -20825,7 +20865,7 @@
         "name": "aafoun_t.trg",
         "hashHex": "0xc6502ba0",
         "relOffsetHex": "0x0008E000",
-        "isoLba": 355214,
+        "isoLba": 355219,
         "size": 33218,
         "sectors": 17
       },
@@ -20834,7 +20874,7 @@
         "name": "aafoun_l.psx",
         "hashHex": "0x613cea35",
         "relOffsetHex": "0x00096800",
-        "isoLba": 355231,
+        "isoLba": 355236,
         "size": 333540,
         "sectors": 163
       },
@@ -20843,7 +20883,7 @@
         "name": "aafoun_o.psx",
         "hashHex": "0x1dde734a",
         "relOffsetHex": "0x000E8000",
-        "isoLba": 355394,
+        "isoLba": 355399,
         "size": 16236,
         "sectors": 8
       },
@@ -20852,7 +20892,7 @@
         "name": "aafoun.psx",
         "hashHex": "0x1bc10c51",
         "relOffsetHex": "0x000EC000",
-        "isoLba": 355402,
+        "isoLba": 355407,
         "size": 391696,
         "sectors": 192
       },
@@ -20861,7 +20901,7 @@
         "name": "aafoun_2.psx",
         "hashHex": "0x96bf21cb",
         "relOffsetHex": "0x0014C000",
-        "isoLba": 355594,
+        "isoLba": 355599,
         "size": 254676,
         "sectors": 125
       },
@@ -20870,7 +20910,7 @@
         "name": "aafoun2l.psx",
         "hashHex": "0x65364212",
         "relOffsetHex": "0x0018A800",
-        "isoLba": 355719,
+        "isoLba": 355724,
         "size": 229284,
         "sectors": 112
       },
@@ -20879,7 +20919,7 @@
         "name": "aafoun2o.psx",
         "hashHex": "0x19d4db6d",
         "relOffsetHex": "0x001C2800",
-        "isoLba": 355831,
+        "isoLba": 355836,
         "size": 880,
         "sectors": 1
       },
@@ -20888,7 +20928,7 @@
         "name": "la.vab",
         "hashHex": "0xbc6fa094",
         "relOffsetHex": "0x001C3000",
-        "isoLba": 355832,
+        "isoLba": 355837,
         "size": 355840,
         "sectors": 174
       },
@@ -20897,7 +20937,7 @@
         "name": "la.sfx",
         "hashHex": "0x18029567",
         "relOffsetHex": "0x0021A000",
-        "isoLba": 356006,
+        "isoLba": 356011,
         "size": 724,
         "sectors": 1
       },
@@ -20906,7 +20946,7 @@
         "name": "aala_t.trg",
         "hashHex": "0xfa28b87b",
         "relOffsetHex": "0x0021A800",
-        "isoLba": 356007,
+        "isoLba": 356012,
         "size": 31760,
         "sectors": 16
       },
@@ -20915,7 +20955,7 @@
         "name": "aala_l.psx",
         "hashHex": "0x5d4479ee",
         "relOffsetHex": "0x00222800",
-        "isoLba": 356023,
+        "isoLba": 356028,
         "size": 350312,
         "sectors": 172
       },
@@ -20924,7 +20964,7 @@
         "name": "aala_o.psx",
         "hashHex": "0x21a6e091",
         "relOffsetHex": "0x00278800",
-        "isoLba": 356195,
+        "isoLba": 356200,
         "size": 9572,
         "sectors": 5
       },
@@ -20933,7 +20973,7 @@
         "name": "aala.psx",
         "hashHex": "0x9a5bae78",
         "relOffsetHex": "0x0027B000",
-        "isoLba": 356200,
+        "isoLba": 356205,
         "size": 420012,
         "sectors": 206
       },
@@ -20942,7 +20982,7 @@
         "name": "aala_2.psx",
         "hashHex": "0xaac7b210",
         "relOffsetHex": "0x002E2000",
-        "isoLba": 356406,
+        "isoLba": 356411,
         "size": 289528,
         "sectors": 142
       },
@@ -20951,7 +20991,7 @@
         "name": "aala2l.psx",
         "hashHex": "0x594ed1c9",
         "relOffsetHex": "0x00329000",
-        "isoLba": 356548,
+        "isoLba": 356553,
         "size": 269384,
         "sectors": 132
       },
@@ -20960,7 +21000,7 @@
         "name": "aala2o.psx",
         "hashHex": "0x25ac48b6",
         "relOffsetHex": "0x0036B000",
-        "isoLba": 356680,
+        "isoLba": 356685,
         "size": 4368,
         "sectors": 3
       },
@@ -20969,7 +21009,7 @@
         "name": "rio.vab",
         "hashHex": "0xee4b6a28",
         "relOffsetHex": "0x0036C800",
-        "isoLba": 356683,
+        "isoLba": 356688,
         "size": 342592,
         "sectors": 168
       },
@@ -20978,7 +21018,7 @@
         "name": "rio.sfx",
         "hashHex": "0x4a265fdb",
         "relOffsetHex": "0x003C0800",
-        "isoLba": 356851,
+        "isoLba": 356856,
         "size": 628,
         "sectors": 1
       },
@@ -20987,8 +21027,8 @@
         "name": "aario_t.trg",
         "hashHex": "0x6f007b0a",
         "relOffsetHex": "0x003C1000",
-        "isoLba": 356852,
-        "size": 33014,
+        "isoLba": 356857,
+        "size": 33026,
         "sectors": 17
       },
       {
@@ -20996,7 +21036,7 @@
         "name": "aario_l.psx",
         "hashHex": "0xc86cba9f",
         "relOffsetHex": "0x003C9800",
-        "isoLba": 356869,
+        "isoLba": 356874,
         "size": 263808,
         "sectors": 129
       },
@@ -21005,7 +21045,7 @@
         "name": "aario_o.psx",
         "hashHex": "0xb48e23e0",
         "relOffsetHex": "0x0040A000",
-        "isoLba": 356998,
+        "isoLba": 357003,
         "size": 16720,
         "sectors": 9
       },
@@ -21014,7 +21054,7 @@
         "name": "aario.psx",
         "hashHex": "0x8d02d194",
         "relOffsetHex": "0x0040E800",
-        "isoLba": 357007,
+        "isoLba": 357012,
         "size": 389396,
         "sectors": 191
       },
@@ -21023,7 +21063,7 @@
         "name": "aario_2.psx",
         "hashHex": "0x3fef7161",
         "relOffsetHex": "0x0046E000",
-        "isoLba": 357198,
+        "isoLba": 357203,
         "size": 238292,
         "sectors": 117
       },
@@ -21032,7 +21072,7 @@
         "name": "sub.vab",
         "hashHex": "0xb2cceddb",
         "relOffsetHex": "0x004A8800",
-        "isoLba": 357315,
+        "isoLba": 357320,
         "size": 354848,
         "sectors": 174
       },
@@ -21041,7 +21081,7 @@
         "name": "sub.sfx",
         "hashHex": "0x16a1d828",
         "relOffsetHex": "0x004FF800",
-        "isoLba": 357489,
+        "isoLba": 357494,
         "size": 596,
         "sectors": 1
       },
@@ -21050,7 +21090,7 @@
         "name": "aaburb_t.trg",
         "hashHex": "0x0b8ea411",
         "relOffsetHex": "0x00500000",
-        "isoLba": 357490,
+        "isoLba": 357495,
         "size": 27790,
         "sectors": 14
       },
@@ -21059,7 +21099,7 @@
         "name": "aaburb_l.psx",
         "hashHex": "0xace26584",
         "relOffsetHex": "0x00507000",
-        "isoLba": 357504,
+        "isoLba": 357509,
         "size": 328388,
         "sectors": 161
       },
@@ -21068,7 +21108,7 @@
         "name": "aaburb_o.psx",
         "hashHex": "0xd000fcfb",
         "relOffsetHex": "0x00557800",
-        "isoLba": 357665,
+        "isoLba": 357670,
         "size": 10884,
         "sectors": 6
       },
@@ -21077,7 +21117,7 @@
         "name": "aaburb.psx",
         "hashHex": "0x90d55d28",
         "relOffsetHex": "0x0055A800",
-        "isoLba": 357671,
+        "isoLba": 357676,
         "size": 416044,
         "sectors": 204
       },
@@ -21086,7 +21126,7 @@
         "name": "aaburb_2.psx",
         "hashHex": "0x5b61ae7a",
         "relOffsetHex": "0x005C0800",
-        "isoLba": 357875,
+        "isoLba": 357880,
         "size": 227120,
         "sectors": 111
       },
@@ -21095,7 +21135,7 @@
         "name": "aaburb2l.psx",
         "hashHex": "0xa8e8cda3",
         "relOffsetHex": "0x005F8000",
-        "isoLba": 357986,
+        "isoLba": 357991,
         "size": 232260,
         "sectors": 114
       },
@@ -21104,7 +21144,7 @@
         "name": "aaburb2o.psx",
         "hashHex": "0xd40a54dc",
         "relOffsetHex": "0x00631000",
-        "isoLba": 358100,
+        "isoLba": 358105,
         "size": 40760,
         "sectors": 20
       },
@@ -21113,7 +21153,7 @@
         "name": "ap.vab",
         "hashHex": "0x10c9742c",
         "relOffsetHex": "0x0063B000",
-        "isoLba": 358120,
+        "isoLba": 358125,
         "size": 355776,
         "sectors": 174
       },
@@ -21122,7 +21162,7 @@
         "name": "ap.sfx",
         "hashHex": "0xb4a441df",
         "relOffsetHex": "0x00692000",
-        "isoLba": 358294,
+        "isoLba": 358299,
         "size": 628,
         "sectors": 1
       },
@@ -21131,7 +21171,7 @@
         "name": "aaair_t.trg",
         "hashHex": "0x474e1bc0",
         "relOffsetHex": "0x00692800",
-        "isoLba": 358295,
+        "isoLba": 358300,
         "size": 33506,
         "sectors": 17
       },
@@ -21140,7 +21180,7 @@
         "name": "aaair_l.psx",
         "hashHex": "0xe022da55",
         "relOffsetHex": "0x0069B000",
-        "isoLba": 358312,
+        "isoLba": 358317,
         "size": 265048,
         "sectors": 130
       },
@@ -21149,7 +21189,7 @@
         "name": "aaair_o.psx",
         "hashHex": "0x9cc0432a",
         "relOffsetHex": "0x006DC000",
-        "isoLba": 358442,
+        "isoLba": 358447,
         "size": 4784,
         "sectors": 3
       },
@@ -21158,7 +21198,7 @@
         "name": "aaair.psx",
         "hashHex": "0xdaf05ef9",
         "relOffsetHex": "0x006DD800",
-        "isoLba": 358445,
+        "isoLba": 358450,
         "size": 413036,
         "sectors": 202
       },
@@ -21167,7 +21207,7 @@
         "name": "aaair_2.psx",
         "hashHex": "0x17a111ab",
         "relOffsetHex": "0x00742800",
-        "isoLba": 358647,
+        "isoLba": 358652,
         "size": 228264,
         "sectors": 112
       },
@@ -21176,7 +21216,7 @@
         "name": "aaair2l.psx",
         "hashHex": "0xe4287272",
         "relOffsetHex": "0x0077A800",
-        "isoLba": 358759,
+        "isoLba": 358764,
         "size": 173472,
         "sectors": 85
       },
@@ -21185,7 +21225,7 @@
         "name": "aaair2o.psx",
         "hashHex": "0x98caeb0d",
         "relOffsetHex": "0x007A5000",
-        "isoLba": 358844,
+        "isoLba": 358849,
         "size": 4784,
         "sectors": 3
       },
@@ -21194,7 +21234,7 @@
         "name": "skil.vab",
         "hashHex": "0x085bd6a1",
         "relOffsetHex": "0x007A6800",
-        "isoLba": 358847,
+        "isoLba": 358852,
         "size": 321072,
         "sectors": 157
       },
@@ -21203,7 +21243,7 @@
         "name": "skil.sfx",
         "hashHex": "0xac36e352",
         "relOffsetHex": "0x007F5000",
-        "isoLba": 359004,
+        "isoLba": 359009,
         "size": 516,
         "sectors": 1
       },
@@ -21212,7 +21252,7 @@
         "name": "aaskil_t.trg",
         "hashHex": "0x8c5d64c8",
         "relOffsetHex": "0x007F5800",
-        "isoLba": 359005,
+        "isoLba": 359010,
         "size": 23102,
         "sectors": 12
       },
@@ -21221,7 +21261,7 @@
         "name": "aaskil_l.psx",
         "hashHex": "0x2b31a55d",
         "relOffsetHex": "0x007FB800",
-        "isoLba": 359017,
+        "isoLba": 359022,
         "size": 312132,
         "sectors": 153
       },
@@ -21230,7 +21270,7 @@
         "name": "aaskil_o.psx",
         "hashHex": "0x57d33c22",
         "relOffsetHex": "0x00848000",
-        "isoLba": 359170,
+        "isoLba": 359175,
         "size": 5988,
         "sectors": 3
       },
@@ -21239,7 +21279,7 @@
         "name": "aaskil.psx",
         "hashHex": "0xa012221e",
         "relOffsetHex": "0x00849800",
-        "isoLba": 359173,
+        "isoLba": 359178,
         "size": 395484,
         "sectors": 194
       },
@@ -21248,7 +21288,7 @@
         "name": "aaskil_2.psx",
         "hashHex": "0xdcb26ea3",
         "relOffsetHex": "0x008AA800",
-        "isoLba": 359367,
+        "isoLba": 359372,
         "size": 243000,
         "sectors": 119
       },
@@ -21257,7 +21297,7 @@
         "name": "aaskil2l.psx",
         "hashHex": "0x2f3b0d7a",
         "relOffsetHex": "0x008E6000",
-        "isoLba": 359486,
+        "isoLba": 359491,
         "size": 230752,
         "sectors": 113
       },
@@ -21266,7 +21306,7 @@
         "name": "aaskil2o.psx",
         "hashHex": "0x53d99405",
         "relOffsetHex": "0x0091E800",
-        "isoLba": 359599,
+        "isoLba": 359604,
         "size": 180,
         "sectors": 1
       },
@@ -21275,7 +21315,7 @@
         "name": "can.vab",
         "hashHex": "0x4b1d528a",
         "relOffsetHex": "0x0091F000",
-        "isoLba": 359600,
+        "isoLba": 359605,
         "size": 356976,
         "sectors": 175
       },
@@ -21284,7 +21324,7 @@
         "name": "can.sfx",
         "hashHex": "0xef706779",
         "relOffsetHex": "0x00976800",
-        "isoLba": 359775,
+        "isoLba": 359780,
         "size": 612,
         "sectors": 1
       },
@@ -21293,8 +21333,8 @@
         "name": "aacana_t.trg",
         "hashHex": "0x8b4d71dd",
         "relOffsetHex": "0x00977000",
-        "isoLba": 359776,
-        "size": 27710,
+        "isoLba": 359781,
+        "size": 27782,
         "sectors": 14
       },
       {
@@ -21302,7 +21342,7 @@
         "name": "aacana_l.psx",
         "hashHex": "0x2c21b048",
         "relOffsetHex": "0x0097E000",
-        "isoLba": 359790,
+        "isoLba": 359795,
         "size": 272252,
         "sectors": 133
       },
@@ -21311,7 +21351,7 @@
         "name": "aacana_o.psx",
         "hashHex": "0x50c32937",
         "relOffsetHex": "0x009C0800",
-        "isoLba": 359923,
+        "isoLba": 359928,
         "size": 18904,
         "sectors": 10
       },
@@ -21320,7 +21360,7 @@
         "name": "aacana.psx",
         "hashHex": "0x6a77b803",
         "relOffsetHex": "0x009C5800",
-        "isoLba": 359933,
+        "isoLba": 359938,
         "size": 389412,
         "sectors": 191
       },
@@ -21329,7 +21369,7 @@
         "name": "aacana_2.psx",
         "hashHex": "0xdba27bb6",
         "relOffsetHex": "0x00A25000",
-        "isoLba": 360124,
+        "isoLba": 360129,
         "size": 270508,
         "sectors": 133
       },
@@ -21338,7 +21378,7 @@
         "name": "jap.vab",
         "hashHex": "0xda2be693",
         "relOffsetHex": "0x00A67800",
-        "isoLba": 360257,
+        "isoLba": 360262,
         "size": 354112,
         "sectors": 173
       },
@@ -21347,7 +21387,7 @@
         "name": "jap.sfx",
         "hashHex": "0x7e46d360",
         "relOffsetHex": "0x00ABE000",
-        "isoLba": 360430,
+        "isoLba": 360435,
         "size": 612,
         "sectors": 1
       },
@@ -21356,7 +21396,7 @@
         "name": "aajap_t.trg",
         "hashHex": "0x7d2b6c1e",
         "relOffsetHex": "0x00ABE800",
-        "isoLba": 360431,
+        "isoLba": 360436,
         "size": 26456,
         "sectors": 13
       },
@@ -21365,7 +21405,7 @@
         "name": "aajap_l.psx",
         "hashHex": "0xda47ad8b",
         "relOffsetHex": "0x00AC5000",
-        "isoLba": 360444,
+        "isoLba": 360449,
         "size": 257540,
         "sectors": 126
       },
@@ -21374,7 +21414,7 @@
         "name": "aajap_o.psx",
         "hashHex": "0xa6a534f4",
         "relOffsetHex": "0x00B04000",
-        "isoLba": 360570,
+        "isoLba": 360575,
         "size": 4132,
         "sectors": 3
       },
@@ -21383,7 +21423,7 @@
         "name": "aajap.psx",
         "hashHex": "0xb9625d2f",
         "relOffsetHex": "0x00B05800",
-        "isoLba": 360573,
+        "isoLba": 360578,
         "size": 398224,
         "sectors": 195
       },
@@ -21392,7 +21432,7 @@
         "name": "aajap2.psx",
         "hashHex": "0xbf725fda",
         "relOffsetHex": "0x00B67000",
-        "isoLba": 360768,
+        "isoLba": 360773,
         "size": 244940,
         "sectors": 120
       },
@@ -21401,7 +21441,7 @@
         "name": "aajap2l.psx",
         "hashHex": "0xde4d05ac",
         "relOffsetHex": "0x00BA3000",
-        "isoLba": 360888,
+        "isoLba": 360893,
         "size": 187108,
         "sectors": 92
       },
@@ -21410,7 +21450,7 @@
         "name": "aajap2o.psx",
         "hashHex": "0xa2af9cd3",
         "relOffsetHex": "0x00BD1000",
-        "isoLba": 360980,
+        "isoLba": 360985,
         "size": 3488,
         "sectors": 2
       },
@@ -21419,7 +21459,7 @@
         "name": "down.vab",
         "hashHex": "0x72a7bf05",
         "relOffsetHex": "0x00BD2000",
-        "isoLba": 360982,
+        "isoLba": 360987,
         "size": 316832,
         "sectors": 155
       },
@@ -21428,7 +21468,7 @@
         "name": "down.sfx",
         "hashHex": "0xd6ca8af6",
         "relOffsetHex": "0x00C1F800",
-        "isoLba": 361137,
+        "isoLba": 361142,
         "size": 596,
         "sectors": 1
       },
@@ -21437,7 +21477,7 @@
         "name": "aadnhl_t.trg",
         "hashHex": "0x7f917beb",
         "relOffsetHex": "0x00C20000",
-        "isoLba": 361138,
+        "isoLba": 361143,
         "size": 17918,
         "sectors": 9
       },
@@ -21446,7 +21486,7 @@
         "name": "aadnhl_l.psx",
         "hashHex": "0xd8fdba7e",
         "relOffsetHex": "0x00C24800",
-        "isoLba": 361147,
+        "isoLba": 361152,
         "size": 265052,
         "sectors": 130
       },
@@ -21455,7 +21495,7 @@
         "name": "aadnhl_o.psx",
         "hashHex": "0xa41f2301",
         "relOffsetHex": "0x00C65800",
-        "isoLba": 361277,
+        "isoLba": 361282,
         "size": 10416,
         "sectors": 6
       },
@@ -21464,7 +21504,7 @@
         "name": "aadnhl.psx",
         "hashHex": "0xfb3f8095",
         "relOffsetHex": "0x00C68800",
-        "isoLba": 361283,
+        "isoLba": 361288,
         "size": 400072,
         "sectors": 196
       },
@@ -21473,7 +21513,7 @@
         "name": "aadnhl_2.psx",
         "hashHex": "0x2f7e7180",
         "relOffsetHex": "0x00CCA800",
-        "isoLba": 361479,
+        "isoLba": 361484,
         "size": 259092,
         "sectors": 127
       },
@@ -21482,7 +21522,7 @@
         "name": "aadnhl2l.psx",
         "hashHex": "0xdcf71259",
         "relOffsetHex": "0x00D0A000",
-        "isoLba": 361606,
+        "isoLba": 361611,
         "size": 88804,
         "sectors": 44
       },
@@ -21491,7 +21531,7 @@
         "name": "aadnhl2o.psx",
         "hashHex": "0xa0158b26",
         "relOffsetHex": "0x00D20000",
-        "isoLba": 361650,
+        "isoLba": 361655,
         "size": 36,
         "sectors": 1
       },
@@ -21500,7 +21540,7 @@
         "name": "t3comp0.bmp",
         "hashHex": "0xd0fa71b9",
         "relOffsetHex": "0x00D20800",
-        "isoLba": 361651,
+        "isoLba": 361656,
         "size": 123960,
         "sectors": 61
       },
@@ -21509,7 +21549,7 @@
         "name": "t3comp1.bmp",
         "hashHex": "0x93464834",
         "relOffsetHex": "0x00D3F000",
-        "isoLba": 361712,
+        "isoLba": 361717,
         "size": 123960,
         "sectors": 61
       },
@@ -21518,7 +21558,7 @@
         "name": "t3comp2.bmp",
         "hashHex": "0xefa4d14b",
         "relOffsetHex": "0x00D5D800",
-        "isoLba": 361773,
+        "isoLba": 361778,
         "size": 123960,
         "sectors": 61
       },
@@ -21527,9 +21567,45 @@
         "name": "t3dnhl.bmp",
         "hashHex": "0x85704827",
         "relOffsetHex": "0x00D7C000",
-        "isoLba": 361834,
+        "isoLba": 361839,
         "size": 123960,
         "sectors": 61
+      },
+      {
+        "idx": 100,
+        "name": "t1cred.txt",
+        "hashHex": "0x6088b7d2",
+        "relOffsetHex": "0x00D9A800",
+        "isoLba": 361900,
+        "size": 4777,
+        "sectors": 3
+      },
+      {
+        "idx": 101,
+        "name": "t1music.txt",
+        "hashHex": "0x1f9de481",
+        "relOffsetHex": "0x00D9C000",
+        "isoLba": 361903,
+        "size": 3099,
+        "sectors": 2
+      },
+      {
+        "idx": 102,
+        "name": "t3cred.txt",
+        "hashHex": "0x95cd47fb",
+        "relOffsetHex": "0x00D9D000",
+        "isoLba": 361905,
+        "size": 5319,
+        "sectors": 3
+      },
+      {
+        "idx": 103,
+        "name": "t3music.txt",
+        "hashHex": "0xeb46638f",
+        "relOffsetHex": "0x00D9E800",
+        "isoLba": 361908,
+        "size": 6269,
+        "sectors": 4
       }
     ]
   },

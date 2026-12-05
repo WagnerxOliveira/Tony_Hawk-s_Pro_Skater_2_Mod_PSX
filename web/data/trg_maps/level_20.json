@@ -4,7 +4,7 @@
   "trgName": "skegyp_t.trg",
   "container": "THPS1.WAD",
   "offsetHex": "0x00065000",
-  "isoLba": 319442,
+  "isoLba": 319447,
   "version": "2.0",
   "sizeBytes": 25832,
   "numNodes": 784,
