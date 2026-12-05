@@ -3295,24 +3295,22 @@ function assembleThps3Code(cfg) {
 
   a.label('ps3m_chk_done');
   a.lui(R.t0, 0x800D);
-  a.la(R.t5, THPS3_ADDR.g_CampaignVidUnlocks);
-  a.addu(R.t5, R.t5, R.s3);        // t5 = &g_CampaignVidUnlocks[skaterIdx]
+  a.la(R.t6, THPS3_ADDR.g_CampaignVidUnlocks);
+  a.addu(R.t5, R.t6, R.s3);        // t5 = &g_CampaignVidUnlocks[skaterIdx]
   a.lbu(R.t7, 0, R.t5);
-  a.la(R.t6, THPS3_ADDR.g_ActiveCreditsGame);
+  a.addiu(R.t6, R.t6, 28);         // t6 = &g_ActiveCreditsGame (0x800F27B8)
   a.addiu(R.t3, R.zero, 3);
   a.beq(R.v0, R.t3, 'ps3m_3golds');
-  a.nop();
+  a.sltiu(R.t3, R.s0, 10);         // shared test for both 3-Golds & Bails!
 
   // ---- < 3 Golds (e.g. 2G+1S): unlock ONLY Bails & schedule Bails movie! ----
-  a.sltiu(R.t3, R.s0, 10);
   a.bne(R.t3, R.zero, 'ps3m_bails_t2');
   a.sltiu(R.t3, R.s0, 30);
   a.bne(R.t3, R.zero, 'ps3m_bails_t1');
-  a.nop();
+  a.addiu(R.t4, R.zero, 3);
   // THPS3 Bails: bit 0x08 (T3BAILS only), ~38 = -39, g_ActiveCreditsGame = 3
   a.ori(R.t7, R.t7, 0x08);
   a.sb(R.t7, 0, R.t5);
-  a.addiu(R.t4, R.zero, 3);
   a.sw(R.t4, 0, R.t6);
   a.j('ps3m_commit');
   a.addiu(R.v0, R.zero, -39);
@@ -3341,15 +3339,13 @@ function assembleThps3Code(cfg) {
 
   // ---- 3 Golds in Current Campaign: unlock Pros+Bails & schedule Pros / Skater movie! ----
   a.label('ps3m_3golds');
-  a.sltiu(R.t3, R.s0, 10);
   a.bne(R.t3, R.zero, 'ps3m_golds_t2');
   a.sltiu(R.t3, R.s0, 30);
   a.bne(R.t3, R.zero, 'ps3m_golds_t1');
-  a.nop();
+  a.addiu(R.t4, R.zero, 3);
   // THPS3 3 Golds: bits 0x0C (T3PROS|T3BAILS), ~37 = -38 (T3PROS.STR), g_ActiveCreditsGame = 3
   a.ori(R.t7, R.t7, 0x0C);
   a.sb(R.t7, 0, R.t5);
-  a.addiu(R.t4, R.zero, 3);
   a.sw(R.t4, 0, R.t6);
   a.j('ps3m_commit');
   a.addiu(R.v0, R.zero, -38);
@@ -3377,11 +3373,25 @@ function assembleThps3Code(cfg) {
   a.addiu(R.v0, R.zero, -17);
 
   a.label('ps3m_golds_t2_std');
-  // Slots 0..19: unlock skater's THPS2 Pro movie (1(skaterProg) |= 0x01) & read g_SkaterTable[s3].movieIdx (+332)
+  // Check 80's Tony (Slot 0 Tony Hawk + Style C outfit == 2 @ 0x8008A3CC(0x800C2958)):
+  // unlocks bit 0x40 (uType 5 in Options -> Movies) & schedules X\MS.STR (-35)!
   a.lbu(R.t1, 1, R.s4);
-  a.sll(R.t2, R.s3, 2);
+  a.bne(R.s3, R.zero, 'ps3m_golds_t2_pro');
+  a.lui(R.a0, 0x800C);
+  a.jal(0x8008A3CC);               // GetSelectedOutfit(0x800C2958) -> v0 (clobbers only a0,v0,v1,ra!)
+  a.addiu(R.a0, R.a0, 0x2958);
+  a.addiu(R.v1, R.zero, 2);
+  a.bne(R.v0, R.v1, 'ps3m_golds_t2_pro');
+  a.ori(R.t2, R.t1, 0x40);
+  a.sb(R.t2, 1, R.s4);
+  a.j('ps3m_commit');
+  a.addiu(R.v0, R.zero, -35);
+
+  a.label('ps3m_golds_t2_pro');
+  // Slots 0..19 standard Pro movie: unlock 1(skaterProg) |= 0x01 & read g_SkaterTable[s3].movieIdx (+332)
   a.ori(R.t1, R.t1, 0x01);
   a.sb(R.t1, 1, R.s4);
+  a.sll(R.t2, R.s3, 2);
   a.addu(R.t2, R.t2, R.s3);        // s3 * 5
   a.sll(R.t3, R.t2, 4);
   a.addu(R.t2, R.t2, R.t3);        // s3 * 85
@@ -3553,15 +3563,15 @@ function assembleThps3Code(cfg) {
   a.addiu(R.s2, R.zero, 2);        // gameIdx = 2 (THPS3)
 
   a.label('oimu_ext_lp_init');
+  a.la(R.s0, THPS3_ADDR.g_CampaignVidUnlocks);
   a.move(R.s3, R.zero);            // sk = 0..20
   a.label('oimu_ext_lp');
-  a.la(R.t0, THPS3_ADDR.g_CampaignVidUnlocks);
-  a.addu(R.t0, R.t0, R.s3);
+  a.addu(R.t0, R.s0, R.s3);
   a.lbu(R.t1, 0, R.t0);
-  a.nop();
+  a.move(R.a0, R.s3);
   a.and(R.t1, R.t1, R.s1);
   a.bne(R.t1, R.zero, 'oimu_ext_yes');
-  a.move(R.a0, R.s3);
+  a.nop();
   a.jal(SYM.Career_GetSkaterProg);
   a.nop();
   a.move(R.a0, R.v0);
@@ -3576,9 +3586,8 @@ function assembleThps3Code(cfg) {
   a.nop();
 
   a.label('oimu_ext_no');
-  a.move(R.v0, R.zero);
   a.j('oimu_ext_epil');
-  a.nop();
+  a.move(R.v0, R.zero);
   a.label('oimu_ext_yes');
   a.addiu(R.v0, R.zero, 1);
   a.label('oimu_ext_epil');
@@ -3622,7 +3631,7 @@ function assembleThps3Code(cfg) {
 
   a.la(R.t3, THPS3_ADDR.g_PlaySelMedalTab);
   a.lw(R.t4, 0, R.t3);
-  a.la(R.t5, THPS3_ADDR.g_CampaignTelemetry);
+  a.addiu(R.t5, R.t3, 24);         // &g_CampaignTelemetry (0x800F27CC)
   a.beq(R.t1, R.zero, 'pslr_l1');
   a.addiu(R.t6, R.zero, 3);
   // R1: (tab + 1) % 3 -> THPS1(0) -> THPS2(1) -> THPS3(2) -> THPS1(0)

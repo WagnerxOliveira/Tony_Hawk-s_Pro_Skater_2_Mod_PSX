@@ -918,48 +918,50 @@ function runExtractCoreData() {
     { start: '0x800B82C4', end: '0x800B943F', sizeKb: 4.4, slusOff: '0x0A8AC4..0x0A9C3F', color: '#f43f5e', name: 'Slot 20 Crash B. & Freed g_LevelTable (Zero-Heap!)', desc: 'Antiga g_LevelTable (102 refs relocadas) reaproveitada para g_SkaterTable[20], Crash Career, DeckShadow, g_Thps1Hed[46] e LS_SPECIAL.' },
     { start: '0x800B9440', end: '0x800D8673', sizeKb: 125, slusOff: '0x0A9C40..0x0C8E73', color: '#a855f7', name: 'Tabelas Mestras (.data/.rodata)', desc: 'g_XATrackLengths (0x800BA4F4), g_GapList (0x800BC52C), g_StringTable (0x800BF2E0), g_MovieTable (0x800C1CB4), strings de assets.' },
     { start: '0x800D8674', end: '0x800E2673', sizeKb: 40, slusOff: '0x0C8E74..0x0D2E73', color: '#475569', name: '.bss (Estado Runtime & Heap Headers)', desc: 'Variáveis globais zeradas no boot; inclui freeList[1] @ 0x800D7294.' },
-    { start: '0x800E2674', end: '0x800F67FF', sizeKb: 80.4, slusOff: 'SLUS Tail + VOICES.DAT (30+10 Set.)', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (40 Setores — 39 Fases!)', desc: 'MODCODE, VOICETBL (53 vozes), LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps3Career[9][21], Thps1Hed[160], SPEC_HOOKS, THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, CRASH_MUS3, g_ExtLevelTable[39], Thps3Hed[99], Thps3GapList[237] e THPS3_CODE @ 0x800F3770.' },
-    { start: '0x800F6800', end: '0x801FFEFF', sizeKb: 1062, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.062 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX (THPS2/THPS1/Crash3/THPS3), triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
+    { start: '0x800E2674', end: '0x800F8FFF', sizeKb: 90.4, slusOff: 'SLUS Tail + VOICES.DAT (30+15 Set.)', color: '#ef4444', name: 'ARENA RESIDENTE MOD v2.0 (45 Setores — 39 Fases & 3 Campanhas!)', desc: 'MODCODE, VOICETBL (53 vozes), LULAO_CODE/STRDATA, CRASH_SFX_CODE, SpecialCareer[10][21], Thps3Career[9][21], Thps1Hed[160], SPEC_HOOKS, THPS1_CODE, CRASH_FK, CASHART, FAST_MENU/ASYNC_VOICE, Quad-XA Jukebox (67 faixas), g_ExtLevelTable[39], CampaignState (g_GameCash/g_CampaignVidUnlocks/PlaySelTab), Thps3GapList[238], THPS3_CODE @ 0x800F3778, Thps3Hed[104] e ExtMovieTable[39] @ 0x800F6B70.' },
+    { start: '0x800F9000', end: '0x801FFEFF', sizeKb: 1052, slusOff: 'Heap Dinâmico (NewHeapStart)', color: '#22c55e', name: 'Heap Dinâmico Livre (1.052 KB)', desc: 'Alocação dinâmica de overlays .BIN, fases .PSX (THPS2/THPS1/Crash3/THPS3), triggers .TRG, caches de voz e ring buffers de vídeo/CD.' },
   ];
 
   const residentArena = [
-    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800F6800', desc: 'Nova base da Heap dinâmica do THPS2 39-Fases (também ajustada em InitHeap @ 0x800A294C/50).' },
-    { ram: '0x800E2680..0x800E27FF', size: '384 B', sector: 'SLUS .bss tail', name: 'Mod_BootInit + Trampolins + Estado', desc: 'Carrega os 30 setores residentes de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC.' },
-    { ram: '0x800E2800..0x800E2FFF', size: '2.048 B', sector: 'Setor 0', name: 'MODCODE + Entry_SecretGemSpawn', desc: 'BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Hook_RunPlaySel, Entry_SecretGemSpawn (0x800E2F80 → 0x800E84B8) & Entry_SecretGemCollect (0x800E2FB4).' },
+    { ram: '0x800E2674', size: '4 B', sector: 'SLUS inline', name: 'HeapStartPtr = 0x800F9000', desc: 'Nova base da Heap dinâmica do THPS2 39-Fases + 3 Campanhas Isoladas (também ajustada em InitHeap @ 0x800A294C/50).' },
+    { ram: '0x800E2680..0x800E27FF', size: '384 B', sector: 'SLUS .bss tail', name: 'Mod_BootInit + Trampolins + Estado', desc: 'Carrega os 30 setores base + 15 setores de extensão THPS3 de VOICES.DAT no boot + FlushCache() (0x800AF500) + g_InPlaySel @ 0x800E27DC.' },
+    { ram: '0x800E2800..0x800E2FFF', size: '2.048 B', sector: 'Setor 0', name: 'MODCODE + Thps3_BootInit', desc: 'BootRand_PlaySlot (Setor 60 MC), SkaterVoice_Play, Hook_PlaySel_*, Entry_SecretGemSpawn/Collect & Thps3_BootInit @ 0x800E2EA0 (resolve LBAs de THPS3.WAD/THPS3MUS.XA/THPS1MUS.XA e ExtMovieTable[0..39] -> 0x800D8014).' },
     { ram: '0x800E3000..0x800E37FF', size: '2.048 B', sector: 'Setor 1', name: 'VOICETBL + Hook_BailSfx + VoiceSelect', desc: '53 descritores de vozes (magic VOIC), Hook_BailSfx @ 0x800E3400 (9 gritos / 8 Crash bails), Entry_BurstXaResume @ 0x800E3540, VoiceSelect_Lookup @ 0x800E35D8.' },
     { ram: '0x800E3800..0x800E4FFF', size: '6.144 B', sector: 'Setores 2..4', name: 'LULAO_CODE (Zero-Stall Streamer)', desc: 'Swapper 93 strings, pré-cache dual LULAO_GPBANK/BOLSO_GPBANK, OOM Guard freeList[1], streamer SPU 2 KB Ping-Pong Anti-Chiado (vLOUT/vROUT=0), Hook_PsxUpload.' },
     { ram: '0x800E5000..0x800E5FFF', size: '4.096 B', sector: 'Setores 5..6', name: 'LULAO_STRDATA + CRASH_SFX_CODE', desc: '93 pares de ponteiros/strings satíricas do Lulão + CRASH_SFX_CODE @ 0x800E5B40 (704 B, pitch individual GOOL 0x0299..0x045A).' },
-    { ram: '0x800E6000..0x800E7FFF', size: '8.192 B', sector: 'Setores 7..10', name: 'SpecialCareer[10][21] + Thps1Hed[160] + Tabelas 30 Fases', desc: 'Progresso carreira das 10 Fases Especiais, índice THPS1.WAD/in-place (145 ativos), ExtLight/Shadow/Sky, DisplayOrder[30], LevelBmpSec[30], SpecialSecretHash[10], SpecialLevelMusic[10] e g_LevelSelSlotOwner (Pool Modulo-13).' },
-    { ram: '0x800E8000..0x800E9FFF', size: '8.192 B', sector: 'Setores 11..14', name: 'GapList[72] + SpecialNpcModelTable[10][8] + SPEC_HOOKS + ExtCareer', desc: '64 Gaps ao vivo (24 THPS1 + 40 Especiais), 40 ponteiros de personagens andando, SPEC_HOOKS (0x800E84A0: SpecialCarDispatch, SpecialCarCollision, SpecialKnockDownG4, SpecialSecretGemSpawn), TurboBurst e ExtCareer[20].' },
-    { ram: '0x800EA000..0x800EB7FF', size: '6.144 B', sector: 'Setores 15..17', name: 'THPS1_CODE + CRASH_FK (GTE)', desc: 'Motor MIPS 30 fases, Pool Modulo-13 LevelSel (+331 KB livres!), Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1 + CrashMusOnCdBusy).' },
+    { ram: '0x800E6000..0x800E7FFF', size: '8.192 B', sector: 'Setores 7..10', name: 'SpecialCareer[10][21] + Thps3Career[9][21] + Tabelas 39 Fases', desc: 'Progresso isolado por skatista (0..20) nas 10 Fases Especiais e 9 Fases THPS3, DisplayOrder39, SlotOfLevel39, LevelSelPromptCfg4 e Thps1Hed[160].' },
+    { ram: '0x800E8000..0x800E9FFF', size: '8.192 B', sector: 'Setores 11..14', name: 'GapList[72] + SpecialNpcModelTable[10][8] + SPEC_HOOKS + ExtCareer', desc: '64 Gaps ao vivo (24 THPS1 + 40 Especiais), 40 ponteiros de personagens andando, SPEC_HOOKS (0x800E84A0), TurboBurst e ExtCareer[20] (THPS1 11..19).' },
+    { ram: '0x800EA000..0x800EB7FF', size: '6.144 B', sector: 'Setores 15..17', name: 'THPS1_CODE + CRASH_FK (GTE)', desc: 'Motor MIPS expandido para 39 fases, Pool Modulo-13 LevelSel (+331 KB livres!), Entry_CompLoadBmp, Entry_GoalPickupSfx e CRASH_FK @ 0x800EB500 (Cinemática Direta GTE 1:1:1).' },
     { ram: '0x800EB800..0x800ECFFF', size: '6.144 B', sector: 'Setores 18..20', name: 'LULAO_CASHART (RAM) + FAST_MENU', desc: 'Arte das notas do Lulão residente no boot (-1,92s em fase!) + Turbo Menu Engine v2 (FastVramCoalesce O(1), Preload CarSel/PlaySel, Zero-Copy PreMgr_MountBuf).' },
     { ram: '0x800ED000..0x800ED7FF', size: '2.048 B', sector: 'Setor 21', name: 'FAST_MENU + ASYNC_VOICE @ 0x800ED430', desc: 'Streamer DMA 100% assíncrono a 60 Hz para vozes do PlaySel (0 travamento, maxFrameGap=2f) + Helper_EnsureLevelBmps.' },
-    { ram: '0x800ED800..0x800EDFFF', size: '2.048 B', sector: 'Setor 22', name: 'CRASH_MUS3 (LevelSel 3 Camadas + 28 Músicas CD-XA)', desc: 'Controla navegação THPS2 (0..10) / ▲ THPS1 (11..19) / ▼ ESPECIAIS (20..29) + troca automática da trilha temática em CRASHMUS.XA para cada uma das 10 Fases Especiais.' },
-    { ram: '0x800EE000..0x800F17FF', size: '14.336 B', sector: 'Setores 23..29', name: 'g_ExtLevelTable[0..38] (início)', desc: 'Tabela viva completa de 39 fases × 0x174 B = 14.508 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 + 9 THPS3!).' },
-    { ram: '0x800F1800..0x800F67FF', size: '20.480 B', sector: '10 Set. Ext (EOF VOICES.DAT)', name: 'THPS3 39-Fases Ext: Light39 + Sky39 + Thps3Hed[99] + 237 Gaps + THPS3_CODE + Strings', desc: 'Carregado no boot via BootLoadThps3Ext @ 0x800E2EA0: tabelas THPS3, 237 Gaps THPS3 @ 0x800F2C44, menu 4 camadas, player aleatório THPS3MUS.XA, 8 guardas de isolamento de coletáveis/HUD e telas de competição t3comp0..2.bmp!' },
+    { ram: '0x800ED800..0x800EDFFF', size: '2.048 B', sector: 'Setor 22', name: 'QUAD-XA JUKEBOX STATE (4 Camadas LevelSel + 67 Músicas CD-XA)', desc: 'Estado e tabela unificada das 4 trilhas XA independentes: THPS2 (COMPILED.XA, 17), THPS1 (THPS1MUS.XA, 10), Crash 3 (CRASHMUS.XA, 28) e THPS3 (THPS3MUS.XA, 12).' },
+    { ram: '0x800EE000..0x800F18AB', size: '14.508 B', sector: 'Setores 23..29 + Ext0', name: 'g_ExtLevelTable[0..38]', desc: 'Tabela viva completa de 39 fases × 0x174 B = 14.508 B (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3 + 9 THPS3!).' },
+    { ram: '0x800F18B0..0x800F8FFF', size: '30.544 B', sector: '15 Set. Ext (EOF VOICES.DAT)', name: 'THPS3 & Campanhas Isoladas: Light39 + Sky39 + CampaignState + 237 Gaps + THPS3_CODE + Thps3Hed[104] + ExtMovieTable[39] + Strings', desc: 'Carregado no boot em 0x800F1800..0x800F8FFF: g_CampaignVidUnlocks[24], g_PlaySelMedalTab, g_ActiveCreditsGame, g_GameCash[3][24], 237 Gaps THPS3 @ 0x800F2C50, THPS3_CODE @ 0x800F3778 (11.992 B), Thps3Hed[104] @ 0x800F6680, ExtMovieTable[39] @ 0x800F6B70 e Strings @ 0x800F7110.' },
   ];
 
   const mipsHooks = [
-    { ram: '0x800A2950', target: 'SLUS_010.66', patch: 'InitHeap → 0x800F1800', desc: 'Empurra base da heap para acomodar os 30 setores residentes.' },
-    { ram: '0x800E2674', target: 'SLUS_010.66', patch: 'HeapStartPtr = 0x800F1800', desc: 'Base dinâmica do alocador Neversoft.' },
+    { ram: '0x800A2950', target: 'SLUS_010.66', patch: 'InitHeap → 0x800F9000', desc: 'Empurra base da heap para acomodar os 45 setores residentes (30 base + 15 ext).' },
+    { ram: '0x800E2674', target: 'SLUS_010.66', patch: 'HeapStartPtr = 0x800F9000', desc: 'Base dinâmica do alocador Neversoft.' },
     { ram: '0x80053690', target: 'SLUS_010.66', patch: 'slti $v0, $v1, 23', desc: 'Reserva Voz 23 da SPU exclusivamente para vozes/streamers do Mod (SFX usa 0..22).' },
-    { ram: '0x8006CAD4', target: 'SLUS_010.66', patch: 'jal 0x800E2680 (Mod_BootInit)', desc: 'Executa Movies_Init(), carrega 30 setores de VOICES.DAT e chama FlushCache().' },
+    { ram: '0x8006CAD4', target: 'SLUS_010.66', patch: 'jal 0x800E2680 (Mod_BootInit)', desc: 'Executa Movies_Init(), carrega 45 setores residentes de VOICES.DAT, resolve ExtMovieTable[0..39] e chama FlushCache().' },
     { ram: '0x800619FC', target: 'SLUS_010.66', patch: 'j 0x800E84A0 (SpecialCarDispatch)', desc: 'Spawna os 40 personagens 3D fiéis do Crash 3 (c_cr20a..c_cr29d.psx) andando pelas 10 Fases Especiais.' },
     { ram: '0x800620AC', target: 'SLUS_010.66', patch: 'j 0x800E84A8 (SpecialCarCollision)', desc: 'Interação amigável zero-bail com personagens andando do Crash 3 (SFX Wumpa boop com cooldown 45f).' },
     { ram: '0x800442E0', target: 'SLUS_010.66', patch: 'j 0x800E84B0 (SpecialKnockDownG4)', desc: 'Colisão de skate com Vilões do Mal 3D (shatter=5): contabiliza Objetivo G4 (1/5..5/5) + SFX Smash + voo limpo sem bail.' },
     { ram: '0x8003CFB0 / CFE8 / D024', target: 'SLUS_010.66', patch: 'jal 0x800E2734 (BootRand_PlaySlot)', desc: 'Sorteio persistente de 3 vídeos de boot (Setor 60 MC + HW Timers) com duração exata (208/266/≤1486f).' },
     { ram: '0x80038950', target: 'SLUS_010.66', patch: 'jal 0x800E2798 (Hook_CdMix)', desc: 'Ducking automático -12 dB (25%) em COMPILED.XA quando g_InPlaySel != 0.' },
-    { ram: '0x80082B80', target: 'SLUS_010.66', patch: 'jal 0x800E2764 (Hook_RunPlaySel)', desc: 'Gerencia g_InPlaySel, preload assíncrono e sincronia de strings do Lulão.' },
+    { ram: '0x80082B80', target: 'SLUS_010.66', patch: 'jal 0x800F3870 (Thps3_HookRunPlaySelTabInit)', desc: 'Auto-inicializa aba de medalhas em 0 (THPS1) ao abrir PlaySel (1P/2P) e encadeia Hook_RunPlaySel.' },
     { ram: '0x800527B8', target: 'SLUS_010.66', patch: 'jal 0x800E27E0 (Tramp_BailSfx)', desc: 'Rotação round-robin dos 9 gritos de queda (ou 8 quedas Crash 3 no Slot 20).' },
     { ram: '0x80054154', target: 'SLUS_010.66', patch: 'Hook_CdWadCrashIntercept', desc: 'Redireciona assets exclusivos (crash_it.psx, cr_*.psx) isolados 100% para Slot 20 Crash B.' },
     { ram: '0x8005BAC4..BB1C', target: 'SLUS_010.66', patch: '5 words em Font_CharToGlyph', desc: 'Mapeia acentos PT-BR (á, ã, ç, é, ê, í, ó) para glifos 85..93 de s2bio.fnt.' },
-    { ram: '0x80036858', target: 'SLUS_010.66', patch: 'Entry_GoalPickupSfx', desc: 'Som simultâneo de impacto de caixa + reação do skatista sem travar (0 CdReads).' },
-    { ram: '0x800368D4 / 6914 / 6954', target: 'SLUS_010.66', patch: 'Hook_CollectCash (3×)', desc: 'Sinaliza fala/SFX zero-stall ao coletar $50/$100/$250 (Wumpa/Cristal/Diamante p/ Crash).' },
-    { ram: '0x8003CB48', target: 'SLUS_010.66', patch: 'Entry_FrameTick (60 Hz)', desc: 'Alimenta streamer SPU Ping-Pong 2 KB, ASYNC_VOICE, MenuPreload e CrashMusTick.' },
-    { ram: '0x80022E2C', target: 'SLUS_010.66', patch: 'Entry_CompLoadBmp', desc: 'Carrega telas oficiais de competição t1comp0/1/2.bmp para Chicago, Burnside e Roswell.' },
+    { ram: '0x80036858', target: 'SLUS_010.66', patch: 'Entry_CrashGoalPickupGuard', desc: 'Som simultâneo de impacto de caixa + reação do skatista sem travar (0 CdReads).' },
+    { ram: '0x800368D4 / 6914 / 6954', target: 'SLUS_010.66', patch: 'Hook_CollectCash (3×)', desc: 'Acumula dinheiro por jogo em g_GameCash[gameIdx][skaterIdx] + SFX zero-stall.' },
+    { ram: '0x8003CB48', target: 'SLUS_010.66', patch: 'Entry_FrameTick (60 Hz)', desc: 'Alimenta streamer SPU Ping-Pong 2 KB, ASYNC_VOICE, MenuPreload e Quad-XA MusicTickDual.' },
+    { ram: '0x8007D9E8 / DFA8 / 3CC44 / 3CC84', target: 'SLUS_010.66', patch: 'Podium & PostRun Movie/Credits Dispatcher', desc: 'Isola vídeos pós-3ª medalha (T1PROS/T1BAILS, Skater/80sTony/BAILS02, T3PROS/T3BAILS), libera g_LevelPsx/LulaoCache e transiciona para State 18 (Créditos) → State 0 (Roda Gigante).' },
+    { ram: '0x80083400 / 83414 / 829B8', target: 'SLUS_010.66', patch: 'HookCreditsLoadPre / Run / MainMenuReturn', desc: 'Seleciona créditos e música por campanha (t1cred.txt+THPS1MUS.XA, credits.txt+COMPILED.XA, t3cred.txt+THPS3MUS.XA) e retorna à Roda Gigante (State 0) ou Options (State 17).' },
+    { ram: '0x80022E2C', target: 'SLUS_010.66', patch: 'Entry_CompLoadBmp39', desc: 'Carrega telas oficiais de competição t1comp0..2.bmp (THPS1) e t3comp0..2.bmp (THPS3).' },
     { ram: '0x8004E33C', target: 'SLUS_010.66', patch: 'Fix ClearScreen (0 black clear)', desc: 'Elimina 100% da tela preta momentânea nas transições de menu.' },
-    { ram: 'playsel.bin +0x3388 / +0x100C', target: 'CD.WAD[61]', patch: 'Tramp_PlaySelScroll/Confirm', desc: 'Dispara vozes assíncronas 60 Hz de Silvio, Lulao, Bolsonaro e Crash B. + expansão 20→21 slots.' },
-    { ram: 'levelsel.bin / equipsel.bin / options.bin', target: 'CD.WAD overlays', patch: 'Relocação 30 fases + 21 skatistas', desc: 'Menu em 3 camadas (11 THPS2 + 9 THPS1 + 10 Especiais Crash 3), Pool Modulo-13 (+331 KB!) e 8 shapes Crash B.' },
+    { ram: 'playsel.bin +0x0F8C / +0x634C / +0x6468', target: 'CD.WAD[61]', patch: 'PlaySel L1/R1 Medal Tab & Per-Game Cash', desc: 'Seletor cíclico L1/R1 sem bounce iniciando em THPS1 ("THPS1 n/3" ↔ "THPS2 n/3" ↔ "THPS3 n/3"), medalhas e Career Total isolados por jogo nos 21 skatistas (1P/2P).' },
+    { ram: 'levelsel.bin / equipsel.bin / options.bin / credits.bin', target: 'CD.WAD overlays', patch: '39 Fases + 4 Camadas + Cinematics uType 7..10', desc: 'Menu em 4 camadas (THPS1, THPS2, THPS3, Especiais Crash 3), Pool Modulo-13, desbloqueio isolado por campanha e Options → Movies → Cinematics com 39 entradas.' },
   ];
 
   const restoredOpcodes = [
@@ -1061,17 +1063,20 @@ function runExtractCoreData() {
     .sort()
     .map(f => ({ name: f, bytes: fs.statSync(path.join(ROOT, 'tools', f)).size }));
 
+  const thps1MusPath = path.join(BUILD_DIR, 'thps1_music_manifest.json');
+  const thps1MusManifest = fs.existsSync(thps1MusPath) ? JSON.parse(fs.readFileSync(thps1MusPath, 'utf8')) : null;
+
   const auditStages = [
-    { stage: 1, target: 'SLUS_010.66 (Header & MIPS)', detail: '864.256 B, assinatura NTSC-U +0x4C, 1.344/1.344 palavras cirúrgicas, 0 diffs inesperados, ausência de 0x0000FFF8 em 0x8005F320.' },
+    { stage: 1, target: 'SLUS_010.66 (Header & MIPS)', detail: '864.256 B, assinatura NTSC-U +0x4C, 1.339/1.339 palavras cirúrgicas, 0 diffs inesperados, ausência de 0x0000FFF8 em 0x8005F320.' },
     { stage: 2, target: 'Strings, printf & s2bio.fnt', detail: 'Todas as strings modificadas dentro dos slots NUL, especificadores printf idênticos e glifos PT-BR 4bpp validados.' },
     { stage: 3, target: 'CD.HED & CD.WAD (1.531 entradas)', detail: '1.472/1.472 itens THPS2 com 0 deslocamento, zona fechada THPS1 [1127..1185], 12/12 overlays & tricks.bin/.PRE bit-a-bit.' },
     { stage: 4, target: 'Retratos s2face*.bmp & options.pre', detail: 'Validação cruzada dinâmica contra SLUS_010.66 + proteção de s2face7.bmp (Bucky Lasek) 100% Redump.' },
-    { stage: 5, target: '28+ Modelos 3D .PSX & Mundo 3D', detail: '7 skatistas customizados + Crash B. v3 + items.psx + crash_it.psx + objetos esculpidos THPS2/THPS1/Egito/Arábia.' },
-    { stage: 6, target: 'ISO-9660, VOICES.DAT, THPS1.WAD & CRASHMUS.XA', detail: '48/48 Redump + 49º VOICES.DAT (23 set. residentes) + 50º THPS1.WAD (20 arqs) + 51º CRASHMUS.XA (28 músicas 16 ch).' },
+    { stage: 5, target: '28+ Modelos 3D .PSX & Mundo 3D', detail: '7 skatistas customizados + Crash B. v3 + items.psx + crash_it.psx + thps3_it.psx + 40 personagens 3D andando.' },
+    { stage: 6, target: 'ISO-9660, VOICES.DAT, WADs & Quad-XA', detail: '48/48 Redump + VOICES.DAT (45 set. residentes) + THPS1.WAD + THPS3.WAD (104 arqs) + CRASHMUS.XA + THPS3MUS.XA + THPS1MUS.XA + 4 vídeos .STR.' },
     { stage: 7, target: 'Licença NTSC-U & .CUE', detail: '16/16 setores de licença (LBA 0..15) idênticos ao Redump + cue sheet MODE2/2352 válido.' },
-    { stage: 8, target: '20 Vídeos .STR (MDEC + XA)', detail: '320×240 MDEC v2, File=1 Channel=1, taxa XA original (37800 Stereo / 18900 Mono), 0 EOF prematuras.' },
-    { stage: 9, target: 'COMPILED.XA (105.952 setores)', detail: 'Varredura integral de 8 canais × 13.244 setores ADPCM com 0 cabeçalhos corrompidos.' },
-    { stage: 10, target: 'Todos os 350.293 Setores da ISO', detail: 'Sync 00 FF..FF 00, endereçamento MSF, Mode 2, Subheaders e EDC Form 1/Form 2 em 785,7 MiB.' },
+    { stage: 8, target: '24 Vídeos .STR (MDEC + XA)', detail: '20 THPS2 + 4 Campanhas (T1PROS, T1BAILS, T3PROS, T3BAILS) em 320×240 MDEC v2, File=1 Ch=1, encodedFrames >= num_frames, 0 EOF prematuro.' },
+    { stage: 9, target: '4 Containers CD-XA (67 faixas)', detail: 'COMPILED.XA (105.952 set.), CRASHMUS.XA (29.632 set.), THPS3MUS.XA (36.928 set.) e THPS1MUS.XA (18.976 set.) com 0 cabeçalhos ADPCM corrompidos.' },
+    { stage: 10, target: `Todos os ${isoInfo.totalSectors.toLocaleString('pt-BR')} Setores da ISO`, detail: `Sync 00 FF..FF 00, endereçamento BCD MSF (< 449.500), Mode 2, Subheaders e EDC Form 1/Form 2 em ${(isoInfo.totalBytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MiB.` },
   ];
 
   writeJson(path.join(DATA_DIR, 'summary.json'), {
@@ -1093,6 +1098,8 @@ function runExtractCoreData() {
       newHeapStart: thps3Manifest ? hex(THPS3_ADDR.NewHeapStart) : '0x800F1800',
       crash3Songs: crashMusManifest.tracks.length,
       thps3Songs: thps3MusManifest ? thps3MusManifest.tracks.length : 0,
+      thps1Songs: thps1MusManifest ? thps1MusManifest.tracks.length : 0,
+      campaignVideos: 4,
       thps3Gaps: thps3Manifest ? thps3Manifest.totalGaps : 0,
       playSelVoices: voicesManifest.totalClips,
       docsCount: 29,
@@ -1103,10 +1110,10 @@ function runExtractCoreData() {
     toolScripts,
     ps1Hardware: [
       { component: 'CPU (MIPS R3000A)', spec: '33,8688 MHz · 32-bit Little-Endian · sem FPU', impact: 'Matemática 3D inteira em ponto fixo (4096 = 1.0). Cada instrução MIPS ocupa 4 bytes.' },
-      { component: 'Main RAM', spec: '2 MB (0x80000000..0x801FFFFF)', impact: 'SLUS_010.66 + 23 setores residentes (0x800E2800..0x800EDFFF) + Heap 1.096 KB (0x800EE000+).' },
+      { component: 'Main RAM', spec: '2 MB (0x80000000..0x801FFFFF)', impact: 'SLUS_010.66 + 45 setores residentes (0x800E2800..0x800F8FFF) + Heap 1.052 KB (0x800F9000+).' },
       { component: 'GPU + GTE + VRAM', spec: '1 MB VRAM (1024×512 16-bit) · Sem Z-Buffer', impact: 'Texturas 4-bit (16c) / 8-bit (256c) BGR555 + Ordering Table manual (motivo de PGXP=false no DuckStation).' },
       { component: 'SPU (Chip de Som)', spec: '512 KB SPU RAM · 24 Vozes ADPCM 4-bit', impact: 'Bancos .VAB chegam a 516,9 KB / 520,2 KB úteis! Vozes 0..22 = SFX/Gritos; Voz 23 = Streamer dedicado do Mod.' },
-      { component: 'CD-ROM 2× + CD-XA', spec: '150 setores/s · 2048 B (Form 1) / 2336 B (Form 2)', impact: 'Streaming simultâneo de áudio XA (COMPILED.XA 8 ch / CRASHMUS.XA 16 ch) e vídeo MDEC (.STR) sem travar a CPU.' },
+      { component: 'CD-ROM 2× + CD-XA', spec: '150 setores/s · 2048 B (Form 1) / 2336 B (Form 2)', impact: 'Streaming simultâneo de áudio XA (COMPILED.XA, THPS1MUS.XA, CRASHMUS.XA e THPS3MUS.XA) e 24 vídeos MDEC (.STR) dentro de 443.916 setores.' },
     ],
     originalGameHistory: {
       releaseYear: 2000,
@@ -1125,7 +1132,7 @@ function runExtractCoreData() {
         { year: '2000', title: 'Lançamento THPS2 (SLUS-01066)', desc: 'Manual, Cash, Park Editor, Create-A-Skater, 15 músicas em COMPILED.XA, 20 slots de skatistas e demo de Mat Hoffman\'s Pro BMX.' },
         { year: 'v1.0', title: 'Engenharia Reversa Completa do Cofre', desc: 'Descoberta de Neversoft_HashFilename @ 0x80053F10, mapeamento dos 1.531 itens CD.HED/CD.WAD, 14 .PRE e criação dos mapas técnicos.' },
         { year: 'v1.1–v1.2', title: 'Bugfix Forense & Cinema Brasileiro', desc: 'Restauração de 8 opcodes corrompidos em SLUS_010.66, pipeline cirúrgico de 20 vídeos .STR e auditoria de 10 estágios + patch legal .xdelta.' },
-        { year: 'v2.0', title: 'Engine Residente MIPS, 21 Skatistas, 22 Fases & 28 Músicas Crash 3', desc: '7 skatistas customizados em 3D + 21º slot Crash B. v3 (Zero-Heap) + 9 fases THPS1 + 2 fases especiais Crash 3 (Tomb Time v4 & Flaming Passion v2) + Turbo Menu Engine v2 + LevelSel em 3 camadas + CRASHMUS.XA.' },
+        { year: 'v2.0', title: 'Trilogia Unificada (39 Fases, 3 Campanhas Isoladas, 21 Skatistas, 67 Músicas & 24 Vídeos)', desc: 'THPS1 + THPS2 + THPS3 completos com progresso, medalhas (L1/R1 em PlaySel), vídeos (T1/T3 Pros & Bails) e créditos independentes, além das 10 Fases Especiais de Crash 3 e Slot 20 Crash B.' },
       ],
     },
   });

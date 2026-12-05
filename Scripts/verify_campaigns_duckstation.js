@@ -599,8 +599,14 @@ const COMP_SET = new Set([2, 5, 7, 14, 17, 19, 32, 35, 37]);
 
 async function main() {
   fs.mkdirSync(QA_OUT_DIR, { recursive: true });
+  const iniBakPath = `${INI_PATH}.orig_qa_bak`;
+  const gameIniBakPath = `${GAME_INI_PATH}.orig_qa_bak`;
+  if (fs.existsSync(iniBakPath)) fs.copyFileSync(iniBakPath, INI_PATH);
+  if (fs.existsSync(gameIniBakPath)) fs.copyFileSync(gameIniBakPath, GAME_INI_PATH);
   const origIni = fs.readFileSync(INI_PATH);
   const origGameIni = fs.readFileSync(GAME_INI_PATH);
+  fs.writeFileSync(iniBakPath, origIni);
+  fs.writeFileSync(gameIniBakPath, origGameIni);
   const origIniSha = sha256(origIni);
   const origGameIniSha = sha256(origGameIni);
 
@@ -617,6 +623,8 @@ async function main() {
     if (!restored) {
       try { fs.writeFileSync(INI_PATH, origIni); } catch (_) {}
       try { fs.writeFileSync(GAME_INI_PATH, origGameIni); } catch (_) {}
+      try { if (fs.existsSync(iniBakPath)) fs.unlinkSync(iniBakPath); } catch (_) {}
+      try { if (fs.existsSync(gameIniBakPath)) fs.unlinkSync(gameIniBakPath); } catch (_) {}
       restored = true;
     }
   };
@@ -720,7 +728,7 @@ async function main() {
 
     // Helper: run live Competition from Main Menu Ferris Wheel -> PlaySel -> LevelSel -> 3 Heats -> Real Podium -> Ending Movie -> Credits -> Ferris Wheel!
     const runLiveCompCampaignEnding = async ({
-      skaterSlot, compLevelId, scoreLoadWord, skipMovie, skipCredits, expMovieIdx, expCreditsGame, expQuadMode, seedFn, tag,
+      skaterSlot, outfit, compLevelId, scoreLoadWord, skipMovie, skipCredits, expMovieIdx, expCreditsGame, expQuadMode, seedFn, tag,
     }) => {
       // Ensure we are inside Ferris Wheel Main Menu (State 0) on Career Mode
       await gdb.callMips(RAM.FN_SetSelectedSkater, skaterSlot, 0);
@@ -740,7 +748,19 @@ async function main() {
         await gdb.continueToBp(RAM.BP_PlaySelInput, 25000);
       }
       await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_LevelSelInput, 3, 18, 35000);
+      if (outfit !== undefined) {
+        if (skaterSlot === 0 && outfit === 2) {
+          // Unlock 80's Tony Style C on g_SkaterTable[0].flags (clear bit 0x08 @ 0x800B6974)!
+          const tonyFlags = await gdb.readU32(0x800B6974);
+          await gdb.writeU32(0x800B6974, (tonyFlags & ~0x08) >>> 0);
+        }
+        await gdb.writeU8(0x800B6048, outfit & 0xFF);
+        await gdb.writeU32(0x800C2964, outfit >>> 0);
+      }
       await selectAndLaunchInLevelSel(compLevelId);
+      if (outfit !== undefined) {
+        await gdb.writeU32(0x800C2964, outfit >>> 0);
+      }
 
       // Temporarily patch Comp_JudgePlayerRun's score load (0x8007CFA8: lw s1, 0x168(s7)) -> deterministic run score + FlushCache!
       const origJudgeWord = await gdb.readU32(RAM.BP_JudgeLoadScore);
@@ -1331,20 +1351,6 @@ async function main() {
       await gdb.writeU8(RAM.CampaignVidUnlocks + 0, 0x02);
     }
 
-    // 2. Open Options (State 17, options.bin) from Ferris Wheel, verify Options -> Movies & Options -> Credits -> State 17!
-    await gdb.waitFrames(60);            // Ensure Ferris Wheel swoop-in completed!
-    await gdb.pressPad(PAD.LEFT, 3, 18); // Career Mode -> LEFT once -> Options on Ferris Wheel!
-    await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_OptionsRun, 3, 18, 25000);
-    const optGp = (await gdb.readRegs()).gpr[28] >>> 0;
-    const optOvNode = await gdb.readU32((optGp + 0x2E8) >>> 0);
-    const optOvBase = await gdb.readU32((optOvNode + 0x04) >>> 0);
-    const bpOptTopSel = (optOvBase + 0x1AC0) >>> 0;    // every frame of State 20 top-level 0x350(s1) ($v0 = itemId)
-    const bpOptMoviesLoop = (optOvBase + 0x20AC) >>> 0; // every frame of State 22 Movies sub-menu 0x358(s1)!
-    await gdb.continueToBp(bpOptTopSel, 25000);        // Wait until swoop-in finishes and State 20 top-level menu is live!
-    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Abriu Menu Options (State 17, options.bin)', `ovBase=0x${optOvBase.toString(16)}`);
-
-    // Test Entry_OptionsIsMovieUnlocked (0x800F3878) gating across uType 7..10 (T1PROS, T1BAILS, T3PROS, T3BAILS)
-    // Right now Skater 0 won T1BAILS (3 THPS1 medals: 2G + 1S, NOT 3 Golds; THPS3 = 0 medals)!
     // Call Thps3_OptionsIsMovieUnlocked via exact options.bin +0x64E8 caller-frame ABI!
     const evalExtMovieUnlock = async (uType) => gdb.runRpc([
       0x27BDFFE8,                         // +0x08: addiu sp, sp, -24 (dummy options.bin +0x64DC frame)
@@ -1366,6 +1372,75 @@ async function main() {
     const live2G1S_10 = await evalExtMovieUnlock(10);
     check(live2G1S_7 === 0 && live2G1S_8 === 1 && live2G1S_9 === 0 && live2G1S_10 === 0, '2 Ouros + 1 Prata em THPS1 libera APENAS T1BAILS (uType 8=1, T1PROS uType 7=0, THPS3=0)', `u7=${live2G1S_7}, u8=${live2G1S_8}, u9=${live2G1S_9}, u10=${live2G1S_10}`);
 
+    // 1B. Replay Burnside (17) upgrading Silver -> 3rd Gold (2G+1S -> 3G) -> MUST schedule T1PROS.STR (35) & unlock uType 7!
+    if (ONLY_TEST !== 'OPT') {
+      const seedUpgradeT1 = async () => {
+        await gdb.writeU16(thps1ExtAddr(0) + (14 - 11) * 2, 0x0400); // Chicago Gold
+        await gdb.writeU16(thps1ExtAddr(0) + (17 - 11) * 2, 0x0800); // Burnside Silver (to upgrade!)
+        await gdb.writeU16(thps1ExtAddr(0) + (19 - 11) * 2, 0x0400); // Roswell Gold
+        await gdb.writeU8(RAM.CampaignVidUnlocks + 0, 0x02);         // Only T1BAILS unlocked prior to upgrade
+        await gdb.writeU32(RAM.GameCash + (0 * 24 + 0) * 4, 25000);
+      };
+      await runLiveCompCampaignEnding({
+        skaterSlot: 0,
+        compLevelId: 17,
+        scoreLoadWord: 0x3C110008, // Upgrade Burnside Silver -> Gold -> 3 Golds in THPS1!
+        skipMovie: true,
+        skipCredits: true,
+        expMovieIdx: 35,           // T1PROS.STR!
+        expCreditsGame: 1,
+        expQuadMode: 3,
+        seedFn: seedUpgradeT1,
+        tag: 'Upgrade-2G1S-to-3Golds-T1PROS',
+      });
+      const upg7 = await evalExtMovieUnlock(7);
+      const upg8 = await evalExtMovieUnlock(8);
+      const upg9 = await evalExtMovieUnlock(9);
+      const upgMask = await gdb.readU8(RAM.CampaignVidUnlocks + 0);
+      check(upg7 === 1 && upg8 === 1 && upg9 === 0 && upgMask === 0x03, 'Upgrade de Prata -> 3o Ouro em THPS1 dispara T1PROS.STR e libera uType 7 (0x03)', `u7=${upg7}, u8=${upg8}, u9=${upg9}, mask=0x${upgMask.toString(16)}`);
+
+      // 1C. 80's Tony (Slot 0 Tony Hawk + Style C outfit == 2) winning 3 Golds in THPS2 Bullring (7) -> X\MS.STR (34) + bit 0x40!
+      const seed80sTony = async () => {
+        await gdb.writeU16(thps1ExtAddr(0) + (14 - 11) * 2, 0x0400);
+        await gdb.writeU16(thps1ExtAddr(0) + (17 - 11) * 2, 0x0400);
+        await gdb.writeU16(thps1ExtAddr(0) + (19 - 11) * 2, 0x0400);
+        await gdb.writeU8(RAM.CampaignVidUnlocks + 0, 0x03);         // Preserve THPS1 unlock
+        await gdb.writeU16(RAM.CareerSkaters0 + 12 + 2 * 2, 0x0400); // Marseille Gold
+        await gdb.writeU16(RAM.CareerSkaters0 + 12 + 5 * 2, 0x0400); // SkateStreet Gold
+        await gdb.writeU32(RAM.GameCash + (1 * 24 + 0) * 4, 60000);  // THPS2 cash
+      };
+      await runLiveCompCampaignEnding({
+        skaterSlot: 0,
+        outfit: 2,                 // Style C = 80's Tony!
+        compLevelId: 7,            // The Bullring
+        scoreLoadWord: 0x3C110008, // 3rd Gold in THPS2!
+        skipMovie: true,
+        skipCredits: true,
+        expMovieIdx: 34,           // X\MS.STR (idx 34, code -35)!
+        expCreditsGame: 0,
+        expQuadMode: 0,            // Native @M COMPILED.XA (quadActive == 0)!
+        seedFn: seed80sTony,
+        tag: '80sTony-THPS2-MS',
+      });
+      const tonyProg1 = await gdb.readU8(RAM.CareerSkaters0 + 1);
+      const t1MaskAfterTony = await gdb.readU8(RAM.CampaignVidUnlocks + 0);
+      check((tonyProg1 & 0x41) === 0x40 && t1MaskAfterTony === 0x03, "80's Tony (Slot 0, Outfit 2) dispara X\\MS.STR (34) e seta bit 0x40 (uType 5) preservando THPS1 (0x03)", `prog1=0x${tonyProg1.toString(16)}, t1Mask=0x${t1MaskAfterTony.toString(16)}`);
+    }
+
+    // 2. Open Options (State 17, options.bin) from Ferris Wheel, verify Options -> Movies -> Cinematics UI click & Game/Music Credits -> State 17!
+    await gdb.waitFrames(60);            // Ensure Ferris Wheel swoop-in completed!
+    await gdb.pressPad(PAD.LEFT, 3, 18); // Career Mode -> LEFT once -> Options on Ferris Wheel!
+    await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_OptionsRun, 3, 18, 25000);
+    const optGp = (await gdb.readRegs()).gpr[28] >>> 0;
+    const optOvNode = await gdb.readU32((optGp + 0x2E8) >>> 0);
+    const optOvBase = await gdb.readU32((optOvNode + 0x04) >>> 0);
+    const bpOptTopSel = (optOvBase + 0x1AC0) >>> 0;     // every frame of State 20 top-level 0x350(s1) ($v0 = itemId)
+    const bpOptMoviesLoop = (optOvBase + 0x20AC) >>> 0; // every frame of State 22 Movies sub-menu 0x358(s1)!
+    const bpOptCinLoop = (optOvBase + 0x63C4) >>> 0;    // every frame of State 26 Cinematics CMoviesMenu::Update($a0 = CMoviesMenu*)!
+    const bpOptCinAfterMov = (optOvBase + 0x648C) >>> 0;// right after PlayFullScreenMovie returns inside Cinematics!
+    await gdb.continueToBp(bpOptTopSel, 25000);         // Wait until swoop-in finishes and State 20 top-level menu is live!
+    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Abriu Menu Options (State 17, options.bin)', `ovBase=0x${optOvBase.toString(16)}`);
+
     await resetAllCareersLive();
     // All locked initially:
     const mLock7 = await evalExtMovieUnlock(7);
@@ -1382,7 +1457,7 @@ async function main() {
     const mT1_10 = await evalExtMovieUnlock(10);
     check(mT1_7 === 1 && mT1_8 === 1 && mT1_9 === 0 && mT1_10 === 0, 'Options->Movies libera apenas T1PROS/T1BAILS ao zerar THPS1 (THPS3 permanece bloqueado!)');
 
-    // Unlock ONLY THPS3 on Crash B. Slot 20 (bit 3 = T3BAILS only, 2G+1S -> 3 medals ->Helper_CountGameMedals==3 unlocks uType 9 & 10? Wait: let's test bit 0x08 alone with 0 medals -> uType 10 == 1, uType 9 == 0!)
+    // Unlock ONLY THPS3 on Crash B. Slot 20 (bit 0x08 = T3BAILS only) -> uType 10 == 1, uType 9 == 0!
     await gdb.writeU8(RAM.CampaignVidUnlocks + 0, 0x00);
     await gdb.writeU8(RAM.CampaignVidUnlocks + 20, 0x08);
     const mT3_7 = await evalExtMovieUnlock(7);
@@ -1390,7 +1465,10 @@ async function main() {
     const mT3_10 = await evalExtMovieUnlock(10);
     check(mT3_7 === 0 && mT3_9 === 0 && mT3_10 === 1, 'Options->Movies diferencia bit individual T3BAILS (Slot 20 Crash B.) sem liberar T3PROS ou THPS1!');
 
-    // Navigate Options -> Movies (id=4) -> Game Credits (id=9) live in UI and verify return to State 17 (Options), NOT State 0!
+    // Unlock T1PROS/T1BAILS (0x03) so we can launch "THPS 1: Pros" (movieIdx=35, id=-36) LIVE via UI click inside Cinematics!
+    await gdb.writeU8(RAM.CampaignVidUnlocks + 0, 0x03);
+
+    // Navigate Options -> Movies (id=4) -> Cinematics (id=8) -> click "THPS 1: Pros" (-36) live!
     await gdb.continueToBp(bpOptTopSel, 20000);
     for (let step = 0; step < 8; step++) {
       const curTopId = (await gdb.readRegs()).gpr[2] | 0;
@@ -1399,15 +1477,60 @@ async function main() {
       await gdb.continueToBp(bpOptTopSel, 15000);
     }
     await gdb.pressPadAndCatchBp(PAD.CROSS, bpOptMoviesLoop, 3, 15, 25000); // Open Movies sub-menu (State 22, starts on id=8 Cinematics)
+    await gdb.pressPadAndCatchBp(PAD.CROSS, bpOptCinLoop, 3, 15, 25000);    // Open Cinematics (State 26)
+    const cinThis = (await gdb.readRegs()).gpr[4] >>> 0;
+    const cinMenuPtr = await gdb.readU32((cinThis + 172) >>> 0);
+    let foundT1Pros = false;
+    for (let step = 0; step < 42; step++) {
+      const selMovCode = (await gdb.callMips(0x80084F08, cinMenuPtr)) | 0;
+      if (selMovCode === -36) { // ~35 = -36 ("THPS 1: Pros")
+        foundT1Pros = true;
+        break;
+      }
+      await gdb.pressPad(PAD.UP, 3, 10);
+    }
+    check(foundT1Pros, 'Options -> Movies -> Cinematics lista e permite selecionar "THPS 1: Pros" (id=-36)');
+    await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_PlayFullScreenMov, 3, 15, 25000);
+    const cinMovA0 = (await gdb.readRegs()).gpr[4] | 0;
+    const cinMovIdx = cinMovA0 < 0 ? (~cinMovA0) : cinMovA0;
+    check(cinMovIdx === 35, 'Clique real em "THPS 1: Pros" dentro de Cinematics dispara T1PROS.STR (idx=35)', `idx=${cinMovIdx}`);
+    await gdb.continueToBp(RAM.BP_MovieLoopFrame, 25000);
+    await gdb.waitFrames(35);
+    await gdb.pressPadAndCatchBp(PAD.START, bpOptCinAfterMov, 2, 4, 45000);
+    await gdb.continueToBp(bpOptCinLoop, 20000);
+    await gdb.pressPadAndCatchBp(PAD.TRIANGLE, bpOptMoviesLoop, 3, 15, 20000);
+    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Retornou limpo de T1PROS.STR em Cinematics para o submenu Movies (State 17)');
+
+    // Open Game Credits (id=9) live in UI and verify return to State 17 (Options), NOT State 0!
     await gdb.pressPad(PAD.DOWN, 3, 10);                                    // Move 1 slot down -> id=9 ("Game credits")
     await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_CreditsOpen, 3, 15, 25000);
     check(true, 'Abriu Options -> Movies -> Game Credits pelo menu de Opcoes');
-    check((await gdb.readU32(RAM.CreditsReturnToWheel)) === 0, 'Options -> Credits entra com 23088($gp) == 0');
+    check((await gdb.readU32(RAM.CreditsReturnToWheel)) === 0, 'Options -> Game Credits entra com 23088($gp) == 0');
+    await gdb.waitFrames(60);
+    await gdb.pressPadAndCatchBp(PAD.TRIANGLE, RAM.BP_CreditsAfterRun, 4, 24, 30000);
+    await gdb.continueToBp(RAM.BP_OptionsRun, 25000);
+    await gdb.continueToBp(bpOptTopSel, 25000);
+    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Sair de Options -> Game Credits retorna para Options (State 17), NAO para Roda Gigante!');
+
+    // Also test Music Credits (id=10, *(0x800D826C)==2) live in UI -> verify return to State 17!
+    for (let step = 0; step < 8; step++) {
+      const curTopId = (await gdb.readRegs()).gpr[2] | 0;
+      if (curTopId === 4) break;
+      await gdb.pressPad(PAD.DOWN, 3, 10);
+      await gdb.continueToBp(bpOptTopSel, 15000);
+    }
+    await gdb.pressPadAndCatchBp(PAD.CROSS, bpOptMoviesLoop, 3, 15, 25000);
+    await gdb.pressPad(PAD.DOWN, 3, 10);                                    // id=9 Game credits
+    await gdb.pressPad(PAD.DOWN, 3, 10);                                    // id=10 Music credits
+    await gdb.pressPadAndCatchBp(PAD.CROSS, RAM.BP_CreditsOpen, 3, 15, 25000);
+    const musCredMode = await gdb.readU32(RAM.PendingCredits);
+    const musRetWheel = await gdb.readU32(RAM.CreditsReturnToWheel);
+    check(musCredMode === 2 && musRetWheel === 0, 'Abriu Options -> Movies -> Music Credits com PendingCredits==2 e retorno=0', `mode=${musCredMode}, retWheel=${musRetWheel}`);
     await gdb.waitFrames(60);
     await gdb.pressPadAndCatchBp(PAD.TRIANGLE, RAM.BP_CreditsAfterRun, 4, 24, 30000);
     await gdb.continueToBp(RAM.BP_OptionsRun, 25000);
     await gdb.waitFrames(35);
-    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Sair de Options -> Credits retorna para Options (State 17), NAO para Roda Gigante!');
+    check((await gdb.readU32(RAM.FrontEndState)) === 17, 'Sair de Options -> Music Credits tambem retorna para Options (State 17)!');
     } // end TEST E
 
   } finally {

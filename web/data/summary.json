@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T06:53:23.007Z",
+  "generatedAt": "2026-12-05T21:46:20.164Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
@@ -7,7 +7,7 @@
     "isoFiles": 58,
     "isoSectors": 443916,
     "isoBytes": 1044090432,
-    "chdBytes": 635537058,
+    "chdBytes": 635537070,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
     "skatersCustom": 7,
@@ -17,13 +17,15 @@
     "newHeapStart": "0x800F9000",
     "crash3Songs": 28,
     "thps3Songs": 12,
+    "thps1Songs": 10,
+    "campaignVideos": 4,
     "thps3Gaps": 237,
     "playSelVoices": 53,
     "docsCount": 29,
     "auditScore": "10/10 PASSED"
   },
   "patchManifest": {
-    "generatedAt": "2026-12-04T19:18:11.720Z",
+    "generatedAt": "2026-12-05T21:46:18.535Z",
     "targetGame": "Tony Hawk's Pro Skater 2 (USA) [SLUS-01066]",
     "originalBin": {
       "file": "Tony Hawk's Pro Skater 2.bin",
@@ -34,15 +36,15 @@
     },
     "patchedBin": {
       "file": "THPS2_MOD.bin",
-      "sizeBytes": 983018400,
-      "sectors": 417950,
-      "sha256": "B7B6262AC6476D49621174726ADC0600FCB9B6EF12379814308194021E5FC854"
+      "sizeBytes": 1044090432,
+      "sectors": 443916,
+      "sha256": "58FF94BAAED3EF1E9C39C911A36B4FA5D6494A33F107DCFD323E42C204FC42EC"
     },
     "patch": {
       "file": "THPS2_MOD_NTSC-U.xdelta",
-      "sizeBytes": 530400173,
-      "sizeMB": 505.83,
-      "sha256": "3EE5182578D017F42EABDACD6C6090C9D172D10DD6DFD73BD006A4866305306E",
+      "sizeBytes": 574024648,
+      "sizeMB": 547.43,
+      "sha256": "B7999125B23A711FD3913F8687C6FAA3382C0D3B0EF5B6C6300CA8118449FFA0",
       "roundTripVerified": true
     }
   },
@@ -50,7 +52,7 @@
     {
       "stage": 1,
       "target": "SLUS_010.66 (Header & MIPS)",
-      "detail": "864.256 B, assinatura NTSC-U +0x4C, 1.344/1.344 palavras cirúrgicas, 0 diffs inesperados, ausência de 0x0000FFF8 em 0x8005F320."
+      "detail": "864.256 B, assinatura NTSC-U +0x4C, 1.339/1.339 palavras cirúrgicas, 0 diffs inesperados, ausência de 0x0000FFF8 em 0x8005F320."
     },
     {
       "stage": 2,
@@ -70,12 +72,12 @@
     {
       "stage": 5,
       "target": "28+ Modelos 3D .PSX & Mundo 3D",
-      "detail": "7 skatistas customizados + Crash B. v3 + items.psx + crash_it.psx + objetos esculpidos THPS2/THPS1/Egito/Arábia."
+      "detail": "7 skatistas customizados + Crash B. v3 + items.psx + crash_it.psx + thps3_it.psx + 40 personagens 3D andando."
     },
     {
       "stage": 6,
-      "target": "ISO-9660, VOICES.DAT, THPS1.WAD & CRASHMUS.XA",
-      "detail": "48/48 Redump + 49º VOICES.DAT (23 set. residentes) + 50º THPS1.WAD (20 arqs) + 51º CRASHMUS.XA (28 músicas 16 ch)."
+      "target": "ISO-9660, VOICES.DAT, WADs & Quad-XA",
+      "detail": "48/48 Redump + VOICES.DAT (45 set. residentes) + THPS1.WAD + THPS3.WAD (104 arqs) + CRASHMUS.XA + THPS3MUS.XA + THPS1MUS.XA + 4 vídeos .STR."
     },
     {
       "stage": 7,
@@ -84,18 +86,18 @@
     },
     {
       "stage": 8,
-      "target": "20 Vídeos .STR (MDEC + XA)",
-      "detail": "320×240 MDEC v2, File=1 Channel=1, taxa XA original (37800 Stereo / 18900 Mono), 0 EOF prematuras."
+      "target": "24 Vídeos .STR (MDEC + XA)",
+      "detail": "20 THPS2 + 4 Campanhas (T1PROS, T1BAILS, T3PROS, T3BAILS) em 320×240 MDEC v2, File=1 Ch=1, encodedFrames >= num_frames, 0 EOF prematuro."
     },
     {
       "stage": 9,
-      "target": "COMPILED.XA (105.952 setores)",
-      "detail": "Varredura integral de 8 canais × 13.244 setores ADPCM com 0 cabeçalhos corrompidos."
+      "target": "4 Containers CD-XA (67 faixas)",
+      "detail": "COMPILED.XA (105.952 set.), CRASHMUS.XA (29.632 set.), THPS3MUS.XA (36.928 set.) e THPS1MUS.XA (18.976 set.) com 0 cabeçalhos ADPCM corrompidos."
     },
     {
       "stage": 10,
-      "target": "Todos os 350.293 Setores da ISO",
-      "detail": "Sync 00 FF..FF 00, endereçamento MSF, Mode 2, Subheaders e EDC Form 1/Form 2 em 785,7 MiB."
+      "target": "Todos os 443.916 Setores da ISO",
+      "detail": "Sync 00 FF..FF 00, endereçamento BCD MSF (< 449.500), Mode 2, Subheaders e EDC Form 1/Form 2 em 995,7 MiB."
     }
   ],
   "toolScripts": [
@@ -273,7 +275,7 @@
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 31304
+      "bytes": 31601
     },
     {
       "name": "thps1_engine_mod.js",
@@ -289,19 +291,19 @@
     },
     {
       "name": "thps3_engine_addon.js",
-      "bytes": 186272
+      "bytes": 186874
     },
     {
       "name": "verify_campaigns_duckstation.js",
-      "bytes": 71792
+      "bytes": 79014
     },
     {
       "name": "verify_web_audio.js",
-      "bytes": 4873
+      "bytes": 4959
     },
     {
       "name": "verify_web_data.js",
-      "bytes": 6671
+      "bytes": 9409
     },
     {
       "name": "verify_web_media.js",
@@ -317,7 +319,7 @@
     {
       "component": "Main RAM",
       "spec": "2 MB (0x80000000..0x801FFFFF)",
-      "impact": "SLUS_010.66 + 23 setores residentes (0x800E2800..0x800EDFFF) + Heap 1.096 KB (0x800EE000+)."
+      "impact": "SLUS_010.66 + 45 setores residentes (0x800E2800..0x800F8FFF) + Heap 1.052 KB (0x800F9000+)."
     },
     {
       "component": "GPU + GTE + VRAM",
@@ -332,7 +334,7 @@
     {
       "component": "CD-ROM 2× + CD-XA",
       "spec": "150 setores/s · 2048 B (Form 1) / 2336 B (Form 2)",
-      "impact": "Streaming simultâneo de áudio XA (COMPILED.XA 8 ch / CRASHMUS.XA 16 ch) e vídeo MDEC (.STR) sem travar a CPU."
+      "impact": "Streaming simultâneo de áudio XA (COMPILED.XA, THPS1MUS.XA, CRASHMUS.XA e THPS3MUS.XA) e 24 vídeos MDEC (.STR) dentro de 443.916 setores."
     }
   ],
   "originalGameHistory": {
@@ -370,8 +372,8 @@
       },
       {
         "year": "v2.0",
-        "title": "Engine Residente MIPS, 21 Skatistas, 22 Fases & 28 Músicas Crash 3",
-        "desc": "7 skatistas customizados em 3D + 21º slot Crash B. v3 (Zero-Heap) + 9 fases THPS1 + 2 fases especiais Crash 3 (Tomb Time v4 & Flaming Passion v2) + Turbo Menu Engine v2 + LevelSel em 3 camadas + CRASHMUS.XA."
+        "title": "Trilogia Unificada (39 Fases, 3 Campanhas Isoladas, 21 Skatistas, 67 Músicas & 24 Vídeos)",
+        "desc": "THPS1 + THPS2 + THPS3 completos com progresso, medalhas (L1/R1 em PlaySel), vídeos (T1/T3 Pros & Bails) e créditos independentes, além das 10 Fases Especiais de Crash 3 e Slot 20 Crash B."
       }
     ]
   }

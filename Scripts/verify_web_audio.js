@@ -110,8 +110,10 @@ const checkCatRate = (catId, reqRate, reqCh, minCount) => {
   }
 };
 
+checkCatRate('music_thps1', 18900, 2, 10);
 checkCatRate('music_thps2', 37800, 2, 15);
 checkCatRate('ambience_thps2', 37800, 2, 11);
+checkCatRate('music_thps3', 18900, 2, 12);
 checkCatRate('music_crash3', 18900, 2, 28);
 checkCatRate('voices_playsel', 11025, 1, 53);
 checkCatRate('voices_gameplay', 6891, 1, 28);

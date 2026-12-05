@@ -79,17 +79,29 @@ function readSlusStr(buf, ramAddr, maxLen = 256) {
 }
 
 function createRamReader(slusBuf, voicesBuf) {
+  let residentBuf = null;
+  let residentEnd = 0x800F1800;
+  if (voicesBuf && voicesBuf.length >= 30 * 2048) {
+    const hsPtrOff = ramToOff(0x800E2674);
+    const rawHs = (slusBuf && slusBuf.length >= hsPtrOff + 4) ? slusBuf.readUInt32LE(hsPtrOff) : 0x800F9000;
+    const extEnd = (rawHs >= 0x800F1800 && rawHs <= 0x80100000) ? rawHs : 0x800F9000;
+    const extBytes = extEnd - 0x800F1800;
+    if (extBytes > 0 && voicesBuf.length >= 30 * 2048 + extBytes) {
+      residentBuf = Buffer.concat([
+        voicesBuf.subarray(0, 30 * 2048),
+        voicesBuf.subarray(voicesBuf.length - extBytes),
+      ]);
+      residentEnd = extEnd;
+    } else {
+      residentBuf = voicesBuf.subarray(0, 30 * 2048);
+    }
+  }
   const locate = addr => {
     if (addr >= 0x80010000 && addr < 0x80010000 + slusBuf.length - 0x800) {
       return { buf: slusBuf, off: ramToOff(addr) };
     }
-    if (voicesBuf && addr >= 0x800E2800 && addr < 0x800F1800) {
-      return { buf: voicesBuf, off: addr - 0x800E2800 };
-    }
-    // 10 appended THPS3 resident sectors @ EOF of VOICES.DAT -> RAM 0x800F1800..0x800F67FF
-    if (voicesBuf && addr >= 0x800F1800 && addr < 0x800F6800) {
-      const extOff = voicesBuf.length - 10 * 2048;
-      if (extOff >= 30 * 2048) return { buf: voicesBuf, off: extOff + (addr - 0x800F1800) };
+    if (residentBuf && addr >= 0x800E2800 && addr < residentEnd) {
+      return { buf: residentBuf, off: addr - 0x800E2800 };
     }
     return null;
   };

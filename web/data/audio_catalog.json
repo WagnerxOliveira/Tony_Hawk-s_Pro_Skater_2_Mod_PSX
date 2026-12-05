@@ -1,12 +1,13 @@
 {
-  "generatedAt": "2026-12-05T06:52:02.414Z",
-  "totalItems": 995,
-  "totalDurationSec": 10465.79,
+  "generatedAt": "2026-12-05T21:39:49.345Z",
+  "totalItems": 1005,
+  "totalDurationSec": 11715.39,
   "byCategory": {
     "ambience_thps2": 11,
     "music_thps2": 15,
     "music_crash3": 28,
     "music_thps3": 12,
+    "music_thps1": 10,
     "voices_playsel": 53,
     "voices_gameplay": 28,
     "sfx_crash3": 12,
@@ -17,6 +18,11 @@
     "sfx_thps1": 212
   },
   "categories": [
+    {
+      "id": "music_thps1",
+      "label": "10 Músicas THPS1 (THPS1MUS.XA)",
+      "count": 10
+    },
     {
       "id": "music_thps2",
       "label": "Músicas THPS2 (COMPILED.XA)",
@@ -2542,6 +2548,316 @@
         "fileOffsetHex": "0x00006460",
         "engineRam": "0x800F3770 (THPS3_CODE / Thps3_MusicTickDual)",
         "summary": "THPS3MUS.XA [ID 11 Ch 11] · LBA 361923..388360 · Setores 0..26448 · THPS3_CODE @ 0x800F3770"
+      }
+    },
+    {
+      "id": "thps1mus_0",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #01 — Dead Kennedys — Police Truck",
+      "subtitle": "Origem DK.STR · Canal XA 0/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_00.wav",
+      "downloadName": "THPS1_01_Dead_Kennedys_Police_Truck.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.227,
+      "wavBytes": 9467180,
+      "dsp": {
+        "peakAbs": 27533,
+        "rms": 4421,
+        "dcMean": 7,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398840,
+        "isoLbaEnd": 417592,
+        "xaChannel": 0,
+        "audioSectors": 1174,
+        "fileOffsetHex": "0x00000000",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 0 Ch 0] · LBA 398840..417592 · Setores 0..18752 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_1",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #02 — The Ernies — Here & Now",
+      "subtitle": "Origem ERNIES.STR · Canal XA 1/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_01.wav",
+      "downloadName": "THPS1_02_The_Ernies_Here_Now.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.227,
+      "wavBytes": 9467180,
+      "dsp": {
+        "peakAbs": 29930,
+        "rms": 5735,
+        "dcMean": 8,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398841,
+        "isoLbaEnd": 417592,
+        "xaChannel": 1,
+        "audioSectors": 1174,
+        "fileOffsetHex": "0x00000920",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 1 Ch 1] · LBA 398841..417592 · Setores 0..18752 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_2",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #03 — Even Rude — Vilified",
+      "subtitle": "Origem EVENRUDE.STR · Canal XA 2/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_02.wav",
+      "downloadName": "THPS1_03_Even_Rude_Vilified.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.227,
+      "wavBytes": 9467180,
+      "dsp": {
+        "peakAbs": 30244,
+        "rms": 5658,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398842,
+        "isoLbaEnd": 417592,
+        "xaChannel": 2,
+        "audioSectors": 1174,
+        "fileOffsetHex": "0x00001240",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 2 Ch 2] · LBA 398842..417592 · Setores 0..18752 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_3",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #04 — Goldfinger — Superman",
+      "subtitle": "Origem GOLDFING.STR · Canal XA 3/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_03.wav",
+      "downloadName": "THPS1_04_Goldfinger_Superman.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.013,
+      "wavBytes": 9451052,
+      "dsp": {
+        "peakAbs": 30699,
+        "rms": 5030,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398843,
+        "isoLbaEnd": 417560,
+        "xaChannel": 3,
+        "audioSectors": 1172,
+        "fileOffsetHex": "0x00001B60",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 3 Ch 3] · LBA 398843..417560 · Setores 0..18720 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_4",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #05 — Primus — Jerry Was a Race Car Driver",
+      "subtitle": "Origem PRIMUS.STR · Canal XA 4/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_04.wav",
+      "downloadName": "THPS1_05_Primus_Jerry_Was_a_Race_Car_Driver.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.333,
+      "wavBytes": 9475244,
+      "dsp": {
+        "peakAbs": 30165,
+        "rms": 4805,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398844,
+        "isoLbaEnd": 417608,
+        "xaChannel": 4,
+        "audioSectors": 1175,
+        "fileOffsetHex": "0x00002480",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 4 Ch 4] · LBA 398844..417608 · Setores 0..18768 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_5",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #06 — Speedealer — Screamer / Nothing to Me",
+      "subtitle": "Origem SPEED.STR · Canal XA 5/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_05.wav",
+      "downloadName": "THPS1_06_Speedealer_Screamer_Nothing_to_Me.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 126.08,
+      "wavBytes": 9531692,
+      "dsp": {
+        "peakAbs": 22186,
+        "rms": 4607,
+        "dcMean": 7,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398845,
+        "isoLbaEnd": 417720,
+        "xaChannel": 5,
+        "audioSectors": 1182,
+        "fileOffsetHex": "0x00002DA0",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 5 Ch 5] · LBA 398845..417720 · Setores 0..18880 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_6",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #07 — Suicidal Tendencies — Cyco Vision",
+      "subtitle": "Origem ST.STR · Canal XA 6/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_06.wav",
+      "downloadName": "THPS1_07_Suicidal_Tendencies_Cyco_Vision.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.12,
+      "wavBytes": 9459116,
+      "dsp": {
+        "peakAbs": 31344,
+        "rms": 5085,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398846,
+        "isoLbaEnd": 417576,
+        "xaChannel": 6,
+        "audioSectors": 1173,
+        "fileOffsetHex": "0x000036C0",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 6 Ch 6] · LBA 398846..417576 · Setores 0..18736 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_7",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #08 — The Suicide Machines — New Girl",
+      "subtitle": "Origem SUICIDE.STR · Canal XA 7/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_07.wav",
+      "downloadName": "THPS1_08_The_Suicide_Machines_New_Girl.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 122.347,
+      "wavBytes": 9249452,
+      "dsp": {
+        "peakAbs": 29456,
+        "rms": 5201,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398847,
+        "isoLbaEnd": 417160,
+        "xaChannel": 7,
+        "audioSectors": 1147,
+        "fileOffsetHex": "0x00003FE0",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 7 Ch 7] · LBA 398847..417160 · Setores 0..18320 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_8",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #09 — Unsane — Committed",
+      "subtitle": "Origem UNSANE.STR · Canal XA 8/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_08.wav",
+      "downloadName": "THPS1_09_Unsane_Committed.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.013,
+      "wavBytes": 9451052,
+      "dsp": {
+        "peakAbs": 22448,
+        "rms": 5198,
+        "dcMean": 10,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398848,
+        "isoLbaEnd": 417560,
+        "xaChannel": 8,
+        "audioSectors": 1172,
+        "fileOffsetHex": "0x00004900",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 8 Ch 8] · LBA 398848..417560 · Setores 0..18720 · THPS3_CODE @ 0x800F3778"
+      }
+    },
+    {
+      "id": "thps1mus_9",
+      "category": "music_thps1",
+      "categoryLabel": "Música THPS1 (THPS1MUS.XA)",
+      "bank": "THPS1MUS.XA",
+      "title": "THPS1 OST #10 — The Vandals — Euro-Barge",
+      "subtitle": "Origem VANDALS.STR · Canal XA 9/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1",
+      "audioUrl": "media_local/audio/thps1mus_xa/thps1mus_09.wav",
+      "downloadName": "THPS1_10_The_Vandals_Euro-Barge.wav",
+      "sampleRateHz": 18900,
+      "channels": 2,
+      "codec": "XA-ADPCM 4-bit (Coding=0x05)",
+      "durationSec": 125.013,
+      "wavBytes": 9451052,
+      "dsp": {
+        "peakAbs": 29484,
+        "rms": 4755,
+        "dcMean": 8,
+        "clippedRatio": 0
+      },
+      "address": {
+        "container": "\\THPS1MUS.XA;1 (54º arquivo ISO)",
+        "isoLbaStart": 398849,
+        "isoLbaEnd": 417560,
+        "xaChannel": 9,
+        "audioSectors": 1172,
+        "fileOffsetHex": "0x00005220",
+        "engineRam": "0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)",
+        "summary": "THPS1MUS.XA [ID 9 Ch 9] · LBA 398849..417560 · Setores 0..18720 · THPS3_CODE @ 0x800F3778"
       }
     },
     {

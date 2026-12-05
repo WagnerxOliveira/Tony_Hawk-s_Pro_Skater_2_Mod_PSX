@@ -42,10 +42,28 @@ for (const c of chars.characters) {
 if (badChars === 0) ok('Todos os 21 skatistas possuem nome, rosto, 10 stats e offsets validos');
 else fail(`${badChars} skatistas com campos invalidos`);
 
-// 3. Levels (39/39) + TRG maps
+// 3. Levels (39/39) + deep metadata & TRG maps
 const lvls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'levels.json'), 'utf8'));
 if (lvls.totalLevels === 39 && lvls.levels.length === 39) ok('39/39 fases (11 THPS2 + 9 THPS1 + 9 THPS3 + 10 Especiais Crash 3) presentes');
 else fail(`Esperado 39 fases, obtido ${lvls.totalLevels}`);
+
+const EXP_COMP_IDS = new Set([2, 5, 7, 14, 17, 19, 32, 35, 37]);
+const BONUS_FREE_SKATE_IDS = new Set([8, 9, 10, 38]); // Chopper Drop(3 goals), Skate Heaven(10), Custom Park(0), Downhill(0)
+let badLvlMeta = 0;
+for (const l of lvls.levels) {
+  const validName = l.name && l.name !== '?' && !/^Level \d+$/i.test(l.name);
+  const validPrefix = typeof l.prefix === 'string' && l.prefix.length > 0;
+  const validComp = Boolean(l.isCompetition) === EXP_COMP_IDS.has(l.id);
+  const validGapPtr = l.offsets && /^0x(00000000|800[0-9A-Fa-f]{5})$/.test(l.offsets.gapPtrRam || '');
+  const needTenGoals = !l.isCompetition && !BONUS_FREE_SKATE_IDS.has(l.id);
+  const validGoals = Array.isArray(l.goals) && (!needTenGoals || l.goals.length >= 10);
+  if (!validName || !validPrefix || !validComp || !validGapPtr || !validGoals) {
+    badLvlMeta++;
+    console.error(`    [LVL-ERR] id=${l.id} name="${l.name}" prefix="${l.prefix}" comp=${l.isCompetition} goals=${l.goals?.length} gapPtr=${l.offsets?.gapPtrRam}`);
+  }
+}
+if (badLvlMeta === 0) ok('39/39 fases possuem nomes reais, prefixos, flags de competicao, objetivos completos e gapPtrRam validos');
+else fail(`${badLvlMeta} fases com metadados corrompidos em levels.json`);
 
 let missingTrg = 0;
 for (const l of lvls.levels) {
@@ -104,6 +122,33 @@ for (const r of texCat.renders) {
 }
 if (brokenRefs === 0) ok(`0 referencias quebradas (${audCat.totalItems} audios + ${vidCat.totalPlayableFiles} videos + ${texCat.totalTextures} texturas + ${texCat.totalFonts} fontes + ${texCat.totalRenders} renders)`);
 else fail(`${brokenRefs} arquivos referenciados nao encontrados em web/media_local/`);
+
+if (vidCat.totalTableEntries === 39 && vidCat.totalPlayableFiles === 37) {
+  ok('39/39 entradas ExtMovieTable e 37/37 videos MP4 (incl. T1PROS, T1BAILS, T3PROS, T3BAILS) catalogados');
+} else {
+  fail(`video_catalog.json incompleto: entries=${vidCat.totalTableEntries} (exp 39), playable=${vidCat.totalPlayableFiles} (exp 37)`);
+}
+
+if (audCat.byCategory?.music_thps1 === 10 && audCat.byCategory?.music_thps3 === 12 && audCat.byCategory?.music_crash3 === 28) {
+  ok('Quad-XA completo em audio_catalog.json (10 THPS1 + 15 THPS2 + 12 THPS3 + 28 Crash 3)');
+} else {
+  fail(`audio_catalog.json Quad-XA incompleto: thps1=${audCat.byCategory?.music_thps1}, thps3=${audCat.byCategory?.music_thps3}, crash3=${audCat.byCategory?.music_crash3}`);
+}
+
+const summary = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'summary.json'), 'utf8'));
+const livePatchManPath = path.join(BUILD_DIR, 'patch_manifest.json');
+if (fs.existsSync(livePatchManPath)) {
+  const livePatchMan = JSON.parse(fs.readFileSync(livePatchManPath, 'utf8'));
+  if (
+    summary.patchManifest &&
+    summary.patchManifest.patchedBin?.sectors === summary.kpis.isoSectors &&
+    summary.patchManifest.patchedBin?.sha256 === livePatchMan.patchedBin?.sha256
+  ) {
+    ok(`summary.json sincronizado com patch_manifest.json (${summary.kpis.isoSectors} setores, SHA-256 exato)`);
+  } else {
+    fail(`summary.json defasado vs patch_manifest.json (summarySectors=${summary.patchManifest?.patchedBin?.sectors}, isoSectors=${summary.kpis.isoSectors})`);
+  }
+}
 
 // 6. WASM PS1 Runtime + OpenBIOS MIT + THPS2_MOD.chd
 const reqAssets = [

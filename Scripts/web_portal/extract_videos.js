@@ -5,7 +5,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const {
   ROOT, DATA_DIR, MEDIA_DIR, BUILD_DIR, FFMPEG, FFPROBE,
-  hex, ramToOff, ensureDir, writeJson, readSlusStr, parseIsoFiles,
+  hex, ramToOff, ensureDir, writeJson, createRamReader, parseIsoFiles,
 } = require('./common');
 
 const SYNC_BYTES = Buffer.from([0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00]);
@@ -131,9 +131,11 @@ async function runPool(tasks, concurrency = 4) {
 
 async function runExtractVideos(opts = {}) {
   const force = Boolean(opts.force);
-  console.log('=== [Videos] Extraindo e transcodificando todos os videos .STR (g_MovieTable) ===');
+  console.log('=== [Videos] Extraindo e transcodificando todos os 39 videos .STR (ExtMovieTable @ 0x800F6B70) ===');
 
   const slusMod = fs.readFileSync(path.join(ROOT, 'SLUS_010.66'));
+  const voicesBuf = fs.readFileSync(path.join(ROOT, 'VOICES.DAT'));
+  const mem = createRamReader(slusMod, voicesBuf);
   const isoInfo = parseIsoFiles(path.join(BUILD_DIR, 'THPS2_MOD.bin'));
   const isoMap = new Map(isoInfo.files.map(f => [f.path.toUpperCase(), f]));
 
@@ -145,17 +147,17 @@ async function runExtractVideos(opts = {}) {
   const movieTableEntries = [];
   const uniqueTasks = new Map();
 
-  for (let i = 0; i < 35; i++) {
-    const ram = 0x800C1CB4 + i * 0x24;
-    const off = ramToOff(ram);
-    const cdPath = readSlusStr(slusMod, slusMod.readUInt32LE(off)) || '?';
-    const labelPtr = slusMod.readUInt32LE(off + 4);
-    const label = labelPtr ? (readSlusStr(slusMod, labelPtr) || '-') : '(Preview de Fase)';
-    const width = slusMod.readUInt16LE(off + 10);
-    const height = slusMod.readUInt16LE(off + 12);
-    const numFrames = slusMod.readUInt16LE(off + 14);
-    const frameBuf = slusMod.readUInt32LE(off + 16);
-    const hasAudio = slusMod.readUInt32LE(off + 24) !== 0;
+  for (let i = 0; i < 39; i++) {
+    const ram = 0x800F6B70 + i * 0x24;
+    const cdPath = mem.readStr(mem.readU32(ram)) || '?';
+    const labelPtr = mem.readU32(ram + 4);
+    const label = labelPtr ? (mem.readStr(labelPtr) || '-') : '(Preview de Fase)';
+    const uType = mem.readU16(ram + 8);
+    const width = mem.readU16(ram + 10);
+    const height = mem.readU16(ram + 12);
+    const numFrames = mem.readU16(ram + 14);
+    const frameBuf = mem.readU32(ram + 16);
+    const hasAudio = mem.readU32(ram + 24) !== 0;
 
     const cleanRel = cdPath.replace(/^\\/, '').replace(/;1$/, '');
     const isoRec = isoMap.get(cleanRel.toUpperCase()) || null;
@@ -172,6 +174,7 @@ async function runExtractVideos(opts = {}) {
     let category = 'ending';
     if (i <= 2) category = 'boot';
     else if (i <= 15) category = 'preview';
+    else if (i >= 35) category = 'campaign';
 
     const xaAudioSpec = !hasAudio
       ? 'Sem áudio (Cooked MDEC 2048 B)'
@@ -182,7 +185,8 @@ async function runExtractVideos(opts = {}) {
     const entry = {
       idx: i,
       ram: hex(ram),
-      slusOff: hex(off, 6),
+      slusOff: i < 35 ? hex(ramToOff(0x800C1CB4 + i * 0x24), 6) : 'VOICES.DAT Ext',
+      uType,
       cdPath,
       relPath: cleanRel,
       label,
@@ -242,8 +246,9 @@ async function runExtractVideos(opts = {}) {
 
   const catalog = {
     generatedAt: new Date().toISOString(),
-    tableRam: '0x800C1CB4',
-    tableSlusOff: '0x0B24B4',
+    tableRam: '0x800F6B70',
+    origTableRam: '0x800C1CB4',
+    tableSlusOff: '0x0B24B4 (0..34) + VOICES.DAT Ext (35..38)',
     strideBytes: 36,
     totalTableEntries: movieTableEntries.length,
     totalPlayableFiles: allUnique.length,

@@ -281,8 +281,9 @@ function runExtractAudio(opts = {}) {
   const wadLba = isoMap.get('CD.WAD')?.lba || 455;
   const compiledXaLba = isoMap.get('COMPILED.XA')?.lba || 29112;
   const voicesLba = isoMap.get('VOICES.DAT')?.lba || 317893;
-  const crashMusLba = isoMap.get('CRASHMUS.XA')?.lba || 325298;
-  const thps3MusLba = isoMap.get('THPS3MUS.XA')?.lba || 361834;
+  const crashMusLba = isoMap.get('CRASHMUS.XA')?.lba || 325303;
+  const thps3MusLba = isoMap.get('THPS3MUS.XA')?.lba || 361912;
+  const thps1MusLba = isoMap.get('THPS1MUS.XA')?.lba || 398840;
 
   const slusOrig = fs.readFileSync(path.join(ORIG_DIR, 'SLUS_010.66'));
   const wadBuf = fs.readFileSync(path.join(ROOT, 'CD.WAD'));
@@ -544,6 +545,73 @@ function runExtractAudio(opts = {}) {
       });
     }
     if (t3mFd !== null) fs.closeSync(t3mFd);
+  }
+
+  // -------------------------------------------------------------------------
+  // 2C. THPS1MUS.XA — 10 Licensed THPS1 Tracks (18.900 Hz Stereo)
+  // -------------------------------------------------------------------------
+  const t1mManifestPath = path.join(BUILD_DIR, 'thps1_music_manifest.json');
+  const t1mRawPath = path.join(BUILD_DIR, 'staging_raw', 'THPS1MUS.XA');
+  if (fs.existsSync(t1mManifestPath) && fs.existsSync(t1mRawPath)) {
+    console.log('  [2C/6] THPS1MUS.XA (10 musicas THPS1 @ 18.900 Hz Estereo)...');
+    const t1mDir = path.join(audioRoot, 'thps1mus_xa');
+    ensureDir(t1mDir);
+    const t1mManifest = JSON.parse(fs.readFileSync(t1mManifestPath, 'utf8'));
+    const needT1mDecode = force || t1mManifest.tracks.some(tr => !fs.existsSync(path.join(t1mDir, `thps1mus_${String(tr.id).padStart(2, '0')}.wav`)));
+    let t1mFd = null;
+    if (needT1mDecode) t1mFd = fs.openSync(t1mRawPath, 'r');
+
+    for (const tr of t1mManifest.tracks) {
+      const fileName = `thps1mus_${String(tr.id).padStart(2, '0')}.wav`;
+      const wavPath = path.join(t1mDir, fileName);
+      let dsp;
+      if (needT1mDecode) {
+        const payloads = [];
+        const secBuf = Buffer.alloc(2336);
+        for (let i = 0; i < tr.audioSectors; i++) {
+          const discSec = tr.startOff + i * 16 + tr.ch;
+          fs.readSync(t1mFd, secBuf, 0, 2336, discSec * 2336);
+          const p = Buffer.allocUnsafe(2304);
+          secBuf.copy(p, 0, 8, 8 + 2304);
+          payloads.push(p);
+        }
+        const pcm = decodeXaPayloadSectorsToPcm16(payloads, true);
+        writeWavPcm16(wavPath, pcm, 18900, 2);
+        dsp = { fileBytes: fs.statSync(wavPath).size, ...analyzePcm16(pcm, 18900, 2) };
+      } else {
+        dsp = readWavQuickStats(wavPath);
+      }
+
+      const prettyTitle = (tr.artist && tr.song) ? `${tr.artist} — ${tr.song}` : tr.title;
+      const safeDl = `${tr.artist || 'THPS1'}_${tr.song || tr.str}`.replace(/[^a-zA-Z0-9._-]+/g, '_');
+      items.push({
+        id: `thps1mus_${tr.id}`,
+        category: 'music_thps1',
+        categoryLabel: 'Música THPS1 (THPS1MUS.XA)',
+        bank: 'THPS1MUS.XA',
+        title: `THPS1 OST #${String(tr.id + 1).padStart(2, '0')} — ${prettyTitle}`,
+        subtitle: `Origem ${tr.str} · Canal XA ${tr.ch}/15 · 18.900 Hz Estéreo (-14 LUFS) · Quad-XA Jukebox & Créditos THPS1`,
+        audioUrl: `media_local/audio/thps1mus_xa/${fileName}`,
+        downloadName: `THPS1_${String(tr.id + 1).padStart(2, '0')}_${safeDl}.wav`,
+        sampleRateHz: 18900,
+        channels: 2,
+        codec: 'XA-ADPCM 4-bit (Coding=0x05)',
+        durationSec: dsp.durationSec,
+        wavBytes: dsp.fileBytes,
+        dsp: { peakAbs: dsp.peakAbs, rms: dsp.rms, dcMean: dsp.dcMean, clippedRatio: dsp.clippedRatio },
+        address: {
+          container: '\\THPS1MUS.XA;1 (54º arquivo ISO)',
+          isoLbaStart: thps1MusLba + tr.startOff + tr.ch,
+          isoLbaEnd: thps1MusLba + tr.endOff,
+          xaChannel: tr.ch,
+          audioSectors: tr.audioSectors,
+          fileOffsetHex: hex((tr.startOff + tr.ch) * 2336),
+          engineRam: '0x800F3778 (THPS3_CODE / Thps3_MusicTickDual)',
+          summary: `THPS1MUS.XA [ID ${tr.id} Ch ${tr.ch}] · LBA ${thps1MusLba + tr.startOff + tr.ch}..${thps1MusLba + tr.endOff} · Setores ${tr.startOff}..${tr.endOff} · THPS3_CODE @ 0x800F3778`,
+        },
+      });
+    }
+    if (t1mFd !== null) fs.closeSync(t1mFd);
   }
 
   // -------------------------------------------------------------------------
@@ -1001,6 +1069,7 @@ function runExtractAudio(opts = {}) {
     totalDurationSec: Number(items.reduce((s, it) => s + (it.durationSec || 0), 0).toFixed(2)),
     byCategory,
     categories: [
+      { id: 'music_thps1', label: '10 Músicas THPS1 (THPS1MUS.XA)', count: byCategory.music_thps1 || 0 },
       { id: 'music_thps2', label: 'Músicas THPS2 (COMPILED.XA)', count: byCategory.music_thps2 || 0 },
       { id: 'ambience_thps2', label: 'Ambiente de Fases (COMPILED.XA)', count: byCategory.ambience_thps2 || 0 },
       { id: 'music_thps3', label: '12 Músicas THPS3 (THPS3MUS.XA)', count: byCategory.music_thps3 || 0 },

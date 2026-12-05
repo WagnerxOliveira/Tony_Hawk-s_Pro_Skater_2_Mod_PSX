@@ -70,11 +70,15 @@ if (!fs.existsSync(patchPath) || !fs.existsSync(manifestPath)) {
 }
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-// 3. Regenerate all technical Markdown maps (MAPA_01..09 + MAPA_14 THPS1)
-console.log('\n=== 3. Regenerando mapas tecnicos em Docs/ ===');
+// 3. Regenerate all technical Markdown maps (MAPA_01..09 + MAPA_14 THPS1) & refresh Web Portal JSON catalogs
+console.log('\n=== 3. Regenerando mapas tecnicos em Docs/ e sincronizando catalogos Web ===');
 run('node', [path.join(rootDir, 'tools', 'generate_all_docs.js')]);
 if (fs.existsSync(path.join(rootDir, 'tools', 'generate_thps1_docs.js'))) {
   run('node', [path.join(rootDir, 'tools', 'generate_thps1_docs.js')]);
+}
+if (fs.existsSync(path.join(rootDir, 'tools', 'build_web_portal.js'))) {
+  run('node', [path.join(rootDir, 'tools', 'build_web_portal.js'), '--only=docs,data']);
+  run('node', [path.join(rootDir, 'tools', 'verify_web_data.js')]);
 }
 
 // 4. Sync open-source scripts into repo/Scripts/

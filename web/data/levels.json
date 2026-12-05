@@ -3499,9 +3499,44 @@
       },
       "goals": [
         {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F712A",
+          "text": "Pontos - 60,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F713A",
+          "text": "Pro - 150,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7148",
+          "text": "Insano - 280,000"
+        },
+        {
           "relOff": "+0xd8",
           "ptrRam": "0x800E8D74",
           "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7159",
+          "text": "5 MOTOQUEIROS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F7167",
+          "text": "Derrube 5 Motoqueiros"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F717D",
+          "text": "5 OVNIS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F7185",
+          "text": "Capture 5 OVNIs Area 51"
         },
         {
           "relOff": "+0x118",
@@ -3509,9 +3544,29 @@
           "text": "Kickflip"
         },
         {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F719D",
+          "text": "Kickflip Salto da Rota 51"
+        },
+        {
           "relOff": "+0x130",
           "ptrRam": "0x800E8DE4",
           "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F71B7",
+          "text": "3 Gaps Hog Ride 51"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F71CA",
+          "text": "Gema Alienigena Area 51"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F71E2",
+          "text": "100% Hog Ride 51!"
         }
       ],
       "lulaoGoals": [],
@@ -3557,8 +3612,8 @@
     },
     {
       "id": 28,
-      "name": "Level 28",
-      "location": "",
+      "name": "Colosseum Chaos",
+      "location": "Coliseu - Crash 3",
       "layer": "special",
       "layerLabel": "▼▼ Especiais Crash 3",
       "prefix": "bullring",
@@ -3572,9 +3627,44 @@
       },
       "goals": [
         {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7238",
+          "text": "Pontos - 70,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7248",
+          "text": "Pro - 175,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7256",
+          "text": "Insano - 320,000"
+        },
+        {
           "relOff": "+0xd8",
           "ptrRam": "0x800E8D74",
           "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7267",
+          "text": "5 LEOES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F726F",
+          "text": "Derrube 5 Leoes do Tiny"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7287",
+          "text": "5 TINYS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F728F",
+          "text": "Capture 5 Trofeus do Tiny"
         },
         {
           "relOff": "+0x118",
@@ -3582,9 +3672,29 @@
           "text": "50-50"
         },
         {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F72A9",
+          "text": "50-50 Grind do Tiny Tiger"
+        },
+        {
           "relOff": "+0x130",
           "ptrRam": "0x800E8DE4",
           "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F72C3",
+          "text": "3 Gaps Colosseum"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F72D4",
+          "text": "Reliquia Dourada do Coliseu"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F72F0",
+          "text": "100% Colosseum!"
         }
       ],
       "lulaoGoals": [],
@@ -3632,11 +3742,11 @@
     },
     {
       "id": 29,
-      "name": "Level 29",
-      "location": "",
+      "name": "Cortex Warp Finale",
+      "location": "Time Twister - Crash 3",
       "layer": "special",
       "layerLabel": "▼▼ Especiais Crash 3",
-      "prefix": "",
+      "prefix": "heaven",
       "isCompetition": false,
       "previewStr": "HEAVEN.STR",
       "vabBank": "heaven.vab",
@@ -3647,9 +3757,44 @@
       },
       "goals": [
         {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7353",
+          "text": "Pontos - 85,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7363",
+          "text": "Pro - 200,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7371",
+          "text": "Insano - 400,000"
+        },
+        {
           "relOff": "+0xd8",
           "ptrRam": "0x800E8D74",
           "text": "Formar C-R-A-S-H"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7382",
+          "text": "5 CORTEX"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F738B",
+          "text": "Derrube 5 Clones do Cortex"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F73A6",
+          "text": "5 UKA UKAS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F73B1",
+          "text": "Capture 5 Mascaras Uka Uka"
         },
         {
           "relOff": "+0x118",
@@ -3657,9 +3802,29 @@
           "text": "Kickflip"
         },
         {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F73CC",
+          "text": "Kickflip Portal Time Twister"
+        },
+        {
           "relOff": "+0x130",
           "ptrRam": "0x800E8DE4",
           "text": "3 GAPS CRASH"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F73E9",
+          "text": "3 Gaps Cortex Warp"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F73FC",
+          "text": "Cristal Mestre do Cortex"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7415",
+          "text": "100% Cortex Warp!"
         }
       ],
       "lulaoGoals": [],
@@ -3708,11 +3873,11 @@
     },
     {
       "id": 30,
-      "name": "Level 30",
-      "location": "",
+      "name": "Foundry",
+      "location": "Somewhere",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "foun",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "foun.vab",
@@ -3721,7 +3886,73 @@
         "rendBmp": "t3rend00.bmp",
         "compBmp": null
       },
-      "goals": [],
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7B3C",
+          "text": "High Score - 10,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7B50",
+          "text": "Pro Score - 25,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7B63",
+          "text": "SICK Score! - 75,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F7B78",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7B8A",
+          "text": "VALVES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F7B91",
+          "text": "Valves Unjammed"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7BA1",
+          "text": "PRESS"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F7BA7",
+          "text": "Activate Press"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F7BB6",
+          "text": "Indy"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F7BBB",
+          "text": "Indy over the Halfpipe"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F7BD2",
+          "text": "Grind The Control Booth"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F7BEA",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7BFF",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
       "lulaoGoals": [],
       "specialCollectibles": [
         "Fase THPS3 Original (SLUS-01419, ID 30) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
@@ -4071,11 +4302,11 @@
     },
     {
       "id": 31,
-      "name": "Level 31",
-      "location": "",
+      "name": "Los Angeles",
+      "location": "CA",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "la",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "la.vab",
@@ -4084,7 +4315,73 @@
         "rendBmp": "t3rend01.bmp",
         "compBmp": null
       },
-      "goals": [],
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7C4F",
+          "text": "High Score - 15,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7C63",
+          "text": "Pro Score - 40,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7C76",
+          "text": "SICK Score! - 100,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F7B78",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7C8C",
+          "text": "TRANSFORMERS"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F7C99",
+          "text": "TRANSFORMERS SHUTDOWN"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7CAF",
+          "text": "Grind the Electric Rail"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F7CC7",
+          "text": "Grind The Electric Rail"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F7CDF",
+          "text": "Elevator Grind"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F7CEE",
+          "text": "Kickflip"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F7CF7",
+          "text": "Kickflip Over Elevator Lobby"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F7BEA",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7BFF",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
       "lulaoGoals": [],
       "specialCollectibles": [
         "Fase THPS3 Original (SLUS-01419, ID 31) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
@@ -4272,11 +4569,11 @@
     },
     {
       "id": 32,
-      "name": "Level 32",
-      "location": "",
+      "name": "Rio De Janeiro",
+      "location": "Brazil",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "rio",
       "isCompetition": true,
       "previewStr": "HANGAR.STR",
       "vabBank": "rio.vab",
@@ -4499,11 +4796,11 @@
     },
     {
       "id": 33,
-      "name": "Level 33",
-      "location": "",
+      "name": "Suburbia",
+      "location": "USA",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "sub",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "sub.vab",
@@ -4512,7 +4809,78 @@
         "rendBmp": "t3rend03.bmp",
         "compBmp": null
       },
-      "goals": [],
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7D84",
+          "text": "High Score - 20,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7D98",
+          "text": "Pro Score - 50,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7DAB",
+          "text": "SICK Score! - 150,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F7B78",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7DC1",
+          "text": "APPLIANCES"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F7DCC",
+          "text": "Appall The Appliances"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7DE2",
+          "text": "Dishes"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F7DE9",
+          "text": "Disrespect The Dishes"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F7DFF",
+          "text": "Ice Cream Man"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F7E0D",
+          "text": "Ice The Ice Cream Man"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F7E23",
+          "text": "360 Flip"
+        },
+        {
+          "relOff": "+0x138",
+          "ptrRam": "0x800F7E2C",
+          "text": "360 Flip The Weathervane"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F7BEA",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7BFF",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
       "lulaoGoals": [],
       "specialCollectibles": [
         "Fase THPS3 Original (SLUS-01419, ID 33) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
@@ -4682,11 +5050,11 @@
     },
     {
       "id": 34,
-      "name": "Level 34",
+      "name": "Airport",
       "location": "",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "ap",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "ap.vab",
@@ -4695,7 +5063,73 @@
         "rendBmp": "t3rend04.bmp",
         "compBmp": null
       },
-      "goals": [],
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7E72",
+          "text": "High Score - 40,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7E86",
+          "text": "Pro Score - 100,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7E9A",
+          "text": "SICK Score! - 200,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F7B78",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7EB0",
+          "text": "Flags"
+        },
+        {
+          "relOff": "+0xf0",
+          "ptrRam": "0x800F7EB6",
+          "text": "Snag The Flags"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7EC5",
+          "text": "Suitcases"
+        },
+        {
+          "relOff": "+0x108",
+          "ptrRam": "0x800F7ECF",
+          "text": "Lost Luggage Found!"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F7EE3",
+          "text": "nosebluntslide"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F7EF2",
+          "text": "Nosebluntslide The Airport Sign"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F7F12",
+          "text": "Grind The Plane"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F7BEA",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7BFF",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
       "lulaoGoals": [],
       "specialCollectibles": [
         "Fase THPS3 Original (SLUS-01419, ID 34) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
@@ -4931,11 +5365,11 @@
     },
     {
       "id": 35,
-      "name": "Level 35",
-      "location": "",
+      "name": "Skater Island",
+      "location": "Rhode Island",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "skil",
       "isCompetition": true,
       "previewStr": "HANGAR.STR",
       "vabBank": "skil.vab",
@@ -5197,11 +5631,11 @@
     },
     {
       "id": 36,
-      "name": "Level 36",
+      "name": "Canada",
       "location": "",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "can",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "can.vab",
@@ -5210,7 +5644,63 @@
         "rendBmp": "t3rend06.bmp",
         "compBmp": null
       },
-      "goals": [],
+      "goals": [
+        {
+          "relOff": "+0x90",
+          "ptrRam": "0x800F7F93",
+          "text": "High Score - 50,000"
+        },
+        {
+          "relOff": "+0xa8",
+          "ptrRam": "0x800F7FA7",
+          "text": "Pro Score - 125,000"
+        },
+        {
+          "relOff": "+0xc0",
+          "ptrRam": "0x800F7FBB",
+          "text": "SICK Score! - 250,000"
+        },
+        {
+          "relOff": "+0xd8",
+          "ptrRam": "0x800F7B78",
+          "text": "Collect S-K-A-T-E"
+        },
+        {
+          "relOff": "+0xe8",
+          "ptrRam": "0x800F7FD1",
+          "text": "Totem Poles"
+        },
+        {
+          "relOff": "+0x100",
+          "ptrRam": "0x800F7FDD",
+          "text": "Blow up the Tree"
+        },
+        {
+          "relOff": "+0x118",
+          "ptrRam": "0x800F7FEE",
+          "text": "NOSEGRIND"
+        },
+        {
+          "relOff": "+0x120",
+          "ptrRam": "0x800F7FF8",
+          "text": "Nosegrind Over The Tree"
+        },
+        {
+          "relOff": "+0x130",
+          "ptrRam": "0x800F8010",
+          "text": "Ollie over the Pool"
+        },
+        {
+          "relOff": "+0x150",
+          "ptrRam": "0x800F7BEA",
+          "text": "Find The Secret Tape"
+        },
+        {
+          "relOff": "+0x168",
+          "ptrRam": "0x800F7BFF",
+          "text": "100% Goals, Stats, and Decks"
+        }
+      ],
       "lulaoGoals": [],
       "specialCollectibles": [
         "Fase THPS3 Original (SLUS-01419, ID 36) — 100% jogável em 1P & 2P Split-Screen via THPS3.WAD",
@@ -5326,11 +5816,11 @@
     },
     {
       "id": 37,
-      "name": "Level 37",
-      "location": "",
+      "name": "Tokyo",
+      "location": "Japan",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "jap",
       "isCompetition": true,
       "previewStr": "HANGAR.STR",
       "vabBank": "jap.vab",
@@ -5504,11 +5994,11 @@
     },
     {
       "id": 38,
-      "name": "Level 38",
+      "name": "Downhill",
       "location": "",
       "layer": "thps3",
       "layerLabel": "▼ THPS3 Integradas",
-      "prefix": "",
+      "prefix": "down",
       "isCompetition": false,
       "previewStr": "HANGAR.STR",
       "vabBank": "down.vab",
@@ -5593,7 +6083,7 @@
         "origLevelTableSlus": "—",
         "lightTableRam": "0x800F2068",
         "shadowTableRam": "0x800E7DF8",
-        "gapPtrRam": "0x014B1026"
+        "gapPtrRam": "0x800BA174"
       }
     }
   ]
