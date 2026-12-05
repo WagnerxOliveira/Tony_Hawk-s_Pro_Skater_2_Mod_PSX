@@ -13,8 +13,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
-const { ROOT, WEB_DIR, BUILD_DIR, CHDMAN, ensureDir } = require('./web_portal/common');
+const crypto = require('crypto');
+const { ROOT, WEB_DIR, ensureDir } = require('./web_portal/common');
+const { ensureFreshChd } = require('./sync_browser_rom');
 const { runExtractDocs } = require('./web_portal/extract_docs');
 const { runExtractCoreData } = require('./web_portal/extract_core_data');
 const { runExtractAudio } = require('./web_portal/extract_audio');
@@ -50,18 +51,34 @@ function syncWasmRuntime() {
 }
 
 function ensureChd(force = false) {
-  console.log('=== [CHD] Verificando build/THPS2_MOD.chd (lossless MODE2/2352) ===');
-  const cuePath = path.join(BUILD_DIR, 'THPS2_MOD.cue');
-  const chdPath = path.join(BUILD_DIR, 'THPS2_MOD.chd');
-  if (!fs.existsSync(cuePath)) {
-    throw new Error(`THPS2_MOD.cue nao encontrado em ${cuePath}`);
+  ensureFreshChd({ force });
+}
+
+function stampIndexHtmlAssetVersions() {
+  const indexPath = path.join(WEB_DIR, 'index.html');
+  if (!fs.existsSync(indexPath)) return;
+  const h = crypto.createHash('sha256');
+  const cssPath = path.join(WEB_DIR, 'css', 'style.css');
+  if (fs.existsSync(cssPath)) h.update(fs.readFileSync(cssPath));
+  const jsDir = path.join(WEB_DIR, 'js');
+  if (fs.existsSync(jsDir)) {
+    for (const f of fs.readdirSync(jsDir).filter(x => x.endsWith('.js')).sort()) {
+      h.update(f);
+      h.update(fs.readFileSync(path.join(jsDir, f)));
+    }
   }
-  if (force || !fs.existsSync(chdPath)) {
-    const r = spawnSync(CHDMAN, ['createcd', '-f', '-i', cuePath, '-o', chdPath], { stdio: 'inherit' });
-    if (r.status !== 0) throw new Error(`chdman createcd falhou com exit ${r.status}`);
+  const romManPath = path.join(WEB_DIR, 'data', 'rom_manifest.json');
+  if (fs.existsSync(romManPath)) h.update(fs.readFileSync(romManPath));
+  const ver = h.digest('hex').slice(0, 10);
+
+  const origHtml = fs.readFileSync(indexPath, 'utf8');
+  const nextHtml = origHtml
+    .replace(/(href="css\/style\.css)(?:\?v=[a-zA-Z0-9._-]+)?(")/g, `$1?v=${ver}$2`)
+    .replace(/(src="js\/[a-zA-Z0-9_.-]+\.js)(?:\?v=[a-zA-Z0-9._-]+)?(")/g, `$1?v=${ver}$2`);
+  if (nextHtml !== origHtml) {
+    fs.writeFileSync(indexPath, nextHtml, 'utf8');
+    console.log(`  [Cache-Bust] web/index.html atualizado com versao de assets ?v=${ver}`);
   }
-  const sz = fs.statSync(chdPath).size;
-  console.log(`  [OK] build/THPS2_MOD.chd pronto (${(sz / 1048576).toFixed(1)} MiB).`);
 }
 
 async function main() {
@@ -79,6 +96,7 @@ async function main() {
   if (want('visuals') || want('textures')) runExtractVisuals({ force });
   if (want('audio')) runExtractAudio({ force });
   if (want('video')) await runExtractVideos({ force });
+  stampIndexHtmlAssetVersions();
 
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(`\n[DONE] Build do Portal Web THPS2 concluido em ${elapsed}s!`);

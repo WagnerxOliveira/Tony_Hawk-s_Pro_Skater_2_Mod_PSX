@@ -44,6 +44,7 @@
 
   const readU32LE = (u8, o) => (u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0;
   const readU32BE = (u8, o) => ((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0;
+  const bytesToHex = (u8, s, e) => Array.from(u8.subarray(s, e)).map((b) => b.toString(16).padStart(2, "0")).join("");
 
   async function readSlice(blob, start, length) {
     const end = Math.min(blob.size, start + length);
@@ -131,19 +132,22 @@
 
     const hasVoices = rootFiles.includes("VOICES.DAT");
     const hasThps1 = rootFiles.includes("THPS1.WAD");
+    const hasThps3 = rootFiles.includes("THPS3.WAD");
     const hasCrashMus = rootFiles.includes("CRASHMUS.XA");
     const isModV2 = hasVoices && hasThps1 && hasCrashMus;
     const isRedumpOrig = file.size === 748037136 && !hasVoices;
-    const editionLabel = isModV2
-      ? "THPS2 PSX Mod v2.0 (VOICES.DAT + THPS1.WAD + CRASHMUS.XA)"
-      : (hasVoices ? "THPS2 PSX Mod (Customizado)" : (isRedumpOrig ? "THPS2 Original NTSC-U (Redump Limpo)" : (KNOWN_TITLES[bootSerial] || "Disco PlayStation 1")));
+    const editionLabel = (isModV2 && hasThps3)
+      ? "THPS2 PSX Mod (Trilogia THPS1+2+3 · 39 Fases + Crash 3)"
+      : (isModV2
+        ? "THPS2 PSX Mod v2.0 (VOICES.DAT + THPS1.WAD + CRASHMUS.XA)"
+        : (hasVoices ? "THPS2 PSX Mod (Customizado)" : (isRedumpOrig ? "THPS2 Original NTSC-U (Redump Limpo)" : (KNOWN_TITLES[bootSerial] || "Disco PlayStation 1"))));
 
     return {
       format: isRaw2352 ? "BIN (MODE2/2352)" : "ISO (2048)",
       trackMode, sectorSize, sectorCount: Math.floor(file.size / sectorSize),
       isoValid, isPlayStation: systemId.toUpperCase().includes("PLAYSTATION") || Boolean(bootSerial),
       bootSerial: bootSerial || volumeId || "SLUS-01066",
-      editionLabel, isModV2, isRedumpOrig, hasVoices, hasThps1, hasCrashMus,
+      editionLabel, isModV2, isRedumpOrig, hasVoices, hasThps1, hasThps3, hasCrashMus,
     };
   }
 
@@ -153,14 +157,18 @@
       return { valid: false, format: "CHD inválido", warnings: ["Assinatura MComprHD ausente."] };
     }
     const version = readU32BE(hdr, 12);
+    const chdDataSha1 = (version >= 5 && hdr.length >= 104) ? bytesToHex(hdr, 64, 84) : "";
+    const chdSha1 = (version >= 5 && hdr.length >= 104) ? bytesToHex(hdr, 84, 104) : "";
     const isMod = /thps2.*mod/i.test(file.name);
     return {
       valid: version >= 4,
       format: `CHD v${version} (Lossless MODE2/2352)`,
       version,
+      chdDataSha1,
+      chdSha1,
       isPlayStation: true,
       bootSerial: "SLUS_010.66 (CHD)",
-      editionLabel: isMod ? "THPS2 PSX Mod v2.0 (CHD Otimizado)" : "Tony Hawk's Pro Skater 2 (CHD)",
+      editionLabel: isMod ? "THPS2 PSX Mod (CHD v5 Otimizado · 39 Fases)" : "Tony Hawk's Pro Skater 2 (CHD)",
       isModV2: isMod,
       warnings: [],
     };

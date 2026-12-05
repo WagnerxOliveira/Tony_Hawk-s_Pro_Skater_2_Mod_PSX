@@ -1,20 +1,25 @@
 # Regras Operacionais Permanentes — Projeto THPS2 PSX Mod (`SLUS-01066`)
 
-## 1. Automação Obrigatória de Build, Patch `.xdelta`, Git e Release (Responsabilidade do Agente)
+## 1. Automação Obrigatória de Build, Patch `.xdelta`, Navegador Web (`.chd` Local + Nuvem), Git e Release (Responsabilidade do Agente)
 
-Sempre que **qualquer arquivo do jogo, asset, script de modding ou documentação** for modificado neste workspace (`SLUS_010.66`, `CD.HED`, `CD.WAD`, `.PRE`, `tricks.bin`, `.TRG`, `.BMP`, `.FNT`, `.VAB`, `COMPILED.XA`, `.STR`, `BMX\*`, `tools\*`, `docs\*`):
+Sempre que **qualquer arquivo do jogo, asset, script de modding, portal web ou documentação** for modificado neste workspace (`SLUS_010.66`, `CD.HED`, `CD.WAD`, `THPS1.WAD`, `THPS3.WAD`, `VOICES.DAT`, `.PRE`, `tricks.bin`, `.TRG`, `.BMP`, `.FNT`, `.VAB`, `*.XA`, `.STR`, `BMX\*`, `web\*`, `tools\*`, `docs\*`):
 
-- **NUNCA** peça ao usuário para rodar o comando de build/sync/release manualmente — **o próprio agente deve executá-lo automaticamente** ao finalizar as modificações:
+- **Antes da 1ª execução na sessão**, caso `gdrive` ainda não esteja registrado no `PATH` do agente, inicialize o CLI do plugin Google Drive uma única vez:
+  ```powershell
+  & "$env:USERPROFILE\.gemini\config\plugins\gdrive\skills\gdrive\scripts\gdrive.cmd" --version
+  ```
+- **NUNCA** peça ao usuário para rodar o comando de build/sync/release/navegador manualmente — **o próprio agente deve executá-lo automaticamente** ao finalizar as modificações:
   ```powershell
   node tools/sync_and_release.js "<descrição técnica clara da alteração>"
   ```
-- Esse comando executa de ponta a ponta:
-  1. Recompila `build/THPS2_MOD.bin` + `build/THPS2_MOD.cue` via `tools/build_iso.js` (preservando a ordem exata de LBAs Redump 48/48 e os 16 setores de licença NTSC-U).
+- Esse comando executa de ponta a ponta (incluindo atualização imediata para jogar no navegador local e online):
+  1. Recompila `build/THPS2_MOD.bin` + `build/THPS2_MOD.cue` via `tools/build_iso.js` e valida os 10 estágios de `tools/audit_game.js`.
   2. Gera e valida (round-trip SHA-256) `build/THPS2_MOD_NTSC-U.xdelta` contra `bin_cue_originais_do_jogo\Tony Hawk's Pro Skater 2.bin` via `tools/create_patch.js`.
-  3. Regenera todos os 9 mapas técnicos `Docs/MAPA_01..09_*.md` via `tools/generate_all_docs.js`.
-  4. Sincroniza `Scripts/`, `Docs/` e `README.md` para `repo/`, realiza `git add`, `git commit` e `git push origin main` em `WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX`.
-  5. Atualiza automaticamente (`--clobber`) na Release pública `v2.0-mod-patch-e-toolkit` os arquivos `THPS2_MOD_NTSC-U.xdelta`, `THPS2_MOD_Patcher_e_Guia.zip` e `THPS2_PSX_Modding_Toolkit_and_Docs.zip`.
-- Se apenas documentação ou scripts forem alterados (sem tocar nos binários do jogo), ainda assim rode `node tools/sync_and_release.js --skip-build --skip-patch "<descrição>"` para manter `origin/main` e a Release sempre sincronizados.
+  3. **Sincroniza o Jogo no Navegador (`tools/sync_browser_rom.js`)**: verifica paridade SHA-256 entre `THPS2_MOD.bin` e `build/THPS2_MOD.chd` (recompilando via `chdman` sempre que `.bin` mudar), grava metadados criptográficos públicos (`chdSha1`, `chdSha256`, `expectedBytes`, `romVersion`) em `web/data/rom_manifest.json` + `repo/api/rom_manifest.json`, atualiza `THPS2_MOD.chd` *in-place* no Google Drive (`gdrive mutate update`, preservando ID/link e secret `GDRIVE_FILE_ID` do Cloudflare Worker) e valida `Range: bytes=0-123` (`MComprHD` + SHA-1) ao vivo.
+  4. Regenera os mapas técnicos `Docs/MAPA_*.md`, atualiza os catálogos JSON e versões `?v=` de `web/index.html` (`tools/build_web_portal.js`) e executa `tools/verify_web_data.js`.
+  5. Sincroniza `Scripts/`, `Docs/`, `web/`, `api/` e `README.md` para `repo/`, realiza `git add`, `git commit` e `git push origin main` em `WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX` (acionando deploy imediato na Vercel) e valida `/api/cloud-rom` em produção (`--verify-live-only`).
+  6. Atualiza automaticamente (`--clobber`) na Release pública `v2.0-mod-patch-e-toolkit` os arquivos `THPS2_MOD_NTSC-U.xdelta`, `THPS2_MOD_Patcher_e_Guia.zip` e `THPS2_PSX_Modding_Toolkit_and_Docs.zip`.
+- Se apenas documentação ou scripts forem alterados (sem tocar nos binários do jogo), ainda assim rode `node tools/sync_and_release.js --skip-build --skip-patch "<descrição>"` (NUNCA passe `--skip-cloud-rom`: o pipeline detecta em <1s se `THPS2_MOD.chd` já coincide por SHA-256/SHA-1 ou se precisa sincronizar).
 
 ## 2. Invariantes Técnicas Críticas (PS1 / THPS2 `SLUS-01066`)
 

@@ -1,13 +1,15 @@
 /**
  * Cloudflare Worker (Free Plan — Zero Credit Card)
- * Streaming CORS Proxy for Personal Google Drive PS1 Backup (THPS2_MOD.chd — 494.75 MiB)
+ * Streaming CORS Proxy for Personal Google Drive PS1 Backup (THPS2_MOD.chd — Lossless CHD v5)
  *
  * Security & Legal Compliance:
  *  - NO private Google Drive FILE_ID hardcoded in source code; configured exclusively via
  *    encrypted Cloudflare Worker Secret `GDRIVE_FILE_ID` (`wrangler secret put GDRIVE_FILE_ID`).
  *  - Restricts browser CORS access strictly to `ALLOWED_ORIGINS` (defaults to the Vercel portal + localhost).
  *  - Streams binary bytes directly via Web Streams zero-copy pass-through (respects Free Plan
- *    128 MiB RAM & 10 ms CPU limits even on 500+ MiB CHD disc images).
+ *    128 MiB RAM & 10 ms CPU limits even on 600+ MiB CHD disc images).
+ *  - Disables upstream edge caching (`cf: { cacheTtl: 0, cacheEverything: false }`) so in-place
+ *    Google Drive updates (`gdrive mutate update`) are reflected immediately with zero stale bytes.
  *  - Automatically resolves Google Drive >25 MB virus-scan HTML confirmation pages
  *    (`drive.usercontent.google.com/download`, `<form id="download-form">`, `uuid`/`confirm` + cookies).
  *  - Sends `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`.
@@ -48,7 +50,7 @@ function buildCorsHeaders(origin) {
   }
   headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Range, If-Range, Content-Type, Accept");
-  headers.set("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges, ETag");
+  headers.set("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges, ETag, Last-Modified");
   headers.set("Access-Control-Max-Age", "86400");
   headers.set("Cross-Origin-Resource-Policy", "cross-origin");
   return headers;
@@ -158,10 +160,15 @@ async function fetchGoogleDriveBinary(fileId, rangeHeader) {
   });
   if (rangeHeader) reqHeaders.set("Range", rangeHeader);
 
+  const upstreamFetchOpts = {
+    cf: { cacheTtl: 0, cacheEverything: false },
+  };
+
   let upstream = await fetch(initialUrl, {
     method: "GET",
     headers: reqHeaders,
     redirect: "follow",
+    ...upstreamFetchOpts,
   });
 
   const ct1 = (upstream.headers.get("content-type") || "").toLowerCase();
@@ -185,6 +192,7 @@ async function fetchGoogleDriveBinary(fileId, rangeHeader) {
       method: "GET",
       headers: confirmHeaders,
       redirect: "follow",
+      ...upstreamFetchOpts,
     });
 
     const ct2 = (upstream.headers.get("content-type") || "").toLowerCase();
@@ -281,6 +289,8 @@ export default {
       }
       const etag = upstream.headers.get("etag");
       if (etag) outHeaders.set("ETag", etag);
+      const lastMod = upstream.headers.get("last-modified");
+      if (lastMod) outHeaders.set("Last-Modified", lastMod);
 
       return new Response(null, { status: 200, headers: outHeaders });
     }

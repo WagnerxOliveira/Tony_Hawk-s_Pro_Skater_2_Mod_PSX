@@ -31,7 +31,8 @@ const releaseTitle = 'THPS2 PSX Mod (Patch .xdelta) + Toolkit & Enciclopédia T�
 const args = process.argv.slice(2);
 const skipBuild = args.includes('--skip-build');
 const skipPatch = args.includes('--skip-patch');
-const commitMsg = args.find(a => !a.startsWith('--')) || 'chore: Atualiza mod, patch .xdelta, documentacao tecnica e release';
+const skipCloudRom = args.includes('--skip-cloud-rom');
+const commitMsg = args.find(a => !a.startsWith('--')) || 'chore: Atualiza mod, patch .xdelta, navegador web, documentacao tecnica e release';
 
 function run(cmd, cmdArgs, opts = {}) {
   console.log(`> ${cmd} ${cmdArgs.join(' ')}`);
@@ -69,6 +70,12 @@ if (!fs.existsSync(patchPath) || !fs.existsSync(manifestPath)) {
   throw new Error('Patch .xdelta ou patch_manifest.json nao encontrado! Rode sem --skip-patch.');
 }
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+// 2B. Synchronize Browser Playable ROM (build/THPS2_MOD.chd + rom_manifest.json + Google Drive + Cloudflare Worker)
+console.log('\n=== 2B. Sincronizando ROM Jogavel no Navegador (Local CHD + Google Drive + Worker) ===');
+const browserRomArgs = [path.join(rootDir, 'tools', 'sync_browser_rom.js')];
+if (skipCloudRom) browserRomArgs.push('--skip-cloud-rom');
+run('node', browserRomArgs);
 
 // 3. Regenerate all technical Markdown maps (MAPA_01..09 + MAPA_14 THPS1) & refresh Web Portal JSON catalogs
 console.log('\n=== 3. Regenerando mapas tecnicos em Docs/ e sincronizando catalogos Web ===');
@@ -128,6 +135,7 @@ const scriptsToSync = [
   'generate_all_docs.js',
   'generate_thps1_docs.js',
   'build_web_portal.js',
+  'sync_browser_rom.js',
   'serve_web.js',
   'verify_web_data.js',
   'verify_web_audio.js',
@@ -224,11 +232,17 @@ for (const f of fs.readdirSync(path.join(repoDir, 'Docs'))) {
 console.log('\n=== 5. Git commit & push para GitHub (origin/main) ===');
 run('git', ['-C', repoDir, 'add', '.gitignore', '.gitattributes', '.vercelignore', 'vercel.json', 'api', 'README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md', 'Docs', 'Scripts', 'web', 'ABRIR_PORTAL_THPS2.bat']);
 const statusRes = spawnSync('git', ['-C', repoDir, 'status', '--porcelain'], { encoding: 'utf8' });
+let pushedToMain = false;
 if (statusRes.stdout.trim().length > 0) {
   run('git', ['-C', repoDir, 'commit', '-m', commitMsg]);
   run('git', ['-C', repoDir, 'push', 'origin', 'main']);
+  pushedToMain = true;
 } else {
   console.log('  Nenhuma alteracao nova de codigo/docs para commitar em repo/.');
+}
+
+if (pushedToMain && !skipCloudRom) {
+  run('node', [path.join(rootDir, 'tools', 'sync_browser_rom.js'), '--verify-live-only']);
 }
 
 // 6. Build Release Packages:
@@ -450,7 +464,7 @@ const notes = [
   '- **Vídeos Aleatórios no Boot (Activision + Neversoft + Intro):** 3 vídeos customizados distintos sorteados a cada boot (Setor 60 do Memory Card + timers HW PS1) respeitando a duração exata original.',
   '- **53 Vozes Assíncronas 60 Hz na Seleção de Skatistas (`14` Lulão + `14` Bolsonaro + `13` Silvio Santos + `12` Crash B.) + 9 Gritos de Queda + Biografias PT-BR Nativas (`á, ã, ç, é, ê, í, ó`).**',
   '- **7 Skatistas Completamente Personalizados em Style A & B (28 `.PSX` + 7 retratos):** **Silvio Santos** (terno + microfone 3D geométrico / camisa havaiana), **Lulao** (terno + faixa / presidiário + barriguinha 3D + 93 strings + `T-A-X-A-S` + Haddad/Dilma/Bolsonaro no carrinho/51/Pitú 3D + falas zero-stall), **Bolsonaro** (terno + faixa / listrado 171 + pescoço anatômico fino), **Wagner Oliver** (moletom Ciência da Computação / Policja), **Francis Paulo** (Uber/99 / kimono Bleach), **Valter Pacheco** (chambray social / San Michel) e **Natan Oliver** (Lacta / terno preto).',
-  '- **Auditoria Forense 10/10 PASS (0 erros, 0 avisos) + Validação Ao Vivo via DuckStation Software-Renderer & GDB:** **417.950 setores (`937,5 MB`, 54 arquivos)** preservando **48/48 LBAs Redump** + `VOICES.DAT` (`30` set. base + `11` set. THPS3 Ext, `NewHeapStart = 0x800F7000`) + `THPS1.WAD` (`6.060` set.) + `CRASHMUS.XA` (`29.632` set. `16ch`) + `THPS3.WAD` (`6.965` set., `100` ativos incl. `t3comp0..2.bmp` & `t3dnhl.bmp`) + `THPS3MUS.XA` (`36.928` set. `16ch`) + `THPS1MUS.XA` (`18.976` set. `16ch`) + perfil `SLUS-01066.ini` incluso.',
+  `- **Auditoria Forense 10/10 PASS (0 erros, 0 avisos) + Validação Ao Vivo via DuckStation Software-Renderer & GDB + Paridade Automática no Navegador (WASM/OPFS):** **${manifest.patchedBin.sectors.toLocaleString('pt-BR')} setores (\`${(manifest.patchedBin.sizeBytes / 1048576).toFixed(1).replace('.', ',')} MiB\`, 58 arquivos)** preservando **48/48 LBAs Redump** + \`VOICES.DAT\` (\`45\` set. residentes, \`NewHeapStart = 0x800F9000\`) + \`THPS1.WAD\` (\`6.060\` set.) + \`CRASHMUS.XA\` (\`29.632\` set. \`16ch\`) + \`THPS3.WAD\` (\`6.979\` set., \`104\` ativos) + \`THPS3MUS.XA\` (\`36.928\` set. \`16ch\`) + \`THPS1MUS.XA\` (\`18.976\` set. \`16ch\`) + 4 vídeos de campanha (\`T1PROS\`, \`T1BAILS\`, \`T3PROS\`, \`T3BAILS\`) + perfil \`SLUS-01066.ini\` incluso.`,
   '',
   '### 🔐 Verificação de Integridade (Checksums)',
   '| Arquivo | Tamanho | Hash |',

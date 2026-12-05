@@ -167,13 +167,34 @@ if (badRuntime === 0) ok('Runtime PS1 WASM (Nostalgist + PCSX-ReARMed) e OpenBIO
 else fail(`${badRuntime} arquivos de runtime WASM/OpenBIOS ausentes ou incompletos`);
 
 const chdPath = path.join(BUILD_DIR, 'THPS2_MOD.chd');
+const romManPath = path.join(DATA_DIR, 'rom_manifest.json');
+const apiRomManPath = path.join(ROOT, 'repo', 'api', 'rom_manifest.json');
 const expectedFrames = String(offM.iso.totalSectors);
 if (fs.existsSync(chdPath) && fs.statSync(chdPath).size > 100_000_000) {
+  const chdSz = fs.statSync(chdPath).size;
   const vr = spawnSync(CHDMAN, ['info', '-i', chdPath], { encoding: 'utf8' });
   if (vr.status === 0 && vr.stdout.includes(expectedFrames)) {
-    ok(`build/THPS2_MOD.chd valido (${(fs.statSync(chdPath).size / 1048576).toFixed(1)} MiB, ${Number(expectedFrames).toLocaleString('pt-BR')} frames MODE2_RAW)`);
+    ok(`build/THPS2_MOD.chd valido (${(chdSz / 1048576).toFixed(2)} MiB, ${Number(expectedFrames).toLocaleString('pt-BR')} frames MODE2_RAW)`);
   } else {
     fail(`chdman info falhou ou frame count divergente em THPS2_MOD.chd (esperado ${expectedFrames})`);
+  }
+
+  if (fs.existsSync(romManPath) && fs.existsSync(apiRomManPath)) {
+    const romMan = JSON.parse(fs.readFileSync(romManPath, 'utf8'));
+    const apiRomMan = JSON.parse(fs.readFileSync(apiRomManPath, 'utf8'));
+    const livePatchMan = fs.existsSync(livePatchManPath) ? JSON.parse(fs.readFileSync(livePatchManPath, 'utf8')) : null;
+    const sha1Ok = romMan.chdSha1 && vr.stdout.toLowerCase().includes(romMan.chdSha1.toLowerCase());
+    const dataSha1Ok = romMan.chdDataSha1 && vr.stdout.toLowerCase().includes(romMan.chdDataSha1.toLowerCase());
+    const binMatch = !livePatchMan || romMan.binSha256 === livePatchMan.patchedBin?.sha256;
+    const sizeMatch = romMan.expectedBytes === chdSz && summary.kpis.chdBytes === chdSz;
+    const apiMatch = apiRomMan.chdSha1 === romMan.chdSha1 && apiRomMan.expectedBytes === romMan.expectedBytes && apiRomMan.romVersion === romMan.romVersion;
+    if (sha1Ok && dataSha1Ok && binMatch && sizeMatch && apiMatch) {
+      ok(`rom_manifest.json & repo/api/rom_manifest.json 100% sincronizados bit-a-bit com THPS2_MOD.bin e THPS2_MOD.chd (${romMan.romVersion})`);
+    } else {
+      fail(`rom_manifest.json defasado vs CHD/BIN/API (sha1Ok=${sha1Ok}, dataSha1Ok=${dataSha1Ok}, binMatch=${binMatch}, sizeMatch=${sizeMatch}, apiMatch=${apiMatch})`);
+    }
+  } else {
+    fail('web/data/rom_manifest.json ou repo/api/rom_manifest.json ausente (execute node tools/sync_browser_rom.js --chd-only)');
   }
 } else {
   fail('build/THPS2_MOD.chd ausente');

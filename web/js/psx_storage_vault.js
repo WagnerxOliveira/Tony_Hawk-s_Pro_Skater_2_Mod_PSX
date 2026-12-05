@@ -113,6 +113,33 @@
     } catch (_) {}
   }
 
+  function parseChdHeaderBytes(u8) {
+    if (!u8 || u8.byteLength < 104) return null;
+    let magic = "";
+    for (let i = 0; i < 8; i++) magic += String.fromCharCode(u8[i]);
+    if (magic !== "MComprHD") return null;
+    const version = ((u8[12] << 24) | (u8[13] << 16) | (u8[14] << 8) | u8[15]) >>> 0;
+    if (version < 5) return { magic, version, chdDataSha1: "", chdSha1: "" };
+    const hexSlice = (s, e) => Array.from(u8.subarray(s, e)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    return {
+      magic,
+      version,
+      chdDataSha1: hexSlice(64, 84),
+      chdSha1: hexSlice(84, 104),
+    };
+  }
+
+  async function extractBlobChdHashes(blob, fileName = "") {
+    try {
+      if (!blob || blob.size < 124 || (fileName && !/\.chd$/i.test(fileName))) return { chdSha1: "", chdDataSha1: "" };
+      const u8 = new Uint8Array(await blob.slice(0, 124).arrayBuffer());
+      const parsed = parseChdHeaderBytes(u8);
+      return parsed ? { chdSha1: parsed.chdSha1 || "", chdDataSha1: parsed.chdDataSha1 || "" } : { chdSha1: "", chdDataSha1: "" };
+    } catch (_) {
+      return { chdSha1: "", chdDataSha1: "" };
+    }
+  }
+
   async function saveDiscFiles(entries, meta = {}, onProgress = null) {
     const list = (entries || []).filter((e) => e && e.fileName && e.blob);
     if (!list.length) throw new Error("Nenhum arquivo de disco para salvar no cofre.");
@@ -123,6 +150,7 @@
       throw new Error(`Espaço insuficiente no navegador: necessário ${(totalBytes / 1048576).toFixed(1)} MiB, disponível ${(est.available / 1048576).toFixed(1)} MiB.`);
     }
 
+    const chdHashes = await extractBlobChdHashes(list[0].blob, list[0].fileName);
     await clearDisc();
     const useOpfs = await hasOpfsWritable();
     const t0 = performance.now();
@@ -155,6 +183,9 @@
         backend: "opfs", savedAt: Date.now(), totalBytes, files: savedList,
         summary: meta.summary || list[0].fileName, mode: meta.mode || "disc",
         sourceUrl: meta.sourceUrl || "", romVersion: meta.romVersion || "",
+        remoteEtag: meta.remoteEtag || "",
+        chdSha1: meta.chdSha1 || chdHashes.chdSha1 || "",
+        chdDataSha1: meta.chdDataSha1 || chdHashes.chdDataSha1 || "",
       });
       return { backend: "opfs", totalBytes };
     }
@@ -182,6 +213,9 @@
       backend: "idb-chunks", savedAt: Date.now(), totalBytes, files: savedList,
       summary: meta.summary || list[0].fileName, mode: meta.mode || "disc",
       sourceUrl: meta.sourceUrl || "", romVersion: meta.romVersion || "",
+      remoteEtag: meta.remoteEtag || "",
+      chdSha1: meta.chdSha1 || chdHashes.chdSha1 || "",
+      chdDataSha1: meta.chdDataSha1 || chdHashes.chdDataSha1 || "",
     });
     return { backend: "idb-chunks", totalBytes };
   }
@@ -205,6 +239,31 @@
 
   async function getDiscMeta() {
     try { return await idbGet("meta", "disc"); } catch (_) { return null; }
+  }
+
+  async function readCachedChdHeader() {
+    try {
+      const info = await getDiscMeta();
+      if (!info || !info.files?.length) return null;
+      if (info.chdSha1 && info.chdDataSha1) {
+        return { chdSha1: info.chdSha1, chdDataSha1: info.chdDataSha1, size: Number(info.totalBytes || 0) };
+      }
+      if (info.backend === "opfs") {
+        const dir = await getOpfsVaultDir();
+        const fh = await dir.getFileHandle(info.files[0].opfsName);
+        const f = await fh.getFile();
+        if (f.size < 124) return null;
+        const parsed = parseChdHeaderBytes(new Uint8Array(await f.slice(0, 124).arrayBuffer()));
+        return parsed ? { ...parsed, size: f.size } : null;
+      }
+      if (info.backend === "idb-chunks") {
+        const ab = await idbGet("chunks", "f0_c0");
+        if (!ab || ab.byteLength < 124) return null;
+        const parsed = parseChdHeaderBytes(new Uint8Array(ab, 0, 124));
+        return parsed ? { ...parsed, size: Number(info.totalBytes || 0) } : null;
+      }
+    } catch (_) {}
+    return null;
   }
 
   async function loadDiscFiles() {
@@ -354,9 +413,10 @@
   }
 
   /**
-   * Streams a large HTTP Response (e.g., 494.75 MiB THPS2_MOD.chd from Cloudflare Worker)
+   * Streams a large HTTP Response (e.g., THPS2_MOD.chd from Cloudflare Worker)
    * directly into OPFS disk storage chunk-by-chunk with ZERO double-buffering in JS RAM,
-   * validating binary magic ("MComprHD" for .chd / rejecting HTML) on the very first bytes.
+   * validating binary magic ("MComprHD" + 124-byte SHA-1 header) and full byte count
+   * BEFORE replacing any previously cached OPFS disc (atomic staging when space allows).
    */
   async function streamResponseToOpfsDisc(resp, fileName, meta = {}, onProgress = null) {
     const useOpfs = await hasOpfsWritable();
@@ -364,48 +424,80 @@
 
     const total = Number(resp.headers.get("Content-Length") || 0);
     const est = await getStorageEstimate();
-    if (total > 0 && est.quota > 0 && est.available < total + 24 * 1024 * 1024) {
-      throw new Error(`Espaço insuficiente no Cofre OPFS: necessário ${(total / 1048576).toFixed(1)} MiB, disponível ${(est.available / 1048576).toFixed(1)} MiB.`);
-    }
+    const prevMeta = await getDiscMeta();
+    const prevBytes = Number(prevMeta?.totalBytes || 0);
 
-    await clearDisc();
-    const dir = await getOpfsVaultDir();
-    const safeKey = `disc_0_${String(fileName || "THPS2_MOD.chd").replace(/[^a-zA-Z0-9._\- ()]/g, "_")}`;
-    const fh = await dir.getFileHandle(safeKey, { create: true });
-    const writable = await fh.createWritable();
+    // Check if we can stage atomically alongside existing OPFS disc, or need to reclaim space after header validation
+    const canStageAlongside = (est.quota === 0) || (total === 0) || (est.available >= total + 32 * 1024 * 1024);
+    if (!canStageAlongside && total > 0 && est.quota > 0 && (est.available + prevBytes) < total + 24 * 1024 * 1024) {
+      throw new Error(`Espaço insuficiente no Cofre OPFS: necessário ${(total / 1048576).toFixed(1)} MiB, disponível ${((est.available + prevBytes) / 1048576).toFixed(1)} MiB.`);
+    }
 
     const reader = resp.body.getReader();
     const t0 = performance.now();
     let received = 0;
     let lastPaint = 0;
     let headerChecked = false;
-    const headBuf = new Uint8Array(64);
+    const headBuf = new Uint8Array(124);
     let headLen = 0;
+    let parsedHdr = null;
+
+    // 1. Read & verify binary header FIRST before touching any existing cached OPFS disc!
+    const initialChunks = [];
+    try {
+      while (!headerChecked) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value || !value.byteLength) continue;
+        initialChunks.push(value);
+        const take = Math.min(headBuf.length - headLen, value.byteLength);
+        if (take > 0) {
+          headBuf.set(value.subarray(0, take), headLen);
+          headLen += take;
+        }
+        if (headLen >= (/\.chd$/i.test(fileName) ? 104 : 16)) {
+          headerChecked = true;
+        }
+      }
+
+      const headAscii = new TextDecoder("ascii").decode(headBuf.subarray(0, Math.min(32, headLen))).trimStart().toLowerCase();
+      if (!headLen || headAscii.startsWith("<!doctype") || headAscii.startsWith("<html") || headAscii.startsWith("{")) {
+        throw new Error("A URL remota retornou HTML/JSON ou resposta vazia em vez do binário .chd (verifique o compartilhamento do Google Drive e o Worker).");
+      }
+      if (/\.chd$/i.test(fileName)) {
+        parsedHdr = parseChdHeaderBytes(headBuf.subarray(0, headLen));
+        if (!parsedHdr) {
+          const magic = new TextDecoder("ascii").decode(headBuf.subarray(0, Math.min(8, headLen)));
+          throw new Error(`Cabeçalho CHD inválido ("${magic}" != "MComprHD"). Verifique o arquivo no Google Drive.`);
+        }
+      }
+    } catch (err) {
+      try { await reader.cancel(); } catch (_) {}
+      throw err;
+    }
+
+    // 2. If tight storage prevented staging alongside old disc, reclaim space now (after header was proven valid!)
+    if (!canStageAlongside) {
+      await clearDisc();
+    }
+
+    const dir = await getOpfsVaultDir();
+    const safeBase = String(fileName || "THPS2_MOD.chd").replace(/[^a-zA-Z0-9._\- ()]/g, "_");
+    const safeKey = `disc_${Date.now()}_${safeBase}`;
+    const fh = await dir.getFileHandle(safeKey, { create: true });
+    const writable = await fh.createWritable();
 
     try {
+      for (const initChunk of initialChunks) {
+        await writable.write(initChunk);
+        received += initChunk.byteLength;
+      }
+      initialChunks.length = 0;
+
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         if (!value || !value.byteLength) continue;
-
-        if (!headerChecked) {
-          const take = Math.min(headBuf.length - headLen, value.byteLength);
-          headBuf.set(value.subarray(0, take), headLen);
-          headLen += take;
-          if (headLen >= 16) {
-            headerChecked = true;
-            const headAscii = new TextDecoder("ascii").decode(headBuf.subarray(0, headLen)).trimStart().toLowerCase();
-            if (headAscii.startsWith("<!doctype") || headAscii.startsWith("<html") || headAscii.startsWith("{")) {
-              throw new Error("A URL remota retornou HTML/JSON em vez do binário .chd (verifique o compartilhamento do Google Drive e o secret GDRIVE_FILE_ID no Worker).");
-            }
-            if (/\.chd$/i.test(fileName)) {
-              const magic = new TextDecoder("ascii").decode(headBuf.subarray(0, 8));
-              if (magic !== "MComprHD") {
-                throw new Error(`Cabeçalho CHD inválido ("${magic}" != "MComprHD"). Verifique o arquivo no Google Drive.`);
-              }
-            }
-          }
-        }
 
         await writable.write(value);
         received += value.byteLength;
@@ -417,13 +509,34 @@
           onProgress(pct, received, total, mbps);
         }
       }
+      if (total > 0 && received !== total) {
+        throw new Error(`Download incompleto (${(received / 1048576).toFixed(1)} MiB de ${(total / 1048576).toFixed(1)} MiB).`);
+      }
       await writable.close();
     } catch (err) {
       try { await reader.cancel(); } catch (_) {}
       try { await writable.abort(); } catch (_) {}
-      await clearDisc().catch(() => {});
+      try { await dir.removeEntry(safeKey); } catch (_) {}
       throw err;
     }
+
+    // 3. Atomic swap: remove any older OPFS files and legacy IndexedDB chunks now that the new file is 100% verified on disk!
+    try {
+      if (typeof dir.keys === "function") {
+        for await (const entryName of dir.keys()) {
+          if (entryName !== safeKey) {
+            await dir.removeEntry(entryName, { recursive: true }).catch(() => {});
+          }
+        }
+      } else if (prevMeta && Array.isArray(prevMeta.files)) {
+        for (const f of prevMeta.files) {
+          if (f.opfsName && f.opfsName !== safeKey) {
+            await dir.removeEntry(f.opfsName).catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
+    await idbClear("chunks").catch(() => {});
 
     const fileObj = await fh.getFile();
     await idbPut("meta", "disc", {
@@ -435,12 +548,22 @@
       mode: meta.mode || "chd",
       sourceUrl: meta.sourceUrl || "",
       romVersion: meta.romVersion || "",
+      remoteEtag: meta.remoteEtag || "",
+      chdSha1: (parsedHdr && parsedHdr.chdSha1) || meta.chdSha1 || "",
+      chdDataSha1: (parsedHdr && parsedHdr.chdDataSha1) || meta.chdDataSha1 || "",
     });
-    return { fileName, blob: fileObj, totalBytes: fileObj.size, backend: "opfs-stream" };
+    return {
+      fileName,
+      blob: fileObj,
+      totalBytes: fileObj.size,
+      chdSha1: (parsedHdr && parsedHdr.chdSha1) || "",
+      backend: "opfs-stream",
+    };
   }
 
   root.PSXStorageVault = {
     MEMCARD_SIZE, getStorageEstimate, hasOpfsWritable,
+    parseChdHeaderBytes, readCachedChdHeader,
     saveDiscFiles, saveDiscFileHandles, streamResponseToOpfsDisc, getDiscMeta, loadDiscFiles, clearDisc,
     getRemoteConfig, setRemoteConfig,
     saveBios, loadBios, clearBios,

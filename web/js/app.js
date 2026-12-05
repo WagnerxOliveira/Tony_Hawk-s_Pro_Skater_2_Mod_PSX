@@ -124,21 +124,21 @@
           <text x="32" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">PCSX-ReARMed + OpenBIOS MIT</text>
           <text x="32" y="128" fill="#94a3b8" font-family="monospace" font-size="10">Memory Card .MCR · 4 Save States · Touch</text>
           <rect x="278" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(245,158,11,0.45)"/>
-          <text x="292" y="92" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">CONTEÚDO EXPANDIDO v2.0</text>
-          <text x="292" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">21 Skatistas · 39 Fases · 40 OST XA</text>
+          <text x="292" y="92" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">TRILOGIA UNIFICADA + CRASH 3</text>
+          <text x="292" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">${STATE.summary?.kpis?.skatersTotal || 21} Skatistas · ${STATE.summary?.kpis?.levelsTotal || 39} Fases · 65 OST XA</text>
           <text x="292" y="128" fill="#94a3b8" font-family="monospace" font-size="10">▲ THPS1 · THPS2 · ▼ THPS3 · ▼▼ Crash 3</text>
           <rect x="18" y="152" width="160" height="70" rx="10" fill="rgba(16,185,129,0.11)" stroke="rgba(16,185,129,0.45)"/>
-          <text x="30" y="176" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">39 MAPAS .TRG</text>
+          <text x="30" y="176" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">${STATE.summary?.kpis?.levelsTotal || 39} MAPAS .TRG</text>
           <text x="30" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Canvas Top-Down 2D</text>
           <text x="30" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Rails, Spawns, Colet.</text>
           <rect x="190" y="152" width="160" height="70" rx="10" fill="rgba(168,85,247,0.11)" stroke="rgba(168,85,247,0.45)"/>
-          <text x="202" y="176" fill="#d8b4fe" font-family="monospace" font-size="11" font-weight="700">29 DOCS .MD</text>
+          <text x="202" y="176" fill="#d8b4fe" font-family="monospace" font-size="11" font-weight="700">${STATE.summary?.kpis?.docsCount || 29} DOCS .MD</text>
           <text x="202" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">100% Integrais</text>
           <text x="202" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Mermaid + Offsets RAM</text>
           <rect x="362" y="152" width="160" height="70" rx="10" fill="rgba(244,63,94,0.11)" stroke="rgba(244,63,94,0.45)"/>
           <text x="374" y="176" fill="#fda4af" font-family="monospace" font-size="11" font-weight="700">ARENA RESIDENTE</text>
-          <text x="374" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">40 Setores (80 KB)</text>
-          <text x="374" y="212" fill="#94a3b8" font-family="monospace" font-size="10">0x800E2800..F67FF</text>
+          <text x="374" y="196" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">${STATE.summary?.kpis?.residentSectors || 45} Setores (${(STATE.summary?.kpis?.residentSectors || 45) * 2} KB)</text>
+          <text x="374" y="212" fill="#94a3b8" font-family="monospace" font-size="10">Heap @ ${esc(STATE.summary?.kpis?.newHeapStart || "0x800F9000")}</text>
         </svg>
       </div>
       <div class="hero-caption">
@@ -155,10 +155,10 @@
       { label: "ISO-9660 MODE2/2352", val: `${k.isoFiles} arqs · ${fmtInt(k.isoSectors)} set.`, sub: `${fmtMb(k.isoBytes)} (.bin) · ${fmtMb(k.chdBytes)} (.chd lossless)` },
       { label: "Elenco Expandido", val: `${k.skatersTotal} Skatistas`, sub: `${k.skatersCustom} Customizados 3D + Slot 20 Crash B. (Zero-Heap)` },
       { label: "Fases em 4 Camadas", val: `${k.levelsTotal} Fases Jogáveis`, sub: `11 THPS2 + 9 ▲ THPS1 + 9 ▼ THPS3 + 10 ▼▼ Crash 3` },
-      { label: "Central de Áudio Forense", val: `${fmtInt(STATE.audio.totalItems)} Áudios WAV`, sub: `15 THPS2 + 12 THPS3 + 28 Crash 3 + 53 Vozes + 27 .VAB` },
-      { label: "Cinema PS1 (.STR → MP4)", val: `${STATE.videos.totalPlayableFiles} Vídeos Reais`, sub: `35 registros g_MovieTable + Boot Aleatório Setor 60` },
+      { label: "Central de Áudio Forense", val: `${fmtInt(STATE.audio.totalItems)} Áudios WAV`, sub: `10 THPS1 + 15 THPS2 + 12 THPS3 + 28 Crash 3 + 53 Vozes` },
+      { label: "Cinema PS1 (.STR → MP4)", val: `${STATE.videos.totalPlayableFiles} Vídeos Reais`, sub: `${STATE.videos.totalTableEntries} registros ExtMovieTable + Campanhas THPS1/2/3` },
       { label: "Museu Visual & Fontes", val: `${fmtInt(STATE.textures.totalTextures)} Texturas`, sub: `1.037 BMP + THPS3/Crash + VRAM .PSX + 18 .FNT + ${STATE.textures.totalRenders} Renders` },
-      { label: "Engine Residente MIPS", val: `${k.residentSectors} Setores (80 KB)`, sub: `0x800E2800..0x800F67FF · Heap em ${k.newHeapStart}` },
+      { label: "Engine Residente MIPS", val: `${k.residentSectors} Setores (${k.residentSectors * 2} KB)`, sub: `0x800E2800..${hex(parseInt(k.newHeapStart, 16) - 1)} · Heap em ${k.newHeapStart}` },
       { label: "Documentação & QA", val: `${k.docsCount} Docs · ${k.auditScore}`, sub: `1.531 entradas CD.HED · 100% hash verificado` },
     ];
     document.getElementById("kpiGrid").innerHTML = kpiCards.map((c) => `
@@ -561,11 +561,20 @@
   function renderVideos() {
     const grid = document.getElementById("videoGrid");
     if (!grid || !STATE.videos) return;
+    const vTabs = document.getElementById("videoFilterTabs");
+    if (vTabs) {
+      const catCounts = STATE.videos.entries.reduce((acc, x) => { acc[x.category] = (acc[x.category] || 0) + 1; return acc; }, {});
+      vTabs.querySelectorAll("[data-vid-cat]").forEach((btn) => {
+        const cat = btn.dataset.vidCat;
+        const cntEl = btn.querySelector(".cnt");
+        if (cntEl) cntEl.textContent = String(cat === "all" ? STATE.videos.entries.length : (catCounts[cat] || 0));
+      });
+    }
     const localMedia = HAS_MEDIA();
     const list = STATE.videos.entries.filter((v) => videoCatFilter === "all" || v.category === videoCatFilter);
     const cloudBanner = localMedia ? "" : `
       <div class="md-forensic-banner" style="grid-column:1/-1;margin-bottom:0.25rem;">
-        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>35 registros de <code>g_MovieTable @ 0x800C1CB4</code></strong> (LBA, setores, FrameBuf, MDEC v2 e taxa XA) estão catalogados abaixo. Os arquivos <code>.MP4</code> transcodificados de <code>.STR</code> rodam localmente via <code>ABRIR_PORTAL_THPS2.bat</code>.
+        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>${STATE.videos.totalTableEntries} registros de <code>ExtMovieTable</code></strong> (LBA, setores, FrameBuf, MDEC v2 e taxa XA, incluindo <code>T1PROS</code>, <code>T1BAILS</code>, <code>T3PROS</code> e <code>T3BAILS</code>) estão catalogados abaixo. Os arquivos <code>.MP4</code> transcodificados de <code>.STR</code> rodam localmente via <code>ABRIR_PORTAL_THPS2.bat</code>.
       </div>`;
     grid.innerHTML = cloudBanner + list.map((v) => `
       <div class="video-card">
@@ -826,11 +835,12 @@
           const rAddr = (0x80010000 + (val - 0x800)) >>> 0;
           const reg = o.ramRegions.find((r) => rAddr >= parseInt(r.start, 16) && rAddr <= parseInt(r.end, 16));
           ramOut.innerHTML = `Offset SLUS_010.66 <strong>${hex(val, 6)}</strong> &rarr; RAM PS1: <strong>${hex(rAddr)}</strong><br/>Região: ${esc(reg ? reg.name : "SLUS_010.66")}`;
-        } else if (val >= 0x800E2800 && val < 0x800EE000) {
+        } else if (val >= 0x800E2800 && val < parseInt(STATE.summary?.kpis?.newHeapStart || "0x800F9000", 16)) {
           const vOff = val - 0x800E2800;
-          ramOut.innerHTML = `RAM Residente <strong>${hex(val)}</strong> &rarr; <strong>VOICES.DAT +${hex(vOff, 6)}</strong> (Setor ${Math.floor(vOff / 2048)} de VOICES.DAT)`;
+          ramOut.innerHTML = `RAM Residente <strong>${hex(val)}</strong> &rarr; <strong>VOICES.DAT Residente +${hex(vOff, 6)}</strong> (Setor ${Math.floor(vOff / 2048)} da Arena Residente)`;
         } else {
-          ramOut.textContent = `Valor ${hex(val)} fora da janela SLUS (0x80010000..0x800E27FF) ou VOICES.DAT residente (0x800E2800..0x800EDFFF).`;
+          const resEnd = hex(parseInt(STATE.summary?.kpis?.newHeapStart || "0x800F9000", 16) - 1);
+          ramOut.textContent = `Valor ${hex(val)} fora da janela SLUS (0x80010000..0x800E27FF) ou Arena Residente (0x800E2800..${resEnd}).`;
         }
       };
       ramIn.addEventListener("input", evalRam);
@@ -847,13 +857,16 @@
         const hHex = hex(nsHash(name));
         const match = o.cdHedEntries.find((e) => e.hashHex === hHex);
         const matchT1 = o.thps1Wad.entries.find((e) => e.hashHex.toUpperCase() === hHex);
+        const matchT3 = o.thps3Wad?.entries?.find((e) => e.hashHex.toUpperCase() === hHex);
         let html = `nsHash("${esc(name)}") = <strong>${hHex}</strong>`;
         if (match) {
           html += `<br/><span style="color:#6ee7b7;">&#10003; Encontrado em CD.HED[${match.idx}]!</span> Offset CD.WAD: <strong>${match.offsetHex}</strong> · LBA ${match.isoLba} · ${fmtInt(match.size)} B (${match.type})`;
         } else if (matchT1) {
           html += `<br/><span style="color:#6ee7b7;">&#10003; Encontrado em THPS1.WAD[${matchT1.idx}]!</span> Offset: <strong>${matchT1.relOffsetHex}</strong> · LBA ${matchT1.isoLba} · ${fmtInt(matchT1.size)} B`;
+        } else if (matchT3) {
+          html += `<br/><span style="color:#6ee7b7;">&#10003; Encontrado em THPS3.WAD[${matchT3.idx}]!</span> Offset: <strong>${matchT3.relOffsetHex}</strong> · LBA ${matchT3.isoLba} · ${fmtInt(matchT3.size)} B`;
         } else {
-          html += `<br/><span style="color:var(--text-2);">Hash válido; não presente diretamente em CD.HED / THPS1.WAD.</span>`;
+          html += `<br/><span style="color:var(--text-2);">Hash válido; não presente diretamente em CD.HED / THPS1.WAD / THPS3.WAD.</span>`;
         }
         hashOut.innerHTML = html;
       };
@@ -868,6 +881,21 @@
     const q = (document.getElementById("offsetsSearchInput")?.value || "").trim().toLowerCase();
     const o = STATE.offsets;
     if (!wrap || !o) return;
+
+    const offTabsBar = document.getElementById("offsetsTabs");
+    if (offTabsBar) {
+      const countsMap = {
+        cdhed: o.cdHedCount,
+        iso: o.iso?.totalFiles || o.iso?.files?.length || 0,
+        thps1wad: o.thps1Wad?.totalFiles || o.thps1Wad?.entries?.length || 0,
+        thps3wad: o.thps3Wad?.totalFiles || o.thps3Wad?.entries?.length || 0,
+      };
+      offTabsBar.querySelectorAll("[data-off-tab]").forEach((btn) => {
+        const key = btn.dataset.offTab;
+        const cntEl = btn.querySelector(".cnt");
+        if (cntEl && countsMap[key] !== undefined) cntEl.textContent = fmtInt(countsMap[key]);
+      });
+    }
 
     let headers = [];
     let rows = [];
@@ -903,6 +931,11 @@
       rows = o.thps1Wad.entries
         .filter((e) => !q || `${e.name} ${e.hashHex} ${e.relOffsetHex}`.toLowerCase().includes(q))
         .map((e) => [e.idx, e.name, e.hashHex, e.relOffsetHex, e.isoLba, `${fmtInt(e.size)} B`, `${e.name} @ THPS1.WAD ${e.relOffsetHex} (LBA ${e.isoLba})`]);
+    } else if (offTab === "thps3wad" && o.thps3Wad) {
+      headers = ["Idx", "Arquivo THPS3.WAD", "Hash", "Offset Relativo", "ISO LBA", "Tamanho", ""];
+      rows = o.thps3Wad.entries
+        .filter((e) => !q || `${e.name} ${e.hashHex} ${e.relOffsetHex}`.toLowerCase().includes(q))
+        .map((e) => [e.idx, e.name, e.hashHex, e.relOffsetHex, e.isoLba, `${fmtInt(e.size)} B`, `${e.name} @ THPS3.WAD ${e.relOffsetHex} (LBA ${e.isoLba})`]);
     }
 
     const totalPages = Math.max(1, Math.ceil(rows.length / OFF_PAGE_SIZE));
@@ -1016,7 +1049,7 @@
   // =========================================================================
   async function boot() {
     try {
-      const fetchJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`Falha ao carregar ${u} (${r.status})`); return r.json(); });
+      const fetchJson = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(`Falha ao carregar ${u} (${r.status})`); return r.json(); });
       const [env, summary, characters, levels, audio, videos, textures, tricks, offsets, docs] = await Promise.all([
         fetchJson("data/env_mode.json").catch(() => ({ mode: "cloud", hasMediaLocal: false, hasLocalDiscs: false })),
         fetchJson("data/summary.json"),

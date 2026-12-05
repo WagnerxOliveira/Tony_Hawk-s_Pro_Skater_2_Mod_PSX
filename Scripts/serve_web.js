@@ -73,29 +73,43 @@ function isRuntimeOfflineReady() {
   });
 }
 
+function readRomManifestSafe() {
+  try {
+    const p = path.join(WEB_DIR, 'data', 'rom_manifest.json');
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (_) {}
+  return null;
+}
+
 function buildLocalRomRegistry() {
   const slots = {};
   const whitelist = new Map(); // "/local-rom/<slot>/<file>" -> absolutePath
+  const romManifest = readRomManifestSafe();
 
   const registerFile = (slot, filePath) => {
     if (!fs.existsSync(filePath)) return null;
     const st = fs.statSync(filePath);
     if (!st.isFile()) return null;
     const name = path.basename(filePath);
-    const url = `/local-rom/${slot}/${encodeURIComponent(name)}`;
-    whitelist.set(url, filePath);
-    return { name, size: st.size, ext: path.extname(name).toLowerCase(), url };
+    const cleanPath = `/local-rom/${slot}/${encodeURIComponent(name)}`;
+    const url = `${cleanPath}?v=${Math.trunc(st.mtimeMs)}-${st.size}`;
+    whitelist.set(cleanPath, filePath);
+    return { name, size: st.size, mtimeMs: st.mtimeMs, ext: path.extname(name).toLowerCase(), url };
   };
 
-  // Slot 1: THPS2 Mod v2.0 (priority: .chd -> .cue+.bin)
+  // Slot 1: THPS2 Mod (priority: fresh .chd -> fresh .cue+.bin if .bin is newer than .chd)
   const modChd = registerFile('mod', path.join(BUILD_DIR, 'THPS2_MOD.chd'));
   const modCue = registerFile('mod', path.join(BUILD_DIR, 'THPS2_MOD.cue'));
   const modBin = registerFile('mod', path.join(BUILD_DIR, 'THPS2_MOD.bin'));
-  if (modChd) {
+  const binNewerThanChd = Boolean(modChd && modBin && modCue && (modBin.mtimeMs > modChd.mtimeMs + 1500));
+  const defaultModLabel = romManifest?.label || 'THPS2 Mod (SLUS-01066 · 21 Skatistas · 39 Fases · 3 Campanhas THPS1/2/3 + Crash 3 · 67 Músicas)';
+  if (modChd && !binNewerThanChd) {
     slots.mod = {
       id: 'mod',
-      label: 'THPS2 Mod v2.1 (SLUS-01066 · 21 Skatistas · 30 Fases · 10 Especiais Crash 3 · 28 Músicas)',
+      label: defaultModLabel,
       launch_mode: 'chd',
+      romVersion: romManifest?.romVersion || `local-chd-${Math.trunc(modChd.mtimeMs)}`,
+      chdSha1: romManifest?.chdSha1 || '',
       primary_rom: modChd,
       paired_files: [modChd],
       alt_cue_bin: modCue && modBin ? [modCue, modBin] : null,
@@ -103,8 +117,9 @@ function buildLocalRomRegistry() {
   } else if (modCue && modBin) {
     slots.mod = {
       id: 'mod',
-      label: 'THPS2 Mod v2.0 (SLUS-01066 · BIN+CUE)',
+      label: `${defaultModLabel} [BIN+CUE Direto]`,
       launch_mode: 'cue+bin',
+      romVersion: `local-bin-${Math.trunc(modBin.mtimeMs)}`,
       primary_rom: modBin,
       paired_files: [modCue, modBin],
     };
@@ -146,6 +161,7 @@ function buildLocalRomRegistry() {
     runtime_offline_ready: isRuntimeOfflineReady(),
     openbios_bundled: fs.existsSync(OPENBIOS_PATH) && fs.statSync(OPENBIOS_PATH).size === 524288,
     bios: localBios,
+    romManifest,
     primary_slot: primarySlot ? primarySlot.id : null,
     primary_rom: primarySlot ? primarySlot.primary_rom : null,
     launch_mode: primarySlot ? primarySlot.launch_mode : 'none',
@@ -199,7 +215,7 @@ function streamFileWithRange(req, res, filePath, contentType) {
     ...SECURITY_HEADERS,
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'no-cache',
+    'Cache-Control': 'no-store',
   };
 
   const rangeHdr = req.headers.range;

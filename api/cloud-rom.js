@@ -1,5 +1,14 @@
 'use strict';
 
+const ROM_MANIFEST = (() => {
+  try {
+    // eslint-disable-next-line global-require
+    return require('./rom_manifest.json');
+  } catch (_) {
+    return null;
+  }
+})();
+
 /**
  * Vercel Serverless Function: /api/cloud-rom
  *
@@ -64,14 +73,31 @@ module.exports = function handler(req, res) {
     } catch (_) {}
   }
 
+  const expectedBytes = Number(ROM_MANIFEST?.expectedBytes || 0);
+  const romVersion = String(ROM_MANIFEST?.romVersion || 'v2.2');
+  const chdSha256 = String(ROM_MANIFEST?.chdSha256 || '');
+  const chdSha1 = String(ROM_MANIFEST?.chdSha1 || '');
+  const chdDataSha1 = String(ROM_MANIFEST?.chdDataSha1 || '');
+  const sectors = Number(ROM_MANIFEST?.sectors || 0);
+  const updatedAt = String(ROM_MANIFEST?.updatedAt || '');
+  const label = String(
+    ROM_MANIFEST?.label ||
+    'THPS2 Mod (SLUS-01066 · 21 Skatistas · 39 Fases · 3 Campanhas THPS1/2/3 + Crash 3 · Google Drive + Cloudflare Worker)'
+  );
+
   const payload = JSON.stringify({
     available: Boolean(romUrl),
     romUrl,
     biosUrl,
     fileName,
-    expectedBytes: 523773043,
-    romVersion: 'v2.1-30levels-crash3',
-    label: 'THPS2 Mod v2.1 (SLUS-01066 · 30 Fases · 10 Especiais Crash 3 · 499,50 MiB · Google Drive + Cloudflare Worker)',
+    expectedBytes,
+    chdSha256,
+    chdSha1,
+    chdDataSha1,
+    sectors,
+    romVersion,
+    updatedAt,
+    label,
   });
 
   res.statusCode = 200;

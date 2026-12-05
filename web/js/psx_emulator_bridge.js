@@ -59,8 +59,10 @@
   let els = {};
   let localInfo = null;
   let cloudRomInfo = null;
+  let romManifestInfo = null;
   let localProbePromise = null;
   let cloudProbePromise = null;
+  let romManifestProbePromise = null;
   let userClearedRemote = false;
   let nostalInstance = null;
   let activeCanvas = null;
@@ -487,8 +489,8 @@
     catch (err) { cachedScriptPromise = null; throw err; }
   }
 
-  async function fetchBlobWithProgress(url, label) {
-    const resp = await fetch(url);
+  async function fetchBlobWithProgress(url, label, fetchOpts = {}) {
+    const resp = await fetch(url, Object.assign({ cache: "no-store" }, fetchOpts));
     if (!resp.ok) throw new Error(`HTTP ${resp.status} ao carregar ${label || url}`);
     const total = Number(resp.headers.get("Content-Length") || 0);
     if (!resp.body || !total) {
@@ -940,36 +942,129 @@
     });
   }
 
+  function getAuthoritativeRomManifest() {
+    if (cloudRomInfo && (cloudRomInfo.expectedBytes || cloudRomInfo.chdSha1 || cloudRomInfo.romVersion)) {
+      return Object.assign({}, romManifestInfo || {}, cloudRomInfo);
+    }
+    if (localInfo && localInfo.romManifest) return localInfo.romManifest;
+    return romManifestInfo || null;
+  }
+
+  function isManagedModDisc(discMeta, remoteName = "") {
+    if (!discMeta || !discMeta.files?.length || discMeta.backend === "fs-handle") return false;
+    const cachedName = String(discMeta.files[0].fileName || "").toLowerCase();
+    if (/thps2_mod/i.test(cachedName)) return true;
+    if (remoteName && cachedName === remoteName.toLowerCase()) return true;
+    return false;
+  }
+
+  async function awaitDiscoveryProbes() {
+    try {
+      await Promise.all([
+        localProbePromise ? localProbePromise.catch(() => null) : Promise.resolve(null),
+        cloudProbePromise ? cloudProbePromise.catch(() => null) : Promise.resolve(null),
+        romManifestProbePromise ? romManifestProbePromise.catch(() => null) : Promise.resolve(null),
+      ]);
+    } catch (_) {}
+  }
+
   function getActiveRemoteUrls() {
     const romUrl = String(els.remoteRomInput?.value || (!userClearedRemote && cloudRomInfo?.romUrl) || "").trim();
     const biosUrl = String(els.remoteBiosInput?.value || (!userClearedRemote && cloudRomInfo?.biosUrl) || "").trim();
     return { romUrl: safeRemoteUrl(romUrl), biosUrl: biosUrl ? safeRemoteUrl(biosUrl) : "" };
   }
 
+  function buildCacheBustedFetchUrl(cleanRom, versionTag = "") {
+    try {
+      const u = new URL(cleanRom, root.location.href);
+      u.searchParams.set("_v", String(versionTag || Date.now()));
+      return u.toString();
+    } catch (_) {
+      return cleanRom;
+    }
+  }
+
   async function checkCloudVaultUpdate(discMeta, remoteUrl) {
     if (!discMeta || !discMeta.files?.length || discMeta.backend === "fs-handle") return { stale: false };
     const cleanRom = safeRemoteUrl(remoteUrl);
     if (!cleanRom) return { stale: false };
+
+    let remoteName = "thps2_mod.chd";
     try {
       const u = new URL(cleanRom, root.location.href);
-      const remoteName = decodeURIComponent(u.pathname.split("/").pop() || "THPS2_MOD.chd").toLowerCase();
-      const cachedName = String(discMeta.files[0].fileName || "").toLowerCase();
-      if (cachedName !== remoteName && !cachedName.includes("thps2_mod.chd")) return { stale: false };
-      const cachedBytes = Number(discMeta.totalBytes || 0);
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
-      try {
-        const resp = await fetch(cleanRom, { method: "HEAD", cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
-        if (!resp.ok) return { stale: false };
-        const remoteBytes = Number(resp.headers.get("Content-Length") || 0);
-        if (remoteBytes > 1048576 && cachedBytes > 0 && remoteBytes !== cachedBytes) {
-          return { stale: true, remoteBytes, cachedBytes, remoteUrl: cleanRom };
+      remoteName = decodeURIComponent(u.pathname.split("/").pop() || "THPS2_MOD.chd").toLowerCase();
+    } catch (_) {}
+    if (!isManagedModDisc(discMeta, remoteName)) return { stale: false };
+
+    const cachedBytes = Number(discMeta.totalBytes || 0);
+    const cachedHdr = (Vault() && typeof Vault().readCachedChdHeader === "function")
+      ? await Vault().readCachedChdHeader().catch(() => null)
+      : null;
+    const cachedSha1 = String(cachedHdr?.chdSha1 || discMeta.chdSha1 || "").toLowerCase();
+
+    // 1. Authoritative manifest comparison (/api/cloud-rom & data/rom_manifest.json)
+    const authMan = getAuthoritativeRomManifest();
+    const manifestSha1 = String(authMan?.chdSha1 || "").toLowerCase();
+    const manifestBytes = Number(authMan?.expectedBytes || 0);
+    const manifestVer = String(authMan?.romVersion || "");
+    const isDefaultCloudUrl = Boolean(!cloudRomInfo?.romUrl || cleanRom === cloudRomInfo.romUrl);
+    const manifestIndicatesStale = Boolean(
+      isDefaultCloudUrl && authMan && (
+        (manifestSha1 && cachedSha1 && cachedSha1 !== manifestSha1) ||
+        (manifestBytes > 1048576 && cachedBytes > 0 && cachedBytes !== manifestBytes) ||
+        (manifestVer && discMeta.romVersion !== manifestVer)
+      )
+    );
+
+    // 2. Live 124-byte Range probe ("MComprHD" + exact 20-byte CHD v5 SHA-1 @ +84..103)
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+    try {
+      const probeUrl = buildCacheBustedFetchUrl(cleanRom, `${manifestVer || "probe"}-${Date.now()}`);
+      const resp = await fetch(probeUrl, {
+        method: "GET",
+        headers: { Range: "bytes=0-123" },
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (resp.status === 206 || resp.status === 200) {
+        const cr = resp.headers.get("Content-Range") || "";
+        const mTotal = cr.match(/\/(\d+)$/);
+        const remoteBytes = mTotal ? Number(mTotal[1]) : Number(resp.headers.get("Content-Length") || 0);
+        const remoteEtag = resp.headers.get("ETag") || "";
+        let remoteSha1 = "";
+        if (resp.status === 206) {
+          const u8 = new Uint8Array(await resp.arrayBuffer());
+          const parsed = (Vault() && typeof Vault().parseChdHeaderBytes === "function")
+            ? Vault().parseChdHeaderBytes(u8)
+            : null;
+          remoteSha1 = String(parsed?.chdSha1 || "").toLowerCase();
+        } else {
+          try { await resp.body?.cancel?.(); } catch (_) {}
         }
-      } finally {
-        if (timer) clearTimeout(timer);
+
+        if (remoteSha1 && cachedSha1 && remoteSha1 !== cachedSha1) {
+          return { stale: true, remoteBytes: remoteBytes || manifestBytes, cachedBytes, remoteSha1, remoteUrl: cleanRom };
+        }
+        if (remoteBytes > 1048576 && cachedBytes > 0 && remoteBytes !== cachedBytes) {
+          return { stale: true, remoteBytes, cachedBytes, remoteSha1, remoteUrl: cleanRom };
+        }
+        if (remoteEtag && discMeta.remoteEtag && remoteEtag !== discMeta.remoteEtag) {
+          return { stale: true, remoteBytes: remoteBytes || cachedBytes, cachedBytes, remoteSha1, remoteUrl: cleanRom };
+        }
+        // If cached disc lacked SHA-1/romVersion metadata from older portal versions and manifest differs, refresh once
+        if (manifestIndicatesStale && (!cachedSha1 || !remoteSha1 || remoteSha1 === manifestSha1)) {
+          return { stale: true, remoteBytes: remoteBytes || manifestBytes, cachedBytes, remoteSha1, remoteUrl: cleanRom };
+        }
+        return { stale: false };
       }
     } catch (_) {
-      // Offline or Worker unreachable -> keep offline OPFS boot seamlessly
+      // Network/CORS timeout: if same-origin manifest proved an update is live, try updating with safe fallback to OPFS
+      if (manifestIndicatesStale) {
+        return { stale: true, remoteBytes: manifestBytes || cachedBytes, cachedBytes, remoteUrl: cleanRom };
+      }
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     return { stale: false };
   }
@@ -977,16 +1072,34 @@
   async function bootFromVault() {
     if (!Vault()) return;
     try {
+      await awaitDiscoveryProbes();
       const discMeta = await Vault().getDiscMeta().catch(() => null);
+
+      // Local server parity: if running on localhost/LAN and local THPS2_MOD.chd/.bin changed since OPFS save, boot fresh local slot!
+      if (discMeta && isManagedModDisc(discMeta) && localInfo?.available && localInfo?.slots?.mod?.primary_rom) {
+        const localMod = localInfo.slots.mod;
+        const cachedHdr = typeof Vault().readCachedChdHeader === "function"
+          ? await Vault().readCachedChdHeader().catch(() => null)
+          : null;
+        const localSha1 = String(localMod.chdSha1 || localInfo.romManifest?.chdSha1 || "").toLowerCase();
+        const cachedSha1 = String(cachedHdr?.chdSha1 || discMeta.chdSha1 || "").toLowerCase();
+        const localDiffers = (localMod.primary_rom.size !== Number(discMeta.totalBytes || 0))
+          || (localSha1 && cachedSha1 && localSha1 !== cachedSha1)
+          || (localMod.romVersion && discMeta.romVersion !== localMod.romVersion);
+        if (localDiffers) {
+          setStatus("Build local mais recente detectado! Carregando versão atualizada do servidor local...", "info");
+          await bootFromLocalSlot("mod");
+          return;
+        }
+      }
+
       const { romUrl, biosUrl } = getActiveRemoteUrls();
       if (discMeta && romUrl) {
         setStatus("Verificando se há atualização do THPS2 Mod na nuvem...", "info");
         const upd = await checkCloudVaultUpdate(discMeta, romUrl);
         if (upd.stale) {
           setStatus(`Nova versão do THPS2 Mod detectada (${fmtSize(upd.remoteBytes)})! Atualizando Cofre OPFS automaticamente...`, "info");
-          await Vault().clearDisc().catch(() => {});
-          await refreshVaultBanner();
-          await bootFromRemoteUrl(romUrl, biosUrl);
+          await bootFromRemoteUrl(romUrl, biosUrl, { fallbackToVaultOnError: true });
           return;
         }
       }
@@ -1034,7 +1147,7 @@
     }
   }
 
-  async function bootFromRemoteUrl(romUrl, biosUrl = "") {
+  async function bootFromRemoteUrl(romUrl, biosUrl = "", bootOpts = {}) {
     const rawRom = String(romUrl || "").trim();
     if (!rawRom) {
       setStatus("Informe a URL HTTPS do seu Cloudflare Worker / backup pessoal (.chd / .bin / .pbp).", "warn");
@@ -1060,17 +1173,22 @@
     if (els.stageWrap) els.stageWrap.style.display = "block";
 
     try {
+      const authMan = getAuthoritativeRomManifest();
+      const activeVersion = String(authMan?.romVersion || "");
+      const fetchRomUrl = buildCacheBustedFetchUrl(cleanRom, activeVersion || Date.now());
       const urlObj = new URL(cleanRom, root.location.href);
       const rawName = decodeURIComponent(urlObj.pathname.split("/").pop() || "THPS2_MOD.chd");
       const wantVault = Boolean(els.saveVaultCheck && els.saveVaultCheck.checked && Vault());
       let romBlob = null;
       let streamedToOpfs = false;
+      let responseEtag = "";
 
       if (wantVault && typeof Vault().streamResponseToOpfsDisc === "function" && await Vault().hasOpfsWritable()) {
         setStatus(`Conectando à nuvem privada (${urlObj.host}) para streaming direto ao Cofre OPFS...`, "info");
         setProgress(1, `Conectando a ${urlObj.host}...`);
-        const resp = await fetch(cleanRom);
+        const resp = await fetch(fetchRomUrl, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status} ao acessar ${urlObj.host}`);
+        responseEtag = resp.headers.get("ETag") || "";
         const streamed = await Vault().streamResponseToOpfsDisc(
           resp,
           rawName,
@@ -1078,7 +1196,10 @@
             summary: `${rawName} · Origem: ${urlObj.host}`,
             mode: rawName.toLowerCase().endsWith(".chd") ? "chd" : "remote",
             sourceUrl: cleanRom,
-            romVersion: cloudRomInfo?.romVersion || "",
+            romVersion: activeVersion,
+            remoteEtag: responseEtag,
+            chdSha1: authMan?.chdSha1 || "",
+            chdDataSha1: authMan?.chdDataSha1 || "",
           },
           (pct, rec, tot, mbps) => {
             const detail = tot > 0
@@ -1096,13 +1217,15 @@
 
       if (!romBlob) {
         setStatus(`Baixando ${rawName} de ${urlObj.host}...`, "info");
-        romBlob = await fetchBlobWithProgress(cleanRom, rawName);
+        romBlob = await fetchBlobWithProgress(fetchRomUrl, rawName);
       }
 
       const romFile = romBlob instanceof File ? romBlob : new File([romBlob], rawName, { type: "application/octet-stream" });
       let launchEntries = [{ fileName: rawName, blob: romFile }];
       let summary = `Backup Remoto (${urlObj.host}): ${rawName} (${fmtSize(romFile.size)})`;
       let modeTag = "remote";
+      let inspectedChdSha1 = "";
+      let inspectedChdDataSha1 = "";
 
       if (Inspector()) {
         const inspectRes = await Inspector().inspectDiscSelection([romFile]);
@@ -1112,6 +1235,8 @@
         launchEntries = inspectRes.launchFiles;
         summary = `${inspectRes.summary} · Origem: ${urlObj.host}`;
         modeTag = inspectRes.mode;
+        inspectedChdSha1 = inspectRes.meta?.chdSha1 || "";
+        inspectedChdDataSha1 = inspectRes.meta?.chdDataSha1 || "";
         setDiag(`<div><strong class="diag-ok">Backup Remoto Verificado:</strong> ${esc(summary)}</div>`);
       }
 
@@ -1131,10 +1256,19 @@
           setStatus("Salvando no Cofre do navegador para abrir offline depois...", "info");
           await Vault().saveDiscFiles(
             launchEntries,
-            { summary, mode: modeTag, sourceUrl: cleanRom, romVersion: cloudRomInfo?.romVersion || "" },
+            {
+              summary,
+              mode: modeTag,
+              sourceUrl: cleanRom,
+              romVersion: activeVersion,
+              remoteEtag: responseEtag,
+              chdSha1: inspectedChdSha1 || authMan?.chdSha1 || "",
+              chdDataSha1: inspectedChdDataSha1 || authMan?.chdDataSha1 || "",
+            },
             (pct, mbps, bk) => {
-            setProgress(pct, `Salvando no cofre (${bk}): ${Math.round(pct)}% (${mbps.toFixed(1)} MiB/s)`);
-          });
+              setProgress(pct, `Salvando no cofre (${bk}): ${Math.round(pct)}% (${mbps.toFixed(1)} MiB/s)`);
+            }
+          );
           setProgress(-1);
           await refreshVaultBanner();
         } catch (_) {
@@ -1149,23 +1283,49 @@
       });
     } catch (err) {
       setProgress(-1);
+      if (bootOpts && bootOpts.fallbackToVaultOnError && Vault()) {
+        const fallbackLoaded = await Vault().loadDiscFiles().catch(() => null);
+        if (fallbackLoaded && fallbackLoaded.entries?.length) {
+          setStatus(`Nuvem indisponível no momento (${err.message}); abrindo cópia offline salva no Cofre OPFS...`, "warn");
+          await launchDiscEntries(fallbackLoaded.entries, {
+            gameName: fallbackLoaded.entries[0].fileName.replace(/\.[^.]+$/i, ""),
+            summary: fallbackLoaded.info?.summary || fallbackLoaded.entries[0].fileName,
+          });
+          return;
+        }
+      }
       setStatus(`Falha ao carregar URL remota (verifique CORS/Drive/Worker): ${err.message}`, "error");
       if (els.stageWrap) els.stageWrap.style.display = "none";
       if (els.setupBox) els.setupBox.style.display = "grid";
+      await refreshVaultBanner();
       refreshRemoteBanner();
     }
   }
 
+  async function probeRomManifest() {
+    try {
+      const resp = await fetch(`data/rom_manifest.json?_cb=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return null;
+      const man = await resp.json();
+      if (man && (man.expectedBytes || man.chdSha1 || man.romVersion)) {
+        romManifestInfo = man;
+        refreshVaultBanner();
+        return man;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   async function probeCloudRomConfig() {
     try {
-      const resp = await fetch("/api/cloud-rom", { cache: "no-store" });
+      const resp = await fetch(`/api/cloud-rom?_cb=${Date.now()}`, { cache: "no-store" });
       if (!resp.ok) return null;
       const info = await resp.json();
       if (info && info.available && info.romUrl) {
         const verifiedRom = safeRemoteUrl(info.romUrl);
         const verifiedBios = info.biosUrl ? safeRemoteUrl(info.biosUrl) : "";
         if (!verifiedRom) return null;
-        cloudRomInfo = Object.assign({}, info, { romUrl: verifiedRom, biosUrl: verifiedBios });
+        cloudRomInfo = Object.assign({}, romManifestInfo || {}, info, { romUrl: verifiedRom, biosUrl: verifiedBios });
         if (!userClearedRemote && els.remoteRomInput && !String(els.remoteRomInput.value || "").trim()) {
           els.remoteRomInput.value = verifiedRom;
           if (els.remoteBiosInput && verifiedBios && !String(els.remoteBiosInput.value || "").trim()) {
@@ -1175,9 +1335,9 @@
         refreshRemoteBanner();
         refreshVaultBanner();
         if (!nostalInstance && !isBooting && (!localInfo || !localInfo.available)) {
-          setStatus("Pronto! Clique em '▶ Jogar THPS2 da Nuvem' (ou '▶ Jogar THPS2 no Navegador') — salva no Cofre OPFS na 1ª vez.", "ok");
+          setStatus("Pronto! Clique em '▶ Jogar THPS2 da Nuvem' (ou '▶ Jogar THPS2 no Navegador') — salva e atualiza o Cofre OPFS automaticamente.", "ok");
         }
-        return info;
+        return cloudRomInfo;
       }
     } catch (_) {}
     if (!nostalInstance && !isBooting && (!localInfo || !localInfo.available)) {
@@ -1200,21 +1360,16 @@
       return;
     }
 
-    // Ensure initial local/cloud discovery probes have settled before picking best source
-    try {
-      await Promise.all([
-        localProbePromise ? localProbePromise.catch(() => null) : Promise.resolve(null),
-        cloudProbePromise ? cloudProbePromise.catch(() => null) : Promise.resolve(null),
-      ]);
-    } catch (_) {}
+    // Ensure initial local/cloud/manifest discovery probes have settled before picking best source
+    await awaitDiscoveryProbes();
 
-    // 1. Local server (fastest loopback speed)
+    // 1. Local server (fastest loopback speed — always serves the latest build/THPS2_MOD.chd or .bin)
     if (localInfo && localInfo.available && localInfo.slots && localInfo.slots.mod) {
       await bootFromLocalSlot("mod");
       return;
     }
 
-    // 2. OPFS / IndexedDB Vault (instant offline boot on 2nd+ visit)
+    // 2. OPFS / IndexedDB Vault (instant offline boot on 2nd+ visit, with automatic SHA-1/size cloud update!)
     if (Vault()) {
       const discMeta = await Vault().getDiscMeta().catch(() => null);
       if (discMeta && discMeta.files && discMeta.files.length) {
@@ -1251,6 +1406,7 @@
       const info = await resp.json();
       if (info && info.available) {
         localInfo = info;
+        if (info.romManifest && !romManifestInfo) romManifestInfo = info.romManifest;
         els.localBanner.style.display = "flex";
         const modSlot = info.slots?.mod;
         const origSlot = info.slots?.orig;
@@ -1261,6 +1417,7 @@
         if (els.localOrigBtn) els.localOrigBtn.style.display = origSlot ? "inline-flex" : "none";
         if (info.runtime_offline_ready) runtimeMode = "local-offline";
         updateTelemetryHud();
+        refreshVaultBanner();
       } else {
         els.localBanner.style.display = "none";
       }
@@ -1275,15 +1432,28 @@
     if (disc && disc.files?.length) {
       els.vaultBanner.style.display = "flex";
       const fname = String(disc.files[0].fileName || "");
-      const hasCloudUpd = Boolean(
-        cloudRomInfo?.expectedBytes > 0
-        && disc.totalBytes > 0
-        && disc.totalBytes !== cloudRomInfo.expectedBytes
-        && /thps2_mod\.chd/i.test(fname)
-        && disc.backend !== "fs-handle"
+      const cachedHdr = typeof Vault().readCachedChdHeader === "function"
+        ? await Vault().readCachedChdHeader().catch(() => null)
+        : null;
+      const cachedSha1 = String(cachedHdr?.chdSha1 || disc.chdSha1 || "").toLowerCase();
+      const authMan = getAuthoritativeRomManifest();
+      const authSha1 = String(authMan?.chdSha1 || "").toLowerCase();
+      const authBytes = Number(authMan?.expectedBytes || 0);
+      const authVer = String(authMan?.romVersion || "");
+      const hasUpd = Boolean(
+        isManagedModDisc(disc) && authMan && (
+          (authSha1 && cachedSha1 && cachedSha1 !== authSha1) ||
+          (authBytes > 1048576 && disc.totalBytes > 0 && disc.totalBytes !== authBytes) ||
+          (authVer && disc.romVersion !== authVer)
+        )
       );
-      const updSuffix = hasCloudUpd ? ` · Atualização disponível (${fmtSize(cloudRomInfo.expectedBytes)} · auto-update ao jogar)` : "";
+      const updSuffix = hasUpd
+        ? ` · Nova versão disponível (${authBytes > 0 ? fmtSize(authBytes) : authVer} · auto-atualiza ao clicar)`
+        : "";
       if (els.vaultText) els.vaultText.textContent = `${disc.summary || fname} · ${fmtSize(disc.totalBytes)}${updSuffix}`;
+      if (els.vaultPlayBtn) {
+        els.vaultPlayBtn.textContent = hasUpd ? "\u21BB Atualizar & Jogar Mod Novo" : "\u25B6 Iniciar do Cofre";
+      }
     } else {
       els.vaultBanner.style.display = "none";
     }
@@ -1853,6 +2023,7 @@
     updateTelemetryHud();
     applyStageVisualSettings();
     localProbePromise = probeLocalServer();
+    romManifestProbePromise = probeRomManifest();
     cloudProbePromise = probeCloudRomConfig();
     refreshVaultBanner();
     refreshRemoteBanner();

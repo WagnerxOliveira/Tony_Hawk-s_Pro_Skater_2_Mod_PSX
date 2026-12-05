@@ -1,7 +1,7 @@
 {
   "totalDocs": 29,
-  "totalBytes": 1092449,
-  "totalLines": 7786,
+  "totalBytes": 1093713,
+  "totalLines": 7791,
   "categories": [
     "Principal",
     "Enciclopédia MAPA 01–14",
@@ -1060,8 +1060,8 @@
       "forensicNote": null,
       "mirrorPaths": [],
       "mdUrl": "data/docs/agents.md",
-      "lines": 27,
-      "bytes": 3251,
+      "lines": 32,
+      "bytes": 4515,
       "toc": [
         {
           "level": 1,
@@ -1071,24 +1071,24 @@
         },
         {
           "level": 2,
-          "text": "1. Automação Obrigatória de Build, Patch .xdelta, Git e Release (Responsabilidade do Agente)",
-          "id": "1-automacao-obrigatoria-de-build-patch-xdelta-git-e-release-responsabilidade-do-agente",
+          "text": "1. Automação Obrigatória de Build, Patch .xdelta, Navegador Web (.chd Local + Nuvem), Git e Release (Responsabilidade do Agente)",
+          "id": "1-automacao-obrigatoria-de-build-patch-xdelta-navegador-web-chd-local-nuvem-git-e-release-responsabilidade-do-agente",
           "line": 3
         },
         {
           "level": 2,
           "text": "2. Invariantes Técnicas Críticas (PS1 / THPS2 SLUS-01066)",
           "id": "2-invariantes-tecnicas-criticas-ps1-thps2-slus-01066",
-          "line": 19
+          "line": 24
         }
       ],
       "totalHeadings": 3,
       "mermaidCount": 0,
-      "codeBlockCount": 1,
+      "codeBlockCount": 2,
       "tableRows": 0,
       "isLarge": false,
-      "excerpt": "Regras Operacionais Permanentes — Projeto THPS2 PSX Mod SLUS-01066 1. Automação Obrigatória de Build, Patch .xdelta , Git e Release Responsabilidade do Agente Sempre que qualquer arquivo do jogo, asset, script de modding ou documentação for modificado neste workspace SLUS 010.66 , CD.HED , CD.WAD , .PRE , tricks.bin , ",
-      "searchBlob": "regras operacionais permanentes — projeto thps2 psx mod (slus-01066) 1. automação obrigatória de build, patch .xdelta, git e release (responsabilidade do agente) 2. invariantes técnicas críticas (ps1 / thps2 slus-01066) regras operacionais permanentes — projeto thps2 psx mod slus-01066 1. automação obrigatória de build, patch .xdelta , git e release responsabilidade do agente sempre que qualquer arquivo do jogo, asset, script de modding ou documentação for modificado neste workspace slus 010.66 , cd.hed , cd.wad , .pre , tricks.bin , .trg , .bmp , .fnt , .vab , compiled.xa , .str , bmx\\ , tools\\ , docs\\ : - nunca peça ao usuário para rodar o comando de build/sync/release manualmente — o próprio agente deve executá-lo automaticamente ao finalizar as modificações: - esse comando executa de ponta a ponta: 1. recompila build/thps2 mod.bin + build/thps2 mod.cue via tools/build iso.js preservando a ordem exata de lbas redump 48/48 e os 16 setores de licença ntsc-u . 2. gera e valida round-trip sha-256 build/thps2 mod ntsc-u.xdelta contra bin cue originais do jogo\\tony hawk's pro skater 2.bin via tools/create patch.js . 3. regenera todos os 9 mapas técnicos docs/mapa 01..09 .md via tools/generate all docs.js . 4. sincroniza scripts/ , docs/ e readme.md para repo/ , realiza git add , git commit e git push origin main em wagnerxoliveira/tony hawk-s pro skater 2 mod psx . 5. atualiza automaticamente --clobber na release pública v2.0-mod-patch-e-toolkit os arquivos thps2 mod ntsc-u.xdelta , thps2 mod patcher e guia.zip e thps2 psx modding toolkit and docs.zip . - se apenas documentação ou scripts forem alterados sem tocar nos binários do jogo , ainda assim rode node tools/sync and release.js --skip-build --skip-patch \"<descrição \" para manter origin/main e a release sempre sincronizados. 2. invariantes técnicas críticas ps1 / thps2 slus-01066 - política de releases públicas: nunca suba imagens completas comerciais .bin / .cue ou ativos proprietários originais para o github ou github releases. distribua exclusivamente o patch delta .xdelta verificado, o aplicador/guia, scripts open-source e documentação técnica. - integridade de backups: antes de alterar qualquer arquivo original pela primeira vez, garanta cópia preservada em originals backup\\ . - alerta de binário corrompido: nunca utilize thps2 extract.rep\\slus 010.66.bak contém instrução mips inválida 0x0000fff8 em ram 0x8005f320 . - formato cd.hed / cd.wad / .pre : utilize sempre tools/thps2 wad.js algoritmo hash neversoft 0x80053f10 : tolower + rol32 + 0xedb88320 , alinhamento de 2048 b por entrada e 1 setor reservado para arquivos de 0 bytes . - formato de vídeos .str : utilize sempre tools/replace videos.js / tools/psx media.js preservando file=1, channel=1 -f 1 -c 1 -x , taxa xa original 37800 hz stereo em intro/logo/od/pc/sm/ms e 18900 hz mono nos demais , encodedframes = num frames em g movietable @ 0x800c1cb4 e tamanho exato em setores/bytes. - ambiente local: use node node.js está no path; python não está instalado e os binários portáteis em tools\\bin\\ mkpsxiso , dumpsxiso , psxavenc , ffmpeg , ffprobe , xdelta3 ."
+      "excerpt": "Regras Operacionais Permanentes — Projeto THPS2 PSX Mod SLUS-01066 1. Automação Obrigatória de Build, Patch .xdelta , Navegador Web .chd Local + Nuvem , Git e Release Responsabilidade do Agente Sempre que qualquer arquivo do jogo, asset, script de modding, portal web ou documentação for modificado neste workspace SLUS ",
+      "searchBlob": "regras operacionais permanentes — projeto thps2 psx mod (slus-01066) 1. automação obrigatória de build, patch .xdelta, navegador web (.chd local + nuvem), git e release (responsabilidade do agente) 2. invariantes técnicas críticas (ps1 / thps2 slus-01066) regras operacionais permanentes — projeto thps2 psx mod slus-01066 1. automação obrigatória de build, patch .xdelta , navegador web .chd local + nuvem , git e release responsabilidade do agente sempre que qualquer arquivo do jogo, asset, script de modding, portal web ou documentação for modificado neste workspace slus 010.66 , cd.hed , cd.wad , thps1.wad , thps3.wad , voices.dat , .pre , tricks.bin , .trg , .bmp , .fnt , .vab , .xa , .str , bmx\\ , web\\ , tools\\ , docs\\ : - antes da 1ª execução na sessão , caso gdrive ainda não esteja registrado no path do agente, inicialize o cli do plugin google drive uma única vez: - nunca peça ao usuário para rodar o comando de build/sync/release/navegador manualmente — o próprio agente deve executá-lo automaticamente ao finalizar as modificações: - esse comando executa de ponta a ponta incluindo atualização imediata para jogar no navegador local e online : 1. recompila build/thps2 mod.bin + build/thps2 mod.cue via tools/build iso.js e valida os 10 estágios de tools/audit game.js . 2. gera e valida round-trip sha-256 build/thps2 mod ntsc-u.xdelta contra bin cue originais do jogo\\tony hawk's pro skater 2.bin via tools/create patch.js . 3. sincroniza o jogo no navegador tools/sync browser rom.js : verifica paridade sha-256 entre thps2 mod.bin e build/thps2 mod.chd recompilando via chdman sempre que .bin mudar , grava metadados criptográficos públicos chdsha1 , chdsha256 , expectedbytes , romversion em web/data/rom manifest.json + repo/api/rom manifest.json , atualiza thps2 mod.chd in-place no google drive gdrive mutate update , preservando id/link e secret gdrive file id do cloudflare worker e valida range: bytes=0-123 mcomprhd + sha-1 ao vivo. 4. regenera os mapas técnicos docs/mapa .md , atualiza os catálogos json e versões ?v= de web/index.html tools/build web portal.js e executa tools/verify web data.js . 5. sincroniza scripts/ , docs/ , web/ , api/ e readme.md para repo/ , realiza git add , git commit e git push origin main em wagnerxoliveira/tony hawk-s pro skater 2 mod psx acionando deploy imediato na vercel e valida /api/cloud-rom em produção --verify-live-only . 6. atualiza automaticamente --clobber na release pública v2.0-mod-patch-e-toolkit os arquivos thps2 mod ntsc-u.xdelta , thps2 mod patcher e guia.zip e thps2 psx modding toolkit and docs.zip . - se apenas documentação ou scripts forem alterados sem tocar nos binários do jogo , ainda assim rode node tools/sync and release.js --skip-build --skip-patch \"<descrição \" nunca passe --skip-cloud-rom : o pipeline detecta em <1s se thps2 mod.chd já coincide por sha-256/sha-1 ou se precisa sincronizar . 2. invariantes técnicas críticas ps1 / thps2 slus-01066 - política de releases públicas: nunca suba imagens completas comerciais .bin / .cue ou ativos proprietários originais para o github ou github releases. distribua exclusivamente o patch delta .xdelta verificado, o aplicador/guia, scripts open-source e documentação técnica. - integridade de backups: antes de alterar qualquer arquivo original pela primeira vez, garanta cópia preservada em originals backup\\ . - alerta de binário corrompido: nunca utilize thps2 extract.rep\\slus 010.66.bak contém instrução mips inválida 0x0000fff8 em ram 0x8005f320 . - formato cd.hed / cd.wad / .pre : utilize sempre tools/thps2 wad.js algoritmo hash neversoft 0x80053f10 : tolower + rol32 + 0xedb88320 , alinhamento de 2048 b por entrada e 1 setor reservado para arquivos de 0 bytes . - formato de vídeos .str : utilize sempre tools/replace videos.js / tools/psx media.js preservando file=1, channel=1 -f 1 -c 1 -x , taxa xa original 37800 hz stereo em intro/logo/od/pc/sm/ms e 18900 hz mono nos demais , encodedframes = num frames em g movietable @ 0x800c1cb4 e tamanho exato em setores/bytes. - ambiente local: use node node.js está no path; python não está instalado e os binários portáteis em tools\\bin\\ mkpsxiso , dumpsxiso , psxavenc , ffmpeg , ffprobe , xdelta3 ."
     },
     {
       "slug": "mapa-01",

@@ -1,0 +1,13 @@
+{
+  "fileName": "THPS2_MOD.chd",
+  "expectedBytes": 635537071,
+  "chdSha256": "7C636B1D9535409A20255DF57A46F914309084D1A0FC34423B591066CD064BE8",
+  "chdSha1": "f4b3e2f1070539ee46e55bf8aa6535089ca7172c",
+  "chdDataSha1": "640d0f48965b2eaa8def0322ee1c04338a36ca3e",
+  "binSha256": "58FF94BAAED3EF1E9C39C911A36B4FA5D6494A33F107DCFD323E42C204FC42EC",
+  "binBytes": 1044090432,
+  "sectors": 443916,
+  "romVersion": "v2.2-443916s-f4b3e2f10705",
+  "updatedAt": "2026-12-05T22:19:51.085Z",
+  "label": "THPS2 Mod (SLUS-01066 · 21 Skatistas · 39 Fases · 3 Campanhas THPS1/2/3 + Crash 3 · 606,10 MiB)"
+}

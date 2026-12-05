@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:46:20.164Z",
+  "generatedAt": "2026-12-05T22:22:23.517Z",
   "projectTitle": "Tony Hawk's Pro Skater 2 (PS1 / SLUS-01066) — Enciclopédia Forense, Engenharia Reversa & Mod v2.0",
   "repoUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX",
   "releaseUrl": "https://github.com/WagnerxOliveira/Tony_Hawk-s_Pro_Skater_2_Mod_PSX/releases/latest",
@@ -7,7 +7,7 @@
     "isoFiles": 58,
     "isoSectors": 443916,
     "isoBytes": 1044090432,
-    "chdBytes": 635537070,
+    "chdBytes": 635537071,
     "cdHedEntries": 1531,
     "skatersTotal": 21,
     "skatersCustom": 7,
@@ -135,7 +135,7 @@
     },
     {
       "name": "build_web_portal.js",
-      "bytes": 3694
+      "bytes": 4278
     },
     {
       "name": "configure_thps2_drive_worker.js",
@@ -271,11 +271,15 @@
     },
     {
       "name": "serve_web.js",
-      "bytes": 13798
+      "bytes": 14597
     },
     {
       "name": "sync_and_release.js",
-      "bytes": 31601
+      "bytes": 32488
+    },
+    {
+      "name": "sync_browser_rom.js",
+      "bytes": 18359
     },
     {
       "name": "thps1_engine_mod.js",
@@ -303,7 +307,7 @@
     },
     {
       "name": "verify_web_data.js",
-      "bytes": 9409
+      "bytes": 11000
     },
     {
       "name": "verify_web_media.js",

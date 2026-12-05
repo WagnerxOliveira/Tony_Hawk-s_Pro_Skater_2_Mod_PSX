@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THPS2 PSX Mod (SLUS-01066) — Enciclopédia Forense, Áudio/Vídeo, Offsets &amp; Console PS1 Real</title>
-  <meta name="description" content="Portal enciclopédico definitivo do projeto Tony Hawk's Pro Skater 2 PS1 Mod (SLUS-01066): Console PS1 Real em WebAssembly, 21 Skatistas, 22 Fases + Mapas .TRG, 983 Áudios na frequência exata, 33 Vídeos .STR, 1.807 Texturas, Atlas de Offsets e todos os 29 documentos .MD." />
+  <meta name="description" content="Portal enciclopédico definitivo do projeto Tony Hawk's Pro Skater 2 PS1 Mod (SLUS-01066): Console PS1 Real em WebAssembly, 21 Skatistas, 39 Fases em 4 Camadas (THPS1 + THPS2 + THPS3 + Crash 3) + Mapas .TRG, 1.005 Áudios na frequência exata, 37 Vídeos .STR, 1.865 Texturas, Atlas de Offsets e todos os 29 documentos .MD." />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="vendor/hljs-dark.min.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=65fc814b37" />
 </head>
 <body>
   <!-- TOPBAR -->
@@ -53,8 +53,8 @@
       <a href="#historia-timeline">03 · História Original &amp; 29 Capítulos</a>
       <a href="#personagens">04 · Todos os 21 Personagens</a>
       <a href="#fases-jogo">05 · Todas as 39 Fases &amp; Mapas .TRG</a>
-      <a href="#central-audio">06 · Central de Áudio Forense (983 WAVs)</a>
-      <a href="#cinema-str">07 · Vídeos .STR &amp; g_MovieTable (33)</a>
+      <a href="#central-audio">06 · Central de Áudio Forense (1.005 WAVs)</a>
+      <a href="#cinema-str">07 · Vídeos .STR &amp; ExtMovieTable (39)</a>
       <a href="#museu-texturas">08 · Museu de Texturas, Fontes &amp; 3D</a>
       <a href="#manobras-cheats">09 · Manobras, Cheats, Strings &amp; BMX</a>
       <a href="#atlas-offsets">10 · Atlas de Offsets, RAM &amp; Calculadoras</a>
@@ -77,14 +77,14 @@
           <h1>Tony Hawk's Pro Skater 2 (PS1) — Enciclopédia Forense, Engenharia Reversa &amp; Mod v2.0</h1>
           <p>
             Tudo o que foi descoberto, esculpido em 3D, programado em <strong>Assembly MIPS R3000A</strong> e validado ao vivo no hardware do PlayStation 1:
-            <strong>21 skatistas</strong> (7 customizados + <em>Crash B.</em> v3 no Slot 20 sem excluir ninguém), <strong>39 fases</strong> em 4 camadas
-            (<em>▲ THPS1</em> + <em>THPS2</em> + <em>▼ THPS3</em> + <em>▼▼ Especiais Crash 3</em>), <strong>trilhas CD-XA aleatórias (THPS3MUS.XA &amp; CRASHMUS.XA)</strong> e <strong>áudios na frequência exata PS1</strong>,
-            <strong>33 vídeos <code>.STR</code></strong>, <strong>1.807 texturas</strong>, <strong>todos os 29 arquivos <code>.MD</code></strong> e um
-            <strong>Console PlayStation 1 Real em WebAssembly</strong> para jogar direto no navegador.
+            <strong>21 skatistas</strong> (7 customizados + <em>Crash B.</em> v3 no Slot 20 sem excluir ninguém), <strong>39 fases</strong> em 4 camadas com <strong>3 campanhas isoladas</strong>
+            (<em>▲ THPS1</em> + <em>THPS2</em> + <em>▼ THPS3</em> + <em>▼▼ Especiais Crash 3</em>), <strong>jukebox Quad-XA de 65 músicas (COMPILED.XA, THPS1MUS.XA, THPS3MUS.XA &amp; CRASHMUS.XA)</strong> e <strong>áudios na frequência exata PS1</strong>,
+            <strong>37 vídeos <code>.STR</code></strong>, <strong>1.865 texturas</strong>, <strong>todos os 29 arquivos <code>.MD</code></strong> e um
+            <strong>Console PlayStation 1 Real em WebAssembly</strong> sempre sincronizado para jogar direto no navegador.
           </p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="#console-ps1" data-psx-quickplay="1">&#9654; Jogar THPS2 no Navegador</a>
-            <a class="btn btn-cyan" href="#central-audio">Ouvir / Baixar 983 Áudios</a>
+            <a class="btn btn-cyan" href="#central-audio">Ouvir / Baixar 1.005 Áudios</a>
             <a class="btn" href="#fases-jogo">Atlas 39 Fases &amp; .TRG</a>
             <a class="btn" href="#biblioteca-md">Ler Todos os 29 .MD</a>
           </div>
@@ -115,7 +115,7 @@
           <span class="section-kicker">Módulo 02 · Hardware PS1 Real em WebAssembly (Libretro PCSX-ReARMed + OpenBIOS MIT)</span>
           <h2>Jogue <em>THPS2 Mod v2.0</em> ou o <em>Original Redump</em> Direto no Navegador</h2>
           <p class="section-desc">
-            Emulação autêntica de CPU MIPS R3000A, GTE, GPU, SPU e CD-XA rodando <code>SLUS_010.66</code>, <code>VOICES.DAT</code>, <code>THPS1.WAD</code> e <code>CRASHMUS.XA</code> — com <strong>OpenBIOS (MIT)</strong> embarcada, <strong>Memory Card 128 KiB (<code>.mcr</code>)</strong> preservando o Setor 60 <code>'THRN'</code>, <strong>4 Save States</strong>, Teclado, DualShock USB/BT e Multi-Touch responsivo.
+            Emulação autêntica de CPU MIPS R3000A, GTE, GPU, SPU e CD-XA rodando <code>SLUS_010.66</code>, <code>VOICES.DAT</code>, <code>THPS1.WAD</code>, <code>THPS3.WAD</code> e os 4 containers <code>.XA</code> (3 campanhas isoladas THPS1/2/3 + Crash 3) — com <strong>OpenBIOS (MIT)</strong> embarcada, <strong>auto-atualização criptográfica SHA-1 do Cofre OPFS</strong>, <strong>Memory Card 128 KiB (<code>.mcr</code>)</strong> preservando o Setor 60 <code>'THRN'</code>, <strong>4 Save States</strong>, Teclado, DualShock USB/BT e Multi-Touch responsivo.
           </p>
         </div>
         <span class="pill" id="emuGamepadBadge">Gamepad USB/BT: pronto (plug-and-play)</span>
@@ -462,16 +462,17 @@
     <section id="cinema-str" class="section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Módulo 07 · MDEC v2 + XA Audio (File=1, Channel=1) &amp; g_MovieTable @ 0x800C1CB4</span>
-          <h2>Vídeos do Jogo (<code>.STR</code>) &amp; Sistema de Boot Aleatório (Setor 60)</h2>
-          <p class="section-desc">Todos os 35 registros de <code>g_MovieTable</code> (3 vídeos de boot, 11 previews 176×48 e 19 vídeos finais 320×240 em <code>X\*.STR</code>) transcodificados em MP4 universal (H.264 <code>yuv420p</code> + AAC) com player e engenharia reversa completa.</p>
+          <span class="section-kicker">Módulo 07 · MDEC v2 + XA Audio (File=1, Channel=1) &amp; ExtMovieTable (39 Entradas)</span>
+          <h2>Vídeos do Jogo (<code>.STR</code>), Campanhas THPS1/2/3 &amp; Boot Aleatório (Setor 60)</h2>
+          <p class="section-desc">Todos os 39 registros de <code>ExtMovieTable</code> (3 vídeos de boot, 13 previews 176×48, 19 vídeos finais 320×240 em <code>X\*.STR</code> e os 4 vídeos dedicados de campanha <code>T1PROS</code>, <code>T1BAILS</code>, <code>T3PROS</code> e <code>T3BAILS</code>) transcodificados em MP4 universal (H.264 <code>yuv420p</code> + AAC).</p>
         </div>
       </div>
 
       <div class="tabs-bar" id="videoFilterTabs">
-        <button class="tab-btn active" data-vid-cat="all">Todos <span class="cnt">35</span></button>
+        <button class="tab-btn active" data-vid-cat="all">Todos <span class="cnt">39</span></button>
         <button class="tab-btn" data-vid-cat="boot">Boot (ATVILOGO / LOGO / INTRO) <span class="cnt">3</span></button>
-        <button class="tab-btn" data-vid-cat="ending">Finais de Skatistas (X\*.STR) <span class="cnt">19</span></button>
+        <button class="tab-btn" data-vid-cat="ending">Finais THPS2 (X\*.STR) <span class="cnt">19</span></button>
+        <button class="tab-btn" data-vid-cat="campaign">Campanhas THPS1 &amp; THPS3 <span class="cnt">4</span></button>
         <button class="tab-btn" data-vid-cat="preview">Previews de Fase (176×48) <span class="cnt">13</span></button>
       </div>
 
@@ -533,7 +534,7 @@
         <div>
           <span class="section-kicker">Módulo 10 · Engenharia de Memória PS1, Hash 0x80053F10 &amp; Tabela Mestra de Offsets</span>
           <h2>Atlas Interativo de Offsets, Mapa da RAM &amp; Calculadoras Forenses</h2>
-          <p class="section-desc">Visualize todos os 2 MB de RAM do PS1, os 23 setores residentes do Mod (<code>0x800E2800..0x800EDFFF</code>), converta endereços ao vivo e pesquise todas as 1.531 entradas <code>CD.HED</code>, 51 arquivos ISO, 14 <code>.PRE</code>, hooks MIPS e símbolos Ghidra.</p>
+          <p class="section-desc">Visualize todos os 2 MB de RAM do PS1, os 45 setores residentes do Mod (<code>0x800E2800..0x800F8FFF</code> · <code>NewHeapStart = 0x800F9000</code>), converta endereços ao vivo e pesquise todas as 1.531 entradas <code>CD.HED</code>, 58 arquivos ISO, 14 <code>.PRE</code>, <code>THPS1.WAD</code>, <code>THPS3.WAD</code>, hooks MIPS e símbolos Ghidra.</p>
         </div>
       </div>
 
@@ -557,7 +558,7 @@
       </div>
 
       <details style="margin-bottom:1rem;" open>
-        <summary style="cursor:pointer;font-weight:700;color:var(--rose);font-size:0.92rem;margin-bottom:0.6rem;">Zoom: Arena Residente do Mod v2.0 (23 Setores · 0x800E2674..0x800EDFFF · NewHeapStart = 0x800EE000)</summary>
+        <summary style="cursor:pointer;font-weight:700;color:var(--rose);font-size:0.92rem;margin-bottom:0.6rem;">Zoom: Arena Residente do Mod (45 Setores · 0x800E2674..0x800F8FFF · NewHeapStart = 0x800F9000)</summary>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>Faixa RAM</th><th>Tamanho</th><th>Origem</th><th>Módulo</th><th>Responsabilidade Técnica</th></tr></thead>
@@ -568,11 +569,12 @@
 
       <div class="tabs-bar" id="offsetsTabs">
         <button class="tab-btn active" data-off-tab="cdhed">CD.HED &times; CD.WAD <span class="cnt">1.531</span></button>
-        <button class="tab-btn" data-off-tab="iso">Disco ISO-9660 <span class="cnt">51</span></button>
+        <button class="tab-btn" data-off-tab="iso">Disco ISO-9660 <span class="cnt">58</span></button>
         <button class="tab-btn" data-off-tab="hooks">Hooks MIPS &amp; 8 Bugfixes</button>
         <button class="tab-btn" data-off-tab="ghidra">Símbolos Ghidra</button>
         <button class="tab-btn" data-off-tab="pre">14 Pacotes .PRE</button>
         <button class="tab-btn" data-off-tab="thps1wad">THPS1.WAD <span class="cnt">20</span></button>
+        <button class="tab-btn" data-off-tab="thps3wad">THPS3.WAD <span class="cnt">104</span></button>
       </div>
       <div class="audio-toolbar">
         <input type="search" class="input" id="offsetsSearchInput" placeholder="Buscar por nome, hash hex, offset, LBA ou função..." style="flex:1 1 280px;" />
@@ -708,13 +710,13 @@
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/highlight.min.js"></script>
   <script src="vendor/mermaid.min.js"></script>
-  <script src="js/html_sanitizer.js"></script>
-  <script src="js/psx_storage_vault.js"></script>
-  <script src="js/psx_disc_inspector.js"></script>
-  <script src="js/psx_emulator_bridge.js"></script>
-  <script src="js/audio_player.js"></script>
-  <script src="js/trg_map_viewer.js"></script>
-  <script src="js/md_viewer.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/html_sanitizer.js?v=65fc814b37"></script>
+  <script src="js/psx_storage_vault.js?v=65fc814b37"></script>
+  <script src="js/psx_disc_inspector.js?v=65fc814b37"></script>
+  <script src="js/psx_emulator_bridge.js?v=65fc814b37"></script>
+  <script src="js/audio_player.js?v=65fc814b37"></script>
+  <script src="js/trg_map_viewer.js?v=65fc814b37"></script>
+  <script src="js/md_viewer.js?v=65fc814b37"></script>
+  <script src="js/app.js?v=65fc814b37"></script>
 </body>
 </html>
