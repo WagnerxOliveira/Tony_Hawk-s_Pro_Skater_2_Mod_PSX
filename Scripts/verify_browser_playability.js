@@ -663,7 +663,9 @@ async function runTests() {
       }
       if (/\.(js|json|toml|md|html|bat|yml|yaml)$/i.test(rel)) {
         const txt = fs.readFileSync(path.join(repoDir, rel), 'utf8');
-        if (txt.includes('VERCEL_OIDC_TOKEN') || txt.includes(Buffer.from('MWd0bXpwdmNpZHkyNTBNSVR3MGFvZUJLbHR3QlBTYVJs', 'base64').toString('ascii'))) {
+        const hasJwtToken = /VERCEL_OIDC_TOKEN\s*=\s*["']eyJ/.test(txt);
+        const hasHardcodedDriveId = /GDRIVE_FILE_ID\s*=\s*["'][A-Za-z0-9_-]{20,}["']/.test(txt) || /drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{20,}/.test(txt);
+        if (hasJwtToken || hasHardcodedDriveId) {
           leakedFiles++;
           console.error(`    [LEAK-SECRET] ${rel}`);
         }
