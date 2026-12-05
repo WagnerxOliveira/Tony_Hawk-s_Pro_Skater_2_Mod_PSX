@@ -77,14 +77,39 @@ const browserRomArgs = [path.join(rootDir, 'tools', 'sync_browser_rom.js')];
 if (skipCloudRom) browserRomArgs.push('--skip-cloud-rom');
 run('node', browserRomArgs);
 
-// 3. Regenerate all technical Markdown maps (MAPA_01..09 + MAPA_14 THPS1) & refresh Web Portal JSON catalogs
+// Helper: keep rootDir/<doc> and repoDir/<doc> bidirectionally synchronized to whichever was modified most recently
+function syncNewestFilePair(pathA, pathB) {
+  const exA = fs.existsSync(pathA);
+  const exB = fs.existsSync(pathB);
+  if (!exA && !exB) return;
+  if (exA && !exB) { fs.copyFileSync(pathA, pathB); return; }
+  if (!exA && exB) { fs.copyFileSync(pathB, pathA); return; }
+  const stA = fs.statSync(pathA);
+  const stB = fs.statSync(pathB);
+  if (stA.size === stB.size && fs.readFileSync(pathA).equals(fs.readFileSync(pathB))) return;
+  if (stA.mtimeMs > stB.mtimeMs) fs.copyFileSync(pathA, pathB);
+  else fs.copyFileSync(pathB, pathA);
+}
+
+// 3. Regenerate all technical Markdown maps (MAPA_01..14) & refresh Web Portal catalogs BEFORE copying web/ to repo/web/
 console.log('\n=== 3. Regenerando mapas tecnicos em Docs/ e sincronizando catalogos Web ===');
 run('node', [path.join(rootDir, 'tools', 'generate_all_docs.js')]);
 if (fs.existsSync(path.join(rootDir, 'tools', 'generate_thps1_docs.js'))) {
   run('node', [path.join(rootDir, 'tools', 'generate_thps1_docs.js')]);
 }
+for (const docName of ['README.md', 'CHANGELOG.md', 'HISTORIA_DO_PROJETO_THPS2_MOD.md']) {
+  syncNewestFilePair(path.join(rootDir, docName), path.join(repoDir, docName));
+}
+const localDocsDir = path.join(rootDir, 'docs');
+fs.mkdirSync(localDocsDir, { recursive: true });
+for (const f of fs.readdirSync(path.join(repoDir, 'Docs'))) {
+  if (/^MAPA_\d+.*\.md$/i.test(f)) {
+    syncNewestFilePair(path.join(localDocsDir, f), path.join(repoDir, 'Docs', f));
+  }
+}
 if (fs.existsSync(path.join(rootDir, 'tools', 'build_web_portal.js'))) {
-  run('node', [path.join(rootDir, 'tools', 'build_web_portal.js'), '--only=docs,data']);
+  const portalScope = skipBuild ? '--only=docs,data' : '--only=runtime,docs,data,visuals,audio,video';
+  run('node', [path.join(rootDir, 'tools', 'build_web_portal.js'), portalScope]);
   run('node', [path.join(rootDir, 'tools', 'verify_web_data.js')]);
 }
 
@@ -213,21 +238,6 @@ if (fs.existsSync(path.join(rootDir, 'ABRIR_PORTAL_THPS2.bat'))) {
   fs.copyFileSync(path.join(rootDir, 'ABRIR_PORTAL_THPS2.bat'), path.join(repoDir, 'ABRIR_PORTAL_THPS2.bat'));
   console.log('  [sync] ABRIR_PORTAL_THPS2.bat');
 }
-fs.copyFileSync(path.join(repoDir, 'README.md'), path.join(rootDir, 'README.md'));
-if (fs.existsSync(path.join(repoDir, 'CHANGELOG.md'))) {
-  fs.copyFileSync(path.join(repoDir, 'CHANGELOG.md'), path.join(rootDir, 'CHANGELOG.md'));
-}
-if (fs.existsSync(path.join(repoDir, 'HISTORIA_DO_PROJETO_THPS2_MOD.md'))) {
-  fs.copyFileSync(path.join(repoDir, 'HISTORIA_DO_PROJETO_THPS2_MOD.md'), path.join(rootDir, 'HISTORIA_DO_PROJETO_THPS2_MOD.md'));
-}
-// Mirror static technical maps (MAPA_10..13) from repo/Docs/ into local docs/
-const localDocsDir = path.join(rootDir, 'docs');
-fs.mkdirSync(localDocsDir, { recursive: true });
-for (const f of fs.readdirSync(path.join(repoDir, 'Docs'))) {
-  if (/^MAPA_\d+.*\.md$/i.test(f)) {
-    fs.copyFileSync(path.join(repoDir, 'Docs', f), path.join(localDocsDir, f));
-  }
-}
 
 // 5. Git commit & push on main
 console.log('\n=== 5. Git commit & push para GitHub (origin/main) ===');
@@ -242,8 +252,10 @@ if (statusRes.stdout.trim().length > 0) {
   console.log('  Nenhuma alteracao nova de codigo/docs para commitar em repo/.');
 }
 
-if (pushedToMain && !skipCloudRom) {
-  run('node', [path.join(rootDir, 'tools', 'sync_browser_rom.js'), '--verify-live-only']);
+if (!skipCloudRom) {
+  if (pushedToMain) {
+    run('node', [path.join(rootDir, 'tools', 'sync_browser_rom.js'), '--verify-live-only']);
+  }
   run('node', [path.join(rootDir, 'tools', 'verify_browser_playability.js')]);
 }
 

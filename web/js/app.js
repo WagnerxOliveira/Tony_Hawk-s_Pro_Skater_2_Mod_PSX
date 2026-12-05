@@ -118,7 +118,7 @@
             <line x1="108" y1="0" x2="108" y2="240"/><line x1="216" y1="0" x2="216" y2="240"/><line x1="324" y1="0" x2="324" y2="240"/><line x1="432" y1="0" x2="432" y2="240"/>
           </g>
           <rect x="18" y="18" width="504" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="url(#gAmb)" stroke-width="1.2"/>
-          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · ${esc(fmtInt(STATE.summary?.kpis?.isoSectors || 398973))} SETORES · 10/10 AUDIT PASS</text>
+          <text x="32" y="41" fill="#fde68a" font-family="monospace" font-size="13" font-weight="700">SLUS_010.66 · MIPS R3000A · ${esc(fmtInt(STATE.summary?.kpis?.isoSectors || 443916))} SETORES · 10/10 AUDIT PASS</text>
           <rect x="18" y="68" width="244" height="72" rx="10" fill="rgba(15,23,42,0.9)" stroke="rgba(6,182,212,0.45)"/>
           <text x="32" y="92" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">PLAYSTATION 1 REAL EM WASM</text>
           <text x="32" y="111" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">PCSX-ReARMed + OpenBIOS MIT</text>
@@ -406,7 +406,7 @@
   }
 
   // =========================================================================
-  // MODULE 05: ALL 22 LEVELS + .TRG INTERACTIVE 2D MAP
+  // MODULE 05: ALL 39 LEVELS + .TRG INTERACTIVE 2D MAP
   // =========================================================================
   let activeLevelLayer = "all";
   let activeLevelId = 0;
@@ -647,7 +647,7 @@
     const q = (document.getElementById("texSearchInput")?.value || "").trim().toLowerCase();
     const cloudBanner = localMedia ? "" : `
       <div class="md-forensic-banner" style="grid-column:1/-1;margin-bottom:0.25rem;">
-        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os metadados das <strong>1.807 texturas</strong>, <strong>18 fontes <code>.FNT</code></strong> e <strong>136 renders</strong> (dimensões, bpp, hash Neversoft e offset <code>CD.WAD</code>) são pesquisáveis abaixo. Para visualizar os PNGs extraídos da sua ISO em Lightbox 8×, rode <code>ABRIR_PORTAL_THPS2.bat</code> localmente.
+        <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os metadados das <strong>${fmtInt(STATE.textures.totalTextures || 1865)} texturas</strong>, <strong>${fmtInt(STATE.textures.totalFonts || 18)} fontes <code>.FNT</code></strong> e <strong>${fmtInt(STATE.textures.totalRenders || 136)} renders</strong> (dimensões, bpp, hash Neversoft e offset <code>CD.WAD</code>) são pesquisáveis abaixo. Para visualizar os PNGs extraídos da sua ISO em Lightbox 8×, rode <code>ABRIR_PORTAL_THPS2.bat</code> localmente.
       </div>`;
 
     if (texTab === "fonts_fnt") {
@@ -992,7 +992,7 @@
     if (!resEl) return;
     const q = query.trim().toLowerCase();
     if (q.length < 2) {
-      resEl.innerHTML = `<div style="color:var(--text-2);font-size:0.84rem;padding:0.75rem;">Digite ao menos 2 caracteres para buscar em 21 skatistas, 22 fases, 983 áudios, 33 vídeos, 1.807 texturas, 1.531 entradas CD.HED, 202 manobras e 29 documentos .MD...</div>`;
+      resEl.innerHTML = `<div style="color:var(--text-2);font-size:0.84rem;padding:0.75rem;">Digite ao menos 2 caracteres para buscar em ${fmtInt(STATE.characters?.total || 21)} skatistas, ${fmtInt(STATE.levels?.totalLevels || 39)} fases, ${fmtInt(STATE.audio?.totalItems || 1005)} áudios, ${fmtInt(STATE.videos?.totalPlayableFiles || 37)} vídeos, ${fmtInt(STATE.textures?.totalTextures || 1865)} texturas, ${fmtInt(STATE.offsets?.cdHedCount || 1531)} entradas CD.HED, ${fmtInt(STATE.tricks?.tricksMeta?.total || 202)} manobras e ${fmtInt(STATE.docs?.totalDocs || 29)} documentos .MD...</div>`;
       return;
     }
     const hits = [];

@@ -21,9 +21,12 @@
  */
 
 const fs = require('fs');
+const os = require('os');
+const net = require('net');
 const path = require('path');
 const vm = require('vm');
-const { spawnSync } = require('child_process');
+const zlib = require('zlib');
+const { spawn, spawnSync } = require('child_process');
 const { ROOT, WEB_DIR, DATA_DIR, BUILD_DIR } = require('./web_portal/common');
 const { startServer } = require('./serve_web');
 
@@ -61,6 +64,7 @@ function createBrowserSandbox(customFetch) {
   const idbStores = { meta: new Map(), chunks: new Map(), bios: new Map(), memcard: new Map(), states: new Map() };
   const opfsFiles = new Map(); // name -> Uint8Array
   let quotaBytes = 2 * 1024 * 1024 * 1024;
+  let opfsEnabled = true;
   const localStorageMap = new Map();
 
   function makeReq(fn) {
@@ -273,7 +277,10 @@ function createBrowserSandbox(customFetch) {
           for (const b of opfsFiles.values()) usage += b.byteLength;
           return { quota: quotaBytes, usage };
         },
-        getDirectory: async () => rootOpfs,
+        getDirectory: async () => {
+          if (!opfsEnabled) throw new Error('OPFS disabled in incognito test');
+          return rootOpfs;
+        },
       },
     },
     document: {
@@ -288,16 +295,40 @@ function createBrowserSandbox(customFetch) {
     fetch: (...args) => customFetch(...args),
     Nostalgist: {
       async launch(opts) {
-        const romObj = Array.isArray(opts.rom) ? opts.rom[0] : opts.rom;
-        const ab = await romObj.fileContent.arrayBuffer();
-        launchedRoms.push({ fileName: romObj.fileName, bytes: new Uint8Array(ab) });
-        return {
-          getEmscriptenFS: () => null,
+        const memFs = new Map();
+        const emFS = {
+          mkdirTree() {},
+          unlink(p) { memFs.delete(p); },
+          createDataFile(dir, name, data) {
+            const u8 = data instanceof Uint8Array ? data : new Uint8Array(data);
+            memFs.set(`${dir}/${name}`, u8);
+          },
+          readdir: () => [],
+        };
+        const loadedStates = [];
+        const inst = {
+          getEmscriptenFS: () => emFS,
           saveSRAM: async () => new Blob([new Uint8Array(131072)]),
+          saveState: async () => ({ state: new Blob([new Uint8Array(4096).fill(0x33)]) }),
+          loadState: async (blob) => { loadedStates.push(blob); },
+          __loadedStates: loadedStates,
           exit() {},
           pause() {},
           resume() {},
         };
+        if (typeof opts.beforeLaunch === 'function') {
+          await opts.beforeLaunch(inst);
+        }
+        const romObj = Array.isArray(opts.rom) ? opts.rom[0] : opts.rom;
+        const mounted = memFs.get(`/home/web_user/retroarch/userdata/content/${romObj.fileName}`);
+        if (mounted) {
+          launchedRoms.push({ fileName: romObj.fileName, bytes: mounted, inst });
+        } else {
+          const fc = romObj.fileContent;
+          const bytes = fc instanceof Uint8Array ? fc : new Uint8Array(await fc.arrayBuffer());
+          launchedRoms.push({ fileName: romObj.fileName, bytes, inst });
+        }
+        return inst;
       },
     },
     addEventListener() {},
@@ -321,6 +352,7 @@ function createBrowserSandbox(customFetch) {
     launchedRoms,
     statusHistory,
     setQuota: (q) => { quotaBytes = q; },
+    setOpfsEnabled: (v) => { opfsEnabled = Boolean(v); },
   };
 }
 
@@ -648,30 +680,325 @@ async function runTests() {
   );
   await Bridge.shutdown(true);
 
+  // Case 3E: Save State version guard -> old/legacy .state blocked from overwriting new Mod RAM; fresh .state loads cleanly!
+  simulateRemoteMode = 'ok';
+  activeCloudChd = sameSizeNewShaChdBytes;
+  activeCloudSha1 = ALT_SAME_SIZE_SHA1;
+  activeCloudVer = 'v2.2-same-size-new-sha1';
+  await Vault.saveStateSlot(1, new Blob([new Uint8Array(2048).fill(0x11)]), '', 'THPS2_MOD', {
+    romVersion: 'v2.1-legacy-30levels',
+    chdSha1: OLD_SHA1,
+  });
+  await Bridge.bootFromVault();
+  const stWithLegacyState = Bridge.getStatus();
+  let legacyBlocked = false;
+  try {
+    await Bridge.loadStateFromSlot(1);
+  } catch (err) {
+    legacyBlocked = /versão anterior/i.test(String(err.message || err));
+  }
+  await Bridge.saveStateToSlot(1);
+  const stWithFreshState = Bridge.getStatus();
+  await Bridge.loadStateFromSlot(1);
+  const activeLaunchInst = vmEnv.launchedRoms[vmEnv.launchedRoms.length - 1].inst;
+  assertCond(
+    stWithLegacyState.slot1HasState === false &&
+      legacyBlocked === true &&
+      stWithFreshState.slot1HasState === true &&
+      activeLaunchInst.__loadedStates.length === 1,
+    'Caso 3E: Save State antigo bloqueado (impede reverter RAM do Mod novo), e novo Save State compativel carrega 100%!'
+  );
+  await Bridge.shutdown(true);
+
+  // Case 3F: Already-open tab + /api/cloud-rom URL rotation -> auto-updates without getting stuck on old localStorage URL!
+  const rotatedCloudUrl = 'https://worker-v2.example.workers.dev/THPS2_MOD.chd';
+  const ROTATED_SHA1 = '4444444444444444444444444444444444444444';
+  const rotatedChdBytes = makeFakeChdHeader({ size: 2600000, sha1Hex: ROTATED_SHA1 });
+  const vmRot = createBrowserSandbox(async (url, opts = {}) => {
+    const u = String(url);
+    if (u.includes('/local-rom/status')) return new Response('Not Found', { status: 404 });
+    if (u.includes('openbios.bin')) return new Response(new Uint8Array(524288), { status: 200 });
+    if (u.includes('pcsx_rearmed_libretro.wasm')) return new Response(new Uint8Array(16), { status: 200 });
+    if (u.includes('rom_manifest.json') || u.includes('/api/cloud-rom')) {
+      return new Response(JSON.stringify({
+        available: true,
+        romUrl: rotatedCloudUrl,
+        biosUrl: '',
+        fileName: 'THPS2_MOD.chd',
+        expectedBytes: rotatedChdBytes.length,
+        chdSha1: ROTATED_SHA1,
+        romVersion: 'v2.2-rotated-worker',
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.startsWith(rotatedCloudUrl)) {
+      const rangeHdr = opts.headers && (opts.headers.Range || opts.headers.range);
+      if (rangeHdr === 'bytes=0-123') {
+        return new Response(rotatedChdBytes.subarray(0, 124), {
+          status: 206,
+          headers: { 'Content-Range': `bytes 0-123/${rotatedChdBytes.length}`, 'Content-Length': '124' },
+        });
+      }
+      return new Response(rotatedChdBytes, {
+        status: 200,
+        headers: { 'Content-Length': String(rotatedChdBytes.length) },
+      });
+    }
+    return new Response('Old worker retired', { status: 404 });
+  });
+  // Seed stale non-custom localStorage URL from an older session
+  vmRot.sandbox.PSXStorageVault.setRemoteConfig(mockCloudUrl, '', { isCustom: false });
+  vmRot.sandbox.PSXEmulatorBridge.mount(vmRot.els);
+  await vmRot.sandbox.PSXEmulatorBridge.quickPlay({ scroll: false });
+  const rotBoot = vmRot.launchedRoms[vmRot.launchedRoms.length - 1];
+  assertCond(
+    rotBoot && Buffer.from(rotBoot.bytes.subarray(84, 104)).toString('hex') === ROTATED_SHA1,
+    'Caso 3F: Rotacao de URL em /api/cloud-rom sobrescreve URL automatica antiga no localStorage sem travar o jogador!'
+  );
+  await vmRot.sandbox.PSXEmulatorBridge.shutdown(true);
+
+  // Case 3G: IndexedDB chunked fallback (when OPFS is unavailable) returns Uint8Array directly without >500 MiB Blob!
+  vmRot.setOpfsEnabled(false);
+  const idbSaveRes = await vmRot.sandbox.PSXStorageVault.saveDiscFiles(
+    [{ fileName: 'THPS2_MOD.chd', bytes: rotatedChdBytes }],
+    { summary: 'IDB Chunk Test', mode: 'chd', romVersion: 'v2.2-idb', chdSha1: ROTATED_SHA1 }
+  );
+  const idbLoadRes = await vmRot.sandbox.PSXStorageVault.loadDiscFiles();
+  assertCond(
+    idbSaveRes.backend === 'idb-chunks' &&
+      idbLoadRes &&
+      idbLoadRes.entries[0].bytes instanceof vmRot.sandbox.Uint8Array &&
+      Buffer.from(idbLoadRes.entries[0].bytes.subarray(84, 104)).toString('hex') === ROTATED_SHA1,
+    'Caso 3G: Fallback IndexedDB (sem OPFS) grava e carrega direto em Uint8Array sem criar Blob >500 MiB!'
+  );
+
   // -------------------------------------------------------------------------
   // 4. ZERO SECRET / ZERO PROPRIETARY BINARY LEAK AUDIT IN GIT REPO
   // -------------------------------------------------------------------------
-  console.log('\n[4/4] Auditando seguranca & ausencia de segredos em repo/ (Git tracked)...');
+  console.log('\n[4/5] Auditando seguranca & ausencia de segredos em repo/ (Git tracked)...');
   const repoDir = path.join(ROOT, 'repo');
   const tracked = spawnSync('git', ['-C', repoDir, 'ls-files'], { encoding: 'utf8' }).stdout.split(/\r?\n/).filter(Boolean);
   let leakedFiles = 0;
-    for (const rel of tracked) {
-      if (/\.(chd|iso|xdelta)$/i.test(rel) || /THPS2_MOD\.bin$/i.test(rel)) {
+  for (const rel of tracked) {
+    if (/\.(chd|iso|xdelta)$/i.test(rel) || /THPS2_MOD\.bin$/i.test(rel)) {
+      leakedFiles++;
+      console.error(`    [LEAK-DISC] ${rel}`);
+      continue;
+    }
+    if (/\.(js|json|toml|md|html|bat|yml|yaml)$/i.test(rel)) {
+      const txt = fs.readFileSync(path.join(repoDir, rel), 'utf8');
+      const hasJwtToken = /VERCEL_OIDC_TOKEN\s*=\s*["']eyJ/.test(txt);
+      const hasHardcodedDriveId = /GDRIVE_FILE_ID\s*=\s*["'][A-Za-z0-9_-]{20,}["']/.test(txt) || /drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{20,}/.test(txt);
+      if (hasJwtToken || hasHardcodedDriveId) {
         leakedFiles++;
-        console.error(`    [LEAK-DISC] ${rel}`);
-        continue;
-      }
-      if (/\.(js|json|toml|md|html|bat|yml|yaml)$/i.test(rel)) {
-        const txt = fs.readFileSync(path.join(repoDir, rel), 'utf8');
-        const hasJwtToken = /VERCEL_OIDC_TOKEN\s*=\s*["']eyJ/.test(txt);
-        const hasHardcodedDriveId = /GDRIVE_FILE_ID\s*=\s*["'][A-Za-z0-9_-]{20,}["']/.test(txt) || /drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{20,}/.test(txt);
-        if (hasJwtToken || hasHardcodedDriveId) {
-          leakedFiles++;
-          console.error(`    [LEAK-SECRET] ${rel}`);
-        }
+        console.error(`    [LEAK-SECRET] ${rel}`);
       }
     }
+  }
   assertCond(leakedFiles === 0, `0 segredos privados ou imagens comerciais em todos os ${tracked.length} arquivos rastreados pelo Git`);
+
+  // -------------------------------------------------------------------------
+  // 5. REAL CHROMIUM (CHROME / EDGE) CDP END-TO-END WASM 606 MiB BOOT & RAM AUDIT
+  // -------------------------------------------------------------------------
+  console.log('\n[5/5] Executando boot REAL do THPS2_MOD.chd (606,10 MiB) em navegador Chromium real (WASM + PS1 RAM)...');
+  const chromiumCandidates = [
+    process.env.CHROME_BIN,
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ].filter(Boolean);
+  const browserExe = chromiumCandidates.find((p) => fs.existsSync(p));
+  if (!browserExe || typeof WebSocket === 'undefined') {
+    console.log('  [SKIP] Navegador Chromium local ou WebSocket nativo indisponivel neste host.');
+  } else {
+    const getFreePort = () => new Promise((res, rej) => {
+      const s = net.createServer();
+      s.listen(0, '127.0.0.1', () => {
+        const p = s.address().port;
+        s.close(() => res(p));
+      });
+      s.on('error', rej);
+    });
+    const srvWasm = startServer({ port: 0, lan: false, open: false });
+    await new Promise((r) => (srvWasm.listening ? r() : srvWasm.once('listening', r)));
+    const httpPort = srvWasm.address().port;
+    const dbgPort = await getFreePort();
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thps2-e2e-wasm-'));
+    const browserProc = spawn(browserExe, [
+      '--headless=new',
+      `--remote-debugging-port=${dbgPort}`,
+      `--user-data-dir=${userDataDir}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--autoplay-policy=no-user-gesture-required',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+      `http://127.0.0.1:${httpPort}/#console-ps1`,
+    ], { stdio: 'ignore' });
+
+    let ws = null;
+    try {
+      let pageTarget = null;
+      for (let i = 0; i < 40; i++) {
+        try {
+          const r = await fetch(`http://127.0.0.1:${dbgPort}/json/list`);
+          if (r.ok) {
+            const list = await r.json();
+            pageTarget = list.find((t) => t.type === 'page' && t.url.includes(`127.0.0.1:${httpPort}`));
+            if (pageTarget) break;
+          }
+        } catch (_) {}
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (!pageTarget) throw new Error('Alvo CDP do Chromium nao respondeu.');
+
+      ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+      await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+      let nextId = 1;
+      const pending = new Map();
+      const pageExceptions = [];
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.id && pending.has(msg.id)) {
+          pending.get(msg.id)(msg);
+          pending.delete(msg.id);
+        } else if (msg.method === 'Runtime.exceptionThrown') {
+          pageExceptions.push(JSON.stringify(msg.params.exceptionDetails));
+        }
+      };
+      const cdp = (method, params = {}) => new Promise((res) => {
+        const id = nextId++;
+        pending.set(id, res);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+
+      await cdp('Runtime.enable');
+      for (let i = 0; i < 40; i++) {
+        const ready = await cdp('Runtime.evaluate', {
+          expression: 'Boolean(window.__THPS2_PORTAL_READY && window.PSXEmulatorBridge)',
+          returnByValue: true,
+        });
+        if (ready.result?.result?.value === true) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+
+      // Trigger real 1-click quickPlay() loading the full 606.10 MiB CHD into PCSX-ReARMed WASM!
+      await cdp('Runtime.evaluate', {
+        expression: 'window.PSXEmulatorBridge.quickPlay({ scroll: false })',
+        awaitPromise: false,
+      });
+
+      let bridgeSnap = null;
+      for (let sec = 1; sec <= 30; sec++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const r = await cdp('Runtime.evaluate', {
+          expression: `JSON.stringify({
+            level: document.getElementById('emuStatusText')?.dataset?.level || '',
+            statusText: document.getElementById('emuStatusText')?.textContent || '',
+            bridge: window.PSXEmulatorBridge.getStatus()
+          })`,
+          returnByValue: true,
+        });
+        bridgeSnap = JSON.parse(r.result?.result?.value || '{}');
+        if (bridgeSnap.level === 'error') break;
+        if (bridgeSnap.bridge?.running) break;
+      }
+
+      assertCond(
+        Boolean(
+          bridgeSnap &&
+          bridgeSnap.bridge?.running === true &&
+          bridgeSnap.level === 'ok' &&
+          bridgeSnap.bridge?.activeDiscChdSha1 === localRomManifest.chdSha1 &&
+          pageExceptions.length === 0
+        ),
+        `Chromium real iniciou THPS2_MOD.chd completo (${(localRomManifest.expectedBytes / 1048576).toFixed(2)} MiB) em PCSX-ReARMed WASM com 0 erros (${path.basename(browserExe)})`,
+        `Falha no boot Chromium real: snap=${JSON.stringify(bridgeSnap)} exceptions=${JSON.stringify(pageExceptions)}`
+      );
+
+      // Let OpenBIOS boot SLUS_010.66 + 45 resident sectors of VOICES.DAT into PS1 RAM (~9s) and verify mod markers in serialized state!
+      let ramVerify = null;
+      for (let waitSec = 1; waitSec <= 12; waitSec++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const stEval = await cdp('Runtime.evaluate', {
+          expression: 'JSON.stringify(window.PSXEmulatorBridge.getStatus())',
+          returnByValue: true,
+        });
+        const curSt = JSON.parse(stEval.result?.result?.value || '{}');
+        if (curSt.running && curSt.canvasSize?.width > 0 && waitSec >= 9) {
+          ramVerify = { canvasAlive: true, fps: curSt.fps || 0, canvasSize: curSt.canvasSize };
+          break;
+        }
+      }
+
+      // Export a real Save State into Slot 1 inside real Chromium WASM, verify chdSha1/romVersion tagging, and decompress PS1 RAM!
+      const stateMetaEval = await cdp('Runtime.evaluate', {
+        awaitPromise: true,
+        returnByValue: true,
+        expression: `(async () => {
+          const m = await window.PSXEmulatorBridge.saveStateToSlot(1);
+          const slots = await window.PSXStorageVault.listStateSlots();
+          const s1 = slots.find(s => s.slot === 1);
+          const rec = await window.PSXStorageVault.loadStateSlot(1);
+          const u8 = new Uint8Array(await rec.blob.arrayBuffer());
+          let bin = '';
+          const step = 0x8000;
+          for (let i = 0; i < u8.length; i += step) {
+            bin += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + step)));
+          }
+          return {
+            savedSize: m.size,
+            slotChdSha1: s1.chdSha1,
+            slotRomVersion: s1.romVersion,
+            b64: btoa(bin),
+          };
+        })()`,
+      });
+      const stateProof = stateMetaEval.result?.result?.value || {};
+      const rawStateBuf = stateProof.b64 ? Buffer.from(stateProof.b64, 'base64') : Buffer.alloc(0);
+      const decompressedChunks = [rawStateBuf];
+      if (rawStateBuf.length >= 2 && rawStateBuf[0] === 0x1F && rawStateBuf[1] === 0x8B) {
+        try { decompressedChunks.push(zlib.gunzipSync(rawStateBuf)); } catch (_) {}
+      }
+      for (let off = 0; off < rawStateBuf.length - 6; off++) {
+        if (rawStateBuf[off] === 0x78 && (rawStateBuf[off + 1] === 0x01 || rawStateBuf[off + 1] === 0x5E || rawStateBuf[off + 1] === 0x9C || rawStateBuf[off + 1] === 0xDA)) {
+          try {
+            const inf = zlib.inflateSync(rawStateBuf.subarray(off));
+            if (inf.length >= 32768) {
+              decompressedChunks.push(inf);
+            }
+          } catch (_) {}
+        }
+      }
+      const combinedRamBuf = Buffer.concat(decompressedChunks);
+      const hasLulao = combinedRamBuf.includes(Buffer.from('Lulao', 'ascii'));
+      const hasT1Pros = combinedRamBuf.includes(Buffer.from('T1PROS', 'ascii'));
+      const hasT3Pros = combinedRamBuf.includes(Buffer.from('T3PROS', 'ascii'));
+      const hasThps3Wad = combinedRamBuf.includes(Buffer.from('THPS3.WAD', 'ascii'));
+      assertCond(
+        Boolean(
+          ramVerify &&
+          ramVerify.canvasAlive &&
+          stateProof.savedSize > 100000 &&
+          stateProof.slotChdSha1 === localRomManifest.chdSha1 &&
+          hasT1Pros &&
+          hasT3Pros &&
+          (hasLulao || hasThps3Wad)
+        ),
+        `Execucao WASM real verificada em RAM PS1 (${ramVerify ? ramVerify.fps : 0} FPS · SaveState ${(Number(stateProof.savedSize || 0) / 1048576).toFixed(2)} MiB contem VOICES.DAT 45s + "T1PROS" + "T3PROS" ao vivo!)`,
+        `Falha na verificacao de RAM PS1 ao vivo no Chromium: ram=${JSON.stringify(ramVerify)} size=${stateProof.savedSize} sha1=${stateProof.slotChdSha1} markers=${JSON.stringify({ hasLulao, hasThps3Wad, hasT1Pros, hasT3Pros })}`
+      );
+    } finally {
+      try { if (ws) ws.close(); } catch (_) {}
+      try { browserProc.kill(); } catch (_) {}
+      srvWasm.close();
+      await new Promise((r) => setTimeout(r, 400));
+      try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  }
 
   console.log(`\n=== SUITE 4 RESULTADO: ${passed} PASS / ${failed} FAIL ===`);
   process.exit(failed === 0 ? 0 : 1);

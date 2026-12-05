@@ -129,10 +129,29 @@
     };
   }
 
-  async function extractBlobChdHashes(blob, fileName = "") {
+  function entryByteLength(entry) {
+    if (!entry) return 0;
+    if (entry.bytes instanceof Uint8Array) return entry.bytes.byteLength;
+    if (entry.blob && typeof entry.blob.size === "number") return entry.blob.size;
+    return Number(entry.size || 0);
+  }
+
+  async function sliceEntryArrayBuffer(entry, offset, end) {
+    if (entry.bytes instanceof Uint8Array) {
+      const sub = entry.bytes.subarray(offset, end);
+      return sub.buffer.slice(sub.byteOffset, sub.byteOffset + sub.byteLength);
+    }
+    return entry.blob.slice(offset, end).arrayBuffer();
+  }
+
+  async function extractEntryChdHashes(entry) {
     try {
-      if (!blob || blob.size < 124 || (fileName && !/\.chd$/i.test(fileName))) return { chdSha1: "", chdDataSha1: "" };
-      const u8 = new Uint8Array(await blob.slice(0, 124).arrayBuffer());
+      const len = entryByteLength(entry);
+      const fileName = entry && entry.fileName ? String(entry.fileName) : "";
+      if (len < 124 || (fileName && !/\.chd$/i.test(fileName))) return { chdSha1: "", chdDataSha1: "" };
+      const u8 = entry.bytes instanceof Uint8Array
+        ? entry.bytes.subarray(0, 124)
+        : new Uint8Array(await entry.blob.slice(0, 124).arrayBuffer());
       const parsed = parseChdHeaderBytes(u8);
       return parsed ? { chdSha1: parsed.chdSha1 || "", chdDataSha1: parsed.chdDataSha1 || "" } : { chdSha1: "", chdDataSha1: "" };
     } catch (_) {
@@ -141,16 +160,16 @@
   }
 
   async function saveDiscFiles(entries, meta = {}, onProgress = null) {
-    const list = (entries || []).filter((e) => e && e.fileName && e.blob);
+    const list = (entries || []).filter((e) => e && e.fileName && (e.blob || e.bytes instanceof Uint8Array));
     if (!list.length) throw new Error("Nenhum arquivo de disco para salvar no cofre.");
 
-    const totalBytes = list.reduce((s, e) => s + Number(e.blob.size || 0), 0);
+    const totalBytes = list.reduce((s, e) => s + entryByteLength(e), 0);
     const est = await getStorageEstimate();
     if (est.quota > 0 && est.available < totalBytes + 16 * 1024 * 1024) {
       throw new Error(`Espaço insuficiente no navegador: necessário ${(totalBytes / 1048576).toFixed(1)} MiB, disponível ${(est.available / 1048576).toFixed(1)} MiB.`);
     }
 
-    const chdHashes = await extractBlobChdHashes(list[0].blob, list[0].fileName);
+    const chdHashes = await extractEntryChdHashes(list[0]);
     await clearDisc();
     const useOpfs = await hasOpfsWritable();
     const t0 = performance.now();
@@ -161,13 +180,14 @@
       const savedList = [];
       for (let i = 0; i < list.length; i++) {
         const entry = list[i];
+        const entryLen = entryByteLength(entry);
         const safeKey = `disc_${i}_${entry.fileName.replace(/[^a-zA-Z0-9._\- ()]/g, "_")}`;
         const fh = await dir.getFileHandle(safeKey, { create: true });
         const writable = await fh.createWritable();
         let offset = 0;
-        while (offset < entry.blob.size) {
-          const end = Math.min(entry.blob.size, offset + CHUNK_SIZE);
-          const sliceBuf = await entry.blob.slice(offset, end).arrayBuffer();
+        while (offset < entryLen) {
+          const end = Math.min(entryLen, offset + CHUNK_SIZE);
+          const sliceBuf = await sliceEntryArrayBuffer(entry, offset, end);
           await writable.write(sliceBuf);
           writtenTotal += sliceBuf.byteLength;
           offset = end;
@@ -177,7 +197,7 @@
           }
         }
         await writable.close();
-        savedList.push({ fileName: entry.fileName, opfsName: safeKey, size: entry.blob.size });
+        savedList.push({ fileName: entry.fileName, opfsName: safeKey, size: entryLen });
       }
       await idbPut("meta", "disc", {
         backend: "opfs", savedAt: Date.now(), totalBytes, files: savedList,
@@ -193,11 +213,12 @@
     const savedList = [];
     for (let i = 0; i < list.length; i++) {
       const entry = list[i];
+      const entryLen = entryByteLength(entry);
       let offset = 0;
       let chunkIdx = 0;
-      while (offset < entry.blob.size) {
-        const end = Math.min(entry.blob.size, offset + CHUNK_SIZE);
-        const ab = await entry.blob.slice(offset, end).arrayBuffer();
+      while (offset < entryLen) {
+        const end = Math.min(entryLen, offset + CHUNK_SIZE);
+        const ab = await sliceEntryArrayBuffer(entry, offset, end);
         await idbPut("chunks", `f${i}_c${chunkIdx}`, ab);
         writtenTotal += ab.byteLength;
         offset = end;
@@ -207,7 +228,7 @@
           onProgress(Math.min(100, (writtenTotal / totalBytes) * 100), writtenTotal / 1048576 / secs, "IndexedDB");
         }
       }
-      savedList.push({ fileName: entry.fileName, fileIdx: i, chunkCount: chunkIdx, size: entry.blob.size });
+      savedList.push({ fileName: entry.fileName, fileIdx: i, chunkCount: chunkIdx, size: entryLen });
     }
     await idbPut("meta", "disc", {
       backend: "idb-chunks", savedAt: Date.now(), totalBytes, files: savedList,
@@ -295,13 +316,32 @@
     if (info.backend === "idb-chunks") {
       const out = [];
       for (const item of info.files) {
-        const parts = [];
-        for (let c = 0; c < item.chunkCount; c++) {
-          const ab = await idbGet("chunks", `f${item.fileIdx}_c${c}`);
-          if (!ab) throw new Error("Bloco ausente no cofre IndexedDB.");
-          parts.push(ab);
+        let totalLen = Number(item.size || 0);
+        const rawChunks = [];
+        if (!totalLen) {
+          for (let c = 0; c < item.chunkCount; c++) {
+            const ab = await idbGet("chunks", `f${item.fileIdx}_c${c}`);
+            if (!ab) throw new Error("Bloco ausente no cofre IndexedDB.");
+            const u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
+            rawChunks.push(u8);
+            totalLen += u8.byteLength;
+          }
         }
-        out.push({ fileName: item.fileName, blob: new Blob(parts, { type: "application/octet-stream" }) });
+        // Assemble directly into a single Uint8Array (never create an in-memory Blob > 500 MiB, which hits Chromium NotReadableError!)
+        const merged = new Uint8Array(totalLen);
+        let offset = 0;
+        if (rawChunks.length) {
+          for (const u8 of rawChunks) { merged.set(u8, offset); offset += u8.byteLength; }
+        } else {
+          for (let c = 0; c < item.chunkCount; c++) {
+            const ab = await idbGet("chunks", `f${item.fileIdx}_c${c}`);
+            if (!ab) throw new Error("Bloco ausente no cofre IndexedDB.");
+            const u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
+            merged.set(u8, offset);
+            offset += u8.byteLength;
+          }
+        }
+        out.push({ fileName: item.fileName, bytes: merged, size: merged.byteLength });
       }
       return { info, entries: out };
     }
@@ -365,17 +405,33 @@
 
   async function clearMemcard() { await idbDelete("memcard", "slot1").catch(() => {}); }
 
-  async function saveStateSlot(slotNum, stateBlob, thumbnailDataUrl = "", gameName = "THPS2 Mod") {
+  async function saveStateSlot(slotNum, stateBlob, thumbnailDataUrl = "", gameName = "THPS2 Mod", versionMeta = {}) {
     const ab = stateBlob instanceof Blob ? await stateBlob.arrayBuffer() : stateBlob;
-    const record = { slot: slotNum, gameName, size: ab.byteLength, bytes: ab, thumbnail: thumbnailDataUrl, savedAt: Date.now() };
+    const romVersion = String(versionMeta?.romVersion || "");
+    const chdSha1 = String(versionMeta?.chdSha1 || "").toLowerCase();
+    const record = {
+      slot: slotNum,
+      gameName,
+      size: ab.byteLength,
+      bytes: ab,
+      thumbnail: thumbnailDataUrl,
+      savedAt: Date.now(),
+      romVersion,
+      chdSha1,
+    };
     await idbPut("states", `slot_${slotNum}`, record);
-    return { slot: slotNum, size: ab.byteLength, savedAt: record.savedAt, thumbnail: thumbnailDataUrl };
+    return { slot: slotNum, size: ab.byteLength, savedAt: record.savedAt, thumbnail: thumbnailDataUrl, romVersion, chdSha1 };
   }
 
   async function loadStateSlot(slotNum) {
     const rec = await idbGet("states", `slot_${slotNum}`);
     if (!rec || !rec.bytes) return null;
-    return { ...rec, blob: new Blob([rec.bytes], { type: "application/octet-stream" }) };
+    return {
+      ...rec,
+      romVersion: String(rec.romVersion || ""),
+      chdSha1: String(rec.chdSha1 || "").toLowerCase(),
+      blob: new Blob([rec.bytes], { type: "application/octet-stream" }),
+    };
   }
 
   async function listStateSlots() {
@@ -383,8 +439,17 @@
     for (let s = 1; s <= 4; s++) {
       const rec = await idbGet("states", `slot_${s}`);
       out.push(rec
-        ? { slot: s, exists: true, size: rec.size, savedAt: rec.savedAt, thumbnail: rec.thumbnail || "", gameName: rec.gameName || "" }
-        : { slot: s, exists: false, size: 0, savedAt: 0, thumbnail: "", gameName: "" });
+        ? {
+            slot: s,
+            exists: true,
+            size: rec.size,
+            savedAt: rec.savedAt,
+            thumbnail: rec.thumbnail || "",
+            gameName: rec.gameName || "",
+            romVersion: String(rec.romVersion || ""),
+            chdSha1: String(rec.chdSha1 || "").toLowerCase(),
+          }
+        : { slot: s, exists: false, size: 0, savedAt: 0, thumbnail: "", gameName: "", romVersion: "", chdSha1: "" });
     }
     return out;
   }
@@ -394,21 +459,31 @@
   function getRemoteConfig() {
     try {
       const raw = root.localStorage ? root.localStorage.getItem(REMOTE_CFG_KEY) : null;
-      if (!raw) return { romUrl: "", biosUrl: "" };
+      if (!raw) return { romUrl: "", biosUrl: "", isCustom: false };
       const parsed = JSON.parse(raw);
-      return { romUrl: String(parsed.romUrl || ""), biosUrl: String(parsed.biosUrl || "") };
+      return {
+        romUrl: String(parsed.romUrl || ""),
+        biosUrl: String(parsed.biosUrl || ""),
+        isCustom: Boolean(parsed.isCustom),
+      };
     } catch (_) {
-      return { romUrl: "", biosUrl: "" };
+      return { romUrl: "", biosUrl: "", isCustom: false };
     }
   }
 
-  function setRemoteConfig(romUrl, biosUrl = "") {
+  function setRemoteConfig(romUrl, biosUrl = "", opts = {}) {
     try {
       if (!root.localStorage) return;
       const cleanRom = String(romUrl || "").trim();
       const cleanBios = String(biosUrl || "").trim();
-      if (!cleanRom && !cleanBios) root.localStorage.removeItem(REMOTE_CFG_KEY);
-      else root.localStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ romUrl: cleanRom, biosUrl: cleanBios }));
+      if (!cleanRom && !cleanBios) {
+        root.localStorage.removeItem(REMOTE_CFG_KEY);
+      } else {
+        root.localStorage.setItem(
+          REMOTE_CFG_KEY,
+          JSON.stringify({ romUrl: cleanRom, biosUrl: cleanBios, isCustom: Boolean(opts && opts.isCustom) })
+        );
+      }
     } catch (_) {}
   }
 

@@ -7,7 +7,7 @@
   <meta name="description" content="Portal enciclopédico definitivo do projeto Tony Hawk's Pro Skater 2 PS1 Mod (SLUS-01066): Console PS1 Real em WebAssembly, 21 Skatistas, 39 Fases em 4 Camadas (THPS1 + THPS2 + THPS3 + Crash 3) + Mapas .TRG, 1.005 Áudios na frequência exata, 37 Vídeos .STR, 1.865 Texturas, Atlas de Offsets e todos os 29 documentos .MD." />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="vendor/hljs-dark.min.css" />
-  <link rel="stylesheet" href="css/style.css?v=65fc814b37" />
+  <link rel="stylesheet" href="css/style.css?v=a10cd7e60a" />
 </head>
 <body>
   <!-- TOPBAR -->
@@ -395,7 +395,7 @@
     </section>
 
     <!-- ====================================================================
-         MÓDULO 05 — ATLAS COMPLETO DAS 22 FASES & MAPAS .TRG
+         MÓDULO 05 — ATLAS COMPLETO DAS 39 FASES & MAPAS .TRG
          ==================================================================== -->
     <section id="fases-jogo" class="section-block">
       <div class="section-header">
@@ -421,7 +421,7 @@
     </section>
 
     <!-- ====================================================================
-         MÓDULO 06 — CENTRAL DE ÁUDIO FORENSE PS1 (983 WAVs NA FREQUÊNCIA EXATA)
+         MÓDULO 06 — CENTRAL DE ÁUDIO FORENSE PS1 (1.005 WAVs NA FREQUÊNCIA EXATA)
          ==================================================================== -->
     <section id="central-audio" class="section-block">
       <div class="section-header">
@@ -429,7 +429,7 @@
           <span class="section-kicker">Módulo 06 · Decodificação Sony XA-ADPCM &amp; SPU-ADPCM (VAB v7 + .SFX Fórmula Exata de Pitch)</span>
           <h2>Central de Áudio Forense — Músicas, Vozes &amp; Todos os Efeitos Sonoros</h2>
           <p class="section-desc">
-            Todos os <strong>983 áudios</strong> (15 músicas <code>COMPILED.XA</code> @ 37.800 Hz, 11 ambientes, 28 músicas <code>CRASHMUS.XA</code> @ 18.900 Hz, 53 vozes <code>PlaySel</code> @ 11.025 Hz, 28 vozes gameplay @ 6.890,625 Hz, 9 gritos de queda Mod vs. Original @ 7.796 Hz, 12 SFX Crash 3 GOOL e todos os 27 bancos <code>.VAB</code> THPS2/THPS1) reproduzíveis, pausáveis, baixáveis em <code>.wav</code> e com endereço cirúrgico no disco/RAM.
+            Todos os <strong id="audioTotalInline">1.005 áudios</strong> (10 músicas <code>THPS1MUS.XA</code>, 15 músicas <code>COMPILED.XA</code> @ 37.800 Hz + 11 ambientes, 12 músicas <code>THPS3MUS.XA</code> @ 18.900 Hz, 28 músicas <code>CRASHMUS.XA</code> @ 18.900 Hz, 53 vozes <code>PlaySel</code> @ 11.025 Hz, 28 vozes gameplay @ 6.890,625 Hz, 9 gritos de queda Mod vs. Original @ 7.796 Hz, 12 SFX Crash 3 GOOL e todos os 27 bancos <code>.VAB</code> THPS2/THPS1) reproduzíveis, pausáveis, baixáveis em <code>.wav</code> e com endereço cirúrgico no disco/RAM.
           </p>
         </div>
       </div>
@@ -629,8 +629,8 @@
       <button class="btn btn-xs" id="spLoopBtn" aria-label="Repetir" title="Loop">&#128257;</button>
     </div>
     <div class="player-track-info">
-      <div class="player-track-title" id="spTitle">Selecione qualquer áudio dos 983 disponíveis</div>
-      <div class="player-track-meta" id="spMeta">COMPILED.XA · CRASHMUS.XA · VOICES.DAT · 27 bancos .VAB</div>
+      <div class="player-track-title" id="spTitle">Selecione qualquer áudio dos 1.005 disponíveis</div>
+      <div class="player-track-meta" id="spMeta">COMPILED.XA · THPS1MUS.XA · THPS3MUS.XA · CRASHMUS.XA · VOICES.DAT · 27 bancos .VAB</div>
     </div>
     <div class="player-seek-wrap">
       <input type="range" id="spSeek" min="0" max="1000" value="0" aria-label="Posição do áudio" />
@@ -710,13 +710,13 @@
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/highlight.min.js"></script>
   <script src="vendor/mermaid.min.js"></script>
-  <script src="js/html_sanitizer.js?v=65fc814b37"></script>
-  <script src="js/psx_storage_vault.js?v=65fc814b37"></script>
-  <script src="js/psx_disc_inspector.js?v=65fc814b37"></script>
-  <script src="js/psx_emulator_bridge.js?v=65fc814b37"></script>
-  <script src="js/audio_player.js?v=65fc814b37"></script>
-  <script src="js/trg_map_viewer.js?v=65fc814b37"></script>
-  <script src="js/md_viewer.js?v=65fc814b37"></script>
-  <script src="js/app.js?v=65fc814b37"></script>
+  <script src="js/html_sanitizer.js?v=a10cd7e60a"></script>
+  <script src="js/psx_storage_vault.js?v=a10cd7e60a"></script>
+  <script src="js/psx_disc_inspector.js?v=a10cd7e60a"></script>
+  <script src="js/psx_emulator_bridge.js?v=a10cd7e60a"></script>
+  <script src="js/audio_player.js?v=a10cd7e60a"></script>
+  <script src="js/trg_map_viewer.js?v=a10cd7e60a"></script>
+  <script src="js/md_viewer.js?v=a10cd7e60a"></script>
+  <script src="js/app.js?v=a10cd7e60a"></script>
 </body>
 </html>

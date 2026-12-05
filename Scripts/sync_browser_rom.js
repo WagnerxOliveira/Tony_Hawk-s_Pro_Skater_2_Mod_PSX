@@ -185,23 +185,77 @@ function quoteCmdArg(arg) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-function isGdriveOnPath() {
-  const cmd = process.platform === 'win32' ? 'where.exe' : 'which';
-  const r = spawnSync(cmd, ['gdrive'], { encoding: 'utf8' });
-  return r.status === 0 && Boolean((r.stdout || '').trim());
+let cachedGdriveBin = null;
+function resolveGdriveBinary() {
+  if (cachedGdriveBin && fs.existsSync(cachedGdriveBin)) return cachedGdriveBin;
+  if (process.env.GDRIVE_BIN && fs.existsSync(process.env.GDRIVE_BIN)) {
+    cachedGdriveBin = process.env.GDRIVE_BIN;
+    return cachedGdriveBin;
+  }
+  if (process.platform === 'win32') {
+    const home = process.env.USERPROFILE || process.env.HOME || '';
+    const appData = process.env.ANTIGRAVITY_APP_DATA_DIR || (home ? path.join(home, '.gemini', 'antigravity') : '');
+    if (appData) {
+      const pluginBinDir = path.join(appData, 'plugin_data', 'gdrive', 'bin');
+      if (fs.existsSync(pluginBinDir)) {
+        const exe = fs.readdirSync(pluginBinDir).find(f => /^gdrive.*\.exe$/i.test(f));
+        if (exe) {
+          cachedGdriveBin = path.join(pluginBinDir, exe);
+          return cachedGdriveBin;
+        }
+      }
+    }
+  }
+  const whichCmd = process.platform === 'win32' ? 'where.exe' : 'which';
+  const r = spawnSync(whichCmd, ['gdrive'], { encoding: 'utf8' });
+  if (r.status === 0 && (r.stdout || '').trim()) {
+    const lines = r.stdout.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const preferred = lines.find(p => /\.exe$/i.test(p) && fs.existsSync(p)) || lines.find(p => fs.existsSync(p));
+    if (preferred) {
+      cachedGdriveBin = preferred;
+      return cachedGdriveBin;
+    }
+  }
+  if (process.platform === 'win32') {
+    const home = process.env.USERPROFILE || process.env.HOME || '';
+    const appData = process.env.ANTIGRAVITY_APP_DATA_DIR || (home ? path.join(home, '.gemini', 'antigravity') : '');
+    if (appData) {
+      const shimCmd = path.join(appData, 'bin', 'gdrive.cmd');
+      if (fs.existsSync(shimCmd)) {
+        cachedGdriveBin = shimCmd;
+        return cachedGdriveBin;
+      }
+    }
+    if (home) {
+      const skillCmd = path.join(home, '.gemini', 'config', 'plugins', 'gdrive', 'skills', 'gdrive', 'scripts', 'gdrive.cmd');
+      if (fs.existsSync(skillCmd)) {
+        cachedGdriveBin = skillCmd;
+        return cachedGdriveBin;
+      }
+    }
+  }
+  return null;
 }
 
 function runGdrive(args, opts = {}) {
+  const bin = resolveGdriveBinary();
+  if (!bin) {
+    throw new Error(
+      'CLI `gdrive` nao encontrado nem no PATH nem em ~/.gemini/config/plugins/gdrive!\n' +
+      'Inicialize o plugin gdrive ou defina GDRIVE_BIN.'
+    );
+  }
   let res;
-  if (process.platform === 'win32') {
-    const cmdLine = ['gdrive', ...args.map(quoteCmdArg)].join(' ');
-    res = spawnSync('cmd.exe', ['/d', '/s', '/c', cmdLine], {
+  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin)) {
+    const inner = [quoteCmdArg(bin), ...args.map(quoteCmdArg)].join(' ');
+    res = spawnSync('cmd.exe', ['/d', '/s', '/c', `"${inner}"`], {
       encoding: 'utf8',
       stdio: opts.inherit ? 'inherit' : 'pipe',
       maxBuffer: 32 * 1024 * 1024,
+      windowsVerbatimArguments: true,
     });
   } else {
-    res = spawnSync('gdrive', args, {
+    res = spawnSync(bin, args, {
       encoding: 'utf8',
       stdio: opts.inherit ? 'inherit' : 'pipe',
       maxBuffer: 32 * 1024 * 1024,
@@ -298,10 +352,10 @@ async function syncGoogleDriveChd(manifest, opts = {}) {
     return { uploaded: false, verifiedLive: true };
   }
 
-  if (!isGdriveOnPath()) {
+  if (!resolveGdriveBinary()) {
     throw new Error(
-      'CLI `gdrive` nao esta no PATH desta sessao para atualizar THPS2_MOD.chd no Google Drive!\n' +
-      'Inicialize o plugin gdrive primeiro executando:\n' +
+      'CLI `gdrive` nao encontrado para atualizar THPS2_MOD.chd no Google Drive!\n' +
+      'Inicialize o plugin gdrive executando:\n' +
       '  & "$env:USERPROFILE\\.gemini\\config\\plugins\\gdrive\\skills\\gdrive\\scripts\\gdrive.cmd" --version\n' +
       'e rode novamente (ou passe --skip-cloud-rom apenas em ambientes externos sem acesso ao Drive).'
     );
@@ -390,7 +444,7 @@ async function syncGoogleDriveChd(manifest, opts = {}) {
   return { uploaded: !alreadySynced, verifiedLive: Boolean(romUrl) };
 }
 
-async function verifyLivePortalDeployment(manifest, maxWaitMs = 75000) {
+async function verifyLivePortalDeployment(manifest, maxWaitMs = 120000, strict = false) {
   console.log(`\n=== [Browser ROM 3/3] Verificando deploy em producao (${DEFAULT_PORTAL_ORIGIN}/api/cloud-rom) ===`);
   const deadline = Date.now() + maxWaitMs;
   let lastPayload = null;
@@ -416,10 +470,14 @@ async function verifyLivePortalDeployment(manifest, maxWaitMs = 75000) {
           return true;
         }
       }
-    } catch (_) {}
+    } catch (err) {
+      if (strict && /Worker em producao divergiu/.test(String(err && err.message))) throw err;
+    }
     await new Promise(r => setTimeout(r, 3500));
   }
-  console.warn(`  [WARN] Vercel ainda processando deploy de origin/main (ultimo payload visto: ${JSON.stringify(lastPayload && { romVersion: lastPayload.romVersion, expectedBytes: lastPayload.expectedBytes })}).`);
+  const msg = `Vercel nao convergiu para romVersion=${manifest.romVersion} em ${(maxWaitMs / 1000).toFixed(0)}s (ultimo payload: ${JSON.stringify(lastPayload && { romVersion: lastPayload.romVersion, expectedBytes: lastPayload.expectedBytes })}).`;
+  if (strict) throw new Error(msg);
+  console.warn(`  [WARN] ${msg}`);
   return false;
 }
 
@@ -435,14 +493,14 @@ async function main() {
   if (verifyLiveOnly) {
     const manifest = readJsonSafe(WEB_ROM_MANIFEST) || readJsonSafe(CHD_MANIFEST_LOCAL);
     if (!manifest) throw new Error('rom_manifest.json nao encontrado.');
-    await verifyLivePortalDeployment(manifest);
+    await verifyLivePortalDeployment(manifest, 120000, true);
     return;
   }
 
   const { manifest } = ensureFreshChd({ force: forceChd });
   await syncGoogleDriveChd(manifest, { forceUpload, skipCloudRom });
   if (verifyLive && !skipCloudRom) {
-    await verifyLivePortalDeployment(manifest);
+    await verifyLivePortalDeployment(manifest, 120000, true);
   }
 }
 
@@ -458,4 +516,6 @@ module.exports = {
   syncGoogleDriveChd,
   verifyLivePortalDeployment,
   readChdV5Header,
+  resolveGdriveBinary,
+  runGdrive,
 };

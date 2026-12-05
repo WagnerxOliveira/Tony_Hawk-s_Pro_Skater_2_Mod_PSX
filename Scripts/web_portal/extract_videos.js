@@ -211,6 +211,8 @@ async function runExtractVideos(opts = {}) {
     movieTableEntries.push(entry);
 
     if (existsOnDisk && !uniqueTasks.has(cleanRel.toUpperCase())) {
+      const srcMtimeMs = fs.statSync(diskPath).mtimeMs;
+      const outFresh = fs.existsSync(outMp4) && fs.existsSync(outPoster) && (fs.statSync(outMp4).mtimeMs >= srcMtimeMs - 500);
       uniqueTasks.set(cleanRel.toUpperCase(), {
         key: cleanRel.toUpperCase(),
         srcPath: diskPath,
@@ -220,7 +222,7 @@ async function runExtractVideos(opts = {}) {
         hasAudio,
         width,
         height,
-        needEncode: force || !fs.existsSync(outMp4) || !fs.existsSync(outPoster),
+        needEncode: force || !outFresh,
       });
     }
   }

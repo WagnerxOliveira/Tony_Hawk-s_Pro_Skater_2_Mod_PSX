@@ -46,9 +46,44 @@
   const readU32BE = (u8, o) => ((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0;
   const bytesToHex = (u8, s, e) => Array.from(u8.subarray(s, e)).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-  async function readSlice(blob, start, length) {
-    const end = Math.min(blob.size, start + length);
+  function itemSize(item) {
+    if (!item) return 0;
+    if (item.bytes instanceof Uint8Array) return item.bytes.byteLength;
+    if (typeof item.size === "number") return item.size;
+    if (item.blob && typeof item.blob.size === "number") return item.blob.size;
+    return 0;
+  }
+
+  function itemName(item) {
+    return String((item && (item.name || item.fileName)) || "");
+  }
+
+  function toLaunchEntry(item) {
+    const fileName = itemName(item);
+    if (item && item.bytes instanceof Uint8Array) {
+      return { fileName, bytes: item.bytes, size: item.bytes.byteLength };
+    }
+    if (item && item.blob) {
+      return { fileName, blob: item.blob, size: item.blob.size };
+    }
+    return { fileName, blob: item, size: itemSize(item) };
+  }
+
+  async function readTextOf(item) {
+    if (item && typeof item.text === "function") return item.text();
+    if (item && item.blob && typeof item.blob.text === "function") return item.blob.text();
+    if (item && item.bytes instanceof Uint8Array) return new TextDecoder("utf-8").decode(item.bytes);
+    return "";
+  }
+
+  async function readSlice(item, start, length) {
+    const total = itemSize(item);
+    const end = Math.min(total, start + length);
     if (end <= start) return new Uint8Array(0);
+    if (item && item.bytes instanceof Uint8Array) {
+      return item.bytes.subarray(start, end);
+    }
+    const blob = (item && item.blob) ? item.blob : item;
     return new Uint8Array(await blob.slice(start, end).arrayBuffer());
   }
 
@@ -130,12 +165,13 @@
       }
     }
 
+    const fSize = itemSize(file);
     const hasVoices = rootFiles.includes("VOICES.DAT");
     const hasThps1 = rootFiles.includes("THPS1.WAD");
     const hasThps3 = rootFiles.includes("THPS3.WAD");
     const hasCrashMus = rootFiles.includes("CRASHMUS.XA");
     const isModV2 = hasVoices && hasThps1 && hasCrashMus;
-    const isRedumpOrig = file.size === 748037136 && !hasVoices;
+    const isRedumpOrig = fSize === 748037136 && !hasVoices;
     const editionLabel = (isModV2 && hasThps3)
       ? "THPS2 PSX Mod (Trilogia THPS1+2+3 · 39 Fases + Crash 3)"
       : (isModV2
@@ -144,7 +180,7 @@
 
     return {
       format: isRaw2352 ? "BIN (MODE2/2352)" : "ISO (2048)",
-      trackMode, sectorSize, sectorCount: Math.floor(file.size / sectorSize),
+      trackMode, sectorSize, sectorCount: Math.floor(fSize / sectorSize),
       isoValid, isPlayStation: systemId.toUpperCase().includes("PLAYSTATION") || Boolean(bootSerial),
       bootSerial: bootSerial || volumeId || "SLUS-01066",
       editionLabel, isModV2, isRedumpOrig, hasVoices, hasThps1, hasThps3, hasCrashMus,
@@ -159,7 +195,7 @@
     const version = readU32BE(hdr, 12);
     const chdDataSha1 = (version >= 5 && hdr.length >= 104) ? bytesToHex(hdr, 64, 84) : "";
     const chdSha1 = (version >= 5 && hdr.length >= 104) ? bytesToHex(hdr, 84, 104) : "";
-    const isMod = /thps2.*mod/i.test(file.name);
+    const isMod = /thps2.*mod/i.test(itemName(file));
     return {
       valid: version >= 4,
       format: `CHD v${version} (Lossless MODE2/2352)`,
@@ -178,69 +214,75 @@
     const files = Array.from(fileList || []).filter(Boolean);
     if (!files.length) return { ok: false, error: "Nenhum arquivo selecionado." };
 
-    const byExt = (ext) => files.filter((f) => f.name.toLowerCase().endsWith(ext));
+    const byExt = (ext) => files.filter((f) => itemName(f).toLowerCase().endsWith(ext));
     const chds = byExt(".chd"), cues = byExt(".cue"), pbps = byExt(".pbp"), isos = byExt(".iso");
-    const bins = byExt(".bin").filter((f) => f.size > 1024 * 1024);
-    const maybeBios = files.find((f) => f.size === 524288 && /\.(bin|rom)$/i.test(f.name));
+    const bins = byExt(".bin").filter((f) => itemSize(f) > 1024 * 1024);
+    const maybeBios = files.find((f) => itemSize(f) === 524288 && /\.(bin|rom)$/i.test(itemName(f)));
     const warnings = [];
 
     if (chds.length) {
       const chd = chds[0];
+      const chdSize = itemSize(chd);
       const meta = await inspectChd(chd);
       if (!meta.valid) return { ok: false, error: meta.warnings[0] || "CHD inválido." };
       return {
-        ok: true, mode: "chd", primaryFile: chd, launchFiles: [{ fileName: chd.name, blob: chd }],
-        biosCandidate: maybeBios || null, totalBytes: chd.size, meta, warnings,
-        summary: `${meta.editionLabel} · ${meta.format} · ${fmtBytes(chd.size)}`,
+        ok: true, mode: "chd", primaryFile: chd, launchFiles: [toLaunchEntry(chd)],
+        biosCandidate: maybeBios || null, totalBytes: chdSize, meta, warnings,
+        summary: `${meta.editionLabel} · ${meta.format} · ${fmtBytes(chdSize)}`,
       };
     }
 
     if (bins.length) {
-      const sortedBins = bins.slice().sort((a, b) => b.size - a.size);
+      const sortedBins = bins.slice().sort((a, b) => itemSize(b) - itemSize(a));
       const mainBin = sortedBins[0];
+      const mainBinName = itemName(mainBin);
+      const mainBinSize = itemSize(mainBin);
       const meta = await inspectIsoOrBin(mainBin);
       let cueEntry;
       if (cues.length) {
-        const norm = normalizeCueText(await cues[0].text(), mainBin.name);
-        if (norm.rewritten) warnings.push(`Nome no .cue ajustado automaticamente para "${mainBin.name}".`);
-        cueEntry = { fileName: cues[0].name, blob: new Blob([norm.text], { type: "text/plain;charset=utf-8" }) };
+        const norm = normalizeCueText(await readTextOf(cues[0]), mainBinName);
+        if (norm.rewritten) warnings.push(`Nome no .cue ajustado automaticamente para "${mainBinName}".`);
+        cueEntry = { fileName: itemName(cues[0]), blob: new Blob([norm.text], { type: "text/plain;charset=utf-8" }) };
       } else {
-        const synth = buildSyntheticCue(mainBin.name, meta.trackMode || "MODE2/2352");
+        const synth = buildSyntheticCue(mainBinName, meta.trackMode || "MODE2/2352");
         cueEntry = { fileName: synth.fileName, blob: synth.blob };
         warnings.push("Arquivo .cue ausente — gerado automaticamente em memória (MODE2/2352).");
       }
       return {
         ok: true, mode: cues.length ? "cue+bin" : "bin+synthetic-cue", primaryFile: mainBin,
-        launchFiles: [cueEntry, ...sortedBins.map((b) => ({ fileName: b.name, blob: b }))],
+        launchFiles: [cueEntry, ...sortedBins.map((b) => toLaunchEntry(b))],
         biosCandidate: maybeBios || null,
-        totalBytes: sortedBins.reduce((s, f) => s + f.size, 0) + cueEntry.blob.size,
+        totalBytes: sortedBins.reduce((s, f) => s + itemSize(f), 0) + cueEntry.blob.size,
         meta, warnings,
-        summary: `${meta.editionLabel} · ${meta.bootSerial} · ${fmtBytes(mainBin.size)}`,
+        summary: `${meta.editionLabel} · ${meta.bootSerial} · ${fmtBytes(mainBinSize)}`,
       };
     }
 
     if (pbps.length) {
       const pbp = pbps[0];
+      const pbpName = itemName(pbp);
+      const pbpSize = itemSize(pbp);
       return {
-        ok: true, mode: "pbp", primaryFile: pbp, launchFiles: [{ fileName: pbp.name, blob: pbp }],
-        biosCandidate: maybeBios || null, totalBytes: pbp.size,
-        meta: { format: "PBP", bootSerial: "SLUS-01066", editionLabel: pbp.name }, warnings,
-        summary: `${pbp.name} · PBP · ${fmtBytes(pbp.size)}`,
+        ok: true, mode: "pbp", primaryFile: pbp, launchFiles: [toLaunchEntry(pbp)],
+        biosCandidate: maybeBios || null, totalBytes: pbpSize,
+        meta: { format: "PBP", bootSerial: "SLUS-01066", editionLabel: pbpName }, warnings,
+        summary: `${pbpName} · PBP · ${fmtBytes(pbpSize)}`,
       };
     }
 
     if (isos.length) {
       const iso = isos[0];
+      const isoSize = itemSize(iso);
       const meta = await inspectIsoOrBin(iso);
       return {
-        ok: true, mode: "iso", primaryFile: iso, launchFiles: [{ fileName: iso.name, blob: iso }],
-        biosCandidate: maybeBios || null, totalBytes: iso.size, meta, warnings,
-        summary: `${meta.editionLabel} · ${fmtBytes(iso.size)}`,
+        ok: true, mode: "iso", primaryFile: iso, launchFiles: [toLaunchEntry(iso)],
+        biosCandidate: maybeBios || null, totalBytes: isoSize, meta, warnings,
+        summary: `${meta.editionLabel} · ${fmtBytes(isoSize)}`,
       };
     }
 
     if (cues.length && !bins.length) {
-      return { ok: false, error: `Você selecionou apenas "${cues[0].name}". Selecione o .bin junto com o .cue (ou use o .chd único).` };
+      return { ok: false, error: `Você selecionou apenas "${itemName(cues[0])}". Selecione o .bin junto com o .cue (ou use o .chd único).` };
     }
     return { ok: false, error: "Formato não reconhecido. Use .chd, .cue + .bin, .bin, .pbp ou .iso de PS1." };
   }

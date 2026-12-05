@@ -1,7 +1,7 @@
 /*
  * THPS2 Forensic Audio Hub & Global Sticky Mini-Player (Web Audio API Spectrum)
- * Supports all 983 exact-rate PS1 WAV tracks:
- *   COMPILED.XA (37800 Hz Stereo), CRASHMUS.XA (18900 Hz Stereo),
+ * Supports all exact-rate PS1 WAV tracks across Quad-XA + VOICES.DAT + .VAB:
+ *   COMPILED.XA (37800 Hz Stereo), THPS1MUS.XA / THPS3MUS.XA / CRASHMUS.XA (18900 Hz Stereo),
  *   VOICES.DAT (11025 Hz / 6891 Hz / CRASH_SFXBANK GOOL pitches),
  *   9 Bail Screams (Mod vs Original Redump), 17 CD.WAD .VAB + 10 THPS1 .VAB.
  */
@@ -194,9 +194,10 @@
 
     if (listEl) {
       const localMedia = hasLocalAudio();
+      const totalItemsFmt = Number(catalog.totalItems || catalog.items?.length || 1005).toLocaleString("pt-BR");
       const cloudNote = localMedia ? "" : `
         <div class="md-forensic-banner" style="margin-bottom:0.65rem;">
-          <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>983 registros de áudio</strong>, frequências PS1 exatas e endereços em disco/RAM estão disponíveis para pesquisa e cópia. Por conformidade legal, os arquivos <code>.WAV</code> extraídos do disco comercial são gerados e reproduzidos localmente ao executar <code>node tools/build_web_portal.js</code> + <code>ABRIR_PORTAL_THPS2.bat</code>.
+          <strong>&#9729; Modo Enciclopédia Online (Vercel):</strong> Todos os <strong>${totalItemsFmt} registros de áudio</strong>, frequências PS1 exatas e endereços em disco/RAM estão disponíveis para pesquisa e cópia. Por conformidade legal, os arquivos <code>.WAV</code> extraídos do disco comercial são gerados e reproduzidos localmente ao executar <code>node tools/build_web_portal.js</code> + <code>ABRIR_PORTAL_THPS2.bat</code>.
         </div>`;
       if (!slice.length) {
         listEl.innerHTML = cloudNote + `<div class="panel" style="text-align:center;color:var(--text-2);">Nenhum áudio encontrado para o filtro atual.</div>`;
@@ -390,6 +391,12 @@
         updateMiniPlayerUI();
       }
     });
+
+    const totalItemsFmt = Number(catalog.totalItems || catalog.items?.length || 1005).toLocaleString("pt-BR");
+    const spTitle = document.getElementById("spTitle");
+    if (spTitle && !currentTrack) spTitle.textContent = `Selecione qualquer áudio dos ${totalItemsFmt} disponíveis`;
+    const totalInline = document.getElementById("audioTotalInline");
+    if (totalInline) totalInline.textContent = `${totalItemsFmt} áudios`;
 
     populateBankDropdown();
     applyFilterAndRender();

@@ -4,10 +4,7 @@
 
 Sempre que **qualquer arquivo do jogo, asset, script de modding, portal web ou documentação** for modificado neste workspace (`SLUS_010.66`, `CD.HED`, `CD.WAD`, `THPS1.WAD`, `THPS3.WAD`, `VOICES.DAT`, `.PRE`, `tricks.bin`, `.TRG`, `.BMP`, `.FNT`, `.VAB`, `*.XA`, `.STR`, `BMX\*`, `web\*`, `tools\*`, `docs\*`):
 
-- **Antes da 1ª execução na sessão**, caso `gdrive` ainda não esteja registrado no `PATH` do agente, inicialize o CLI do plugin Google Drive uma única vez:
-  ```powershell
-  & "$env:USERPROFILE\.gemini\config\plugins\gdrive\skills\gdrive\scripts\gdrive.cmd" --version
-  ```
+- `tools/sync_browser_rom.js` localiza automaticamente o binário `gdrive` no `PATH` ou nos diretórios padrão do plugin (`~/.gemini/antigravity/plugin_data/gdrive/bin/` e `~/.gemini/config/plugins/gdrive/skills/gdrive/scripts/gdrive.cmd`); caso esteja em um ambiente inédito onde o binário ainda nunca tenha sido baixado, inicialize uma vez com `& "$env:USERPROFILE\.gemini\config\plugins\gdrive\skills\gdrive\scripts\gdrive.cmd" --version`.
 - **NUNCA** peça ao usuário para rodar o comando de build/sync/release/navegador manualmente — **o próprio agente deve executá-lo automaticamente** ao finalizar as modificações:
   ```powershell
   node tools/sync_and_release.js "<descrição técnica clara da alteração>"

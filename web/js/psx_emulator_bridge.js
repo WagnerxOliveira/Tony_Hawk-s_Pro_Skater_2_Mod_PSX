@@ -63,11 +63,15 @@
   let localProbePromise = null;
   let cloudProbePromise = null;
   let romManifestProbePromise = null;
+  let refreshProbesInFlight = null;
   let userClearedRemote = false;
+  let userCustomRemoteUrl = false;
   let nostalInstance = null;
   let activeCanvas = null;
   let activeGameName = "THPS2_MOD";
   let activeDiscSummary = "";
+  let activeDiscRomVersion = "";
+  let activeDiscChdSha1 = "";
   let activeBiosLabel = "OpenBIOS (MIT)";
   let runtimeMode = "local-offline";
   let isPaused = false;
@@ -489,33 +493,90 @@
     catch (err) { cachedScriptPromise = null; throw err; }
   }
 
-  async function fetchBlobWithProgress(url, label, fetchOpts = {}) {
+  const SLICE_READ_BYTES = 8 * 1024 * 1024; // 8 MiB chunked reads (immune to Chromium >500 MiB Blob.arrayBuffer() NotReadableError)
+
+  async function fetchUint8WithProgress(url, label, fetchOpts = {}) {
     const resp = await fetch(url, Object.assign({ cache: "no-store" }, fetchOpts));
     if (!resp.ok) throw new Error(`HTTP ${resp.status} ao carregar ${label || url}`);
     const total = Number(resp.headers.get("Content-Length") || 0);
-    if (!resp.body || !total) {
-      const blob = await resp.blob();
-      setProgress(100, `${label}: ${fmtSize(blob.size)}`);
-      return blob;
+    if (!resp.body || typeof resp.body.getReader !== "function") {
+      const u8 = new Uint8Array(await resp.arrayBuffer());
+      setProgress(100, `${label}: ${fmtSize(u8.byteLength)}`);
+      return u8;
     }
     const reader = resp.body.getReader();
-    const chunks = [];
     let received = 0, lastPaint = 0;
     const t0 = performance.now();
+    // Pre-allocate exact contiguous Uint8Array when Content-Length is known (zero >500 MiB Blob creation!)
+    let target = total > 0 ? new Uint8Array(total) : null;
+    const dynChunks = total > 0 ? null : [];
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value);
+      if (!value || !value.byteLength) continue;
+      if (target) {
+        if (received + value.byteLength > target.byteLength) {
+          const grown = new Uint8Array(Math.max(received + value.byteLength, Math.ceil(target.byteLength * 1.25)));
+          grown.set(target.subarray(0, received), 0);
+          target = grown;
+        }
+        target.set(value, received);
+      } else {
+        dynChunks.push(value);
+      }
       received += value.byteLength;
       const now = performance.now();
-      if (now - lastPaint >= 120 || received >= total) {
+      if (total > 0 && (now - lastPaint >= 120 || received >= total)) {
         lastPaint = now;
-        const pct = (received / total) * 100;
+        const pct = Math.min(100, (received / total) * 100);
         const mbps = (received / 1048576) / Math.max(0.05, (now - t0) / 1000);
         setProgress(pct, `Carregando ${label}: ${fmtSize(received)} / ${fmtSize(total)} (${mbps.toFixed(1)} MiB/s)`);
       }
     }
-    return new Blob(chunks, { type: "application/octet-stream" });
+    if (total > 0 && received < total) {
+      throw new Error(`Download incompleto de ${label} (${fmtSize(received)} de ${fmtSize(total)}).`);
+    }
+    if (target) {
+      return received === target.byteLength ? target : target.subarray(0, received);
+    }
+    const merged = new Uint8Array(received);
+    let off = 0;
+    for (const c of dynChunks) { merged.set(c, off); off += c.byteLength; }
+    return merged;
+  }
+
+  async function fetchBlobWithProgress(url, label, fetchOpts = {}) {
+    const u8 = await fetchUint8WithProgress(url, label, fetchOpts);
+    return new Blob([u8], { type: "application/octet-stream" });
+  }
+
+  async function entryToUint8Chunked(entry, onProgress = null) {
+    if (!entry) return new Uint8Array(0);
+    if (entry.bytes instanceof Uint8Array) return entry.bytes;
+    const blob = entry.blob;
+    if (!blob) return new Uint8Array(0);
+    const total = Number(blob.size || 0);
+    if (total === 0) return new Uint8Array(0);
+    if (total <= SLICE_READ_BYTES) {
+      return new Uint8Array(await blob.arrayBuffer());
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    let lastPaint = 0;
+    const t0 = performance.now();
+    while (offset < total) {
+      const end = Math.min(total, offset + SLICE_READ_BYTES);
+      const part = new Uint8Array(await blob.slice(offset, end).arrayBuffer());
+      out.set(part, offset);
+      offset = end;
+      const now = performance.now();
+      if (onProgress && (now - lastPaint >= 140 || offset >= total)) {
+        lastPaint = now;
+        const mbps = (offset / 1048576) / Math.max(0.05, (now - t0) / 1000);
+        onProgress((offset / total) * 100, offset, total, mbps);
+      }
+    }
+    return out;
   }
 
   async function resolveBiosForLaunch(explicitBios = null) {
@@ -602,32 +663,54 @@
     }
   }
 
+  function isStateCompatibleWithActiveDisc(slotRec) {
+    if (!slotRec || !slotRec.exists) return false;
+    if (!nostalInstance) return true;
+    const isModActive = Boolean(activeDiscChdSha1 || activeDiscRomVersion || /thps2_mod/i.test(activeGameName));
+    if (!isModActive) return true;
+    const slotSha1 = String(slotRec.chdSha1 || "").toLowerCase();
+    const slotVer = String(slotRec.romVersion || "");
+    if (activeDiscChdSha1) {
+      return Boolean(slotSha1 && slotSha1 === activeDiscChdSha1);
+    }
+    if (activeDiscRomVersion) {
+      return Boolean(slotVer && slotVer === activeDiscRomVersion);
+    }
+    return true;
+  }
+
   async function refreshStateSlotsUI() {
     if (!Vault()) return;
     const slots = await Vault().listStateSlots().catch(() => []);
     const s1 = slots.find((x) => x.slot === 1);
-    slot1HasState = Boolean(s1 && s1.exists);
     const running = Boolean(nostalInstance);
+    slot1HasState = Boolean(s1 && s1.exists && isStateCompatibleWithActiveDisc(s1));
     updateToolbarState(running);
     if (!els.stateSlotsWrap) return;
     els.stateSlotsWrap.innerHTML = slots.map((s) => {
+      const compat = isStateCompatibleWithActiveDisc(s);
+      const staleWhileRunning = Boolean(running && s.exists && !compat);
       const timeStr = s.exists && s.savedAt
         ? new Date(s.savedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
         : "Vazio";
+      const verWarn = staleWhileRunning ? ` · \u26A0 Build anterior (use Memory Card)` : "";
       const cleanThumb = s.thumbnail ? safeThumbDataUrl(s.thumbnail) : "";
       const thumb = cleanThumb
         ? `<img src="${esc(cleanThumb)}" alt="Slot ${s.slot}" class="state-thumb" />`
         : `<div class="state-thumb state-thumb-empty">Slot ${s.slot}</div>`;
+      const loadTitle = staleWhileRunning
+        ? "Save State gravado em uma versão anterior do Mod (restauraria código antigo na RAM). Use o Memory Card 1 dentro do jogo e salve um novo estado!"
+        : "";
       return `
         <div class="state-slot-card">
           ${thumb}
           <div class="state-slot-meta">
             <strong>Slot ${s.slot}</strong>
-            <span class="mono">${timeStr}${s.exists ? ` · ${fmtSize(s.size)}` : ""}</span>
+            <span class="mono">${timeStr}${s.exists ? ` · ${fmtSize(s.size)}${verWarn}` : ""}</span>
           </div>
           <div class="state-slot-actions">
             <button class="btn btn-sm btn-primary" data-state-save="${s.slot}" ${running ? "" : "disabled"}>Salvar</button>
-            <button class="btn btn-sm btn-cyan" data-state-load="${s.slot}" data-has-state="${s.exists ? "1" : "0"}" ${running && s.exists ? "" : "disabled"}>Carregar</button>
+            <button class="btn btn-sm btn-cyan" data-state-load="${s.slot}" data-has-state="${s.exists && compat ? "1" : "0"}" ${running && s.exists && compat ? "" : "disabled"} ${loadTitle ? `title="${esc(loadTitle)}"` : ""}>Carregar</button>
             ${s.exists ? `<button class="btn btn-sm" data-state-export="${s.slot}" title="Baixar .state">&darr;</button>` : ""}
           </div>
         </div>`;
@@ -711,17 +794,25 @@
       }
     }
     if (!stateBlob || stateBlob.size < 1024) throw new Error("Arquivo .state vazio.");
-    const meta = await Vault().saveStateSlot(slot, stateBlob, thumb, activeGameName);
+    const meta = await Vault().saveStateSlot(slot, stateBlob, thumb, activeGameName, {
+      romVersion: activeDiscRomVersion,
+      chdSha1: activeDiscChdSha1,
+    });
     await refreshStateSlotsUI();
     setStatus(`Save State salvo no Slot ${slot} (${fmtSize(stateBlob.size)}).`, "ok");
     return meta;
   }
 
-  async function loadStateFromSlot(slot) {
+  async function loadStateFromSlot(slot, opts = {}) {
     if (!nostalInstance || !Vault()) throw new Error("Emulador não está em execução.");
     ensureStatesDirInEmscripten(nostalInstance);
     const rec = await Vault().loadStateSlot(slot);
     if (!rec || !rec.blob) throw new Error(`Slot ${slot} vazio.`);
+    if (!opts.force && !isStateCompatibleWithActiveDisc({ ...rec, exists: true })) {
+      throw new Error(
+        `Slot ${slot} pertence a uma versão anterior do Mod (restauraria a RAM antiga sobre o disco novo). Carregue seu progresso pelo Memory Card 1 dentro do jogo e salve um novo estado!`
+      );
+    }
     await nostalInstance.loadState(rec.blob);
     setStatus(`Slot ${slot} restaurado com sucesso!`, "ok");
     return rec;
@@ -737,6 +828,8 @@
     }
     if (els.canvasMount) els.canvasMount.innerHTML = "";
     activeCanvas = null;
+    activeDiscRomVersion = "";
+    activeDiscChdSha1 = "";
     isPaused = false; isMuted = false; isBooting = false;
     if (isScreenLocked) setScreenLock(false, true);
     if (isFullscreenActive) await exitFullscreen(true);
@@ -753,6 +846,7 @@
       if (els.localBanner && localInfo && localInfo.available) els.localBanner.style.display = "flex";
       refreshVaultBanner();
       refreshRemoteBanner();
+      refreshStateSlotsUI();
       setStatus("PlayStation 1 encerrado com segurança. Memória e áudio liberados.", "info");
     }
   }
@@ -785,15 +879,34 @@
       setStatus("Carregando núcleo PlayStation 1 WebAssembly...", "info");
       await ensureNostalgistLoaded();
 
-      setProgress(35, "Resolvendo BIOS PlayStation 1...");
+      setProgress(30, "Resolvendo BIOS PlayStation 1...");
       const biosInfo = await resolveBiosForLaunch(meta.explicitBios || pendingUserBios);
 
-      setProgress(55, "Carregando Memory Card Slot 1 (128 KiB)...");
+      setProgress(45, "Carregando Memory Card Slot 1 (128 KiB)...");
       let savedSramBlob = null;
       if (Vault()) {
         const mc = await Vault().loadMemcard().catch(() => null);
         if (mc && mc.blob) { savedSramBlob = mc.blob; lastMemcardBytes = mc.bytes; }
       }
+
+      // Prepare contiguous Uint8Array buffers in 8 MiB slices (avoids Chromium >500 MiB Blob.arrayBuffer() NotReadableError
+      // and transfers zero-copy ownership into Emscripten MEMFS via canOwn=true, saving ~1.8 GiB of duplicate JS heap!)
+      const preparedEntries = [];
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        const u8 = await entryToUint8Chunked(e, (pct, rec, tot, mbps) => {
+          setProgress(48 + pct * 0.36, `Montando ${e.fileName} na RAM WASM: ${fmtSize(rec)} / ${fmtSize(tot)} (${mbps.toFixed(1)} MiB/s)`);
+        });
+        preparedEntries.push({ fileName: e.fileName, bytes: u8 });
+      }
+
+      let detectedSha1 = String(meta.chdSha1 || "").toLowerCase();
+      if (!detectedSha1 && preparedEntries[0] && /\.chd$/i.test(preparedEntries[0].fileName) && Vault() && typeof Vault().parseChdHeaderBytes === "function") {
+        const hdr = Vault().parseChdHeaderBytes(preparedEntries[0].bytes);
+        if (hdr && hdr.chdSha1) detectedSha1 = String(hdr.chdSha1).toLowerCase();
+      }
+      activeDiscChdSha1 = detectedSha1;
+      activeDiscRomVersion = String(meta.romVersion || getAuthoritativeRomManifest()?.romVersion || "");
 
       els.canvasMount.innerHTML = "";
       const canvas = document.createElement("canvas");
@@ -806,15 +919,27 @@
 
       const coreBase = runtimeMode === "local-offline" ? LOCAL_RUNTIME_BASE : CDN_CORE_BASE;
       const presetCfg = (KEY_PRESETS[keyPreset] || KEY_PRESETS.arrows).cfg;
-      const romPayload = entries.map((e) => ({ fileName: e.fileName, fileContent: e.blob }));
+      const romPlaceholders = preparedEntries.map((e) => ({ fileName: e.fileName, fileContent: new Uint8Array(0) }));
 
-      setProgress(80, `Montando disco ${activeGameName} no PlayStation 1...`);
+      setProgress(86, `Montando disco ${activeGameName} no PlayStation 1...`);
       const launchOpts = {
         element: canvas,
         size: { width: 640, height: 480 },
         style: { width: "100%", height: "100%", display: "block" },
         core: "pcsx_rearmed",
-        rom: romPayload.length === 1 ? romPayload[0] : romPayload,
+        rom: romPlaceholders.length === 1 ? romPlaceholders[0] : romPlaceholders,
+        beforeLaunch: async (inst) => {
+          const FS = inst && typeof inst.getEmscriptenFS === "function" ? inst.getEmscriptenFS() : null;
+          if (!FS || typeof FS.createDataFile !== "function") return;
+          const contentDir = "/home/web_user/retroarch/userdata/content";
+          if (typeof FS.mkdirTree === "function") FS.mkdirTree(contentDir);
+          for (const item of preparedEntries) {
+            if (!item.bytes) continue;
+            try { FS.unlink(`${contentDir}/${item.fileName}`); } catch (_) {}
+            FS.createDataFile(contentDir, item.fileName, item.bytes, true, false, true);
+            item.bytes = null; // hand off sole reference to Emscripten MEMFS
+          }
+        },
         retroarchConfig: Object.assign({
           video_smooth: videoFilter === "smooth",
           audio_enable: true,
@@ -845,20 +970,21 @@
       nostalInstance = inst;
       isPaused = false; isMuted = false; isBooting = false;
       setProgress(-1);
+      setStatus(`Rodando REAL: ${activeDiscSummary} · ${biosInfo.label} · Clique na tela e pressione Enter (Start) ou Z (Ollie/×).`, "ok");
       syncViewportControls();
       updateTelemetryHud();
-      await refreshStateSlotsUI();
-      refreshMemcardBadge();
       startFpsLoop();
       bumpUiActivity();
-
-      setStatus(`Rodando REAL: ${activeDiscSummary} · ${biosInfo.label} · Clique na tela e pressione Enter (Start) ou Z (Ollie/×).`, "ok");
+      await refreshStateSlotsUI();
+      refreshMemcardBadge();
       if (!isTouchDevice) {
         try { canvas.focus({ preventScroll: true }); } catch (_) {}
       }
       sramTimer = setInterval(() => { if (nostalInstance && !isPaused) syncMemcardToVault(true); }, 8000);
     } catch (err) {
       isBooting = false;
+      activeDiscRomVersion = "";
+      activeDiscChdSha1 = "";
       root.__PSX_EMULATOR_ACTIVE = false;
       if (document.body) document.body.classList.remove("psx-running", "psx-touch-running", "psx-immersive");
       setProgress(-1);
@@ -870,6 +996,7 @@
   }
 
   async function bootFromLocalSlot(slotId = "mod") {
+    await refreshDiscoveryProbes();
     const slot = localInfo && localInfo.slots && localInfo.slots[slotId];
     if (!slot || !slot.paired_files || !slot.paired_files.length) return;
     if (els.setupBox) els.setupBox.style.display = "none";
@@ -881,12 +1008,25 @@
     try {
       const fetched = [];
       for (const f of slot.paired_files) {
-        const blob = await fetchBlobWithProgress(f.url, f.name);
-        fetched.push({ fileName: f.name, blob });
+        const bytes = await fetchUint8WithProgress(f.url, f.name);
+        fetched.push({ fileName: f.name, bytes, size: bytes.byteLength });
+      }
+      // Keep OPFS Vault clean if an older Mod CHD was previously cached on this origin
+      if (slotId === "mod" && Vault()) {
+        const discMeta = await Vault().getDiscMeta().catch(() => null);
+        if (discMeta && isManagedModDisc(discMeta)) {
+          const localSha1 = String(slot.chdSha1 || localInfo?.romManifest?.chdSha1 || "").toLowerCase();
+          const cachedSha1 = String(discMeta.chdSha1 || "").toLowerCase();
+          if (discMeta.totalBytes !== slot.primary_rom.size || (localSha1 && cachedSha1 && localSha1 !== cachedSha1)) {
+            await Vault().clearDisc().catch(() => {});
+          }
+        }
       }
       await launchDiscEntries(fetched, {
         gameName: slot.primary_rom.name.replace(/\.[^.]+$/i, ""),
         summary: `${slot.label} (${slot.launch_mode.toUpperCase()} · ${fmtSize(slot.primary_rom.size)})`,
+        romVersion: slot.romVersion || localInfo?.romManifest?.romVersion || "",
+        chdSha1: slot.chdSha1 || localInfo?.romManifest?.chdSha1 || "",
       });
     } catch (err) {
       setProgress(-1);
@@ -968,9 +1108,34 @@
     } catch (_) {}
   }
 
+  async function refreshDiscoveryProbes() {
+    if (refreshProbesInFlight) return refreshProbesInFlight;
+    refreshProbesInFlight = (async () => {
+      try {
+        localProbePromise = probeLocalServer();
+        romManifestProbePromise = probeRomManifest();
+        cloudProbePromise = probeCloudRomConfig();
+        await awaitDiscoveryProbes();
+      } finally {
+        refreshProbesInFlight = null;
+      }
+    })();
+    return refreshProbesInFlight;
+  }
+
   function getActiveRemoteUrls() {
-    const romUrl = String(els.remoteRomInput?.value || (!userClearedRemote && cloudRomInfo?.romUrl) || "").trim();
-    const biosUrl = String(els.remoteBiosInput?.value || (!userClearedRemote && cloudRomInfo?.biosUrl) || "").trim();
+    const romUrl = String(
+      (!userCustomRemoteUrl && !userClearedRemote && cloudRomInfo?.romUrl) ||
+      els.remoteRomInput?.value ||
+      (!userClearedRemote && cloudRomInfo?.romUrl) ||
+      ""
+    ).trim();
+    const biosUrl = String(
+      (!userCustomRemoteUrl && !userClearedRemote && cloudRomInfo?.biosUrl) ||
+      els.remoteBiosInput?.value ||
+      (!userClearedRemote && cloudRomInfo?.biosUrl) ||
+      ""
+    ).trim();
     return { romUrl: safeRemoteUrl(romUrl), biosUrl: biosUrl ? safeRemoteUrl(biosUrl) : "" };
   }
 
@@ -1072,7 +1237,7 @@
   async function bootFromVault() {
     if (!Vault()) return;
     try {
-      await awaitDiscoveryProbes();
+      await refreshDiscoveryProbes();
       const discMeta = await Vault().getDiscMeta().catch(() => null);
 
       // Local server parity: if running on localhost/LAN and local THPS2_MOD.chd/.bin changed since OPFS save, boot fresh local slot!
@@ -1108,6 +1273,8 @@
       await launchDiscEntries(loaded.entries, {
         gameName: loaded.entries[0].fileName.replace(/\.[^.]+$/i, ""),
         summary: loaded.info?.summary || loaded.entries[0].fileName,
+        romVersion: loaded.info?.romVersion || "",
+        chdSha1: loaded.info?.chdSha1 || "",
       });
     } catch (err) { setStatus(`Erro ao abrir do cofre: ${err.message}`, "error"); }
   }
@@ -1164,7 +1331,12 @@
       setStatus("URL de BIOS remota bloqueada por política de segurança: use apenas HTTPS válido.", "error");
       return;
     }
-    if (Vault()) Vault().setRemoteConfig(cleanRom, cleanBios);
+    const isCustomUrl = Boolean(
+      bootOpts.isCustom ||
+      userCustomRemoteUrl ||
+      (cloudRomInfo?.romUrl && cleanRom !== cloudRomInfo.romUrl)
+    );
+    if (Vault()) Vault().setRemoteConfig(cleanRom, cleanBios, { isCustom: isCustomUrl });
 
     if (els.setupBox) els.setupBox.style.display = "none";
     if (els.localBanner) els.localBanner.style.display = "none";
@@ -1179,8 +1351,9 @@
       const urlObj = new URL(cleanRom, root.location.href);
       const rawName = decodeURIComponent(urlObj.pathname.split("/").pop() || "THPS2_MOD.chd");
       const wantVault = Boolean(els.saveVaultCheck && els.saveVaultCheck.checked && Vault());
-      let romBlob = null;
+      let romCandidate = null;
       let streamedToOpfs = false;
+      let streamedChdSha1 = "";
       let responseEtag = "";
 
       if (wantVault && typeof Vault().streamResponseToOpfsDisc === "function" && await Vault().hasOpfsWritable()) {
@@ -1209,26 +1382,34 @@
           }
         );
         if (streamed && streamed.blob) {
-          romBlob = streamed.blob;
+          romCandidate = streamed.blob instanceof File
+            ? streamed.blob
+            : { name: rawName, fileName: rawName, blob: streamed.blob, size: streamed.blob.size };
           streamedToOpfs = true;
+          streamedChdSha1 = streamed.chdSha1 || "";
           await refreshVaultBanner();
         }
       }
 
-      if (!romBlob) {
+      if (!romCandidate) {
         setStatus(`Baixando ${rawName} de ${urlObj.host}...`, "info");
-        romBlob = await fetchBlobWithProgress(fetchRomUrl, rawName);
+        const romBytes = await fetchUint8WithProgress(fetchRomUrl, rawName);
+        romCandidate = { name: rawName, fileName: rawName, bytes: romBytes, size: romBytes.byteLength };
       }
 
-      const romFile = romBlob instanceof File ? romBlob : new File([romBlob], rawName, { type: "application/octet-stream" });
-      let launchEntries = [{ fileName: rawName, blob: romFile }];
-      let summary = `Backup Remoto (${urlObj.host}): ${rawName} (${fmtSize(romFile.size)})`;
+      const candidateSize = romCandidate.bytes instanceof Uint8Array ? romCandidate.bytes.byteLength : Number(romCandidate.size || romCandidate.blob?.size || 0);
+      let launchEntries = [
+        romCandidate.bytes instanceof Uint8Array
+          ? { fileName: rawName, bytes: romCandidate.bytes, size: candidateSize }
+          : { fileName: rawName, blob: romCandidate.blob || romCandidate, size: candidateSize },
+      ];
+      let summary = `Backup Remoto (${urlObj.host}): ${rawName} (${fmtSize(candidateSize)})`;
       let modeTag = "remote";
       let inspectedChdSha1 = "";
       let inspectedChdDataSha1 = "";
 
       if (Inspector()) {
-        const inspectRes = await Inspector().inspectDiscSelection([romFile]);
+        const inspectRes = await Inspector().inspectDiscSelection([romCandidate]);
         if (!inspectRes.ok) {
           throw new Error(`${inspectRes.error} (Verifique se o Worker retorna o binário .chd e não uma página HTML.)`);
         }
@@ -1280,6 +1461,8 @@
         gameName: rawName.replace(/\.[^.]+$/i, ""),
         summary,
         explicitBios,
+        romVersion: activeVersion,
+        chdSha1: inspectedChdSha1 || streamedChdSha1 || authMan?.chdSha1 || "",
       });
     } catch (err) {
       setProgress(-1);
@@ -1290,6 +1473,8 @@
           await launchDiscEntries(fallbackLoaded.entries, {
             gameName: fallbackLoaded.entries[0].fileName.replace(/\.[^.]+$/i, ""),
             summary: fallbackLoaded.info?.summary || fallbackLoaded.entries[0].fileName,
+            romVersion: fallbackLoaded.info?.romVersion || "",
+            chdSha1: fallbackLoaded.info?.chdSha1 || "",
           });
           return;
         }
@@ -1326,11 +1511,12 @@
         const verifiedBios = info.biosUrl ? safeRemoteUrl(info.biosUrl) : "";
         if (!verifiedRom) return null;
         cloudRomInfo = Object.assign({}, romManifestInfo || {}, info, { romUrl: verifiedRom, biosUrl: verifiedBios });
-        if (!userClearedRemote && els.remoteRomInput && !String(els.remoteRomInput.value || "").trim()) {
+        if (!userClearedRemote && !userCustomRemoteUrl && els.remoteRomInput) {
           els.remoteRomInput.value = verifiedRom;
           if (els.remoteBiosInput && verifiedBios && !String(els.remoteBiosInput.value || "").trim()) {
             els.remoteBiosInput.value = verifiedBios;
           }
+          if (Vault()) Vault().setRemoteConfig(verifiedRom, verifiedBios, { isCustom: false });
         }
         refreshRemoteBanner();
         refreshVaultBanner();
@@ -1360,8 +1546,8 @@
       return;
     }
 
-    // Ensure initial local/cloud/manifest discovery probes have settled before picking best source
-    await awaitDiscoveryProbes();
+    // Re-probe local/cloud/manifest endpoints fresh so even an already-open tab always launches the newest build!
+    await refreshDiscoveryProbes();
 
     // 1. Local server (fastest loopback speed — always serves the latest build/THPS2_MOD.chd or .bin)
     if (localInfo && localInfo.available && localInfo.slots && localInfo.slots.mod) {
@@ -1379,10 +1565,9 @@
     }
 
     // 3. Cloud Worker URL (from ?romUrl=, saved localStorage, or Vercel /api/cloud-rom)
-    const remoteUrl = String(els.remoteRomInput?.value || (!userClearedRemote && cloudRomInfo?.romUrl) || "").trim();
-    const remoteBios = String(els.remoteBiosInput?.value || (!userClearedRemote && cloudRomInfo?.biosUrl) || "").trim();
+    const { romUrl: remoteUrl, biosUrl: remoteBios } = getActiveRemoteUrls();
     if (remoteUrl) {
-      await bootFromRemoteUrl(remoteUrl, remoteBios);
+      await bootFromRemoteUrl(remoteUrl, remoteBios, { fallbackToVaultOnError: true });
       return;
     }
 
@@ -1406,7 +1591,7 @@
       const info = await resp.json();
       if (info && info.available) {
         localInfo = info;
-        if (info.romManifest && !romManifestInfo) romManifestInfo = info.romManifest;
+        if (info.romManifest) romManifestInfo = info.romManifest;
         els.localBanner.style.display = "flex";
         const modSlot = info.slots?.mod;
         const origSlot = info.slots?.orig;
@@ -1770,20 +1955,42 @@
       const urlParamBios = safeRemoteUrl(params.get("biosUrl") || "");
       const savedRom = safeRemoteUrl(cfg.romUrl || "");
       const savedBios = safeRemoteUrl(cfg.biosUrl || "");
+      userCustomRemoteUrl = Boolean(urlParamRom || cfg.isCustom);
       els.remoteRomInput.value = urlParamRom || savedRom || "";
       if (els.remoteBiosInput) els.remoteBiosInput.value = urlParamBios || savedBios || "";
       if (urlParamRom) {
-        Vault().setRemoteConfig(urlParamRom, urlParamBios || savedBios || "");
+        Vault().setRemoteConfig(urlParamRom, urlParamBios || savedBios || "", { isCustom: true });
         if (els.remoteDetails) els.remoteDetails.open = true;
       }
-      els.remoteRomInput.addEventListener("input", refreshRemoteBanner);
+      els.remoteRomInput.addEventListener("input", () => {
+        userCustomRemoteUrl = Boolean(String(els.remoteRomInput.value || "").trim());
+        userClearedRemote = !userCustomRemoteUrl;
+        refreshRemoteBanner();
+      });
     }
-    const triggerRemoteBoot = () => bootFromRemoteUrl(els.remoteRomInput?.value || "", els.remoteBiosInput?.value || "");
-    if (els.remoteLoadBtn) els.remoteLoadBtn.addEventListener("click", triggerRemoteBoot);
-    if (els.remoteBannerBootBtn) els.remoteBannerBootBtn.addEventListener("click", triggerRemoteBoot);
+    const triggerRemoteBannerBoot = async () => {
+      await refreshDiscoveryProbes();
+      const { romUrl, biosUrl } = getActiveRemoteUrls();
+      if (Vault() && romUrl) {
+        const discMeta = await Vault().getDiscMeta().catch(() => null);
+        if (discMeta && discMeta.files?.length && (isManagedModDisc(discMeta) || discMeta.sourceUrl === romUrl)) {
+          await bootFromVault();
+          return;
+        }
+      }
+      await bootFromRemoteUrl(romUrl, biosUrl, { fallbackToVaultOnError: true });
+    };
+    const triggerCustomRemoteLoad = () => bootFromRemoteUrl(
+      els.remoteRomInput?.value || "",
+      els.remoteBiosInput?.value || "",
+      { isCustom: userCustomRemoteUrl, fallbackToVaultOnError: true }
+    );
+    if (els.remoteLoadBtn) els.remoteLoadBtn.addEventListener("click", triggerCustomRemoteLoad);
+    if (els.remoteBannerBootBtn) els.remoteBannerBootBtn.addEventListener("click", triggerRemoteBannerBoot);
     if (els.remoteBannerClearBtn) {
       els.remoteBannerClearBtn.addEventListener("click", () => {
         userClearedRemote = true;
+        userCustomRemoteUrl = false;
         if (els.remoteRomInput) els.remoteRomInput.value = "";
         if (els.remoteBiosInput) els.remoteBiosInput.value = "";
         if (Vault()) Vault().setRemoteConfig("", "");
@@ -2017,6 +2224,12 @@
       });
     }
 
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !nostalInstance && !isBooting) {
+        refreshDiscoveryProbes().catch(() => {});
+      }
+    });
+
     wireTouchOverlay();
     wireGlobalHelpers();
     updateToolbarState(false);
@@ -2033,11 +2246,11 @@
 
   root.PSXEmulatorBridge = {
     mount, shutdown, quickPlay, bootFromLocalSlot, bootFromVault, bootFromRemoteUrl, buildShareableRemoteLink, handleSelectedFiles, syncMemcardToVault,
-    saveStateToSlot, loadStateFromSlot, enterFullscreen, exitFullscreen, toggleFullscreen, setScreenLock, setTouchStickMode,
+    saveStateToSlot, loadStateFromSlot, enterFullscreen, exitFullscreen, toggleFullscreen, setScreenLock, setTouchStickMode, refreshDiscoveryProbes,
     getStatus: () => ({
       running: Boolean(nostalInstance), paused: isPaused, booting: isBooting,
       localAvailable: Boolean(localInfo && localInfo.available),
-      runtimeMode, activeBiosLabel, activeGameName, fps: fpsCounter.value,
+      runtimeMode, activeBiosLabel, activeGameName, activeDiscRomVersion, activeDiscChdSha1, fps: fpsCounter.value,
       isTouchDevice, touchStickMode,
       isFullscreen: isFullscreenActive, isPseudoFullscreen, isCssLandscape, isScreenLocked,
       slot1HasState,
